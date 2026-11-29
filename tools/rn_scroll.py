@@ -117,6 +117,17 @@ def start(anim):
     for _ in range(3):
         if not tap(r"^(Wait|Attendi)$"):
             break
+    home()
+
+
+def home():
+    # scheda Home della barra in basso (la più in basso tra le scritte "Home"): se un tocco dell'avvio ha aperto
+    # un'altra pagina si torna sulla Home
+    hs = [n for n in nodes() if n[0] == "Home"]
+    if hs:
+        x1, y1, x2, y2 = max(hs, key=lambda n: n[2][1])[2]
+        adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+        time.sleep(3)
 
 
 def top():
@@ -131,16 +142,29 @@ def bottom():
     time.sleep(2)
 
 
+HERO = r"^(uscito di recente|nuovi spoiler|in arrivo): "
+LINK = r"^[A-Z]{2,3}\d+\s*→$"
+
+
+def hero_in_view(ns):
+    # scheda di In evidenza più in vista (le altre si intravedono ai lati)
+    hs = [n for n in ns if re.search(HERO, n[1])]
+    if not hs:
+        return None
+    return max(hs, key=lambda n: min(n[2][2], W) - max(n[2][0], 0))
+
+
 def state():
     ns = nodes()
-    h = find(r"^Scheda \d+ di \d+$", ns)
-    s = find(r"^[A-Z]{2,3}\d+ →$", ns)
-    return (h[1] if h else "?"), (s[0] if s else "?"), ns
+    h = hero_in_view(ns)
+    s = find(LINK, ns)
+    return (h[1].split(",")[0] if h else "?"), ((s[0] or s[1]) if s else "?"), ns
 
 
 def perf():
     start("1")
     shot("s0_home")
+    say("pagina all'inizio:", "Home" if hero_in_view(nodes()) else "NON è la Home")
     p = pid()
     for g in range(1, 5):
         top()
@@ -172,10 +196,10 @@ def keep(tag):
     top()
     h0, s0, ns = state()
     say("[%s] all'inizio: In evidenza %s, Ultimi spoiler %s" % (tag, h0, s0))
-    d = find(r"^Scheda \d+ di \d+$", ns)
+    d = hero_in_view(ns)
     if d:
-        hswipe(d[2][1] - int(H * 0.12))
-    sp = find(r"^[A-Z]{2,3}\d+ →$", ns)
+        hswipe((d[2][1] + d[2][3]) // 2)
+    sp = find(LINK, ns)
     if sp:
         hswipe(sp[2][3] + int(H * 0.09))
         hswipe(sp[2][3] + int(H * 0.09))
