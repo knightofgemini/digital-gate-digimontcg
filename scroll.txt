@@ -1,0 +1,11 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 272, lenti 252 (92.65%), 50/90/95/99 85ms/150ms/150ms/200ms, UI lenta 110, scadenze mancate 252, CPU (tick) RenderThread 773, mqt_v_js 38, imon.settracker 24, hades 2
+giro 2: fotogrammi 275, lenti 242 (88.00%), 50/90/95/99 81ms/150ms/150ms/150ms, UI lenta 96, scadenze mancate 242, CPU (tick) RenderThread 721, mqt_v_js 31, imon.settracker 25, Jit thread pool 1
+giro 3: fotogrammi 271, lenti 248 (91.51%), 50/90/95/99 85ms/150ms/150ms/150ms, UI lenta 119, scadenze mancate 248, CPU (tick) RenderThread 725, mqt_v_js 28, imon.settracker 23, Jit thread pool 2
+giro 4: fotogrammi 277, lenti 250 (90.25%), 50/90/95/99 85ms/150ms/150ms/150ms, UI lenta 130, scadenze mancate 250, CPU (tick) RenderThread 765, mqt_v_js 33, imon.settracker 22, binder:3741_2 2
+[testo_normale] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_normale] dopo lo spostamento: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 →
+[testo_normale] tornati in cima: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 → -> OK, file rimaste dove erano
+[testo_grande] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_grande] dopo lo spostamento: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler ST26 →
+[testo_grande] tornati in cima: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler ST26 → -> ATTENZIONE: cambiate (o spostamento non riuscito)
