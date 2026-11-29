@@ -403,7 +403,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
 export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
   const list = heroData(sp);
   const sw = useWindowDimensions().width;
-  if (!list.length) return null;
+  if (list.length >= 0) return <View style={{ height: HERO_H }} />;
   return (
     <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
       {list.map((h) => (
