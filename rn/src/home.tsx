@@ -369,19 +369,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
       {/* sfumature: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina (l'illustrazione
           entra nella pagina senza bordo) */}
       <View pointerEvents="none" style={FILL}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-          <Defs>
-            <LinearGradient id={"heroFade" + h.key} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#05080f" stopOpacity={0.6} />
-              <Stop offset="0.2" stopColor="#05080f" stopOpacity={0} />
-              <Stop offset="0.36" stopColor={t.bg} stopOpacity={0} />
-              <Stop offset="0.62" stopColor={t.bg} stopOpacity={0.82} />
-              <Stop offset="0.78" stopColor={t.bg} stopOpacity={0.96} />
-              <Stop offset="1" stopColor={t.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="100" fill={`url(#heroFade${h.key})`} />
-        </Svg>
+        
       </View>
       {cut ? <CutLogo code={h.code} a={cut} /> : null}
       <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
