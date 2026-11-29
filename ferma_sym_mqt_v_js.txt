@@ -1,0 +1,94 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 8 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 94
+Event count: 94000000
+
+Overhead  Shared Object                                                                                                                                  Symbol
+3.19%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1d90e0]
+2.13%     /apex/com.android.art/lib64/libart.so                                                                                                          art::Runtime::UseJitCompilation() const
+2.13%     /apex/com.android.runtime/lib64/bionic/libc.so                                                                                                 strlen
+2.13%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1db2f7]
+2.13%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc4b4]
+2.13%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc4f3]
+1.06%     /apex/com.android.art/lib64/libart.so                                                                                                          art::IndirectReferenceTable::Remove(void*)
+1.06%     /apex/com.android.runtime/lib64/bionic/libc.so                                                                                                 memcmp
+1.06%     /apex/com.android.runtime/lib64/bionic/libc.so                                                                                                 pthread_mutex_lock
+1.06%     /apex/com.android.runtime/lib64/bionic/libc.so                                                                                                 scudo::SizeClassAllocator64<scudo::AndroidConfig>::pushBlocksImpl(scudo::SizeClassAllocatorLocalCache<scudo::SizeClassAllocator64<scudo::AndroidConfig> >*, unsigned long, scudo::SizeClassAllocator64<scudo::AndroidConfig>::RegionInfo*, unsigned int*, unsigned int, bool)::'lambda'(scudo::SizeClassAllocatorLocalCache<scudo::SizeClassAllocator64<scudo::AndroidConfig> >::BatchGroup*, unsigned int*, unsigned int)::operator()(scudo::SizeClassAllocatorLocalCache<scudo::SizeClassAllocator64<scudo::AndroidConfig> >::BatchGroup*, unsigned int*, unsigned int) const
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libappmodules.so                     libappmodules.so[+14b7f2]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libc++_shared.so                     libc++_shared.so[+9f333]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libc++_shared.so                     libc++_shared.so[+9f38c]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libc++_shared.so                     std::__ndk1::__shared_mutex_base::lock()
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libc++_shared.so                     std::__ndk1::__shared_weak_count::lock()
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1cc004]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1da966]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dac7e]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dac84]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dac8f]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dafe7]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1db043]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dbfe2]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc505]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc517]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc519]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc53e]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc55c]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc562]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc67a]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dc681]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dcc93]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dcd25]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dce74]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1dd447]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1de303]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1df4fa]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e03f7]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e03ff]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e191e]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e19d1]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e4c9a]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e6429]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e6893]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e6f08]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1e8aca]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f21f7]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f2220]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f246a]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f249c]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f264b]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f2c42]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+1f5399]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+207f18]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+20863a]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+20ae8a]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+20aeb9]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+27174f]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+e7653]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so                       libhermesvm.so[+ee161]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libjsi.so                            facebook::jsi::Value::Value(facebook::jsi::Value&&)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libjsi.so                            facebook::jsi::Value::asObject(facebook::jsi::IRuntime&) const &
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreact_codegen_safeareacontext.so  facebook::react::RNCSafeAreaViewShadowNode::adjustLayoutWithState()
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::AccessibilityProps::AccessibilityProps(facebook::react::PropsParserContext const&, facebook::react::AccessibilityProps const&, facebook::react::RawProps const&)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::BaseViewEventEmitter::onLayout(facebook::react::LayoutMetrics const&) const
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::BaseViewProps::BaseViewProps(facebook::react::PropsParserContext const&, facebook::react::BaseViewProps const&, facebook::react::RawProps const&, std::__ndk1::function<bool (std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)> const&)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::LayoutableShadowNode::getLayoutMetrics() const
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::NativeDOM::setNativeProps(facebook::jsi::Runtime&, std::__ndk1::shared_ptr<facebook::react::ShadowNode const>, facebook::jsi::Value)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::RawPropsParser::at(facebook::react::RawProps const&, std::__ndk1::basic_string_view<char, std::__ndk1::char_traits<char> >) const
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::YogaLayoutableShadowNode::layout(facebook::react::LayoutContext)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    facebook::react::YogaLayoutableShadowNode::setPadding(facebook::react::RectangleEdges<float>) const
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    folly::dynamic::dynamic(folly::dynamic const&)
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+498852]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+502070]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+508ae5]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+5130ed]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+5130fb]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+513188]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+63f1c2]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+6a95a7]
+1.06%     /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so                    libreactnative.so[+6b0c5a]
+1.06%     /system/framework/x86_64/boot-framework.oat                                                                                                    android.os.ThreadLocalWorkSource.setUid
+1.06%     [JIT app cache]                                                                                                                                com.facebook.jni.DestructorThread$Destructor.<init>
+1.06%     [kernel.kallsyms]                                                                                                                              _raw_spin_unlock_irqrestore
+1.06%     [kernel.kallsyms]                                                                                                                              exit_to_user_mode_loop
+1.06%     [kernel.kallsyms]                                                                                                                              finish_task_switch
+1.06%     [kernel.kallsyms]                                                                                                                              get_page_from_freelist

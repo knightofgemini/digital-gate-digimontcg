@@ -1,0 +1,7 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 0
+Event count: 0
+
+Overhead  Shared Object  Symbol

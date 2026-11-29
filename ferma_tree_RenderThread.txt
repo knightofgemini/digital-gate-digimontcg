@@ -1,0 +1,199 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 8 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 708
+Error Callchains: 58, 8.192090%
+Event count: 708000000
+
+Children  Self    Symbol
+90.40%    0.00%   entry_SYSCALL_64_after_hwframe
+       |
+       -- entry_SYSCALL_64_after_hwframe
+          |
+           -- do_syscall_64
+               |
+               |--97.34%-- __x64_sys_read
+               |    |--0.16%-- [hit in function]
+               |    |
+               |     --99.84%-- ksys_read
+               |         |
+               |         |--99.84%-- vfs_read
+               |         |    |--0.16%-- [hit in function]
+               |         |    |
+               |         |    |--99.68%-- goldfish_pipe_read
+               |         |    |           goldfish_pipe_read_write
+               |         |    |    |--77.54%-- [hit in function]
+               |         |    |    |
+               |         |    |    |--13.41%-- pin_user_pages_fast
+               |         |    |    |           internal_get_user_pages_fast
+               |         |    |    |    |--98.80%-- [hit in function]
+               |         |    |    |
+               |         |    |    |--6.14%-- unpin_user_pages_dirty_lock
+               |         |    |    |    |
+               |         |    |    |    |--94.74%-- unpin_user_pages
+               |         |    |    |    |    |--75.00%-- [hit in function]
+               |         |    |    |    |    |
+               |         |    |    |    |     --25.00%-- mod_node_page_state
+               |         |    |    |    |         |--77.78%-- [hit in function]
+               |         |    |    |    |         |
+               |         |    |    |    |         |--11.11%-- asm_sysvec_apic_timer_interrupt
+               |         |    |    |    |         |           sysvec_apic_timer_interrupt
+               |         |    |    |    |         |           irq_exit_rcu
+               |         |    |    |    |         |           __irq_exit_rcu
+               |         |    |    |    |         |           __do_softirq
+               |         |    |    |    |         |
+               |         |    |    |    |          --11.11%-- asm_sysvec_reschedule_ipi
+               |         |    |    |    |                     sysvec_reschedule_ipi
+               |         |    |    |    |                     irqentry_exit
+               |         |    |    |    |                     raw_irqentry_exit_cond_resched
+               |         |    |    |    |                     preempt_schedule_irq
+               |         |    |    |    |
+               |         |    |    |     --5.26%-- mod_node_page_state
+               |         |    |    |
+               |         |    |    |--2.42%-- asm_sysvec_reschedule_ipi
+               |         |    |    |          sysvec_reschedule_ipi
+               |         |    |    |          irqentry_exit
+               |         |    |    |          raw_irqentry_exit_cond_resched
+               |         |    |    |          preempt_schedule_irq
+90.40%    0.00%   do_syscall_64
+       [skipped in brief callgraph mode]
+88.70%    68.79%  goldfish_pipe_read_write
+       |
+       -- goldfish_pipe_read_write
+          |
+          |--13.22%-- pin_user_pages_fast
+          |           internal_get_user_pages_fast
+          |    |--98.80%-- [hit in function]
+          |
+          |--6.05%-- unpin_user_pages_dirty_lock
+          |    |
+          |    |--94.74%-- unpin_user_pages
+          |    |    |--75.00%-- [hit in function]
+          |    |    |
+          |    |     --25.00%-- mod_node_page_state
+          |    |         |--77.78%-- [hit in function]
+          |    |         |
+          |    |         |--11.11%-- asm_sysvec_apic_timer_interrupt
+          |    |         |           sysvec_apic_timer_interrupt
+          |    |         |           irq_exit_rcu
+          |    |         |           __irq_exit_rcu
+          |    |         |           __do_softirq
+          |    |         |
+          |    |          --11.11%-- asm_sysvec_reschedule_ipi
+          |    |                     sysvec_reschedule_ipi
+          |    |                     irqentry_exit
+          |    |                     raw_irqentry_exit_cond_resched
+          |    |                     preempt_schedule_irq
+          |    |
+          |     --5.26%-- mod_node_page_state
+          |
+          |--2.55%-- asm_sysvec_reschedule_ipi
+          |          sysvec_reschedule_ipi
+          |          irqentry_exit
+          |          raw_irqentry_exit_cond_resched
+          |          preempt_schedule_irq
+88.28%    0.00%   read
+       |
+       -- read
+          |
+           -- entry_SYSCALL_64_after_hwframe
+              do_syscall_64
+               |
+               |--99.68%-- __x64_sys_read
+               |    |--0.16%-- [hit in function]
+               |    |
+               |     --99.84%-- ksys_read
+               |         |
+               |         |--99.84%-- vfs_read
+               |         |    |--0.16%-- [hit in function]
+               |         |    |
+               |         |    |--99.68%-- goldfish_pipe_read
+               |         |    |           goldfish_pipe_read_write
+               |         |    |    |--77.54%-- [hit in function]
+               |         |    |    |
+               |         |    |    |--13.41%-- pin_user_pages_fast
+               |         |    |    |           internal_get_user_pages_fast
+               |         |    |    |    |--98.80%-- [hit in function]
+               |         |    |    |
+               |         |    |    |--6.14%-- unpin_user_pages_dirty_lock
+               |         |    |    |    |
+               |         |    |    |    |--94.74%-- unpin_user_pages
+               |         |    |    |    |    |--75.00%-- [hit in function]
+               |         |    |    |    |    |
+               |         |    |    |    |     --25.00%-- mod_node_page_state
+               |         |    |    |    |         |--77.78%-- [hit in function]
+               |         |    |    |    |         |
+               |         |    |    |    |         |--11.11%-- asm_sysvec_apic_timer_interrupt
+               |         |    |    |    |         |           sysvec_apic_timer_interrupt
+               |         |    |    |    |         |           irq_exit_rcu
+               |         |    |    |    |         |           __irq_exit_rcu
+               |         |    |    |    |         |           __do_softirq
+               |         |    |    |    |         |
+               |         |    |    |    |          --11.11%-- asm_sysvec_reschedule_ipi
+               |         |    |    |    |                     sysvec_reschedule_ipi
+               |         |    |    |    |                     irqentry_exit
+               |         |    |    |    |                     raw_irqentry_exit_cond_resched
+               |         |    |    |    |                     preempt_schedule_irq
+               |         |    |    |    |
+               |         |    |    |     --5.26%-- mod_node_page_state
+               |         |    |    |
+               |         |    |    |--2.42%-- asm_sysvec_reschedule_ipi
+               |         |    |    |          sysvec_reschedule_ipi
+               |         |    |    |          irqentry_exit
+               |         |    |    |          raw_irqentry_exit_cond_resched
+               |         |    |    |          preempt_schedule_irq
+87.99%    0.14%   __x64_sys_read
+       [skipped in brief callgraph mode]
+87.85%    0.00%   ksys_read
+       [skipped in brief callgraph mode]
+87.71%    0.14%   vfs_read
+       [skipped in brief callgraph mode]
+87.43%    0.00%   goldfish_pipe_read
+       [skipped in brief callgraph mode]
+11.72%    11.58%  internal_get_user_pages_fast
+       [skipped in brief callgraph mode]
+11.72%    0.00%   pin_user_pages_fast
+       [skipped in brief callgraph mode]
+5.37%     0.00%   unpin_user_pages_dirty_lock
+       [skipped in brief callgraph mode]
+5.08%     3.81%   unpin_user_pages
+       [skipped in brief callgraph mode]
+3.39%     0.00%   irqentry_exit
+       |
+       -- irqentry_exit
+          |
+          |--91.67%-- raw_irqentry_exit_cond_resched
+          |           preempt_schedule_irq
+          |
+           --8.33%-- irqentry_exit_to_user_mode
+                     exit_to_user_mode_prepare
+                     exit_to_user_mode_loop
+               |--50.00%-- [hit in function]
+               |
+                --50.00%-- asm_sysvec_reschedule_ipi
+                           sysvec_reschedule_ipi
+                           irqentry_exit
+                           raw_irqentry_exit_cond_resched
+                           preempt_schedule_irq
+3.25%     3.25%   preempt_schedule_irq
+3.25%     0.00%   raw_irqentry_exit_cond_resched
+       |
+       -- raw_irqentry_exit_cond_resched
+          |
+           -- preempt_schedule_irq
+2.82%     0.00%   asm_sysvec_reschedule_ipi
+       |
+       -- asm_sysvec_reschedule_ipi
+          |
+           -- sysvec_reschedule_ipi
+              irqentry_exit
+               |
+               |--95.00%-- raw_irqentry_exit_cond_resched
+               |           preempt_schedule_irq
+               |
+                --5.00%-- irqentry_exit_to_user_mode
+                          exit_to_user_mode_prepare
+                          exit_to_user_mode_loop
+2.82%     0.00%   sysvec_reschedule_ipi
+       [skipped in brief callgraph mode]
+2.12%     2.12%   android::uirenderer::RenderNode::prepareTreeImpl(android::uirenderer::TreeObserver&, android::uirenderer::TreeInfo&, bool)

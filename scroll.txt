@@ -1,0 +1,40 @@
+pid 4691
+[scorre] simpleperf: pp:798] Recorded for 16.0036 seconds. Start post processing.
+simpleperf W dso.cpp:469] failed to read symbols from [virtio_pci]: File not found
+simpleperf W dso.cpp:469] failed to read symbols from [virtio_blk]: File not found
+simpleperf I cmd_record.cpp:891] Samples recorded: 9213. Samples lost: 0.
+[scorre] tempo per thread:
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 9213
+Event count: 9213000000
+
+Overhead  Command
+92.42%    RenderThread
+3.82%     mqt_v_js
+2.87%     app.digimon.settracker
+0.33%     binder:4691_2
+0.23%     binder:4691_3
+0.14%     binder:4691_7
+0.09%     Jit thread pool
+0.04%     hades
+0.03%     Profile Saver
+0.03%     binder:4691_4
+[ferma] simpleperf: simpleperf I cmd_record.cpp:583] Hardware events are not available, switch to cpu-clock.
+simpleperf I cmd_record.cpp:798] Recorded for 7.99823 seconds. Start post processing.
+simpleperf I cmd_record.cpp:891] Samples recorded: 890. Samples lost: 0.
+[ferma] tempo per thread:
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 8 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 890
+Event count: 890000000
+
+Overhead  Command
+79.55%    RenderThread
+10.56%    mqt_v_js
+8.76%     app.digimon.settracker
+0.79%     binder:4691_2
+0.22%     Jit thread pool
+0.11%     binder:4691_3

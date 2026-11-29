@@ -1,0 +1,17 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 9213
+Event count: 9213000000
+
+Overhead  Command
+92.42%    RenderThread
+3.82%     mqt_v_js
+2.87%     app.digimon.settracker
+0.33%     binder:4691_2
+0.23%     binder:4691_3
+0.14%     binder:4691_7
+0.09%     Jit thread pool
+0.04%     hades
+0.03%     Profile Saver
+0.03%     binder:4691_4

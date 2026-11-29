@@ -1,0 +1,649 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 8515
+Error Callchains: 264, 3.100411%
+Event count: 8515000000
+
+Children  Self    Symbol
+91.02%    0.00%   entry_SYSCALL_64_after_hwframe
+       |
+       -- entry_SYSCALL_64_after_hwframe
+          |
+          |--99.92%-- do_syscall_64
+          |    |--0.08%-- [hit in function]
+          |    |
+          |    |--92.41%-- __x64_sys_read
+          |    |           ksys_read
+          |    |    |--0.03%-- [hit in function]
+          |    |    |
+          |    |    |--99.66%-- vfs_read
+          |    |    |    |--0.13%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--99.68%-- goldfish_pipe_read
+          |    |    |    |    |
+          |    |    |    |    |--99.97%-- goldfish_pipe_read_write
+          |    |    |    |    |    |--77.32%-- [hit in function]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--11.12%-- pin_user_pages_fast
+          |    |    |    |    |    |           internal_get_user_pages_fast
+          |    |    |    |    |    |    |--95.95%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--3.54%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |--92.86%-- [hit in function]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --7.14%-- asm_sysvec_apic_timer_interrupt
+          |    |    |    |    |    |    |               sysvec_apic_timer_interrupt
+          |    |    |    |    |    |    |               irq_exit_rcu
+          |    |    |    |    |    |    |               __irq_exit_rcu
+          |    |    |    |    |    |    |               __do_softirq
+          |    |    |    |    |    |    |         |
+          |    |    |    |    |    |    |         |--50.00%-- rcu_core_si
+          |    |    |    |    |    |    |         |           rcu_core
+          |    |    |    |    |    |    |         |           rcu_report_qs_rnp
+          |    |    |    |    |    |    |         |           swake_up_one
+          |    |    |    |    |    |    |         |           _raw_spin_unlock_irqrestore
+          |    |    |    |    |    |    |         |
+          |    |    |    |    |    |    |          --50.00%-- run_rebalance_domains
+          |    |    |    |    |    |    |                     rebalance_domains
+          |    |    |    |    |    |    |                     idle_cpu
+          |    |    |    |    |    |
+          |    |    |    |    |    |--4.59%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |--93.87%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--5.21%-- __sched_text_start
+          |    |    |    |    |    |    |          finish_task_switch
+          |    |    |    |    |    |
+          |    |    |    |    |    |--4.35%-- unpin_user_pages_dirty_lock
+          |    |    |    |    |    |    |--0.97%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--95.79%-- unpin_user_pages
+          |    |    |    |    |    |    |    |--78.38%-- [hit in function]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--16.89%-- mod_node_page_state
+          |    |    |    |    |    |    |    |    |--96.00%-- [hit in function]
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |--2.00%-- asm_common_interrupt
+          |    |    |    |    |    |    |    |    |          common_interrupt
+          |    |    |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |     --2.00%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |               sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |               irqentry_exit
+          |    |    |    |    |    |    |    |               raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |               preempt_schedule_irq
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--3.72%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |--81.82%-- [hit in function]
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |     --18.18%-- __sched_text_start
+          |    |    |    |    |    |    |    |                finish_task_switch
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --3.24%-- mod_node_page_state
+          |    |    |    |    |    |         |--90.00%-- [hit in function]
+          |    |    |    |    |    |         |
+          |    |    |    |    |    |          --10.00%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |                     sysvec_reschedule_ipi
+          |    |    |    |    |    |                     irqentry_exit
+          |    |    |    |    |    |                     raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |                     preempt_schedule_irq
+          |    |
+          |    |--5.91%-- __x64_sys_write
+          |    |          ksys_write
+          |    |    |
+          |    |    |--99.78%-- vfs_write
+          |    |    |    |--0.22%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--99.56%-- goldfish_pipe_write
+          |    |    |    |           goldfish_pipe_read_write
+          |    |    |    |    |--74.95%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--18.68%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |           sysvec_reschedule_ipi
+          |    |    |    |    |           irqentry_exit
+          |    |    |    |    |           raw_irqentry_exit_cond_resched
+          |    |    |    |    |           preempt_schedule_irq
+          |    |    |    |    |    |--94.12%-- [hit in function]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--4.71%-- __sched_text_start
+          |    |    |    |    |    |          finish_task_switch
+          |    |    |    |    |
+          |    |    |    |    |--5.05%-- asm_common_interrupt
+          |    |    |    |    |          common_interrupt
+          |    |    |    |    |    |
+          |    |    |    |    |    |--78.26%-- irqentry_exit
+          |    |    |    |    |    |           raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |           preempt_schedule_irq
+          |    |    |    |    |    |    |--88.89%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --11.11%-- __sched_text_start
+          |    |    |    |    |    |                finish_task_switch
+          |    |    |    |    |    |         |--50.00%-- [hit in function]
+          |    |    |    |    |    |         |
+          |    |    |    |    |    |          --50.00%-- asm_common_interrupt
+          |    |    |    |    |    |                     common_interrupt
+          |    |    |    |    |    |                     irq_exit_rcu
+          |    |    |    |    |    |                     __irq_exit_rcu
+          |    |    |    |    |    |                     __do_softirq
+          |    |    |    |    |    |
+          |    |    |    |    |     --21.74%-- irq_exit_rcu
+          |    |    |    |    |                __irq_exit_rcu
+          |    |    |    |    |                __do_softirq
+          |    |    |    |    |         |--80.00%-- [hit in function]
+          |    |    |    |    |         |
+          |    |    |    |    |          --20.00%-- blk_done_softirq
+          |    |    |    |    |                     virtblk_request_done [virtio_blk]
+          |    |    |    |    |                     blk_mq_end_request
+          |    |    |    |    |                     blk_update_request
+          |    |    |    |    |                     bio_endio
+          |    |    |    |    |                     blk_crypto_fallback_encrypt_endio
+          |    |    |    |    |                     bio_endio
+          |    |    |    |    |                     clone_endio
+          |    |    |    |    |                     __dm_io_complete
+          |    |    |    |    |                     bio_endio
+          |    |    |    |    |                     end_bio_bh_io_sync
+          |    |    |    |    |                     bio_put
+          |    |    |    |    |                     bio_free
+          |    |    |    |    |                     mempool_free
+          |    |    |    |    |                     mempool_free_slab
+          |    |    |    |    |                     kmem_cache_free
+90.95%    0.07%   do_syscall_64
+       [skipped in brief callgraph mode]
+88.82%    68.55%  goldfish_pipe_read_write
+       |
+       -- goldfish_pipe_read_write
+          |
+          |--10.47%-- pin_user_pages_fast
+          |           internal_get_user_pages_fast
+          |    |--95.96%-- [hit in function]
+          |    |
+          |    |--3.54%-- asm_sysvec_reschedule_ipi
+          |    |          sysvec_reschedule_ipi
+          |    |          irqentry_exit
+          |    |          raw_irqentry_exit_cond_resched
+          |    |          preempt_schedule_irq
+          |    |    |--92.86%-- [hit in function]
+          |    |    |
+          |    |     --7.14%-- asm_sysvec_apic_timer_interrupt
+          |    |               sysvec_apic_timer_interrupt
+          |    |               irq_exit_rcu
+          |    |               __irq_exit_rcu
+          |    |               __do_softirq
+          |    |         |
+          |    |         |--50.00%-- rcu_core_si
+          |    |         |           rcu_core
+          |    |         |           rcu_report_qs_rnp
+          |    |         |           swake_up_one
+          |    |         |           _raw_spin_unlock_irqrestore
+          |    |         |
+          |    |          --50.00%-- run_rebalance_domains
+          |    |                     rebalance_domains
+          |    |                     idle_cpu
+          |
+          |--5.43%-- asm_sysvec_reschedule_ipi
+          |          sysvec_reschedule_ipi
+          |          irqentry_exit
+          |          raw_irqentry_exit_cond_resched
+          |          preempt_schedule_irq
+          |    |--93.92%-- [hit in function]
+          |    |
+          |    |--5.11%-- __sched_text_start
+          |    |          finish_task_switch
+          |
+          |--4.09%-- unpin_user_pages_dirty_lock
+          |    |--0.97%-- [hit in function]
+          |    |
+          |    |--95.79%-- unpin_user_pages
+          |    |    |--78.38%-- [hit in function]
+          |    |    |
+          |    |    |--16.89%-- mod_node_page_state
+          |    |    |    |--96.00%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--2.00%-- asm_common_interrupt
+          |    |    |    |          common_interrupt
+          |    |    |    |          irqentry_exit
+          |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |          preempt_schedule_irq
+          |    |    |    |
+          |    |    |     --2.00%-- asm_sysvec_reschedule_ipi
+          |    |    |               sysvec_reschedule_ipi
+          |    |    |               irqentry_exit
+          |    |    |               raw_irqentry_exit_cond_resched
+          |    |    |               preempt_schedule_irq
+          |    |    |
+          |    |    |--3.72%-- asm_sysvec_reschedule_ipi
+          |    |    |          sysvec_reschedule_ipi
+          |    |    |          irqentry_exit
+          |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |          preempt_schedule_irq
+          |    |    |    |--81.82%-- [hit in function]
+          |    |    |    |
+          |    |    |     --18.18%-- __sched_text_start
+          |    |    |                finish_task_switch
+          |    |
+          |     --3.24%-- mod_node_page_state
+          |         |--90.00%-- [hit in function]
+          |         |
+          |          --10.00%-- asm_sysvec_reschedule_ipi
+          |                     sysvec_reschedule_ipi
+          |                     irqentry_exit
+          |                     raw_irqentry_exit_cond_resched
+          |                     preempt_schedule_irq
+          |
+          |--2.14%-- asm_common_interrupt
+          |          common_interrupt
+          |    |
+          |    |--77.78%-- irqentry_exit
+          |    |           raw_irqentry_exit_cond_resched
+          |    |           preempt_schedule_irq
+          |    |    |--92.06%-- [hit in function]
+          |    |    |
+          |    |    |--5.56%-- __sched_text_start
+          |    |    |          finish_task_switch
+          |    |    |    |--85.71%-- [hit in function]
+          |    |    |    |
+          |    |    |     --14.29%-- asm_common_interrupt
+          |    |    |                common_interrupt
+          |    |    |                irq_exit_rcu
+          |    |    |                __irq_exit_rcu
+          |    |    |                __do_softirq
+          |    |    |
+          |    |     --2.38%-- asm_sysvec_apic_timer_interrupt
+          |    |               sysvec_apic_timer_interrupt
+          |    |               irq_exit_rcu
+          |    |               __irq_exit_rcu
+          |    |               __do_softirq
+          |    |
+          |     --22.22%-- irq_exit_rcu
+          |                __irq_exit_rcu
+          |                __do_softirq
+          |         |--97.22%-- [hit in function]
+          |         |
+          |          --2.78%-- blk_done_softirq
+          |                    virtblk_request_done [virtio_blk]
+          |                    blk_mq_end_request
+          |                    blk_update_request
+          |                    bio_endio
+          |                    blk_crypto_fallback_encrypt_endio
+          |                    bio_endio
+          |                    clone_endio
+          |                    __dm_io_complete
+          |                    bio_endio
+          |                    end_bio_bh_io_sync
+          |                    bio_put
+          |                    bio_free
+          |                    mempool_free
+          |                    mempool_free_slab
+          |                    kmem_cache_free
+84.65%    0.19%   read
+       |
+       -- read
+          |
+          |--99.76%-- entry_SYSCALL_64_after_hwframe
+          |    |
+          |    |--99.92%-- do_syscall_64
+          |    |    |--0.06%-- [hit in function]
+          |    |    |
+          |    |    |--99.60%-- __x64_sys_read
+          |    |    |           ksys_read
+          |    |    |    |--0.03%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--99.66%-- vfs_read
+          |    |    |    |    |--0.13%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--99.68%-- goldfish_pipe_read
+          |    |    |    |    |    |
+          |    |    |    |    |    |--99.97%-- goldfish_pipe_read_write
+          |    |    |    |    |    |    |--77.32%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--11.12%-- pin_user_pages_fast
+          |    |    |    |    |    |    |           internal_get_user_pages_fast
+          |    |    |    |    |    |    |    |--95.95%-- [hit in function]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--3.54%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |--92.86%-- [hit in function]
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |     --7.14%-- asm_sysvec_apic_timer_interrupt
+          |    |    |    |    |    |    |    |               sysvec_apic_timer_interrupt
+          |    |    |    |    |    |    |    |               irq_exit_rcu
+          |    |    |    |    |    |    |    |               __irq_exit_rcu
+          |    |    |    |    |    |    |    |               __do_softirq
+          |    |    |    |    |    |    |    |         |
+          |    |    |    |    |    |    |    |         |--50.00%-- rcu_core_si
+          |    |    |    |    |    |    |    |         |           rcu_core
+          |    |    |    |    |    |    |    |         |           rcu_report_qs_rnp
+          |    |    |    |    |    |    |    |         |           swake_up_one
+          |    |    |    |    |    |    |    |         |           _raw_spin_unlock_irqrestore
+          |    |    |    |    |    |    |    |         |
+          |    |    |    |    |    |    |    |          --50.00%-- run_rebalance_domains
+          |    |    |    |    |    |    |    |                     rebalance_domains
+          |    |    |    |    |    |    |    |                     idle_cpu
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--4.59%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |--93.87%-- [hit in function]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--5.21%-- __sched_text_start
+          |    |    |    |    |    |    |    |          finish_task_switch
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--4.35%-- unpin_user_pages_dirty_lock
+          |    |    |    |    |    |    |    |--0.97%-- [hit in function]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--95.79%-- unpin_user_pages
+          |    |    |    |    |    |    |    |    |--78.38%-- [hit in function]
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |--16.89%-- mod_node_page_state
+          |    |    |    |    |    |    |    |    |    |--96.00%-- [hit in function]
+          |    |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |    |--2.00%-- asm_common_interrupt
+          |    |    |    |    |    |    |    |    |    |          common_interrupt
+          |    |    |    |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |     --2.00%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |    |               sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |    |               irqentry_exit
+          |    |    |    |    |    |    |    |    |               raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |    |               preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |--3.72%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |    |          sysvec_reschedule_ipi
+          |    |    |    |    |    |    |    |    |          irqentry_exit
+          |    |    |    |    |    |    |    |    |          raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |    |    |          preempt_schedule_irq
+          |    |    |    |    |    |    |    |    |    |--81.82%-- [hit in function]
+          |    |    |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |    |     --18.18%-- __sched_text_start
+          |    |    |    |    |    |    |    |    |                finish_task_switch
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --3.24%-- mod_node_page_state
+          |    |    |    |    |    |    |         |--90.00%-- [hit in function]
+          |    |    |    |    |    |    |         |
+          |    |    |    |    |    |    |          --10.00%-- asm_sysvec_reschedule_ipi
+          |    |    |    |    |    |    |                     sysvec_reschedule_ipi
+          |    |    |    |    |    |    |                     irqentry_exit
+          |    |    |    |    |    |    |                     raw_irqentry_exit_cond_resched
+          |    |    |    |    |    |    |                     preempt_schedule_irq
+84.08%    0.04%   __x64_sys_read
+       [skipped in brief callgraph mode]
+84.04%    0.02%   ksys_read
+       [skipped in brief callgraph mode]
+83.76%    0.11%   vfs_read
+       [skipped in brief callgraph mode]
+83.61%    0.12%   goldfish_pipe_read
+       [skipped in brief callgraph mode]
+9.30%     8.93%   internal_get_user_pages_fast
+       [skipped in brief callgraph mode]
+9.30%     0.00%   pin_user_pages_fast
+       [skipped in brief callgraph mode]
+7.86%     0.00%   irqentry_exit
+       |
+       -- irqentry_exit
+          |
+          |--92.23%-- raw_irqentry_exit_cond_resched
+          |           preempt_schedule_irq
+          |    |--90.11%-- [hit in function]
+          |    |
+          |    |--8.43%-- __sched_text_start
+          |    |          finish_task_switch
+          |    |    |--98.08%-- [hit in function]
+          |
+           --7.77%-- irqentry_exit_to_user_mode
+                     exit_to_user_mode_prepare
+                     exit_to_user_mode_loop
+               |--75.00%-- [hit in function]
+               |
+               |--9.62%-- schedule
+               |          __sched_text_start
+               |          finish_task_switch
+               |
+               |--7.69%-- asm_sysvec_reschedule_ipi
+               |          sysvec_reschedule_ipi
+               |          irqentry_exit
+               |          raw_irqentry_exit_cond_resched
+               |          preempt_schedule_irq
+               |    |--75.00%-- [hit in function]
+               |    |
+               |     --25.00%-- asm_sysvec_apic_timer_interrupt
+               |                sysvec_apic_timer_interrupt
+               |                irq_exit_rcu
+               |                __irq_exit_rcu
+               |                __do_softirq
+               |                rcu_core_si
+               |                rcu_core
+               |
+               |--5.77%-- asm_sysvec_call_function_single
+               |          sysvec_call_function_single
+               |          irqentry_exit
+               |          raw_irqentry_exit_cond_resched
+               |          preempt_schedule_irq
+7.34%     0.00%   raw_irqentry_exit_cond_resched
+       |
+       -- raw_irqentry_exit_cond_resched
+          |
+           -- preempt_schedule_irq
+               |--89.92%-- [hit in function]
+               |
+               |--8.48%-- __sched_text_start
+               |          finish_task_switch
+               |    |--98.11%-- [hit in function]
+7.34%     6.60%   preempt_schedule_irq
+       [skipped in brief callgraph mode]
+5.84%     0.00%   asm_sysvec_reschedule_ipi
+       |
+       -- asm_sysvec_reschedule_ipi
+          |
+           -- sysvec_reschedule_ipi
+              irqentry_exit
+               |
+               |--92.56%-- raw_irqentry_exit_cond_resched
+               |           preempt_schedule_irq
+               |    |--93.26%-- [hit in function]
+               |    |
+               |    |--5.22%-- __sched_text_start
+               |    |          finish_task_switch
+               |
+                --7.44%-- irqentry_exit_to_user_mode
+                          exit_to_user_mode_prepare
+                          exit_to_user_mode_loop
+                    |--86.49%-- [hit in function]
+                    |
+                    |--8.11%-- asm_sysvec_call_function_single
+                    |          sysvec_call_function_single
+                    |          irqentry_exit
+                    |          raw_irqentry_exit_cond_resched
+                    |          preempt_schedule_irq
+                    |
+                     --5.41%-- schedule
+                               __sched_text_start
+                               finish_task_switch
+5.84%     0.00%   sysvec_reschedule_ipi
+       [skipped in brief callgraph mode]
+5.41%     0.01%   write
+       |
+       -- write
+          |
+           --99.78%-- entry_SYSCALL_64_after_hwframe
+                      do_syscall_64
+               |--0.22%-- [hit in function]
+               |
+               |--99.57%-- __x64_sys_write
+               |           ksys_write
+               |    |
+               |    |--99.78%-- vfs_write
+               |    |    |--0.22%-- [hit in function]
+               |    |    |
+               |    |    |--99.56%-- goldfish_pipe_write
+               |    |    |           goldfish_pipe_read_write
+               |    |    |    |--74.95%-- [hit in function]
+               |    |    |    |
+               |    |    |    |--18.68%-- asm_sysvec_reschedule_ipi
+               |    |    |    |           sysvec_reschedule_ipi
+               |    |    |    |           irqentry_exit
+               |    |    |    |           raw_irqentry_exit_cond_resched
+               |    |    |    |           preempt_schedule_irq
+               |    |    |    |    |--94.12%-- [hit in function]
+               |    |    |    |    |
+               |    |    |    |    |--4.71%-- __sched_text_start
+               |    |    |    |    |          finish_task_switch
+               |    |    |    |
+               |    |    |    |--5.05%-- asm_common_interrupt
+               |    |    |    |          common_interrupt
+               |    |    |    |    |
+               |    |    |    |    |--78.26%-- irqentry_exit
+               |    |    |    |    |           raw_irqentry_exit_cond_resched
+               |    |    |    |    |           preempt_schedule_irq
+               |    |    |    |    |    |--88.89%-- [hit in function]
+               |    |    |    |    |    |
+               |    |    |    |    |     --11.11%-- __sched_text_start
+               |    |    |    |    |                finish_task_switch
+               |    |    |    |    |         |--50.00%-- [hit in function]
+               |    |    |    |    |         |
+               |    |    |    |    |          --50.00%-- asm_common_interrupt
+               |    |    |    |    |                     common_interrupt
+               |    |    |    |    |                     irq_exit_rcu
+               |    |    |    |    |                     __irq_exit_rcu
+               |    |    |    |    |                     __do_softirq
+               |    |    |    |    |
+               |    |    |    |     --21.74%-- irq_exit_rcu
+               |    |    |    |                __irq_exit_rcu
+               |    |    |    |                __do_softirq
+               |    |    |    |         |--80.00%-- [hit in function]
+               |    |    |    |         |
+               |    |    |    |          --20.00%-- blk_done_softirq
+               |    |    |    |                     virtblk_request_done [virtio_blk]
+               |    |    |    |                     blk_mq_end_request
+               |    |    |    |                     blk_update_request
+               |    |    |    |                     bio_endio
+               |    |    |    |                     blk_crypto_fallback_encrypt_endio
+               |    |    |    |                     bio_endio
+               |    |    |    |                     clone_endio
+               |    |    |    |                     __dm_io_complete
+               |    |    |    |                     bio_endio
+               |    |    |    |                     end_bio_bh_io_sync
+               |    |    |    |                     bio_put
+               |    |    |    |                     bio_free
+               |    |    |    |                     mempool_free
+               |    |    |    |                     mempool_free_slab
+               |    |    |    |                     kmem_cache_free
+5.38%     0.00%   __x64_sys_write
+       [skipped in brief callgraph mode]
+5.38%     0.00%   ksys_write
+       [skipped in brief callgraph mode]
+5.37%     0.01%   vfs_write
+       [skipped in brief callgraph mode]
+5.34%     0.00%   goldfish_pipe_write
+       [skipped in brief callgraph mode]
+3.63%     0.04%   unpin_user_pages_dirty_lock
+       [skipped in brief callgraph mode]
+3.48%     2.72%   unpin_user_pages
+       [skipped in brief callgraph mode]
+2.13%     0.00%   asm_common_interrupt
+       |
+       -- asm_common_interrupt
+          |
+           -- common_interrupt
+               |
+               |--78.45%-- irqentry_exit
+               |    |
+               |    |--91.55%-- raw_irqentry_exit_cond_resched
+               |    |           preempt_schedule_irq
+               |    |    |--90.77%-- [hit in function]
+               |    |    |
+               |    |    |--6.92%-- __sched_text_start
+               |    |    |          finish_task_switch
+               |    |    |    |--88.89%-- [hit in function]
+               |    |    |    |
+               |    |    |     --11.11%-- asm_common_interrupt
+               |    |    |                common_interrupt
+               |    |    |                irq_exit_rcu
+               |    |    |                __irq_exit_rcu
+               |    |    |                __do_softirq
+               |    |    |
+               |    |     --2.31%-- asm_sysvec_apic_timer_interrupt
+               |    |               sysvec_apic_timer_interrupt
+               |    |               irq_exit_rcu
+               |    |               __irq_exit_rcu
+               |    |               __do_softirq
+               |    |
+               |     --8.45%-- irqentry_exit_to_user_mode
+               |               exit_to_user_mode_prepare
+               |               exit_to_user_mode_loop
+               |         |--58.33%-- [hit in function]
+               |         |
+               |         |--25.00%-- asm_sysvec_reschedule_ipi
+               |         |           sysvec_reschedule_ipi
+               |         |           irqentry_exit
+               |         |           raw_irqentry_exit_cond_resched
+               |         |           preempt_schedule_irq
+               |         |    |--66.67%-- [hit in function]
+               |         |    |
+               |         |     --33.33%-- asm_sysvec_apic_timer_interrupt
+               |         |                sysvec_apic_timer_interrupt
+               |         |                irq_exit_rcu
+               |         |                __irq_exit_rcu
+               |         |                __do_softirq
+               |         |                rcu_core_si
+               |         |                rcu_core
+               |         |
+               |         |--8.33%-- schedule
+               |         |          __sched_text_start
+               |         |          finish_task_switch
+               |         |
+               |          --8.33%-- asm_sysvec_apic_timer_interrupt
+               |                    sysvec_apic_timer_interrupt
+               |                    irqentry_exit
+               |                    raw_irqentry_exit_cond_resched
+               |                    preempt_schedule_irq
+               |                    __sched_text_start
+               |                    finish_task_switch
+               |
+                --21.55%-- irq_exit_rcu
+                           __irq_exit_rcu
+                           __do_softirq
+                    |--94.87%-- [hit in function]
+                    |
+                     --5.13%-- blk_done_softirq
+                               virtblk_request_done [virtio_blk]
+                               blk_mq_end_request
+                               blk_update_request
+                               bio_endio
+                               blk_crypto_fallback_encrypt_endio
+                               bio_endio
+                               clone_endio
+                               __dm_io_complete
+                               bio_endio
+                               end_bio_bh_io_sync
+                         |
+                         |--50.00%-- bio_put
+                         |           bio_free
+                         |           mempool_free
+                         |           mempool_free_slab
+                         |           kmem_cache_free
+                         |
+                          --50.00%-- end_buffer_async_write
+                                     _raw_spin_unlock_irqrestore
+2.13%     0.00%   common_interrupt
+       [skipped in brief callgraph mode]

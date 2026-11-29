@@ -1,0 +1,121 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 352
+Error Callchains: 264, 75.000000%
+Event count: 352000000
+
+Children  Self   Symbol
+48.58%    0.00%  libhermesvm.so[+1da97c]
+       |
+       -- libhermesvm.so[+1da97c]
+          |
+          |--5.26%-- libhermesvm.so[+1dc519]
+          |
+          |--4.68%-- libhermesvm.so[+1dc4f3]
+          |
+          |--2.92%-- libhermesvm.so[+1db043]
+          |
+          |--2.34%-- libhermesvm.so[+1db2f7]
+          |
+          |--2.34%-- libhermesvm.so[+1dbfd1]
+29.26%    0.00%  libhermesvm.so[+ee166]
+       |
+       -- libhermesvm.so[+ee166]
+          |
+           -- libhermesvm.so[+1da97c]
+               |
+               |--6.80%-- libhermesvm.so[+1dc519]
+               |
+               |--4.85%-- libhermesvm.so[+1dc4f3]
+               |
+               |--2.91%-- libhermesvm.so[+1dcc67]
+               |
+               |--2.91%-- libhermesvm.so[+2085d2]
+8.52%     0.00%  irqentry_exit
+       |
+       -- irqentry_exit
+          |
+          |--96.67%-- irqentry_exit_to_user_mode
+          |           exit_to_user_mode_prepare
+          |           exit_to_user_mode_loop
+          |    |--72.41%-- [hit in function]
+          |    |
+          |    |--13.79%-- asm_sysvec_call_function_single
+          |    |           sysvec_call_function_single
+          |    |           irqentry_exit
+          |    |           raw_irqentry_exit_cond_resched
+          |    |           preempt_schedule_irq
+          |    |    |--75.00%-- [hit in function]
+          |    |    |
+          |    |     --25.00%-- asm_sysvec_apic_timer_interrupt
+          |    |                sysvec_apic_timer_interrupt
+          |    |                irq_exit_rcu
+          |    |                __irq_exit_rcu
+          |    |                __do_softirq
+          |    |
+          |    |--6.90%-- schedule
+          |    |          __sched_text_start
+          |    |          finish_task_switch
+          |    |
+          |    |--3.45%-- asm_sysvec_reschedule_ipi
+          |    |          sysvec_reschedule_ipi
+          |    |          irqentry_exit
+          |    |          raw_irqentry_exit_cond_resched
+          |    |          preempt_schedule_irq
+          |    |
+          |     --3.45%-- asm_sysvec_apic_timer_interrupt
+          |               sysvec_apic_timer_interrupt
+          |               irqentry_exit
+          |               raw_irqentry_exit_cond_resched
+          |               preempt_schedule_irq
+          |               __sched_text_start
+          |               finish_task_switch
+          |
+           --3.33%-- raw_irqentry_exit_cond_resched
+                     preempt_schedule_irq
+8.24%     5.97%  exit_to_user_mode_loop
+       [skipped in brief callgraph mode]
+8.24%     0.00%  exit_to_user_mode_prepare
+       [skipped in brief callgraph mode]
+8.24%     0.00%  irqentry_exit_to_user_mode
+       [skipped in brief callgraph mode]
+7.10%     0.00%  asm_sysvec_reschedule_ipi
+       |
+       -- asm_sysvec_reschedule_ipi
+          |
+           -- sysvec_reschedule_ipi
+              irqentry_exit
+               |
+               |--92.00%-- irqentry_exit_to_user_mode
+               |           exit_to_user_mode_prepare
+               |           exit_to_user_mode_loop
+               |    |--78.26%-- [hit in function]
+               |    |
+               |    |--17.39%-- asm_sysvec_call_function_single
+               |    |           sysvec_call_function_single
+               |    |           irqentry_exit
+               |    |           raw_irqentry_exit_cond_resched
+               |    |           preempt_schedule_irq
+               |    |    |--75.00%-- [hit in function]
+               |    |    |
+               |    |     --25.00%-- asm_sysvec_apic_timer_interrupt
+               |    |                sysvec_apic_timer_interrupt
+               |    |                irq_exit_rcu
+               |    |                __irq_exit_rcu
+               |    |                __do_softirq
+               |    |
+               |     --4.35%-- asm_sysvec_apic_timer_interrupt
+               |               sysvec_apic_timer_interrupt
+               |               irqentry_exit
+               |               raw_irqentry_exit_cond_resched
+               |               preempt_schedule_irq
+               |               __sched_text_start
+               |               finish_task_switch
+               |
+                --8.00%-- raw_irqentry_exit_cond_resched
+                          preempt_schedule_irq
+7.10%     0.00%  sysvec_reschedule_ipi
+       [skipped in brief callgraph mode]
+2.56%     2.56%  libhermesvm.so[+1dc519]
+2.27%     2.27%  libhermesvm.so[+1dc4f3]

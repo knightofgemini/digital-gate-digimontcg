@@ -1,0 +1,15 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 9213
+Event count: 9213000000
+
+Overhead  Command                 Shared Object
+63.46%    RenderThread            /vendor/lib/modules/goldfish_pipe.ko
+21.31%    RenderThread            [kernel.kallsyms]
+5.45%     RenderThread            /system/lib64/libhwui.so
+2.30%     mqt_v_js                /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libhermesvm.so
+0.96%     app.digimon.settracker  /apex/com.android.art/lib64/libart.so
+0.90%     RenderThread            /apex/com.android.runtime/lib64/bionic/libc.so
+0.63%     app.digimon.settracker  /system/framework/x86_64/boot-framework.oat
+0.51%     mqt_v_js                /data/app/~~bqHoVmb_FhVd0CqVOVo1Bw==/app.digimon.settracker-BPBAcdYil8UCotU9MqIwnA==/base.apk!/lib/x86_64/libreactnative.so

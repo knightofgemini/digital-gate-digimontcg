@@ -1,0 +1,20 @@
+Cmdline: /system/bin/simpleperf record -p 4691 --duration 16 -f 1000 --call-graph fp -o /data/local/tmp/p.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 8515
+Event count: 8515000000
+
+Overhead  Shared Object                         Symbol
+68.55%    /vendor/lib/modules/goldfish_pipe.ko  goldfish_pipe_read_write
+8.93%     [kernel.kallsyms]                     internal_get_user_pages_fast
+6.60%     [kernel.kallsyms]                     preempt_schedule_irq
+2.72%     [kernel.kallsyms]                     unpin_user_pages
+1.55%     /system/lib64/libhwui.so              android::uirenderer::RenderNode::prepareTreeImpl(android::uirenderer::TreeObserver&, android::uirenderer::TreeInfo&, bool)
+1.00%     [kernel.kallsyms]                     finish_task_switch
+0.73%     [kernel.kallsyms]                     __do_softirq
+0.72%     [kernel.kallsyms]                     _raw_spin_unlock_irqrestore
+0.70%     /system/lib64/libhwui.so              android::uirenderer::skiapipeline::RenderNodeDrawable::drawContent(SkCanvas*) const
+0.67%     [kernel.kallsyms]                     mod_node_page_state
+0.47%     /system/lib64/libhwui.so              android::uirenderer::skiapipeline::RenderNodeDrawable::onDraw(SkCanvas*)
+0.46%     [kernel.kallsyms]                     exit_to_user_mode_loop
+0.43%     /system/lib64/libhwui.so              SkDrawable::draw(SkCanvas*, SkMatrix const*)
