@@ -5,7 +5,7 @@
 // Hanno la precedenza sulle immagini dentro l'APK (covers.ts), che restano come riserva.
 import { useEffect, useMemo, useState } from "react";
 import { AppState, Platform, View } from "react-native";
-import { Image } from "expo-image";
+const Image = (_: any) => null;
 import { documentDirectory, readAsStringAsync, writeAsStringAsync } from "expo-file-system/legacy";
 import { CutRect, cutLayout, fitRect } from "./homeLogic";
 import { heroPhone } from "./covers";
