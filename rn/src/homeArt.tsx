@@ -5,7 +5,9 @@
 // Hanno la precedenza sulle immagini dentro l'APK (covers.ts), che restano come riserva.
 import { useEffect, useMemo, useState } from "react";
 import { AppState, Platform, View } from "react-native";
-import { Image } from "expo-image";
+import { Image as XImage } from "expo-image";
+import { DBG } from "./dbg";
+const Image = ((p: any) => (DBG.img ? <XImage {...p} /> : null)) as unknown as typeof XImage;
 import { documentDirectory, readAsStringAsync, writeAsStringAsync } from "expo-file-system/legacy";
 import { CutRect, cutLayout, fitRect } from "./homeLogic";
 import { heroPhone } from "./covers";
@@ -104,6 +106,21 @@ const same = (a: number, b: number) => Math.abs(a - b) < 1;
 
 // originale ritagliato: riempie il riquadro che lo contiene (posizione assoluta), con il taglio adattato alla sua forma
 export function CutImg({ a }: { a: Art }) {
+  // APK di prova: 1 = spente; 2 = immagine grande quanto il riquadro, centrata sul centro del taglio (senza ingrandire)
+  if (DBG.cut === 1) return null;
+  if (DBG.cut === 2)
+    return (
+      <XImage
+        source={{ uri: a.uri }}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+        contentFit="cover"
+        contentPosition={{ left: Math.round(((a.r.x0 + a.r.x1) / 2) * 100) + "%", top: Math.round(((a.r.y0 + a.r.y1) / 2) * 100) + "%" } as any}
+        cachePolicy="disk"
+      />
+    );
+  return <CutImgReal a={a} />;
+}
+function CutImgReal({ a }: { a: Art }) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const src = useMemo(() => ({ uri: a.uri }), [a.uri]);
   const st = useMemo(() => {

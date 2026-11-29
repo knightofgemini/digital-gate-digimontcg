@@ -6,7 +6,10 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { Image } from "expo-image";
+import { Image as XImage } from "expo-image";
+import { DBG } from "./dbg";
+// APK di prova: con DBG.img spento nessuna immagine nella Home
+const Image = ((p: any) => (DBG.img ? <XImage {...p} /> : null)) as unknown as typeof XImage;
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
@@ -368,6 +371,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
       )}
       {/* sfumature: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina (l'illustrazione
           entra nella pagina senza bordo) */}
+      {DBG.svg ? (
       <View pointerEvents="none" style={FILL}>
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
           <Defs>
@@ -383,6 +387,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
           <Rect width="10" height="100" fill={`url(#heroFade${h.key})`} />
         </Svg>
       </View>
+      ) : null}
       {cut ? <CutLogo code={h.code} a={cut} /> : null}
       <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
         <Text style={{ color: h.spoil ? t.accent : t.ink2, fontSize: FS.sm, lineHeight: 18, fontWeight: "500", marginBottom: 2 }} numberOfLines={1}>
@@ -404,8 +409,9 @@ export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
   const list = heroData(sp);
   const sw = useWindowDimensions().width;
   if (!list.length) return null;
+  if (!DBG.hero) return <View style={{ height: HERO_H }} />;
   return (
-    <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
+    <Carousel w={sw} gap={0} edge={0} dots auto={DBG.caps ? HERO_AUTO : 0}>
       {list.map((h) => (
         <HeroSlide key={h.key} h={h} w={sw} />
       ))}
