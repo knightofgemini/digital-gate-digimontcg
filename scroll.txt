@@ -1,0 +1,11 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 264, lenti 239 (90.53%), 50/90/95/99 93ms/150ms/150ms/150ms, UI lenta 123, scadenze mancate 239, CPU (tick) RenderThread 749, mqt_v_js 32, imon.settracker 23, binder:4260_1 2
+giro 2: fotogrammi 262, lenti 245 (93.51%), 50/90/95/99 89ms/150ms/150ms/150ms, UI lenta 133, scadenze mancate 245, CPU (tick) RenderThread 691, mqt_v_js 30, imon.settracker 22, binder:4260_2 2
+giro 3: fotogrammi 282, lenti 254 (90.07%), 50/90/95/99 89ms/133ms/150ms/150ms, UI lenta 133, scadenze mancate 254, CPU (tick) RenderThread 797, mqt_v_js 31, imon.settracker 18, HeapTaskDaemon 3
+giro 4: fotogrammi 274, lenti 245 (89.42%), 50/90/95/99 85ms/150ms/150ms/150ms, UI lenta 122, scadenze mancate 245, CPU (tick) RenderThread 756, mqt_v_js 33, imon.settracker 20, Jit thread pool 2
+[testo_normale] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_normale] dopo lo spostamento: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 →
+[testo_normale] tornati in cima: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 → -> OK, file rimaste dove erano
+[testo_grande] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_grande] dopo lo spostamento: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 →
+[testo_grande] tornati in cima: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 → -> OK, file rimaste dove erano
