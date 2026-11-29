@@ -1,0 +1,11 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 490, lenti 481 (98.16%), 50/90/95/99 105ms/150ms/150ms/150ms, UI lenta 267, scadenze mancate 481, CPU (tick) RenderThread 628, imon.settracker 22, mqt_v_js 9, Jit thread pool 1
+giro 2: fotogrammi 514, lenti 496 (96.50%), 50/90/95/99 101ms/150ms/150ms/150ms, UI lenta 272, scadenze mancate 496, CPU (tick) RenderThread 811, imon.settracker 22, mqt_v_js 12, binder:4264_3 1
+giro 3: fotogrammi 535, lenti 509 (95.14%), 50/90/95/99 97ms/133ms/150ms/150ms, UI lenta 280, scadenze mancate 509, CPU (tick) RenderThread 842, imon.settracker 21, mqt_v_js 9, binder:4264_7 2
+giro 4: fotogrammi 518, lenti 487 (94.02%), 50/90/95/99 97ms/150ms/150ms/150ms, UI lenta 278, scadenze mancate 487, CPU (tick) RenderThread 964, imon.settracker 22, mqt_v_js 9, binder:4264_3 3
+[testo_normale] all'inizio: In evidenza nuovi spoiler: ST25 Digimon Alysion · Rubeusdramon, Ultimi spoiler ST25 →
+[testo_normale] dopo lo spostamento: In evidenza in arrivo: BT27 Ignition of X, Ultimi spoiler ST25 →
+[testo_normale] tornati in cima: In evidenza in arrivo: BT27 Ignition of X, Ultimi spoiler ST25 → -> OK, file rimaste dove erano
+[testo_grande] all'inizio: In evidenza nuovi spoiler: ST25 Digimon Alysion · Rubeusdramon, Ultimi spoiler ST25 →
+[testo_grande] dopo lo spostamento: In evidenza in arrivo: BT27 Ignition of X, Ultimi spoiler ST25 →
+[testo_grande] tornati in cima: In evidenza in arrivo: BT27 Ignition of X, Ultimi spoiler ST25 → -> OK, file rimaste dove erano
