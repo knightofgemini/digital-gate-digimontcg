@@ -1,0 +1,9 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 283, lenti 241 (85.16%), 50/90/95/99 73ms/133ms/150ms/150ms, UI lenta 112, immagini lente 32, disegno lento 241, CPU (tick) RenderThread 592, mqt_v_js 33, imon.settracker 25, binder:4071_6 2
+giro 2: fotogrammi 308, lenti 267 (86.69%), 50/90/95/99 77ms/129ms/150ms/150ms, UI lenta 132, immagini lente 22, disegno lento 267, CPU (tick) RenderThread 716, mqt_v_js 35, imon.settracker 23, HeapTaskDaemon 3
+giro 3: fotogrammi 310, lenti 268 (86.45%), 50/90/95/99 73ms/125ms/150ms/150ms, UI lenta 126, immagini lente 19, disegno lento 268, CPU (tick) RenderThread 701, mqt_v_js 35, imon.settracker 24, Jit thread pool 4
+giro 4: fotogrammi 293, lenti 258 (88.05%), 50/90/95/99 73ms/129ms/150ms/150ms, UI lenta 128, immagini lente 26, disegno lento 258, CPU (tick) RenderThread 660, mqt_v_js 29, imon.settracker 23, binder:4071_1 2
+ferma 10 s: fotogrammi 63, CPU disegno (tick) 73
+memoria Graphics: 0 kB
+memoria Native Heap: 74520 kB
+memoria TOTAL PSS: 185752 kB
