@@ -1,0 +1,9 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 263, lenti 243 (92.40%), 50/90/95/99 85ms/150ms/150ms/200ms, UI lenta 110, immagini lente 29, disegno lento 243, CPU (tick) RenderThread 701, mqt_v_js 33, imon.settracker 19, Jit thread pool 1
+giro 2: fotogrammi 298, lenti 267 (89.60%), 50/90/95/99 81ms/133ms/150ms/150ms, UI lenta 121, immagini lente 20, disegno lento 267, CPU (tick) RenderThread 777, mqt_v_js 32, imon.settracker 22, hades 3
+giro 3: fotogrammi 266, lenti 231 (86.84%), 50/90/95/99 77ms/133ms/150ms/150ms, UI lenta 89, immagini lente 10, disegno lento 231, CPU (tick) RenderThread 669, mqt_v_js 29, imon.settracker 19, Jit thread pool 2
+giro 4: fotogrammi 289, lenti 259 (89.62%), 50/90/95/99 77ms/150ms/150ms/150ms, UI lenta 135, immagini lente 21, disegno lento 259, CPU (tick) RenderThread 778, mqt_v_js 32, imon.settracker 20, Jit thread pool 2
+ferma 10 s: fotogrammi 60, CPU disegno (tick) 105
+memoria Graphics: 0 kB
+memoria Native Heap: 103204 kB
+memoria TOTAL PSS: 259929 kB
