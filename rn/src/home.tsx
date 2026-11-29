@@ -405,7 +405,7 @@ export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
   const sw = useWindowDimensions().width;
   if (!list.length) return null;
   return (
-    <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
+    <Carousel w={sw} gap={0} edge={0} dots auto={0}>
       {list.map((h) => (
         <HeroSlide key={h.key} h={h} w={sw} />
       ))}
