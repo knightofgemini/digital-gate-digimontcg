@@ -152,6 +152,8 @@ function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { 
   // si passa alla scheda dopo. Storia: 16 novembre animazione con ritaglio, poi scatti di 0,4 s, 17 novembre
   // animazione continua fatta dal telefono, 28 novembre di nuovo a passi.
   const fill = useRef(new Animated.Value(0)).current;
+  // riempimento come spostamento della striscia: 0 = tutta fuori a sinistra, 1 = capsula piena
+  const fillX = useRef(fill.interpolate({ inputRange: [0, 1], outputRange: [-DOT_RUN, 0] })).current;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pos = useRef(0); // punto raggiunto (0-1)
   const autoAt = useRef(0); // momento dell'ultimo passaggio automatico (il suo fine scorrimento non riparte da capo)
@@ -248,10 +250,12 @@ function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { 
           {children.map((_, k) => (
             k === i && running ? (
               // capsula con il contorno arancione, che si riempie da sinistra (16 novembre 2026, richiesta dell'utente)
-              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }}>
-                {/* riempimento grande quanto tutta la capsula, sopra il contorno dello stesso colore (30 novembre 2026, segnalato
-                    dall'utente: prima, con altezze a decimali arrotondate dal telefono, restava una fessura in basso) */}
-                <Animated.View style={{ position: "absolute", top: -1.5, bottom: -1.5, left: -1.5, right: -1.5, borderRadius: DOT_H / 2, backgroundColor: t.accent, transformOrigin: "left", transform: [{ scaleX: fill }] }} />
+              // 30 novembre 2026 (segnalato dall'utente): il riempimento è una striscia che entra da sinistra dentro la forma della
+              // capsula (ritaglio arrotondato), e il contorno è disegnato sopra: niente fessura in basso e niente pezzo che
+              // esce dalla capsula all'inizio (prima la striscia era schiacciata con scaleX e i suoi bordi tondi si deformavano)
+              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, overflow: "hidden" }}>
+                <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: DOT_RUN, backgroundColor: t.accent, transform: [{ translateX: fillX }] }} />
+                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }} />
               </View>
             ) : (
               <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
