@@ -7,7 +7,7 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openSoon, openUpcoming } from "./nav";
@@ -68,6 +68,28 @@ export function heroScroll(y: number) {
   if (v === HERO_VIS.v) return;
   HERO_VIS.v = v;
   HERO_VIS.subs.forEach((f) => f(v));
+}
+
+// sfumatura di In evidenza: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+};
+const FADES = new Map<string, string>();
+function heroFade(bg: string) {
+  let f = FADES.get(bg);
+  if (!f) {
+    f = "linear-gradient(to bottom, " + [
+      rgba("#05080f", 0.6) + " 0%",
+      rgba("#05080f", 0) + " 20%",
+      rgba(bg, 0) + " 36%",
+      rgba(bg, 0.82) + " 62%",
+      rgba(bg, 0.96) + " 78%",
+      rgba(bg, 1) + " 100%",
+    ].join(", ") + ")";
+    FADES.set(bg, f);
+  }
+  return f;
 }
 
 // logo dell'espansione scelto nell'editor (Taglia) sopra un riquadro tagliato: logo caricato a mano, poi quello ufficiale
@@ -368,21 +390,9 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
       )}
       {/* sfumature: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina (l'illustrazione
           entra nella pagina senza bordo) */}
-      <View pointerEvents="none" style={FILL}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-          <Defs>
-            <LinearGradient id={"heroFade" + h.key} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#05080f" stopOpacity={0.6} />
-              <Stop offset="0.2" stopColor="#05080f" stopOpacity={0} />
-              <Stop offset="0.36" stopColor={t.bg} stopOpacity={0} />
-              <Stop offset="0.62" stopColor={t.bg} stopOpacity={0.82} />
-              <Stop offset="0.78" stopColor={t.bg} stopOpacity={0.96} />
-              <Stop offset="1" stopColor={t.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="100" fill={`url(#heroFade${h.key})`} />
-        </Svg>
-      </View>
+      {/* 30 novembre 2026 (segnalato dall'utente: dopo le immagini, la sfumatura appesantiva lo scorrimento): disegnata dalla
+          vista stessa (backgroundImage) invece che da un disegno SVG grande quanto il riquadro, stessi colori e punti */}
+      <View pointerEvents="none" style={[FILL, { backgroundImage: heroFade(t.bg) }]} />
       {cut ? <CutLogo code={h.code} a={cut} /> : null}
       <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
         <Text style={{ color: h.spoil ? t.accent : t.ink2, fontSize: FS.sm, lineHeight: 18, fontWeight: "500", marginBottom: 2 }} numberOfLines={1}>
