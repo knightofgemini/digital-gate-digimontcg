@@ -81,7 +81,7 @@ def threads(p):
 def gfx():
     s = adb("shell", "dumpsys", "gfxinfo", PKG)
     r = {}
-    for k in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "95th percentile", "99th percentile", "Number Slow UI thread", "Number Frame deadline missed"):
+    for k in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "95th percentile", "99th percentile", "Number Slow UI thread", "Number Slow bitmap uploads", "Number Slow issue draw commands", "Number Frame deadline missed"):
         mm = re.search(re.escape(k) + r":\s*([^\n]+)", s)
         r[k] = mm.group(1).strip() if mm else "?"
     return r
@@ -117,6 +117,17 @@ def start(anim):
     for _ in range(3):
         if not tap(r"^(Wait|Attendi)$"):
             break
+    home()
+
+
+def home():
+    # scheda Home della barra in basso (la più in basso tra le scritte "Home"): se un tocco dell'avvio ha aperto
+    # un'altra pagina si torna sulla Home
+    hs = [n for n in nodes() if n[0] == "Home"]
+    if hs:
+        x1, y1, x2, y2 = max(hs, key=lambda n: n[2][1])[2]
+        adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+        time.sleep(3)
 
 
 def top():
@@ -131,16 +142,29 @@ def bottom():
     time.sleep(2)
 
 
+HERO = r"^(uscito di recente|nuovi spoiler|in arrivo): "
+LINK = r"^[A-Z]{2,3}\d+\s*→$"
+
+
+def hero_in_view(ns):
+    # scheda di In evidenza più in vista (le altre si intravedono ai lati)
+    hs = [n for n in ns if re.search(HERO, n[1])]
+    if not hs:
+        return None
+    return max(hs, key=lambda n: min(n[2][2], W) - max(n[2][0], 0))
+
+
 def state():
     ns = nodes()
-    h = find(r"^Scheda \d+ di \d+$", ns)
-    s = find(r"^[A-Z]{2,3}\d+ →$", ns)
-    return (h[1] if h else "?"), (s[0] if s else "?"), ns
+    h = hero_in_view(ns)
+    s = find(LINK, ns)
+    return (h[1].split(",")[0] if h else "?"), ((s[0] or s[1]) if s else "?"), ns
 
 
 def perf():
     start("1")
     shot("s0_home")
+    say("pagina all'inizio:", "Home" if hero_in_view(nodes()) else "NON è la Home")
     p = pid()
     for g in range(1, 5):
         top()
@@ -160,9 +184,23 @@ def perf():
             if d > 0:
                 cpu[name] = cpu.get(name, 0) + d
         topc = sorted(cpu.items(), key=lambda x: -x[1])[:4]
-        say("giro %d: fotogrammi %s, lenti %s, 50/90/95/99 %s/%s/%s/%s, UI lenta %s, scadenze mancate %s, CPU (tick) %s" % (
+        say("giro %d: fotogrammi %s, lenti %s, 50/90/95/99 %s/%s/%s/%s, UI lenta %s, immagini lente %s, disegno lento %s, CPU (tick) %s" % (
             g, r["Total frames rendered"], r["Janky frames"], r["50th percentile"], r["90th percentile"], r["95th percentile"], r["99th percentile"],
-            r["Number Slow UI thread"], r["Number Frame deadline missed"], ", ".join("%s %d" % x for x in topc)))
+            r["Number Slow UI thread"], r["Number Slow bitmap uploads"], r["Number Slow issue draw commands"], ", ".join("%s %d" % x for x in topc)))
+    # Home ferma in cima per 10 s: fotogrammi disegnati senza toccare niente
+    top()
+    time.sleep(3)
+    adb("shell", "dumpsys", "gfxinfo", PKG, "reset")
+    t0 = threads(p)
+    time.sleep(10)
+    t1 = threads(p)
+    r = gfx()
+    rt = sum(v - t0.get(tid, (n, v))[1] for tid, (n, v) in t1.items() if n == "RenderThread")
+    say("ferma 10 s: fotogrammi %s, CPU disegno (tick) %d" % (r["Total frames rendered"], rt))
+    mem = adb("shell", "dumpsys", "meminfo", PKG)
+    for k in ("Graphics:", "Native Heap:", "TOTAL PSS:"):
+        mm = re.search(re.escape(k) + r"\s+(\d+)", mem)
+        say("memoria %s %s kB" % (k, mm.group(1) if mm else "?"))
     shot("s1_dopo_giri")
 
 
@@ -172,10 +210,10 @@ def keep(tag):
     top()
     h0, s0, ns = state()
     say("[%s] all'inizio: In evidenza %s, Ultimi spoiler %s" % (tag, h0, s0))
-    d = find(r"^Scheda \d+ di \d+$", ns)
+    d = hero_in_view(ns)
     if d:
-        hswipe(d[2][1] - int(H * 0.12))
-    sp = find(r"^[A-Z]{2,3}\d+ →$", ns)
+        hswipe((d[2][1] + d[2][3]) // 2)
+    sp = find(LINK, ns)
     if sp:
         hswipe(sp[2][3] + int(H * 0.09))
         hswipe(sp[2][3] + int(H * 0.09))
@@ -194,6 +232,8 @@ def keep(tag):
 
 try:
     perf()
+    if os.environ.get("SOLO_PERF") == "1":
+        raise SystemExit(0)
     keep("testo_normale")
     adb("shell", "settings", "put", "system", "font_scale", "1.3")
     keep("testo_grande")
