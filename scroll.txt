@@ -1,0 +1,15 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi 261, lenti 245 (93.87%), 50/90/95/99 93ms/150ms/150ms/200ms, UI lenta 109, immagini lente 33, disegno lento 245, CPU (tick) RenderThread 770, mqt_v_js 43, imon.settracker 23, Jit thread pool 2
+giro 2: fotogrammi 256, lenti 249 (97.27%), 50/90/95/99 89ms/150ms/150ms/200ms, UI lenta 119, immagini lente 36, disegno lento 249, CPU (tick) RenderThread 704, mqt_v_js 42, imon.settracker 22, binder:3699_1 2
+giro 3: fotogrammi 261, lenti 244 (93.49%), 50/90/95/99 85ms/150ms/150ms/150ms, UI lenta 109, immagini lente 24, disegno lento 244, CPU (tick) RenderThread 677, mqt_v_js 36, imon.settracker 19, Profile Saver 1
+giro 4: fotogrammi 256, lenti 238 (92.97%), 50/90/95/99 85ms/150ms/150ms/200ms, UI lenta 104, immagini lente 13, disegno lento 238, CPU (tick) RenderThread 692, mqt_v_js 38, imon.settracker 18, HeapTaskDaemon 3
+ferma 10 s: fotogrammi 59, CPU disegno (tick) 135
+memoria Graphics: 0 kB
+memoria Native Heap: 60084 kB
+memoria TOTAL PSS: 247414 kB
+[testo_normale] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_normale] dopo lo spostamento: In evidenza in arrivo: EX14 Malevolent VII, Ultimi spoiler ST26 →
+[testo_normale] tornati in cima: In evidenza ?, Ultimi spoiler ? -> ATTENZIONE: cambiate (o spostamento non riuscito)
+[testo_grande] all'inizio: In evidenza ?, Ultimi spoiler ?
+[testo_grande] dopo lo spostamento: In evidenza ?, Ultimi spoiler ?
+[testo_grande] tornati in cima: In evidenza ?, Ultimi spoiler ? -> ATTENZIONE: cambiate (o spostamento non riuscito)
