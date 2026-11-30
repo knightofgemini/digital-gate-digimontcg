@@ -3,10 +3,10 @@
 // rettangoli per sezione) e `img/` (originali). L'app di tutti scarica tagli.json all'avvio e tornando nell'app (come i
 // prezzi), lo salva nel telefono e mostra l'originale ritagliato al momento, nella forma vera del riquadro.
 // Hanno la precedenza sulle immagini dentro l'APK (covers.ts), che restano come riserva.
-import { useEffect, useMemo, useState } from "react";
-import { AppState, PixelRatio, Platform, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppState, Dimensions, PixelRatio, Platform, View } from "react-native";
 import { Image } from "expo-image";
-import { cacheDirectory, deleteAsync, documentDirectory, downloadAsync, getInfoAsync, makeDirectoryAsync, moveAsync, readAsStringAsync, writeAsStringAsync } from "expo-file-system/legacy";
+import { cacheDirectory, deleteAsync, documentDirectory, downloadAsync, getInfoAsync, makeDirectoryAsync, moveAsync, readAsStringAsync, readDirectoryAsync, writeAsStringAsync } from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { CutRect, cutLayout, fitRect } from "./homeLogic";
 import { heroPhone } from "./covers";
@@ -20,6 +20,7 @@ export type ArtCut = CutRect & { asset: string; w: number; h: number; phone?: st
 export type ArtState = { t: string; immagini: Record<string, ArtImg>; tagli: Record<string, ArtCut> };
 
 let ART: ArtState = { t: "", immagini: {}, tagli: {} };
+let introOk = false;
 let version = 0;
 const subs = new Set<(n: number) => void>();
 function bump() {
@@ -35,6 +36,8 @@ function take(o: any, save: boolean) {
   if (!valid(o) || (o.t || "") <= ART.t) return false;
   ART = o;
   bump();
+  // tagli nuovi arrivati ad app aperta: ritagli preparati subito, prima che si scorra fino a loro
+  if (started && introOk) setTimeout(prewarm, 500);
   if (save && FILE) writeAsStringAsync(FILE, JSON.stringify(o)).catch(() => {});
   return true;
 }
@@ -54,10 +57,15 @@ export function refreshArt(force?: boolean) {
     .catch(() => {});
 }
 // da _layout.tsx: prima i tagli salvati nel telefono, poi quelli del giorno da GitHub
-export function startArt() {
+// afterIntro: whenIntroDone dell'intro (passato da _layout, così questo file non dipende da Intro.tsx)
+export function startArt(afterIntro: (f: () => void) => void = (f) => f()) {
   if (started) return;
   started = true;
-  const go = () => refreshArt(true);
+  const go = () => {
+    refreshArt(true);
+    afterIntro(() => setTimeout(prewarm, 1500));
+  };
+  loadCutIndex();
   if (FILE)
     readAsStringAsync(FILE)
       .then((s) => take(JSON.parse(s), false))
@@ -79,7 +87,7 @@ export function useHomeArt() {
 }
 
 export type Logo = { p: string; s: number };
-export type Art = { uri: string; r: CutRect; w: number; h: number; logo?: Logo };
+export type Art = { uri: string; r: CutRect; w: number; h: number; logo?: Logo; sec?: string };
 // taglio per un prodotto e una sezione; In evidenza: prima quello proprio della larghezza del telefono, poi il comune
 export function artFor(code: string, sec: "hero" | "cover" | "square" | "prod", width?: number): Art | null {
   // il banner dei prodotti può avere un'immagine sua (immagini/CODICE@ban, caricata nella pagina "Banner prodotti");
@@ -89,7 +97,7 @@ export function artFor(code: string, sec: "hero" | "cover" | "square" | "prod", 
   const ok = (c?: ArtCut) => (c && c.asset === img.asset ? c : null);
   const c = (sec === "hero" && width ? ok(ART.tagli[code + "__hero@" + heroPhone(width)]) : null) || ok(ART.tagli[code + "__" + sec]);
   if (!c) return null;
-  return { uri: RAW + "img/" + encodeURIComponent(img.asset), r: c, w: img.w, h: img.h, logo: c.logo && c.logo.p ? { p: String(c.logo.p), s: +c.logo.s || 0.45 } : undefined };
+  return { uri: RAW + "img/" + encodeURIComponent(img.asset), r: c, w: img.w, h: img.h, sec, logo: c.logo && c.logo.p ? { p: String(c.logo.p), s: +c.logo.s || 0.45 } : undefined };
 }
 
 // logo caricato a mano nell'editor (immagini/CODICE@logo), al posto di quello del sito ufficiale
@@ -197,24 +205,112 @@ function makeCut(key: string, a: Art, ar: number, pw: number): Promise<string> {
   });
   WAIT.set(key, p);
   p.then(
-    (f) => READY.set(key, f),
+    (f) => {
+      READY.set(key, f);
+      CUT_FILES.add(key + ".webp");
+    },
     () => FAILED.add(key)
   ).finally(() => WAIT.delete(key));
   return p;
 }
 
+// ---- ritagli pronti subito (30 novembre 2026, richiesta dell'utente: "le immagini ritagliate compaiono subito").
+// (1) All'avvio, durante l'intro, si legge una volta l'elenco dei ritagli già salvati: la Home li mostra al primo disegno,
+// senza attese. (2) Ogni riquadro annota la sua misura (sezione, proporzioni, pixel) in home-art-misure.json; a ogni
+// avvio, dopo l'intro, e quando arrivano tagli nuovi dall'editor, l'app prepara in sottofondo, uno alla volta, i
+// ritagli che mancano per quelle misure: un'immagine nuova è già pronta quando si scorre fino a lei.
+const CUT_FILES = new Set<string>();
+let indexLoaded = false;
+function loadCutIndex() {
+  if (!CUT_DIR) return;
+  readDirectoryAsync(CUT_DIR)
+    .then((names) => {
+      names.forEach((n) => n.endsWith(".webp") && CUT_FILES.add(n));
+    })
+    .catch(() => {})
+    .finally(() => {
+      indexLoaded = true;
+      bump();
+    });
+  if (SIZE_FILE)
+    readAsStringAsync(SIZE_FILE)
+      .then((t) => {
+        const o = JSON.parse(t);
+        if (o && typeof o === "object") for (const k of Object.keys(o)) if (Array.isArray(o[k])) SIZES[k] = new Set(o[k].map(String));
+      })
+      .catch(() => {});
+}
+const cutKey = (a: Art, ar: number, pw: number) => hash([CUT_V, a.uri, a.r.x0, a.r.y0, a.r.x1, a.r.y1, ar, pw].join("|"));
+const cutFile = (key: string) => READY.get(key) || (CUT_FILES.has(key + ".webp") ? CUT_DIR + key + ".webp" : undefined);
+const SIZE_FILE = Platform.OS !== "web" && documentDirectory ? documentDirectory + "home-art-misure.json" : "";
+const SIZES: Record<string, Set<string>> = {};
+let sizeTimer: any = null;
+function noteSize(sec: string | undefined, ar: number, pw: number) {
+  if (!sec || !SIZE_FILE) return;
+  const v = ar + "|" + pw;
+  const set = SIZES[sec] || (SIZES[sec] = new Set());
+  if (set.has(v)) return;
+  set.add(v);
+  // al massimo 6 misure per sezione (telefono girato, testo ingrandito…): le più vecchie escono
+  while (set.size > 6) set.delete(set.values().next().value as string);
+  clearTimeout(sizeTimer);
+  sizeTimer = setTimeout(() => {
+    const o: Record<string, string[]> = {};
+    for (const k of Object.keys(SIZES)) o[k] = [...SIZES[k]];
+    writeAsStringAsync(SIZE_FILE, JSON.stringify(o)).catch(() => {});
+  }, 2000);
+}
+let warming = false;
+async function prewarm() {
+  introOk = true;
+  if (warming || !CUT_DIR) return;
+  warming = true;
+  try {
+    const sw = Dimensions.get("window").width;
+    const codes = new Set(Object.keys(ART.immagini).map((k) => k.split("@")[0]));
+    for (const sec of Object.keys(SIZES)) {
+      for (const code of codes) {
+        const a = artFor(code, sec as any, sw);
+        if (!a) continue;
+        for (const v of SIZES[sec]) {
+          const [ar, pw] = v.split("|").map(Number);
+          if (!(ar > 0) || !(pw > 0)) continue;
+          const key = cutKey(a, ar, pw);
+          if (cutFile(key) || FAILED.has(key)) continue;
+          // uno alla volta, con una pausa: il telefono resta libero per l'app
+          await makeCut(key, a, ar, pw).catch(() => {});
+          await new Promise((r) => setTimeout(r, 150));
+        }
+      }
+    }
+  } finally {
+    warming = false;
+  }
+}
+
 // originale ritagliato: riempie il riquadro che lo contiene (posizione assoluta), con il taglio adattato alla sua forma
-export function CutImg({ a }: { a: Art }) {
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+// size: misura del riquadro quando chi lo disegna la conosce già: il ritaglio giusto si sceglie al primo disegno, senza
+// aspettare la misura dello schermo (onLayout, che resta per i riquadri di misura libera)
+export function CutImg({ a, size }: { a: Art; size?: { w: number; h: number } }) {
+  useHomeArt(); // elenco dei ritagli salvati letto: ridisegno
+  const [box, setBox] = useState<{ w: number; h: number } | null>(size && size.w > 0 && size.h > 0 ? size : null);
   const [, redraw] = useState(0);
   // pixel veri del riquadro (dp × densità dello schermo), arrotondati a 8 per non rifare il ritaglio per un soffio
   const pw = box ? Math.max(8, Math.ceil((box.w * PixelRatio.get()) / 8) * 8) : 0;
   const ar = box && box.h > 0 ? Math.round((box.w / box.h) * 1000) / 1000 : 0;
-  const key = box ? hash([CUT_V, a.uri, a.r.x0, a.r.y0, a.r.x1, a.r.y1, ar, pw].join("|")) : "";
-  const file = key ? READY.get(key) : undefined;
+  const key = box ? cutKey(a, ar, pw) : "";
+  const file = key ? cutFile(key) : undefined;
+  // già pronto quando si è saputa la misura: niente dissolvenza (compare e basta, come un'immagine già vista)
+  const first = useRef<boolean | null>(null);
+  if (key && first.current === null) first.current = !!file;
+  const instant = !!first.current;
   const broken = !CUT_DIR || (!!key && FAILED.has(key));
   useEffect(() => {
-    if (!key || file || broken) return;
+    if (key) noteSize(a.sec, ar, pw);
+  }, [key]);
+  useEffect(() => {
+    // elenco dei ritagli salvati non ancora letto: si aspetta quello (pochi millesimi) invece di rifare il controllo
+    if (!key || file || broken || !indexLoaded) return;
     let alive = true;
     makeCut(key, a, ar, pw).then(
       () => alive && redraw((n) => n + 1),
@@ -223,7 +319,7 @@ export function CutImg({ a }: { a: Art }) {
     return () => {
       alive = false;
     };
-  }, [key]);
+  }, [key, indexLoaded]);
   const src = useMemo(() => (file ? { uri: file } : null), [file]);
   const onLayout = (e: any) => {
     const { width: w, height: h } = e.nativeEvent.layout;
@@ -232,7 +328,7 @@ export function CutImg({ a }: { a: Art }) {
   if (broken) return <CutImgOld a={a} />;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} onLayout={onLayout}>
-      {src ? <Image source={src} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" cachePolicy="memory" transition={120} /> : null}
+      {src ? <Image source={src} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" cachePolicy="memory" transition={instant ? 0 : 120} /> : null}
     </View>
   );
 }

@@ -71,7 +71,7 @@ export default function RootLayout() {
       if (!m) startOffline();
       refreshPrices();
       // tagli della Home scelti nell'editor (ramo home-art) e chiave GitHub dell'editor, se c'è
-      startArt();
+      startArt(whenIntroDone);
       loadKey();
       // carte nuove pubblicate sul sito (es. spoiler): scaricate subito all'apertura e messe in uso senza riavviare, poi
       // il riquadro "Carte nuove" con l'elenco (News.tsx). Durante il recupero dei dati dell'app vecchia niente

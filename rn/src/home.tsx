@@ -39,8 +39,6 @@ const HERO_AUTO = 5000;
 // puntino che si riempie (scheda in vista con il passaggio automatico): un po' più lungo degli altri, per vedere la barra
 const DOT_RUN = 28;
 const DOT_H = 9;
-// parte interna della capsula (meno il contorno)
-const FILL_W = DOT_RUN - 3;
 // passo del riempimento della capsula (ms): 4 aggiornamenti al secondo invece di uno a ogni fotogramma
 const CAPS_STEP = 250;
 // vero un po' dopo la fine dell'intro: la Home intanto non fa lavori che si possono rimandare (capsula di In evidenza,
@@ -251,7 +249,9 @@ function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { 
             k === i && running ? (
               // capsula con il contorno arancione, che si riempie da sinistra (16 novembre 2026, richiesta dell'utente)
               <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }}>
-                <Animated.View style={{ width: FILL_W, height: DOT_H - 3, borderRadius: (DOT_H - 3) / 2, backgroundColor: t.accent, transformOrigin: "left", transform: [{ scaleX: fill }] }} />
+                {/* riempimento attaccato al contorno su tutti i lati (30 novembre 2026, segnalato dall'utente: prima, con altezze
+                    a decimali arrotondate dal telefono, restava una fessura tra il riempimento e il contorno in basso) */}
+                <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: DOT_H / 2, backgroundColor: t.accent, transformOrigin: "left", transform: [{ scaleX: fill }] }} />
               </View>
             ) : (
               <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
@@ -380,7 +380,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
     <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.badge.toLowerCase() + ": " + h.code + " " + h.name + ", " + h.when + ". " + h.cta} style={{ width: w, height: HERO_H, overflow: "hidden", backgroundColor: HERO.bg, justifyContent: "flex-end" }}>
       {/* taglio scelto nell'editor dell'app (homeArt.tsx), poi l'illustrazione dentro l'APK (covers.ts), poi il banner */}
       {cut ? (
-        <CutImg a={cut} />
+        <CutImg a={cut} size={{ w, h: HERO_H }} />
       ) : art ? (
         <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />
       ) : b ? (
@@ -640,7 +640,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
               <View style={{ width: w, height: w, borderRadius: 12, overflow: "hidden" }}>
                 {artFor(i.u.code, "square") ? (
                   <>
-                    <CutImg a={artFor(i.u.code, "square")!} />
+                    <CutImg a={artFor(i.u.code, "square")!} size={{ w, h: w }} />
                     <CutLogo code={i.u.code} a={artFor(i.u.code, "square")!} />
                   </>
                 ) : HORIZON_ART[i.u.code] ? (
@@ -681,7 +681,7 @@ export function SetArt({ code, w, h, r = 9 }: { code: string; w: number; h: numb
     <View style={{ width: w, height: h, borderRadius: r, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: cut || cv || b ? "#1a2540" : t.surface2 }}>
       {cut ? (
         <>
-          <CutImg a={cut} />
+          <CutImg a={cut} size={{ w, h }} />
           <CutLogo code={code} a={cut} />
         </>
       ) : cv ? (
