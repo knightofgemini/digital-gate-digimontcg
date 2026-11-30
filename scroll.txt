@@ -1,0 +1,15 @@
+pagina all'inizio: NON è la Home
+giro 1: fotogrammi ?, lenti ?, 50/90/95/99 ?/?/?/?, UI lenta ?, immagini lente ?, disegno lento ?, CPU (tick) 
+giro 2: fotogrammi ?, lenti ?, 50/90/95/99 ?/?/?/?, UI lenta ?, immagini lente ?, disegno lento ?, CPU (tick) 
+giro 3: fotogrammi ?, lenti ?, 50/90/95/99 ?/?/?/?, UI lenta ?, immagini lente ?, disegno lento ?, CPU (tick) 
+giro 4: fotogrammi ?, lenti ?, 50/90/95/99 ?/?/?/?, UI lenta ?, immagini lente ?, disegno lento ?, CPU (tick) 
+ferma 10 s: fotogrammi ?, CPU disegno (tick) 0
+memoria Graphics: ? kB
+memoria Native Heap: ? kB
+memoria TOTAL PSS: ? kB
+[testo_normale] all'inizio: In evidenza ?, Ultimi spoiler ?
+[testo_normale] dopo lo spostamento: In evidenza ?, Ultimi spoiler ?
+[testo_normale] tornati in cima: In evidenza ?, Ultimi spoiler ? -> ATTENZIONE: cambiate (o spostamento non riuscito)
+[testo_grande] all'inizio: In evidenza ?, Ultimi spoiler ?
+[testo_grande] dopo lo spostamento: In evidenza ?, Ultimi spoiler ?
+[testo_grande] tornati in cima: In evidenza ?, Ultimi spoiler ? -> ATTENZIONE: cambiate (o spostamento non riuscito)
