@@ -1,0 +1,15 @@
+pagina all'inizio: Home
+giro 1: fotogrammi 242, lenti 233 (96.28%), 50/90/95/99 101ms/150ms/150ms/250ms, UI lenta 96, immagini lente 26, disegno lento 233, CPU (tick) RenderThread 606, mqt_v_js 39, imon.settracker 21, Jit thread pool 1
+giro 2: fotogrammi 262, lenti 245 (93.51%), 50/90/95/99 93ms/150ms/150ms/150ms, UI lenta 117, immagini lente 40, disegno lento 245, CPU (tick) RenderThread 690, mqt_v_js 36, imon.settracker 21, binder:3711_6 2
+giro 3: fotogrammi 246, lenti 237 (96.34%), 50/90/95/99 93ms/150ms/150ms/200ms, UI lenta 108, immagini lente 24, disegno lento 237, CPU (tick) RenderThread 672, mqt_v_js 39, imon.settracker 20, binder:3711_4 2
+giro 4: fotogrammi 266, lenti 252 (94.74%), 50/90/95/99 93ms/150ms/150ms/150ms, UI lenta 119, immagini lente 22, disegno lento 252, CPU (tick) RenderThread 769, mqt_v_js 39, imon.settracker 20, HeapTaskDaemon 3
+ferma 10 s: fotogrammi 61, CPU disegno (tick) 152
+memoria Graphics: 0 kB
+memoria Native Heap: 82056 kB
+memoria TOTAL PSS: 256568 kB
+[testo_normale] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_normale] dopo lo spostamento: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler ST26 →
+[testo_normale] tornati in cima: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler ST26 → -> ATTENZIONE: cambiate (o spostamento non riuscito)
+[testo_grande] all'inizio: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler BT27 →
+[testo_grande] dopo lo spostamento: In evidenza nuovi spoiler: BT27 Ignition of X, Ultimi spoiler ST26 →
+[testo_grande] tornati in cima: In evidenza ?, Ultimi spoiler ? -> ATTENZIONE: cambiate (o spostamento non riuscito)
