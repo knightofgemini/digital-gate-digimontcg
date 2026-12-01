@@ -1022,6 +1022,34 @@
    "notes": "▹STARTER DECK DIGIMON ALYSION YUKINAMON [ST-26]",
    "_post": 8436,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-063",
+   "cardNumber": "EX14-063",
+   "name": {
+    "english": "Burpmon"
+   },
+   "cardType": "Digimon",
+   "color": "White",
+   "cardLv": "-",
+   "form": "Unknown",
+   "attribute": "Unknown",
+   "type": "Mutant/TWIN/TERMINAL",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [],
+   "effect": "[All Turns] This Digimon can digivolve into a level 3 or higher [TERMINAL] trait Digimon card, ignoring level.\n[End of All Turns] [Once Per Turn] By returning 10 cards from your trash to the bottom of the deck, this Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand or trash without paying the cost.",
+   "digivolveEffect": "[All Turns] This Digimon can't digivolve into [Burpmon].",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 or lower w/[TERMINAL] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8615,
+   "_src": "telegram"
   }
  ]
 }
