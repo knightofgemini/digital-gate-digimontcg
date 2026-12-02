@@ -335,6 +335,30 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   **28 novembre 2026** (ritocco grafico, In evidenza a tutta larghezza; segnalato dall'utente: "è tornato il lag"):
   capsula di nuovo **a passi** (`CAPS_STEP` = 250 ms, `setInterval` in `Carousel`): sull'emulatore Home ferma da ~29 a
   ~5 fotogrammi/s (rami `perf-main`, `perf-grafica`, `perf-passi`, `perf-strato` = In evidenza in uno strato, peggio).
+  **Home a 10 fotogrammi/s sul telefono (29 novembre - 2 dicembre 2026, segnalato dall'utente con un video e il contatore
+  FPS del telefono: scheda grafica al 7-16%, quindi il limite era il processore)**. **L'emulatore non serve per misurare la
+  fluidità**: senza scheda grafica ogni versione va a scatti (90-97% di fotogrammi lenti, tempo quasi tutto nel tubo
+  verso la scheda grafica finta: provato con `simpleperf`, ramo `perf-prof`); conta solo il telefono dell'utente.
+  Metodo che ha funzionato: APK di prova con un pannello "Prova" che spegne un pezzo della Home alla volta (ramo
+  `prova-fluidita`, da non pubblicare) e l'utente che guarda gli FPS. Esito dell'utente: la causa erano **le immagini dei
+  tagli** (l'originale intero, fino a 1600 px, ingrandito fino a 3 volte e ritagliato dal riquadro) e in seconda battuta
+  la **sfumatura SVG di In evidenza** (disegno grande quanto il riquadro). Correzioni (ramo `immagini-leggere`):
+  (1) `CutImg` in `homeArt.tsx` la prima volta scarica l'originale (cache `tagli/o_*.img`), lo ritaglia col taglio
+  adattato alla forma vera del riquadro (`fitRect`) e lo riduce ai pixel del riquadro con `expo-image-manipulator`
+  (`tagli/<chiave>.webp`, al massimo 2 alla volta; `CUT_V` per rifarli); se non riesce torna al modo di prima
+  (`CutImgOld`). **Ritagli pronti subito** (richiesta dell'utente): elenco dei ritagli salvati letto all'avvio durante
+  l'intro (`loadCutIndex`, mostrati al primo disegno senza dissolvenza), misura del riquadro passata da chi la conosce
+  (`size`: In evidenza, All'orizzonte, `SetArt`), misure annotate per sezione in `home-art-misure.json` (`noteSize`) e
+  ritagli mancanti preparati in sottofondo uno alla volta dopo l'intro e all'arrivo di tagli nuovi (`prewarm`;
+  `startArt(whenIntroDone)` da `_layout.tsx`, così `homeArt.tsx` non dipende da `Intro.tsx`). La prima volta dopo
+  l'installazione le misure non si conoscono ancora e i ritagli si fanno mentre si guardano. (2) Sfumatura di In
+  evidenza disegnata dalla vista (`backgroundImage: linear-gradient`, `heroFade`) con gli stessi colori. (3) Home a
+  elenco progressivo (`FlatList` in `(tabs)/index.tsx`, file dato dall'utente: `removeClippedSubviews` spento per le file
+  orizzontali, spoiler memorizzati, `extraData` = versione dello store); da sola non ha cambiato la fluidità ma le file
+  orizzontali restano dove erano scorrendo. (4) Capsula: striscia che entra da sinistra (`translateX`) dentro la forma
+  arrotondata ritagliata, contorno disegnato sopra (segnalati dall'utente: fessura in basso tra contorno e riempimento,
+  poi riempimento che usciva dalla capsula con `scaleX`). Prove: `tools/rn_scroll.py` (rami `perf-scroll-*`, `perf-abl-*`
+  a pezzi spenti, `perf-leggere*`) e `tools/rn_prof.py` vivono solo su quei rami.
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms
