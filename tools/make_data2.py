@@ -45,6 +45,23 @@ NAMES={ # prefix -> set name
  "ST22":"Amethyst Mandala Advanced Deck Set","ST23":"Beatbreak","ST24":"Data Squad",
  "ST25":"Digimon Alysion · Rubeusdramon","ST26":"Digimon Alysion · Yukinamon",
  "LM01-05":"Special Limited Set","LM03":"Limited Card Set 2024","LM04":"Torridvice","LM06":"Billion Bullet","LM07":"Another Knight","LM08":"Final Crest","LM09":"Distancia Cero","AD1":"Digimon Generation","RB1":"Resurgence Booster","P":"Promotional Cards"}
+UPCOMING=[ # prodotti in arrivo; escono da soli dalla lista quando esce il prodotto (tools/release.py)
+ {"code":"ST25","name":"Digimon Alysion · Rubeusdramon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
+ {"code":"ST26","name":"Digimon Alysion · Yukinamon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
+ {"code":"BT27","name":"Ignition of X","kind":"Booster","from":"2026-12-11","to":"2026-12-11","prec":"day","note":"Pre-release dal 4 dicembre, in negozio dall'11 dicembre 2026 (sito ufficiale)."},
+ {"code":"EX14","name":"Malevolent VII","kind":"Extra Booster","from":"2027-01-01","to":"2027-01-31","prec":"month","note":"Gennaio 2027, annunciato sul sito ufficiale."},
+ {"code":"PB25","name":"Digimon Story Time Stranger Set","kind":"Premium Bandai","from":"2027-02-01","to":"2027-02-28","prec":"month","note":"Febbraio 2027 (Premium Bandai, sito ufficiale)."},
+ {"code":"PB26","name":"Tamer's Selection Box Ver.X Antibody","kind":"Premium Bandai","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 (Premium Bandai, sito ufficiale)."},
+ {"code":"BT28","name":"Abyss of X","kind":"Booster","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 secondo un resoconto della community; non ancora confermato in modo ufficiale."},
+ {"code":"PB27","name":"Premium Battle Set Ver. Royal Knights","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
+ {"code":"PB28","name":"Premium Battle Set Ver. Seven Great Demon Lords","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
+ {"code":"PB24","name":"Tamer's Evolution Card Set: Nexus of Digimon","kind":"Premium Bandai","prec":"none","note":"Annunciato, data non ancora comunicata."}]
+__import__("sys").path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+import release as REL
+PRODS=REL.products(); OGGI=REL.today()
+OUT={u["code"]:REL.release_day(u,PRODS) for u in UPCOMING if REL.is_out(u,PRODS,OGGI)}   # usciti: codice -> giorno di uscita
+for u in UPCOMING:
+    if u["code"] in OUT: NAMES.setdefault(u["code"],u["name"])   # prodotto uscito: entra nel catalogo con le sue carte
 def gtype(p):
     if p.startswith("BT"): return "BT"
     if p.startswith("EX"): return "EX"
@@ -77,7 +94,8 @@ for n,k in best.items():
     p=n.split("-")[0]
     if p=="LM":
         num=int(n.split("-")[1])
-        p="LM01-05" if num<=44 else "LM06" if num<=50 else "LM07" if num<=56 else "LM08" if num<=62 else "LM09"
+        m=re.search(r"\bLM-0*(\d+):",k.get("notes") or "")   # es. "LM-09: LIMITED CARD PACK DISTANCIA CERO"
+        p="LM01-05" if num<=44 else "LM%02d"%int(m.group(1)) if m else "LM06" if num<=50 else "LM07" if num<=56 else "LM08" if num<=62 else "LM09"
     p=PREFIX.get(p,p)   # carte con numeri di un'altra serie (ST25/ST26: BD01/BD02)
     if p not in NAMES: missing.add(p); continue   # prodotto senza nome (es. spoiler di un set non ancora aggiunto): si salta
     evo=[]
@@ -120,6 +138,9 @@ PB=[("PB1","Tamer's Evolution Box","2021-02-01"),("PB2","Tamer's Set","2021-05-0
  ("PB27","Premium Battle Set Ver. Royal Knights","2027-06-30"),("PB28","Premium Battle Set Ver. Seven Great Demon Lords","2027-06-30")]
 for code,name,date in PB:
     sets.append({"id":"pb"+re.sub(r"\D","",code),"code":code,"name":name,"type":"PB","n":0,"date":date})
+for u in UPCOMING:   # Premium Bandai uscito ma non ancora nella lista PB: entra se qualche carta lo nomina (senza carte resta "in arrivo")
+    if u["code"] in OUT and u["code"].startswith("PB") and u["code"] not in {c for c,_,_ in PB}:
+        sets.append({"id":"pb"+re.sub(r"\D","",u["code"]),"code":u["code"],"name":u["name"],"type":"PB","n":0,"date":OUT[u["code"]],"auto":1})
 # Date di uscita internazionali (inglese). "~" = stimata. P (promo) non ha una data: va in fondo.
 DATES={"BT1":"2021-02-12","BT2":"2021-02-12","BT3":"2021-03-12","BT4":"2021-06-11","BT5":"2021-08-06","BT6":"2021-10-15",
  "BT7":"2022-03-04","BT8":"2022-05-13","BT9":"2022-07-29","BT10":"2022-10-14","BT11":"2023-02-17","BT12":"2023-04-28",
@@ -135,6 +156,9 @@ DATES={"BT1":"2021-02-12","BT2":"2021-02-12","BT3":"2021-03-12","BT4":"2021-06-1
  "ST20":"2025-04-18","ST21":"2025-04-18","ST22":"2025-12-05","ST23":"2026-05-15","ST24":"2026-05-15","ST25":"2026-12-04","ST26":"2026-12-04",
  "RB1":"2023-09-29","AD1":"2026-03-27","LM01-05":"2024-12-13","LM06":"2025-10-01","LM07":"2026-03-01","LM08":"2026-08-04","LM09":"2026-11-02","P":"0000-00-00"}
 for x in sets: x["date"]=x.get("date") or DATES.get(x["code"],"0000-00-00")
+for x in sets:   # prodotto uscito prima della data che avevamo (es. solo il mese): vale il giorno di uscita
+    if x["code"] in OUT and OUT[x["code"]]<x["date"]: x["date"]=OUT[x["code"]]
+    if x["code"] not in DATES and x["code"] in OUT and x["date"][0]=="0": x["date"]=OUT[x["code"]]
 missing_dates=[x["code"] for x in sets if x["date"]=="0000-00-00" and x["code"]!="P"]
 print("senza data:",missing_dates)
 # dentro ogni gruppo: dalla piu recente alla piu vecchia (a parita di data, numero piu alto prima)
@@ -218,17 +242,8 @@ for x in sets:
         k={"gold":"g","new":"n"}.get(AD1C.get(rows[i][0]+suf),"") if x["id"]=="ad1" and suf and rows[i][16]!="ad1" else ""
         x["v"].append([i,suf,vv,m,k] if k else ([i,suf,vv,m] if m else [i,suf,vv]))
 print({x["code"]:len(x["v"]) for x in sets})
-upcoming=[
- {"code":"ST25","name":"Digimon Alysion · Rubeusdramon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
- {"code":"ST26","name":"Digimon Alysion · Yukinamon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
- {"code":"BT27","name":"Ignition of X","kind":"Booster","from":"2026-12-11","to":"2026-12-11","prec":"day","note":"Pre-release dal 4 dicembre, in negozio dall'11 dicembre 2026 (sito ufficiale)."},
- {"code":"EX14","name":"Malevolent VII","kind":"Extra Booster","from":"2027-01-01","to":"2027-01-31","prec":"month","note":"Gennaio 2027, annunciato sul sito ufficiale."},
- {"code":"PB25","name":"Digimon Story Time Stranger Set","kind":"Premium Bandai","from":"2027-02-01","to":"2027-02-28","prec":"month","note":"Febbraio 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB26","name":"Tamer's Selection Box Ver.X Antibody","kind":"Premium Bandai","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"BT28","name":"Abyss of X","kind":"Booster","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 secondo un resoconto della community; non ancora confermato in modo ufficiale."},
- {"code":"PB27","name":"Premium Battle Set Ver. Royal Knights","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB28","name":"Premium Battle Set Ver. Seven Great Demon Lords","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB24","name":"Tamer's Evolution Card Set: Nexus of Digimon","kind":"Premium Bandai","prec":"none","note":"Annunciato, data non ancora comunicata."}]
+sets=[x for x in sets if not (x.pop("auto",0) and not x["v"])]
+upcoming=[u for u in UPCOMING if not (u["code"] in OUT and u["code"] in {x["code"] for x in sets})]   # usciti e nel catalogo: non più "in arrivo"
 BAN=json.load(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"banners.json")))
 out={"sets":sets,"cards":rows,"upcoming":upcoming,"versions":VERS,"banners":sorted(k for k in BAN if not k.startswith("_")),
      "errata":sorted(f[:-5] for f in __import__("os").listdir(SP+"errata") if f.endswith(".webp")),

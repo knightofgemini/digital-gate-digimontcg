@@ -51,11 +51,17 @@ jobs:
         env:
           TAKA: ${{ runner.temp }}/taka
         run: python3 tools/spoiler_check.py --apply --auto --report "$RUNNER_TEMP/report.md" --out "$GITHUB_OUTPUT" --prev "${{ steps.prev.outputs.ids }}"
+      - name: Prodotti usciti (tolti da "In arrivo", con le loro carte)
+        if: ${{ !inputs.prova_mail }}
+        id: r
+        env:
+          TAKA: ${{ runner.temp }}/taka
+        run: python3 tools/release_check.py --apply --report "$RUNNER_TEMP/report.md" --out "$GITHUB_OUTPUT"
       - name: Riepilogo
         if: ${{ always() && !inputs.prova_mail }}
         run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY" || true
       - name: Pubblica le carte nuove
-        if: ${{ !inputs.prova_mail && steps.c.outputs.pubblica == '1' }}
+        if: ${{ !inputs.prova_mail && (steps.c.outputs.pubblica == '1' || steps.r.outputs.uscito == '1') }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -65,7 +71,8 @@ jobs:
           git config user.email "actions@github.com"
           git add src/data.json tools/card_fixes.json tools/spoiler_dates.json
           git diff --cached --quiet && { echo "niente da pubblicare"; exit 0; }
-          git commit -qm "Spoiler: carte nuove del $(date +%d/%m/%Y) (pubblicate da sole: con immagine e testo completo)"
+          if [ -n "${{ steps.r.outputs.usciti }}" ]; then m="Prodotti usciti (${{ steps.r.outputs.usciti }}) e spoiler del $(date +%d/%m/%Y)"; else m="Spoiler: carte nuove del $(date +%d/%m/%Y) (pubblicate da sole: con immagine e testo completo)"; fi
+          git commit -qm "$m"
           if [ "${{ inputs.prova }}" = "true" ]; then
             git push -q -f origin HEAD:refs/heads/spoiler-auto-prova; echo "Prova: dati nel ramo spoiler-auto-prova"; exit 0
           fi
@@ -76,7 +83,7 @@ jobs:
           gh workflow run build.yml --ref main
           echo "::notice title=Pubblicazione::carte nuove su main, pubblicazione avviata"
       - name: Avviso via mail
-        if: ${{ !inputs.prova_mail && !inputs.prova && steps.c.outputs.cambiato == '1' && steps.c.outputs.ids != steps.prev.outputs.ids }}
+        if: ${{ !inputs.prova_mail && !inputs.prova && ((steps.c.outputs.cambiato == '1' && steps.c.outputs.ids != steps.prev.outputs.ids) || steps.r.outputs.uscito == '1') }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
