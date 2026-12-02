@@ -44,7 +44,7 @@ NAMES={ # prefix -> set name
  "ST17":"Double Typhoon Advanced Deck Set","ST18":"Guardian Vortex","ST19":"Fable Waltz","ST20":"Protector of Light","ST21":"Hero of Hope",
  "ST22":"Amethyst Mandala Advanced Deck Set","ST23":"Beatbreak","ST24":"Data Squad",
  "ST25":"Digimon Alysion · Rubeusdramon","ST26":"Digimon Alysion · Yukinamon",
- "LM01-05":"Special Limited Set","LM03":"Limited Card Set 2024","LM04":"Torridvice","LM06":"Billion Bullet","LM07":"Another Knight","LM08":"Final Crest","AD1":"Digimon Generation","RB1":"Resurgence Booster","P":"Promotional Cards"}
+ "LM01-05":"Special Limited Set","LM03":"Limited Card Set 2024","LM04":"Torridvice","LM06":"Billion Bullet","LM07":"Another Knight","LM08":"Final Crest","LM09":"Distancia Cero","AD1":"Digimon Generation","RB1":"Resurgence Booster","P":"Promotional Cards"}
 def gtype(p):
     if p.startswith("BT"): return "BT"
     if p.startswith("EX"): return "EX"
@@ -77,8 +77,7 @@ for n,k in best.items():
     p=n.split("-")[0]
     if p=="LM":
         num=int(n.split("-")[1])
-        if num>62: continue  # LM-09 Distancia Cero: non ancora uscito
-        p="LM01-05" if num<=44 else "LM06" if num<=50 else "LM07" if num<=56 else "LM08"
+        p="LM01-05" if num<=44 else "LM06" if num<=50 else "LM07" if num<=56 else "LM08" if num<=62 else "LM09"
     p=PREFIX.get(p,p)   # carte con numeri di un'altra serie (ST25/ST26: BD01/BD02)
     if p not in NAMES: missing.add(p); continue   # prodotto senza nome (es. spoiler di un set non ancora aggiunto): si salta
     evo=[]
@@ -134,7 +133,7 @@ DATES={"BT1":"2021-02-12","BT2":"2021-02-12","BT3":"2021-03-12","BT4":"2021-06-1
  "ST7":"2021-10-15","ST8":"2021-10-15","ST9":"2022-05-13","ST10":"2022-05-13","ST12":"2022-10-14","ST13":"2022-10-14",
  "ST14":"2023-03-24","ST15":"2023-10-13","ST16":"2023-10-13","ST17":"2024-03-08","ST18":"2024-09-13","ST19":"2024-09-13",
  "ST20":"2025-04-18","ST21":"2025-04-18","ST22":"2025-12-05","ST23":"2026-05-15","ST24":"2026-05-15","ST25":"2026-12-04","ST26":"2026-12-04",
- "RB1":"2023-09-29","AD1":"2026-03-27","LM01-05":"2024-12-13","LM06":"2025-10-01","LM07":"2026-03-01","LM08":"2026-08-04","P":"0000-00-00"}
+ "RB1":"2023-09-29","AD1":"2026-03-27","LM01-05":"2024-12-13","LM06":"2025-10-01","LM07":"2026-03-01","LM08":"2026-08-04","LM09":"2026-11-02","P":"0000-00-00"}
 for x in sets: x["date"]=x.get("date") or DATES.get(x["code"],"0000-00-00")
 missing_dates=[x["code"] for x in sets if x["date"]=="0000-00-00" and x["code"]!="P"]
 print("senza data:",missing_dates)
@@ -198,7 +197,8 @@ OFFICIAL={ # liste ufficiali (cardlist en.digimoncard.com) delle ristampe nei Li
  "pb9":"BT1-010 BT1-029 BT2-036 ST1-02 ST3-04 ST4-03 ST4-04 P-004",
  "pb14":"ST10-05 ST10-12",
  "lm07":"BT10-093 BT13-112 BT16-077 BT20-014 BT20-026 BT21-005 BT21-017 BT21-095 BT21-097 EX4-073 EX6-029 EX6-043 P-092 P-133 P-136 P-176 P-177 P-178 P-179 P-180 P-181 P-188 P-189 P-190 P-191 P-192 P-193",
- "lm08":"BT9-102 BT11-023 BT11-112 BT15-096 BT20-018 BT20-037 BT20-060 BT20-061 BT20-077 BT21-071 BT22-008 BT22-017 BT22-088 EX8-029 EX8-074 P-201 P-202 P-203 P-204 P-205 P-206 P-214 P-215 P-216 P-217 P-218 P-219"}
+ "lm08":"BT9-102 BT11-023 BT11-112 BT15-096 BT20-018 BT20-037 BT20-060 BT20-061 BT20-077 BT21-071 BT22-008 BT22-017 BT22-088 EX8-029 EX8-074 P-201 P-202 P-203 P-204 P-205 P-206 P-214 P-215 P-216 P-217 P-218 P-219",
+ "lm09":"BT20-013 BT21-046 BT22-005 BT23-013 BT23-092 BT23-099 BT24-018 BT24-085 EX5-058 EX5-063 EX7-051 EX7-073 P-229 P-232 P-233 P-234 P-235 P-236 P-237 P-238 P-239 P-240 P-241 P-242 P-243 P-244 ST22-13"}
 miss=[]
 for pid,txt in OFFICIAL.items():
     for n in txt.split():
@@ -219,7 +219,6 @@ for x in sets:
         x["v"].append([i,suf,vv,m,k] if k else ([i,suf,vv,m] if m else [i,suf,vv]))
 print({x["code"]:len(x["v"]) for x in sets})
 upcoming=[
- {"code":"LM09","name":"Distancia Cero","kind":"Limited Card Pack","from":"2026-11-02","to":"2026-11-30","prec":"month","note":"Premium Bandai: spedizioni USA dal 2 novembre 2026, uscita nelle altre regioni il 27 novembre 2026. 33 tipi di carte (6 nuove, 27 ristampe alternate art). Le carte nuove saranno legali nei tornei ufficiali dall'11 dicembre 2026."},
  {"code":"ST25","name":"Digimon Alysion · Rubeusdramon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
  {"code":"ST26","name":"Digimon Alysion · Yukinamon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
  {"code":"BT27","name":"Ignition of X","kind":"Booster","from":"2026-12-11","to":"2026-12-11","prec":"day","note":"Pre-release dal 4 dicembre, in negozio dall'11 dicembre 2026 (sito ufficiale)."},
