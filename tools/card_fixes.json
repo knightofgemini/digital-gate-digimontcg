@@ -559,5 +559,149 @@
     "Add 1 black or green card among them to the hand. Return the rest to the bottom of the deck."
    ]
   ]
+ },
+ "LM-057": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 red or blue card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 red or blue card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a red or blue Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a red or blue Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 red or blue card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 red or blue card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
+ },
+ "LM-058": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 blue or green card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 blue or green card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a blue or green Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a blue or green Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 blue or green card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 blue or green card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
+ },
+ "LM-059": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 yellow or red card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 yellow or red card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a yellow or red Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a yellow or red Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 yellow or red card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 yellow or red card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
+ },
+ "LM-060": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 green or purple card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 green or purple card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a green or purple Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a green or purple Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 green or purple card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 green or purple card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
+ },
+ "LM-061": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 black or red card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 black or red card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a black or red Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a black or red Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 black or red card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 black or red card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
+ },
+ "LM-062": {
+  "text": [
+   [
+    11,
+    "While you have don't have",
+    "While you don't have"
+   ],
+   [
+    11,
+    "Add 1 purple or yellow card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 purple or yellow card among them to the hand. Return the rest to the bottom of the deck."
+   ],
+   [
+    11,
+    "digivolve into a purple or yellow Digimon card in your hand for its digivolution cost. When it would digivolve by this effect, reduce the cost by 2.",
+    "digivolve into a purple or yellow Digimon card in the hand with the cost reduced by 2."
+   ],
+   [
+    13,
+    "Add 1 purple or yellow card among them to the hand. Return the rest to the bottom of deck.",
+    "Add 1 purple or yellow card among them to the hand. Return the rest to the bottom of the deck."
+   ]
+  ]
  }
 }
