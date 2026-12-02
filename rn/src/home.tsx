@@ -4,14 +4,14 @@
 // Ultimi spoiler: sezione a sé (SpoilerRow, scelta dell'utente tra due proposte; scartate le miniature nel banner).
 // Stili solo di questa pagina: i componenti condivisi (Banner, SecHead, Progress…) restano come sono.
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openSoon, openUpcoming } from "./nav";
-import { useTheme } from "./theme";
+import { FS, R, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
 import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
@@ -30,7 +30,7 @@ const focusOf = (code: string) => (FOCUS as Record<string, Focus | string>)[code
 const FILL = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
 // banner in evidenza: stessi colori nei due temi (illustrazione che sfuma nel blu notte, testo chiaro)
 const HERO = { bg: "#0b1120", ink: "#e8edf7", title: "#f4f7fd", soft: "#a3b1cb", eyebrow: "#63d5ee", btn: "#ff7a3d", btnInk: "#1a0b03", glass: "rgba(11,17,32,.86)", edge: "rgba(232,237,247,.17)" };
-const SEC_TOP = 24;
+const SEC_TOP = 32;
 const GAP = 12;
 // tipi di prodotto del banner scorrevole, in quest'ordine (uno per tipo)
 const HERO_TYPES = ["BT", "EX", "ST", "LM", "PB"];
@@ -39,8 +39,8 @@ const HERO_AUTO = 5000;
 // puntino che si riempie (scheda in vista con il passaggio automatico): un po' più lungo degli altri, per vedere la barra
 const DOT_RUN = 28;
 const DOT_H = 9;
-// parte interna della capsula (meno il contorno)
-const FILL_W = DOT_RUN - 3;
+// passo del riempimento della capsula (ms): 4 aggiornamenti al secondo invece di uno a ogni fotogramma
+const CAPS_STEP = 250;
 // vero un po' dopo la fine dell'intro: la Home intanto non fa lavori che si possono rimandare (capsula di In evidenza,
 // sezioni sotto lo schermo), così la sfumatura finale dell'intro resta fluida (17 novembre 2026, segnalato dall'utente)
 export function useAfterIntro(delay: number) {
@@ -66,6 +66,28 @@ export function heroScroll(y: number) {
   if (v === HERO_VIS.v) return;
   HERO_VIS.v = v;
   HERO_VIS.subs.forEach((f) => f(v));
+}
+
+// sfumatura di In evidenza: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+};
+const FADES = new Map<string, string>();
+function heroFade(bg: string) {
+  let f = FADES.get(bg);
+  if (!f) {
+    f = "linear-gradient(to bottom, " + [
+      rgba("#05080f", 0.6) + " 0%",
+      rgba("#05080f", 0) + " 20%",
+      rgba(bg, 0) + " 36%",
+      rgba(bg, 0.82) + " 62%",
+      rgba(bg, 0.96) + " 78%",
+      rgba(bg, 1) + " 100%",
+    ].join(", ") + ")";
+    FADES.set(bg, f);
+  }
+  return f;
 }
 
 // logo dell'espansione scelto nell'editor (Taglia) sopra un riquadro tagliato: logo caricato a mano, poi quello ufficiale
@@ -94,8 +116,8 @@ function ChevronRight({ color, size = 16 }: { color: string; size?: number }) {
 function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: SEC_TOP, marginBottom: 11 }}>
-      <Text accessibilityRole="header" style={{ flex: 1, color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 12.5, lineHeight: 18, letterSpacing: 2, textTransform: "uppercase" }}>
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: SEC_TOP, marginBottom: 12 }}>
+      <Text accessibilityRole="header" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.sec, lineHeight: 29, letterSpacing: -0.3 }}>
         {title}
       </Text>
       {link ? (
@@ -114,24 +136,26 @@ function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: (
 // sulla fila, quando si cambia scheda a mano riparte da capo, e non gira con la pagina non in vista o con
 // "Riduci movimento" attivo nel telefono. Con auto il puntino della scheda in vista si riempie piano piano come una
 // barra: quando è pieno si passa alla scheda dopo (16 novembre 2026, richiesta dell'utente)
-function Carousel({ w, children, dots, onIndex, auto }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; auto?: number }) {
+function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; auto?: number; gap?: number; edge?: number }) {
   const t = useTheme();
   const [i, setI] = useState(0);
   const n = children.length;
   const ref = useRef<any>(null); // ScrollView (il tipo di RN 0.88 non accetta useRef<ScrollView>)
   const cur = useRef(0);
-  const geo = useRef({ w, n });
-  geo.current = { w, n };
+  const geo = useRef({ w, n, gap });
+  geo.current = { w, n, gap };
   const [seen, setSeen] = useState(true);
   const [still, setStill] = useState(false);
-  // riempimento della capsula: animazione continua fatta dal telefono (non da JavaScript), senza ritagli (la parte
-  // piena si allarga da sinistra, scaleX), che si ferma quando In evidenza esce dallo schermo o si cambia pagina e
-  // riprende da dove era. Quando la capsula è piena si passa alla scheda dopo. 17 novembre 2026, scelta dell'utente:
-  // riempimento continuo ma app leggera (prima: scatti di 0,4 s; ancora prima un'animazione con ritaglio che,
-  // insieme alle immagini dei tagli ricaricate di continuo, ridisegnava la Home senza sosta)
+  // riempimento della capsula a piccoli passi (CAPS_STEP), non più con un'animazione continua: con In evidenza a tutta
+  // larghezza (28 novembre 2026) ridisegnare lo schermo a ogni fotogramma appesantiva la Home (segnalato dall'utente).
+  // Si ferma quando In evidenza esce dallo schermo o si cambia pagina e riprende da dove era; quando la capsula è piena
+  // si passa alla scheda dopo. Storia: 16 novembre animazione con ritaglio, poi scatti di 0,4 s, 17 novembre
+  // animazione continua fatta dal telefono, 28 novembre di nuovo a passi.
   const fill = useRef(new Animated.Value(0)).current;
-  const anim = useRef<Animated.CompositeAnimation | null>(null);
-  const pos = useRef(0); // punto raggiunto (0-1) quando l'animazione è ferma
+  // riempimento come spostamento della striscia: 0 = tutta fuori a sinistra, 1 = capsula piena
+  const fillX = useRef(fill.interpolate({ inputRange: [0, 1], outputRange: [-DOT_RUN, 0] })).current;
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pos = useRef(0); // punto raggiunto (0-1)
   const autoAt = useRef(0); // momento dell'ultimo passaggio automatico (il suo fine scorrimento non riparte da capo)
   const [inView, setInView] = useState(HERO_VIS.v);
   const running = !!auto && n > 1 && seen && !still;
@@ -140,27 +164,29 @@ function Carousel({ w, children, dots, onIndex, auto }: { w: number; children: R
   const activeRef = useRef(active);
   activeRef.current = active;
   const stop = () => {
-    const a = anim.current;
-    anim.current = null;
-    if (a) a.stop();
-    fill.stopAnimation((v) => (pos.current = v));
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
   };
   const go = (from: number) => {
     stop();
     pos.current = from;
     fill.setValue(from);
     if (!activeRef.current || !auto) return;
-    const a = Animated.timing(fill, { toValue: 1, duration: Math.max(60, (1 - from) * auto), easing: Easing.linear, useNativeDriver: true });
-    anim.current = a;
-    a.start(({ finished }) => {
-      if (!finished || anim.current !== a) return;
-      anim.current = null;
+    const inc = CAPS_STEP / auto;
+    timer.current = setInterval(() => {
+      const v = pos.current + inc;
+      if (v < 0.999) {
+        pos.current = v;
+        fill.setValue(v);
+        return;
+      }
+      stop();
       const g = geo.current;
       const k = (cur.current + 1) % g.n;
       autoAt.current = Date.now();
-      ref.current?.scrollTo({ x: k * (g.w + GAP), animated: true });
+      ref.current?.scrollTo({ x: k * (g.w + g.gap), animated: true });
       go(0);
-    });
+    }, CAPS_STEP);
   };
   useFocusEffect(
     useCallback(() => {
@@ -192,17 +218,17 @@ function Carousel({ w, children, dots, onIndex, auto }: { w: number; children: R
         ref={ref}
         horizontal
         showsHorizontalScrollIndicator={false}
-        snapToInterval={w + GAP}
+        snapToInterval={w + gap}
         snapToAlignment="start"
         decelerationRate="fast"
         disableIntervalMomentum
         nestedScrollEnabled
-        style={{ marginHorizontal: -14 }}
-        contentContainerStyle={{ paddingHorizontal: 14, gap: GAP }}
+        style={{ marginHorizontal: -edge }}
+        contentContainerStyle={{ paddingHorizontal: edge, gap }}
         onScroll={
           track
             ? (e) => {
-                const k = Math.max(0, Math.min(n - 1, Math.round(e.nativeEvent.contentOffset.x / (w + GAP))));
+                const k = Math.max(0, Math.min(n - 1, Math.round(e.nativeEvent.contentOffset.x / (w + gap))));
                 if (k === cur.current) return;
                 cur.current = k;
                 if (dots) setI(k);
@@ -224,8 +250,12 @@ function Carousel({ w, children, dots, onIndex, auto }: { w: number; children: R
           {children.map((_, k) => (
             k === i && running ? (
               // capsula con il contorno arancione, che si riempie da sinistra (16 novembre 2026, richiesta dell'utente)
-              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }}>
-                <Animated.View style={{ width: FILL_W, height: DOT_H - 3, borderRadius: (DOT_H - 3) / 2, backgroundColor: t.accent, transformOrigin: "left", transform: [{ scaleX: fill }] }} />
+              // 30 novembre 2026 (segnalato dall'utente): il riempimento è una striscia che entra da sinistra dentro la forma della
+              // capsula (ritaglio arrotondato), e il contorno è disegnato sopra: niente fessura in basso e niente pezzo che
+              // esce dalla capsula all'inizio (prima la striscia era schiacciata con scaleX e i suoi bordi tondi si deformavano)
+              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, overflow: "hidden" }}>
+                <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: DOT_RUN, backgroundColor: t.accent, transform: [{ translateX: fillX }] }} />
+                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }} />
               </View>
             ) : (
               <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
@@ -338,18 +368,23 @@ function HeroFallback({ code }: { code: string }) {
   );
 }
 
+// altezza di In evidenza a tutta larghezza (28 novembre 2026, direzione "Galleria" scelta dall'utente)
+export const HERO_H = 420;
 function HeroSlide({ h, w }: { h: HeroData; w: number }) {
   useHomeArt();
+  const t = useTheme();
   const sw = useWindowDimensions().width;
   const cut = artFor(h.code, "hero", sw);
   const art = HERO_ART[h.code];
   const b = bannerUrl(h.code);
+  const label = h.spoil ? "Nuovi spoiler" : h.badge === "IN ARRIVO" ? "In arrivo" : "Uscito di recente";
+  // "Uscito di recente · PB23 · Premium Bandai" (senza ripetere "Uscito" alla fine)
+  const eyebrow = h.eyebrow.replace(/ · Uscito$/, "");
   return (
-    <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.badge.toLowerCase() + ": " + h.code + " " + h.name + ", " + h.when + ". " + h.cta} style={{ width: w, minHeight: 276, borderRadius: 16, overflow: "hidden", backgroundColor: HERO.bg, padding: 15, justifyContent: "space-between" }}>
-      {/* illustrazione scelta dall'utente solo per questo riquadro (covers.ts), altrimenti il banner del prodotto */}
+    <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.badge.toLowerCase() + ": " + h.code + " " + h.name + ", " + h.when + ". " + h.cta} style={{ width: w, height: HERO_H, overflow: "hidden", backgroundColor: HERO.bg, justifyContent: "flex-end" }}>
       {/* taglio scelto nell'editor dell'app (homeArt.tsx), poi l'illustrazione dentro l'APK (covers.ts), poi il banner */}
       {cut ? (
-        <CutImg a={cut} />
+        <CutImg a={cut} size={{ w, h: HERO_H }} />
       ) : art ? (
         <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />
       ) : b ? (
@@ -357,54 +392,36 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
       ) : (
         <HeroFallback code={h.code} />
       )}
-      {/* sfumatura in una vista a tutta superficie: con width/height "100%" sull'Svg la misura sarebbe quella
-          interna (meno il margine di 15) e la sfumatura non arriverebbe al bordo destro e in fondo */}
-      <View pointerEvents="none" style={FILL}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-          <Defs>
-            <LinearGradient id={"heroFade" + h.key} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={HERO.bg} stopOpacity={0.15} />
-              <Stop offset="0.18" stopColor={HERO.bg} stopOpacity={0.15} />
-              <Stop offset="0.35" stopColor={HERO.bg} stopOpacity={0.25} />
-              <Stop offset="0.66" stopColor={HERO.bg} stopOpacity={0.91} />
-              <Stop offset="1" stopColor={HERO.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="100" fill={`url(#heroFade${h.key})`} />
-        </Svg>
-      </View>
+      {/* sfumature: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina (l'illustrazione
+          entra nella pagina senza bordo) */}
+      {/* 30 novembre 2026 (segnalato dall'utente: dopo le immagini, la sfumatura appesantiva lo scorrimento): disegnata dalla
+          vista stessa (backgroundImage) invece che da un disegno SVG grande quanto il riquadro, stessi colori e punti */}
+      <View pointerEvents="none" style={[FILL, { backgroundImage: heroFade(t.bg) }]} />
       {cut ? <CutLogo code={h.code} a={cut} /> : null}
-      <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <View style={{ flexShrink: 1, borderRadius: 6, borderWidth: 1, borderColor: h.spoil ? HERO.btn : HERO.edge, backgroundColor: HERO.glass, paddingVertical: 5, paddingHorizontal: 8 }}>
-          <Text style={{ color: h.spoil ? HERO.btn : HERO.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.4 }}>{h.badge}</Text>
-        </View>
-        {h.dp ? (
-          <View accessible accessibilityLabel={h.dp.label} style={{ minWidth: 46, alignItems: "center", borderRadius: 9, borderWidth: 1, borderColor: HERO.edge, backgroundColor: HERO.glass, paddingVertical: 6, paddingHorizontal: 8 }}>
-            <Text style={{ color: HERO.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 22, lineHeight: 24 }}>{h.dp.big}</Text>
-            <Text style={{ color: HERO.soft, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10, lineHeight: 14, letterSpacing: 1.3 }}>{h.dp.small}</Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={{ paddingTop: 36 }}>
-        <Text style={{ color: HERO.eyebrow, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 3 }}>{h.eyebrow}</Text>
-        <Text style={{ color: HERO.title, fontFamily: DISPLAY, fontWeight: "700", fontSize: 29, lineHeight: 32, letterSpacing: -0.4, marginBottom: 12 }}>{h.name}</Text>
-        <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.cta + ": " + h.name} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 15, borderRadius: 10, backgroundColor: HERO.btn }}>
-          <Text style={{ color: HERO.btnInk, fontWeight: "600", fontSize: 14 }}>{h.cta}</Text>
-          <Arrow color={HERO.btnInk} />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+        <Text style={{ color: h.spoil ? t.accent : t.ink2, fontSize: FS.sm, lineHeight: 18, fontWeight: "500", marginBottom: 2 }} numberOfLines={1}>
+          {label + " · " + eyebrow}
+        </Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.hero, lineHeight: 38, letterSpacing: -0.6, marginBottom: 14 }} numberOfLines={2}>
+          {h.name}
+        </Text>
+        <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.cta + ": " + h.name} style={{ alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 18, borderRadius: R.btn, backgroundColor: t.accent }}>
+          <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 14.5 }}>{h.cta}</Text>
+          <Arrow color={t.accentInk} />
         </Pressable>
       </View>
     </Pressable>
   );
 }
 
-export function HeroCarousel({ cw, sp }: { cw: number; sp: Spoil[] }) {
+export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
   const list = heroData(sp);
+  const sw = useWindowDimensions().width;
   if (!list.length) return null;
-  const w = list.length > 1 ? cw - 22 : cw;
   return (
-    <Carousel w={w} dots auto={HERO_AUTO}>
+    <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
       {list.map((h) => (
-        <HeroSlide key={h.key} h={h} w={w} />
+        <HeroSlide key={h.key} h={h} w={sw} />
       ))}
     </Carousel>
   );
@@ -417,17 +434,21 @@ export function CollectionRow() {
   let n = 0;
   CARDS.forEach((c) => owned(c) && n++);
   const word = n === 1 ? "carta" : "carte";
+  const nd = S.decks.length;
+  const Num = ({ v, l }: { v: number; l: string }) => (
+    <View>
+      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>{v.toLocaleString("it-IT")}</Text>
+      <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 14 }}>{l}</Text>
+    </View>
+  );
+  // 28 novembre 2026 (direzione "Galleria"): numeri grandi al posto della riga nel riquadro; tocco = Collezione
   return (
-    <Pressable onPress={() => goTab("coll")} accessibilityRole="button" accessibilityLabel={"La tua collezione: " + n + " " + word} style={{ marginTop: 14, minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-      <Icon name="coll" color={t.cyan} size={19} />
-      <Text style={{ flex: 1, color: t.ink2, fontSize: 13.4 }} numberOfLines={1}>
-        La tua collezione
-      </Text>
-      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT")}</Text>
-        <Text style={{ color: t.ink2, fontSize: 12 }}>{word}</Text>
+    <Pressable onPress={() => goTab("coll")} accessibilityRole="button" accessibilityLabel={"La tua collezione: " + n + " " + word + ", " + nd + (nd === 1 ? " mazzo" : " mazzi")} style={{ marginTop: 20, flexDirection: "row", alignItems: "flex-end", gap: 28 }}>
+      <Num v={n} l={word + " in collezione"} />
+      <Num v={nd} l={nd === 1 ? "mazzo" : "mazzi"} />
+      <View style={{ flex: 1, alignItems: "flex-end", paddingBottom: 2 }}>
+        <Text style={{ color: t.cyan, fontWeight: "600", fontSize: 13.6 }}>Collezione →</Text>
       </View>
-      <ChevronRight color={t.cyan} />
     </Pressable>
   );
 }
@@ -441,7 +462,7 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   if (!sp.length) return null;
   const list = sp.slice(0, 16);
   const cards = list.map((x) => x.c);
-  const W = 104;
+  const W = 132;
   const u = (list[k] || list[0]).u;
   return (
     <>
@@ -451,15 +472,15 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
           const mk = markText(x.c);
           return (
             <Pressable key={x.c.k} onPress={() => openCard(x.c, cards)} accessibilityLabel={x.c.name + " " + x.c.code} style={{ width: W }}>
-              <View style={{ width: W, height: Math.round(W / 0.716), borderRadius: 7, overflow: "hidden", backgroundColor: t.surface2, }}>
+              <View style={{ width: W, height: Math.round(W / 0.716), borderRadius: 7, overflow: "hidden", backgroundColor: t.surface2 }}>
                 <Image source={thumbUrl(x.c)} style={FILL} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.c.k} />
               </View>
-              <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.5, marginTop: 6 }} numberOfLines={1}>
+              <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.sm, lineHeight: 18, marginTop: 8 }} numberOfLines={1}>
+                {x.c.name}
+              </Text>
+              <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15 }} numberOfLines={1}>
                 {x.c.code}
                 {mk ? " " + mk : ""}
-              </Text>
-              <Text style={{ color: t.ink2, fontSize: 11.5, lineHeight: 15 }} numberOfLines={1}>
-                {x.c.name}
               </Text>
             </Pressable>
           );
@@ -476,7 +497,7 @@ export function Recent({ cw }: { cw: number }) {
   if (!list.length) return null;
   // copertina (11 novembre 2026, scelta dell'utente tra copertina, quadrato e locandina): formato carta come "Set da
   // completare" (stessi tagli dell'editor), larga come le schede di All'orizzonte, scritte uguali alle altre file
-  const w = Math.floor((cw - GAP) / 2.3);
+  const w = Math.floor((cw - GAP) / 2.1);
   const h = Math.round((w * 91) / 65);
   return (
     <>
@@ -497,15 +518,15 @@ function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number 
   const done = has && st!.h === st!.n;
   return (
     <Pressable onPress={() => openSet(x.id, "home")} accessibilityRole="button" accessibilityLabel={x.code + " " + x.name + (isNew ? ", nuovo" : "") + (has ? ": " + st!.h + " su " + st!.n + " carte" : "")} style={{ width: w }}>
-      <View style={{ width: w, height: h, borderRadius: 12, overflow: "hidden", backgroundColor: "#1a2540" }}>
+      <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
         <SetArt code={x.code} w={w} h={h} />
         {isNew ? <GlassTag text="NUOVO" color="#4ade80" /> : null}
       </View>
-      <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 0.6, marginTop: 7 }} numberOfLines={1}>
-        {x.code}
-      </Text>
-      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13, lineHeight: 17 }} numberOfLines={2}>
+      <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={2}>
         {x.name}
+      </Text>
+      <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15 }} numberOfLines={1}>
+        {x.code}
       </Text>
       {has ? (
         <View style={{ marginTop: 6 }}>
@@ -600,7 +621,7 @@ function ProdImg({ code, prefer, fit = "cover", pos }: { code: string; prefer: "
 function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const t = useTheme();
   useHomeArt();
-  const w = Math.floor((cw - GAP) / 2.3);
+  const w = Math.floor((cw - GAP) / 2.1);
   return (
     <>
       <Sec title="All’orizzonte" link="Calendario →" onLink={openSoon} />
@@ -623,7 +644,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
               <View style={{ width: w, height: w, borderRadius: 12, overflow: "hidden" }}>
                 {artFor(i.u.code, "square") ? (
                   <>
-                    <CutImg a={artFor(i.u.code, "square")!} />
+                    <CutImg a={artFor(i.u.code, "square")!} size={{ w, h: w }} />
                     <CutLogo code={i.u.code} a={artFor(i.u.code, "square")!} />
                   </>
                 ) : HORIZON_ART[i.u.code] ? (
@@ -651,7 +672,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
 
 // ---- set da completare: tutti quelli iniziati e incompleti, dal più vicino al completamento
 // ritaglio dell'illustrazione del prodotto; senza: confezione, logo o codice
-function SetArt({ code, w, h }: { code: string; w: number; h: number }) {
+export function SetArt({ code, w, h, r = 9 }: { code: string; w: number; h: number; r?: number }) {
   const t = useTheme();
   useHomeArt();
   // taglio scelto nell'editor dell'app (homeArt.tsx), poi la copertina verticale dentro l'APK (covers.ts), poi il banner
@@ -661,10 +682,10 @@ function SetArt({ code, w, h }: { code: string; w: number; h: number }) {
   const pk = !cut && !cv && !b ? packUrl(code) : null;
   const lg = !cut && !cv && !b && !pk ? logoUrl(code) : null;
   return (
-    <View style={{ width: w, height: h, borderRadius: 9, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: cut || cv || b ? "#1a2540" : t.surface2 }}>
+    <View style={{ width: w, height: h, borderRadius: r, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: cut || cv || b ? "#1a2540" : t.surface2 }}>
       {cut ? (
         <>
-          <CutImg a={cut} />
+          <CutImg a={cut} size={{ w, h }} />
           <CutLogo code={code} a={cut} />
         </>
       ) : cv ? (

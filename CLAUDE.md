@@ -332,6 +332,9 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   o si lascia la pagina, riprendendo da dove era. Esito: Home ferma o scorsa in basso 0 fotogrammi; con In evidenza in
   vista la capsula ridisegna di continuo (sull'emulatore senza scheda grafica costa molto, sul telefono poco); a scatti
   di 0,4 s erano ~7 fotogrammi/s (ripiego se l'utente la sente ancora pesante).
+  **28 novembre 2026** (ritocco grafico, In evidenza a tutta larghezza; segnalato dall'utente: "è tornato il lag"):
+  capsula di nuovo **a passi** (`CAPS_STEP` = 250 ms, `setInterval` in `Carousel`): sull'emulatore Home ferma da ~29 a
+  ~5 fotogrammi/s (rami `perf-main`, `perf-grafica`, `perf-passi`, `perf-strato` = In evidenza in uno strato, peggio).
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms
@@ -377,6 +380,32 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   resta dalla più recente); le voci seguono l'ordine del sito. `tools/rn_shots.txt` accetta anche `?parola` (scrive nel
   campo con la tastiera) e `pagina:regole@Voce+%x;y` (più tocchi, anche a un punto dello schermo) e
   `@~testo` (scritta che contiene il testo).
+- **Ritocco grafico (28 novembre 2026, ramo `ritocco-grafica`, scelta dell'utente tra 6 direzioni fotografate e una
+  proposta "Digital Archive" scartata)**: Home e Prodotti nello stile **"Galleria"**, il resto nello stile **"Carta
+  protagonista"**, **niente angoli smussati a 45°**. Colori e font di sempre. Gettoni in `theme.ts` (`FS` testo, `SP`
+  spazi, `R` raggi) da usare al posto dei numeri sparsi. **Una sola intestazione**: `Screen`/`AppBar` con `title` (titolo
+  della pagina nella barra in alto, Chakra 24 dritto; `PageTitle` tolto dalle pagine), marchio solo in Home; Home con
+  `overlay` (barra trasparente sopra In evidenza, piena con `solid` quando l'illustrazione esce). Barra in basso: lineetta
+  arancione sopra la scheda attiva (niente pastiglia). **Home**: In evidenza a tutta larghezza alto `HERO_H` (420), sfumato
+  verso lo sfondo, scritte sotto (etichetta · codice · tipo, titolo 34, pulsante non a tutta larghezza); `Carousel` con
+  `gap`/`edge`; La tua collezione = numeri grandi (carte e mazzi); titoli di sezione Chakra 24; Ultimi spoiler 132 dp;
+  Usciti di recente più larghi, nome sopra il codice. **Prodotti**: copertine verticali (1:1,4) con codice, mese e nome
+  sopra l'immagine; con taglio "cover" dell'editor o `COVERS` l'immagine riempie tutto (`SetArt`), altrimenti banner
+  intero su fondo dello stesso banner sfocato (mai scritte tagliate); avanzamento solo se hai carte del set. **Griglia
+  carte** (`GridTile`) senza riquadro, cuore sopra l'immagine. **Scheda carta**: carta fino a 310 dp, fondo tinto col
+  colore della carta dietro la fila (dal 28 novembre, richiesta dell'utente, parte dal bordo alto dello schermo, dietro barra di
+  stato e intestazione trasparente, e scorre via con la pagina), dati (Tipo, Livello, Costo, DP, Colore) senza caselle,
+  sezioni senza riquadri.
+  **Resto delle pagine (28 novembre 2026, richiesta dell'utente "anche nelle rimanenti pagine")**: `Screen`/`AppBar` con
+  `back` (freccia indietro accanto al titolo): dettaglio prodotto (titolo = codice, tolto `BackLink`) e dettaglio mazzo
+  (titolo "Mazzo", nome modificabile sotto). Niente riquadri: voci di Informazioni, Regole, Domande e risposte, Dettagli
+  del prodotto, opzioni e prodotti di Immagini offline, riepilogo e set della Collezione, numeri del mazzo diventano righe
+  separate da fili; avvisi (spoiler in arrivo, risparmio energetico, opzione scelta) con il filo arancione a sinistra;
+  `Panel` e `SecHead` di `visual.tsx` senza riquadro e con titolo Chakra; `Btn` secondario solo contorno; filtri scelti in
+  azzurro tenue (Regole, liste delle preferite); titoli dei fogli (Altro, Carte nuove) Chakra 24 dritti; raggi dei fogli,
+  pulsanti e campi dai gettoni `R`.
+  **Contatore delle copie senza contenitore** (28 novembre 2026, richiesta dell'utente): `QtyControl` in `items.tsx` (usato
+  anche dal mazzo con `DeckQty`) è solo − numero + affiancati, senza il riquadro arrotondato intorno.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
