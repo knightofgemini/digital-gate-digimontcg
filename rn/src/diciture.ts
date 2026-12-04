@@ -32,7 +32,12 @@ const NATIVE = Platform.OS !== "web";
 const FILE = NATIVE && documentDirectory ? documentDirectory + "diciture.json" : "";
 const valid = (o: any): o is DicState => !!o && typeof o === "object" && !!o.d && !!o.c && typeof o.d === "object" && typeof o.c === "object";
 
-let DIC: DicState = { t: "", d: {}, c: {} };
+// SOLO PROVA SU EMULATORE: decisioni di esempio
+let DIC: DicState = {
+  t: "9999",
+  d: { "Foil - Full Art - Box Topper": { a: "rename", n: "Foil Full Art", cap: "Box Topper", at: "2026-12-04" } },
+  c: { "bt12|BT12-002~_P2": { cap: "Foil Rare", at: "2026-12-04" } },
+};
 // letto subito (prima che data.ts costruisca il catalogo), così le diciture scelte valgono già alla prima schermata
 try {
   if (NATIVE) {
