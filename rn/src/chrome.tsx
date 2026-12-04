@@ -136,6 +136,17 @@ export function MoreSheet() {
             onPress={() => go("/tagli")}
           />
         ) : null}
+        {hasKey() ? (
+          <Row
+            icon={
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zM8 8h.01" stroke={t.ink2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </Svg>
+            }
+            label="Diciture"
+            onPress={() => go("/diciture")}
+          />
+        ) : null}
         <Row icon={<ThemeIcon dark={t.dark} color={t.ink2} />} label={t.dark ? "Tema chiaro" : "Tema scuro"} onPress={() => setThemePref(t.dark ? "light" : "dark")} />
         <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</Text>
         <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderColor: t.line }}>

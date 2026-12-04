@@ -4,6 +4,7 @@
 import { Platform } from "react-native";
 import { deleteAsync, documentDirectory, readAsStringAsync, writeAsStringAsync } from "expo-file-system/legacy";
 import { ArtState, BRANCH, REPO, artState, setArt } from "./homeArt";
+import { DIC_BRANCH, DIC_PATH, DicState, setDic } from "./diciture";
 
 const KEYFILE = Platform.OS !== "web" && documentDirectory ? documentDirectory + "gh-key.txt" : "";
 const API = "https://api.github.com/repos/" + REPO + "/contents/";
@@ -96,10 +97,10 @@ function why(status: number) {
   if (status === 409 || status === 422) return "il file è cambiato nel frattempo";
   return "GitHub ha risposto con l'errore " + status;
 }
-async function getFile(k: string, path: string): Promise<{ sha: string; text: string }> {
+async function getFile(k: string, path: string, branch = BRANCH): Promise<{ sha: string; text: string }> {
   let r: Response;
   try {
-    r = await fetch(API + path + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: head(k), cache: "no-store" });
+    r = await fetch(API + path + "?ref=" + branch + "&t=" + Date.now(), { headers: head(k), cache: "no-store" });
   } catch (e) {
     throw new GhError(0, "nessuna connessione a internet");
   }
@@ -107,10 +108,10 @@ async function getFile(k: string, path: string): Promise<{ sha: string; text: st
   const j = await r.json();
   return { sha: j.sha, text: fromB64(j.content || "") };
 }
-async function putFile(k: string, path: string, b64: string, message: string, sha?: string) {
+async function putFile(k: string, path: string, b64: string, message: string, sha?: string, branch = BRANCH) {
   let r: Response;
   try {
-    r = await fetch(API + path, { method: "PUT", headers: { ...head(k), "Content-Type": "application/json" }, body: JSON.stringify({ message, content: b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
+    r = await fetch(API + path, { method: "PUT", headers: { ...head(k), "Content-Type": "application/json" }, body: JSON.stringify({ message, content: b64, branch, ...(sha ? { sha } : {}) }) });
   } catch (e) {
     throw new GhError(0, "nessuna connessione a internet");
   }
@@ -168,4 +169,50 @@ export async function uploadImage(code: string, b64: string, ext: string): Promi
   const name = safe + "-" + Date.now().toString(36) + "." + (ext === "jpg" ? "jpg" : "webp");
   await putFile(KEY, "img/" + name, b64, "Tagli della Home: immagine di " + safe);
   return name;
+}
+
+// ---- decisioni sulle diciture (sezione Diciture, app/diciture.tsx): diciture.json del ramo `diciture`, stessa coda e
+// stessi tentativi delle modifiche ai tagli
+export function editDic(change: (s: DicState) => void, message: string): Promise<DicState> {
+  const run = async () => {
+    for (let tries = 0; ; tries++) {
+      let sha: string | undefined, s: DicState;
+      try {
+        const f = await getFile(KEY, DIC_PATH, DIC_BRANCH);
+        sha = f.sha;
+        s = JSON.parse(f.text) as DicState;
+      } catch (e: any) {
+        // file non ancora creato: si parte da vuoto
+        if (!(e && e.status === 404)) throw e;
+        s = { t: "", d: {}, c: {} };
+      }
+      s.d = s.d || {};
+      s.c = s.c || {};
+      change(s);
+      const now = new Date().toISOString();
+      s.t = now > (s.t || "") ? now : s.t + "+";
+      try {
+        await putFile(KEY, DIC_PATH, toB64(JSON.stringify(s, null, 1)), message, sha, DIC_BRANCH);
+        setDic(s);
+        return s;
+      } catch (e: any) {
+        if (tries < 1 && e && (e.status === 409 || e.status === 422)) continue;
+        throw e;
+      }
+    }
+  };
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p;
+}
+// stato più recente direttamente da GitHub, all'apertura della sezione
+export async function fetchDic(): Promise<DicState | null> {
+  try {
+    const f = await getFile(KEY, DIC_PATH, DIC_BRANCH);
+    const o = JSON.parse(f.text) as DicState;
+    setDic(o);
+    return o;
+  } catch (e) {
+    return null;
+  }
 }

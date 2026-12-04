@@ -9,6 +9,7 @@ import bundledData from "../data/data.json";
 import bundledProducts from "../data/products.json";
 import { shown } from "./imgstore";
 import { pickData, setApply } from "./dataupd";
+import { applyLabel, isPlainLabel, onDic } from "./diciture";
 
 export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", AL: "Altri" };
 export const COLORS: Record<string, string> = { Red: "Rosso", Blue: "Blu", Yellow: "Giallo", Green: "Verde", Black: "Nero", Purple: "Viola", White: "Bianco" };
@@ -44,6 +45,8 @@ export type Card = {
   suf?: string;
   img?: string;
   ver?: string;
+  ver0?: string; // dicitura originale (TakaOtaku), prima delle decisioni della sezione Diciture
+  verU?: boolean; // dicitura rinominata a mano nella sezione Diciture: si mostra così com'è
   mark?: number | "SP";
   cls?: string;
   from?: string;
@@ -118,9 +121,11 @@ const mkCard = (a: RawCard, i: number): Card => ({
 // Una "versione" = carta + arte uscita in quel prodotto. La versione base è la carta stessa.
 function mkEntry(c: Card, suf: string, vv: number, mark: any, cls?: string): Card {
   if (!suf) return c;
-  let ver = VERS[vv] || "";
-  if (/^Foil - Coloured Border - Limited (Common|Uncommon)$/.test(ver)) ver = "Foil";
-  return { ...c, suf, img: c.code + suf, k: c.k + "~" + suf, ver, mark: mark || 0, cls: cls || "" };
+  const ver0 = VERS[vv] || "";
+  const k = c.k + "~" + suf;
+  // decisioni dell'utente sulle diciture non ufficiali (diciture.ts; prima qui c'era solo la regola Limited → "Foil")
+  const d = isPlainLabel(ver0) ? { ver: ver0, user: false } : applyLabel(k, ver0);
+  return { ...c, suf, img: c.code + suf, k, ver: d.ver, ver0, verU: d.user, mark: mark || 0, cls: cls || "" };
 }
 
 const SETCARDS: Record<string, Card[]> = {};
@@ -416,7 +421,9 @@ export const spoilDate = (c: Card) => SPOILDATE[c.code + (c.suf || "")] || "";
 
 // ---- costruzione del catalogo (all'avvio e quando arrivano carte nuove)
 const clear = (o: Record<string, any>) => Object.keys(o).forEach((k) => delete o[k]);
+let CUR: { raw: any; products: any } = { raw: null, products: null };
 function build(raw: any, products: any) {
+  CUR = { raw, products };
   SETS.length = 0;
   (raw.sets || []).forEach((x: CardSet) => SETS.push(x));
   clear(SETBY);
@@ -505,3 +512,5 @@ export function setData(raw: any, products: any) {
   views.forEach((f) => f());
 }
 setApply(setData);
+// decisioni nuove sulle diciture (scaricate o appena salvate nella sezione Diciture): catalogo ricostruito con gli stessi dati
+onDic(() => setTimeout(() => CUR.raw && setData(CUR.raw, CUR.products), 0));
