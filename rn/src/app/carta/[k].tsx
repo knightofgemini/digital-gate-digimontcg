@@ -664,6 +664,8 @@ const RN: Record<string, 1> = {};
 Object.values(RARITY).forEach((v) => (RN[v.toLowerCase()] = 1));
 function verParts(c: Card) {
   if (!c.suf || !c.ver || c.ver === "Normal") return [];
+  // dicitura rinominata a mano nella sezione Diciture: così com'è
+  if (c.verU) return [c.ver];
   return c.ver.split(/\s*-\s*/).filter((vp) => !RN[vp.toLowerCase()] && !/^(promo|rare|alternative art)$/i.test(vp));
 }
 // ★, ★★ (sfalsate) e SP come .st1/.st2/.spb del sito. em = grandezza di riferimento, sp = grandezza della SP in em.

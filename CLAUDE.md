@@ -124,7 +124,7 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   inviando sul ramo `rn-scan`. Risultati nel ramo `rn-shots`.
 - `qa.yml` (ogni notte: domande e risposte ufficiali di Bandai su main), `spoiler.yml` (ogni mattina, più l'attività programmata di Claude 4 volte al giorno), `telegram.yml` (canale Telegram, ramo `telegram`), `prezzi.yml` (ogni notte, ramo `prezzi`), `set-assets.yml` (ogni lunedì, ramo
   `set-assets`), `analysis.yml` (script a richiesta, risultati nel ramo `analysis-out`).
-- Rami che devono restare: `main`, `prezzi`, `set-assets`, `spoiler-stato`, `telegram`, `home-art`, `analysis-out`, `rn-check`, `rn-shots`.
+- Rami che devono restare: `main`, `prezzi`, `set-assets`, `spoiler-stato`, `telegram`, `home-art`, `diciture`, `analysis-out`, `rn-check`, `rn-shots`.
   Esperimenti scartati della vecchia app: etichette `archivio/<nome>` (pulizia del 3 novembre 2026: 75 rami già
   confluiti cancellati, 15 archiviati, con un flusso `pulizia.yml` usato una volta e poi tolto; si ritrova nella storia).
 - Commit con autore `Claude <noreply@anthropic.com>`.
@@ -361,6 +361,20 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   arrotondata ritagliata, contorno disegnato sopra (segnalati dall'utente: fessura in basso tra contorno e riempimento,
   poi riempimento che usciva dalla capsula con `scaleX`). Prove: `tools/rn_scroll.py` (rami `perf-scroll-*`, `perf-abl-*`
   a pezzi spenti, `perf-leggere*`) e `tools/rn_prof.py` vivono solo su quei rami.
+- **Sezione segreta "Diciture" (4 dicembre 2026, ramo `diciture-sezione`, richiesta dell'utente)**: le diciture non
+  ufficiali delle versioni (TakaOtaku: "Foil - Rare", "Textured - Special Rare", "Box Topper"…, tutte tranne Normal,
+  Alternative Art e Pre Release) con le carte che le hanno. Voce "Diciture" in Altro solo con la chiave GitHub
+  dell'editor (`hasKey`); schermata `rn/src/app/diciture.tsx` (elenco con ricerca e filtri Tutte / Da controllare /
+  Controllate / Dicitura ≠ rarità; dettaglio con `?d=dicitura`). Decisioni (scelte dell'utente): per dicitura
+  **Lascia com'è / Rinomina / Nascondi**, e **carta per carta** (Come la dicitura / Originale / Rinomina / Nascondi),
+  più **Controllata** e **nota**; valgono **per tutti i telefoni**. Salvate da `editDic` (`ghArt.ts`, coda e nuovo
+  tentativo come `editArt`) in `diciture.json` del ramo **`diciture`** (`{t, d: {dicitura: regola}, c: {chiave versione:
+  regola}}`, regola `{a: keep|rename|hide, n, ok, note, at}`). `rn/src/diciture.ts`: letto in modo sincrono prima del
+  catalogo, scaricato all'avvio e tornando nell'app (`startDiciture`, come i tagli); `applyLabel` in `mkEntry` di
+  `data.ts` (precedenza: carta → dicitura → `DIC_DEFAULTS`, cioè la scelta del 14 ottobre Limited Common/Uncommon →
+  "Foil"); `ver0` = dicitura originale, `verU` = rinominata a mano (la scheda carta la scrive così com'è, senza togliere
+  le parole di rarità); quando le decisioni cambiano `onDic` ricostruisce il catalogo con gli stessi dati (`setData`).
+  Le carte con dicitura che nomina un'altra rarità (`labelRarity`) sono segnate in arancione.
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms

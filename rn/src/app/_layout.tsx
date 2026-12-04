@@ -13,6 +13,7 @@ import { startDataUpdates, whenFirstCheck } from "../dataupd";
 import { startQA } from "../qa";
 import { askNotifications, startBackground } from "../bgTask";
 import { startArt } from "../homeArt";
+import { startDiciture } from "../diciture";
 import { loadKey } from "../ghArt";
 import { NewsHost, showNews, whenNewsIdle } from "../News";
 import { FavSheetHost } from "../FavSheet";
@@ -45,6 +46,7 @@ function Root() {
         <Stack.Screen name="info" />
         <Stack.Screen name="regole" />
         <Stack.Screen name="tagli" />
+        <Stack.Screen name="diciture" />
       </Stack>
       <TabBar />
       <MoreSheet />
@@ -72,6 +74,8 @@ export default function RootLayout() {
       refreshPrices();
       // tagli della Home scelti nell'editor (ramo home-art) e chiave GitHub dell'editor, se c'è
       startArt(whenIntroDone);
+      // decisioni sulle diciture non ufficiali delle versioni (sezione Diciture, ramo diciture)
+      startDiciture();
       loadKey();
       // carte nuove pubblicate sul sito (es. spoiler): scaricate subito all'apertura e messe in uso senza riavviare, poi
       // il riquadro "Carte nuove" con l'elenco (News.tsx). Durante il recupero dei dati dell'app vecchia niente
