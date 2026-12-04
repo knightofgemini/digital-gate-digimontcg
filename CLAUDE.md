@@ -376,6 +376,12 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   "Foil"); `ver0` = dicitura originale, `verU` = rinominata a mano (la scheda carta la scrive così com'è, senza togliere
   le parole di rarità); quando le decisioni cambiano `onDic` ricostruisce il catalogo con gli stessi dati (`setData`).
   Le carte con dicitura che nomina un'altra rarità (`labelRarity`) sono segnate in arancione.
+  **Capsula e Foil (4 dicembre 2026, richieste dell'utente)**: il nome della capsula sotto l'immagine (pulsanti delle
+  versioni e barra in basso della scheda carta, `verName` in `data.ts`) si sceglie a parte, per dicitura o per carta
+  (`cap` nella regola, `capOf` in `diciture.ts`, `Card.cap`): prende il posto di "Alt-Art"/dicitura, le ★/SP restano;
+  vuoto = automatico. La parola **"Foil"** (in intestazione e capsule) ha l'**arcobaleno animato** della vecchia app
+  (`.foil`: stessi colori, giro di 3 s): `rn/src/foil.tsx` (`FoilWords`), colore per lettera da un orologio comune
+  (~12 aggiornamenti al secondo, fermo in sottofondo e con le animazioni spente), senza maschere grafiche.
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms

@@ -6,13 +6,14 @@ import { Animated, BackHandler, Easing, Linking, PanResponder, PixelRatio, Platf
 import { DISPLAY, Text } from "../../Text";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { FitText } from "../../fit";
+import { FoilWords } from "../../foil";
 import { CmMark, CtMark } from "../../shops";
 import { Chevron } from "../../BottomBar";
 import { favToast } from "../../toast";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, useData } from "../../data";
+import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
 import { Chip, Rich, RichInline, iconClass, kwJoin, kwNoRem } from "../../rich";
@@ -482,7 +483,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
               {verParts(c).map((vp) => (
                 <Text key={vp}>
                   {" · "}
-                  <Text style={/foil/i.test(vp) ? { color: "#c77dff", fontWeight: "700" } : undefined}>{vp}</Text>
+                  <FoilWords text={vp} />
                 </Text>
               ))}
               {vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""}
@@ -649,17 +650,6 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
   );
 }
 
-// nome della versione: Regular, oppure "Alt-Art" seguito da ★, ★★ o SP; codice del prodotto se è di un altro
-function verName(a: Card) {
-  const fs = SETBY[hostSet(a)],
-    bs = SETBY[a.set];
-  const pre = fs && bs && fs.id !== bs.id ? fs.code + " " : "";
-  const mk = a.mark === 1 ? "★" : a.mark === 2 ? "★★" : a.mark === "SP" ? "SP" : "";
-  if (!a.suf) return pre + "Regular";
-  if (mk || /alternative art/i.test(a.ver || "")) return pre + "Alt-Art" + (mk ? " " + mk : "");
-  const v = a.ver && a.ver !== "Normal" ? (/pre release/i.test(a.ver) ? "Pre-release" : a.ver) : "";
-  return pre + (v || "Alt-Art");
-}
 const RN: Record<string, 1> = {};
 Object.values(RARITY).forEach((v) => (RN[v.toLowerCase()] = 1));
 function verParts(c: Card) {
@@ -703,11 +693,13 @@ function markIcon(c: Card, t: any) {
 // nome della versione con ★/★★/SP disegnate come nel sito (rarLabel: 1,15 em)
 function VerName({ a, fs, style }: { a: Card; fs: number; style: any }) {
   const n = verName(a);
-  const m = n.match(/^(.*Alt-Art) (★★|★|SP)$/);
-  if (!m) return <Text style={style}>{n}</Text>;
+  const m = a.suf && a.mark ? n.match(/^(.*) (★★|★|SP)$/) : null;
+  // "Foil" con l'arcobaleno animato come nella vecchia app
+  if (!m) return <FoilWords text={n} style={style} />;
   return (
     <Text style={style}>
-      {m[1] + " "}
+      <FoilWords text={m[1]} />
+      {" "}
       <Mark mark={m[2] === "★★" ? 2 : m[2] === "★" ? 1 : "SP"} em={fs * 1.15} sp={0.62} color={(style && style.color) || "#fff"} />
     </Text>
   );

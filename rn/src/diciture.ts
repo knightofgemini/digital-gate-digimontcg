@@ -11,7 +11,8 @@ import { documentDirectory, writeAsStringAsync } from "expo-file-system/legacy";
 
 export type DicAction = "keep" | "rename" | "hide";
 // a = decisione (nessuna = come prima), n = nome nuovo, ok = controllata, note = appunto, at = giorno della decisione
-export type DicRule = { a?: DicAction; n?: string; ok?: boolean; note?: string; at?: string };
+// cap = nome della capsula sotto l'immagine della carta (pulsanti delle versioni), indipendente dalla dicitura
+export type DicRule = { a?: DicAction; n?: string; cap?: string; ok?: boolean; note?: string; at?: string };
 // d = regole per dicitura (chiave: dicitura originale), c = regole per versione (chiave: chiave della versione, es.
 // "bt12|BT12-002~_P2")
 export type DicState = { t: string; d: Record<string, DicRule>; c: Record<string, DicRule> };
@@ -57,6 +58,15 @@ export function applyLabel(key: string, label: string): { ver: string; user: boo
   const r = labelRule(label);
   if (r && r.a) return { ver: out(r, label), user: r.a === "rename" };
   return { ver: label, user: false };
+}
+
+// nome della capsula scelto a mano (prima la versione, poi la dicitura originale); "" = automatico
+export function capOf(key: string, label: string): string {
+  const c = DIC.c[key];
+  if (c && c.cap && c.cap.trim()) return c.cap.trim();
+  const d = label ? DIC.d[label] : undefined;
+  if (d && d.cap && d.cap.trim()) return d.cap.trim();
+  return "";
 }
 
 const subs = new Set<() => void>();

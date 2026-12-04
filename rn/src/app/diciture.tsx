@@ -15,7 +15,7 @@ import { Screen, useBarState } from "../chrome";
 import { Btn } from "../visual";
 import { toast } from "../toast";
 import { openCard } from "../nav";
-import { Card, RARITY, SETBY, SETS, cardsOfSet, hostSet, markText, thumbUrl, useData } from "../data";
+import { Card, RARITY, SETBY, SETS, cardsOfSet, hostSet, markText, thumbUrl, useData, verName } from "../data";
 import { DIC_DEFAULTS, DicRule, DicState, dicState, isPlainLabel, labelRarity, labelRule, onDic } from "../diciture";
 import { editDic, fetchDic, hasKey } from "../ghArt";
 
@@ -57,7 +57,7 @@ const isDefault = (label: string) => !(dicState().d[label] || {}).a && !!DIC_DEF
 function patchRule(s: DicState, map: "d" | "c", key: string, patch: Partial<DicRule>) {
   const cur: any = { ...(s[map][key] || {}), ...patch, at: today() };
   Object.keys(cur).forEach((k) => (cur[k] === undefined || cur[k] === "" || cur[k] === false) && delete cur[k]);
-  if (!cur.a && !cur.ok && !cur.note) delete s[map][key];
+  if (!cur.a && !cur.ok && !cur.note && !cur.cap) delete s[map][key];
   else s[map][key] = cur;
 }
 
@@ -243,6 +243,28 @@ function Choice({ rule, label, options, onPick, onRename }: { rule?: DicRule; la
   );
 }
 
+// nome della capsula sotto l'immagine (pulsanti delle versioni nella scheda carta): vuoto = automatico
+function CapEdit({ rule, shown, onSave }: { rule?: DicRule; shown: string; onSave: (cap: string | undefined) => void }) {
+  const t = useTheme();
+  const s = common(t);
+  const own = (rule && rule.cap) || "";
+  const [v, setV] = useState(own);
+  useEffect(() => setV(own), [own]);
+  const dirty = v.trim() !== own;
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: t.ink2, fontSize: 12.5 }}>
+        Ora nella capsula: «{shown}»{own ? "" : " (automatico)"}
+      </Text>
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+        <TextInput value={v} onChangeText={setV} placeholder="Nome della capsula" placeholderTextColor={t.ink2} style={[s.search, { flex: 1 }]} autoCorrect={false} />
+        {dirty && v.trim() ? <Btn label="Salva" pri onPress={() => onSave(v.trim())} /> : null}
+      </View>
+      {own ? <Btn label="Torna al nome automatico" onPress={() => onSave(undefined)} /> : null}
+    </View>
+  );
+}
+
 // spunta "controllata" e nota
 function OkNote({ rule, onOk, onNote }: { rule?: DicRule; onOk: (v: boolean) => void; onNote: (n: string) => void }) {
   const t = useTheme();
@@ -296,6 +318,10 @@ function Detail({ g, D, busy, save, bar, onBack }: { g: Group; D: DicState; busy
           onRename={(n) => setD({ a: "rename", n }, "rinominata in «" + n + "»")}
         />
       </View>
+      <View style={{ gap: 6 }}>
+        <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 1, textTransform: "uppercase" }}>Capsula sotto l'immagine della carta</Text>
+        <CapEdit rule={r} shown={verName(g.list[0].e).replace(/ (★★|★|SP)$/, "")} onSave={(cap) => setD({ cap }, cap ? "capsula «" + cap + "»" : "capsula automatica")} />
+      </View>
       <OkNote rule={r} onOk={(v) => setD({ ok: v }, v ? "controllata" : "da ricontrollare")} onNote={(n) => setD({ note: n }, "nota")} />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 }}>
         <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 1, textTransform: "uppercase" }}>Carte · tocca per decidere carta per carta</Text>
@@ -344,6 +370,9 @@ function VerRow({ v, label, rule, open, onToggle, save }: { v: V; label: string;
           </Text>
           <Text style={{ color: t.ink2, fontSize: 12.5 }}>{rarName(e.rar)}</Text>
           {v.bad ? <Text style={{ color: t.accent, fontSize: 12.5, fontWeight: "600" }}>La dicitura dice {rarName(v.bad)}</Text> : null}
+          <Text style={{ color: t.ink2, fontSize: 12.5 }} numberOfLines={1}>
+            Capsula: «{verName(e)}»
+          </Text>
           {own ? <Text style={{ color: t.ink, fontSize: 12.5, fontWeight: "600" }}>Solo questa carta: {own.a === "hide" ? "nascosta" : own.a === "keep" ? "dicitura originale" : "«" + own.n + "»"}</Text> : null}
         </View>
         {rule && rule.ok ? <Check color={t.ok} /> : null}
@@ -366,6 +395,8 @@ function VerRow({ v, label, rule, open, onToggle, save }: { v: V; label: string;
             onPick={(a) => setC({ a: (a || undefined) as any, n: undefined }, a === "hide" ? "nascosta" : a === "keep" ? "dicitura originale" : "come la dicitura")}
             onRename={(n) => setC({ a: "rename", n }, "rinominata in «" + n + "»")}
           />
+          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 1, textTransform: "uppercase" }}>Capsula di questa carta</Text>
+          <CapEdit rule={rule} shown={verName(e)} onSave={(cap) => setC({ cap }, cap ? "capsula «" + cap + "»" : "capsula automatica")} />
           <OkNote rule={rule} onOk={(x) => setC({ ok: x }, x ? "controllata" : "da ricontrollare")} onNote={(n) => setC({ note: n }, "nota")} />
           <Btn label="Apri la scheda della carta" onPress={() => openCard(e)} />
         </View>

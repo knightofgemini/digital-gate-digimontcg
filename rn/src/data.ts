@@ -9,7 +9,7 @@ import bundledData from "../data/data.json";
 import bundledProducts from "../data/products.json";
 import { shown } from "./imgstore";
 import { pickData, setApply } from "./dataupd";
-import { applyLabel, isPlainLabel, onDic } from "./diciture";
+import { applyLabel, capOf, isPlainLabel, onDic } from "./diciture";
 
 export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", AL: "Altri" };
 export const COLORS: Record<string, string> = { Red: "Rosso", Blue: "Blu", Yellow: "Giallo", Green: "Verde", Black: "Nero", Purple: "Viola", White: "Bianco" };
@@ -47,6 +47,7 @@ export type Card = {
   ver?: string;
   ver0?: string; // dicitura originale (TakaOtaku), prima delle decisioni della sezione Diciture
   verU?: boolean; // dicitura rinominata a mano nella sezione Diciture: si mostra così com'è
+  cap?: string; // nome della capsula sotto l'immagine scelto nella sezione Diciture ("" = automatico)
   mark?: number | "SP";
   cls?: string;
   from?: string;
@@ -125,7 +126,7 @@ function mkEntry(c: Card, suf: string, vv: number, mark: any, cls?: string): Car
   const k = c.k + "~" + suf;
   // decisioni dell'utente sulle diciture non ufficiali (diciture.ts; prima qui c'era solo la regola Limited → "Foil")
   const d = isPlainLabel(ver0) ? { ver: ver0, user: false } : applyLabel(k, ver0);
-  return { ...c, suf, img: c.code + suf, k, ver: d.ver, ver0, verU: d.user, mark: mark || 0, cls: cls || "" };
+  return { ...c, suf, img: c.code + suf, k, ver: d.ver, ver0, verU: d.user, cap: capOf(k, ver0), mark: mark || 0, cls: cls || "" };
 }
 
 const SETCARDS: Record<string, Card[]> = {};
@@ -514,3 +515,18 @@ export function setData(raw: any, products: any) {
 setApply(setData);
 // decisioni nuove sulle diciture (scaricate o appena salvate nella sezione Diciture): catalogo ricostruito con gli stessi dati
 onDic(() => setTimeout(() => CUR.raw && setData(CUR.raw, CUR.products), 0));
+
+// nome della versione nella capsula sotto l'immagine (scheda carta): Regular, oppure "Alt-Art" seguito da ★, ★★ o SP,
+// oppure la dicitura; codice del prodotto davanti se è di un altro. Il nome scelto a mano nella sezione Diciture (cap)
+// prende il posto di "Alt-Art"/dicitura, le stelle restano.
+export function verName(a: Card) {
+  const fs = SETBY[hostSet(a)],
+    bs = SETBY[a.set];
+  const pre = fs && bs && fs.id !== bs.id ? fs.code + " " : "";
+  const mk = a.mark === 1 ? "★" : a.mark === 2 ? "★★" : a.mark === "SP" ? "SP" : "";
+  if (!a.suf) return pre + "Regular";
+  if (a.cap) return pre + a.cap + (mk ? " " + mk : "");
+  if (mk || /alternative art/i.test(a.ver || "")) return pre + "Alt-Art" + (mk ? " " + mk : "");
+  const v = a.ver && a.ver !== "Normal" ? (/pre release/i.test(a.ver) ? "Pre-release" : a.ver) : "";
+  return pre + (v || "Alt-Art");
+}
