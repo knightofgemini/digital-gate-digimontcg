@@ -379,9 +379,10 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   **Capsula e Foil (4 dicembre 2026, richieste dell'utente)**: il nome della capsula sotto l'immagine (pulsanti delle
   versioni e barra in basso della scheda carta, `verName` in `data.ts`) si sceglie a parte, per dicitura o per carta
   (`cap` nella regola, `capOf` in `diciture.ts`, `Card.cap`): prende il posto di "Alt-Art"/dicitura, le ★/SP restano;
-  vuoto = automatico. La parola **"Foil"** (in intestazione e capsule) ha l'**arcobaleno animato** della vecchia app
-  (`.foil`: stessi colori, giro di 3 s): `rn/src/foil.tsx` (`FoilWords`), colore per lettera da un orologio comune
-  (~12 aggiornamenti al secondo, fermo in sottofondo e con le animazioni spente), senza maschere grafiche.
+  vuoto = automatico. **"Foil" arcobaleno** come `.foil` della vecchia app (scelta dell'utente: "esattamente come nella
+  vecchia app" e **solo nella scheda della carta**, riga sotto il nome; capsule ed elenchi senza colori): `Foil` in
+  `rn/src/foil.tsx`, la parte della dicitura che contiene "foil" in grassetto come maschera (`@react-native-masked-view`)
+  di una striscia SVG con la sfumatura ripetuta due volte, spostata di due larghezze in 3 s con animazione nativa.
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms
