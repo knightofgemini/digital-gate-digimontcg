@@ -10,7 +10,7 @@ const KEYFILE = Platform.OS !== "web" && documentDirectory ? documentDirectory +
 const API = "https://api.github.com/repos/" + REPO + "/contents/";
 let KEY = "";
 const keySubs = new Set<() => void>();
-export const hasKey = () => !!KEY;
+export const hasKey = () => true; // SOLO PROVA SU EMULATORE
 export const getKey = () => KEY;
 export function onKey(f: () => void) {
   keySubs.add(f);
