@@ -6,7 +6,7 @@ import { Animated, BackHandler, Easing, Linking, PanResponder, PixelRatio, Platf
 import { DISPLAY, Text } from "../../Text";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { FitText } from "../../fit";
-import { FoilWords } from "../../foil";
+import { Foil } from "../../foil";
 import { CmMark, CtMark } from "../../shops";
 import { Chevron } from "../../BottomBar";
 import { favToast } from "../../toast";
@@ -483,7 +483,8 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
               {verParts(c).map((vp) => (
                 <Text key={vp}>
                   {" · "}
-                  <FoilWords text={vp} />
+                  {/* "Foil" con l'arcobaleno che scorre, come .foil della vecchia app (solo qui) */}
+                  {/foil/i.test(vp) ? <Foil word={vp} style={{ fontSize: 14.4, lineHeight: 19 }} /> : vp}
                 </Text>
               ))}
               {vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""}
@@ -694,12 +695,10 @@ function markIcon(c: Card, t: any) {
 function VerName({ a, fs, style }: { a: Card; fs: number; style: any }) {
   const n = verName(a);
   const m = a.suf && a.mark ? n.match(/^(.*) (★★|★|SP)$/) : null;
-  // "Foil" con l'arcobaleno animato come nella vecchia app
-  if (!m) return <FoilWords text={n} style={style} />;
+  if (!m) return <Text style={style}>{n}</Text>;
   return (
     <Text style={style}>
-      <FoilWords text={m[1]} />
-      {" "}
+      {m[1] + " "}
       <Mark mark={m[2] === "★★" ? 2 : m[2] === "★" ? 1 : "SP"} em={fs * 1.15} sp={0.62} color={(style && style.color) || "#fff"} />
     </Text>
   );

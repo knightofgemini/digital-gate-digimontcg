@@ -1,96 +1,60 @@
-// La parola "Foil" con l'arcobaleno che scorre, come la classe .foil della vecchia app (4 dicembre 2026, richiesta
-// dell'utente): stessi colori (#ff5f6d → #ffc371 → #f9f871 → #47e891 → #3fb7ff → #a66bff → di nuovo #ff5f6d), giro di
-// 3 secondi, sfumatura larga il doppio della parola (si vede metà dei colori alla volta).
-// Senza maschere grafiche: ogni lettera ha il colore della sfumatura nel suo punto, ricalcolato da un solo orologio
-// comune a tutte le scritte (circa 12 volte al secondo, fermo con l'app in sottofondo o con le animazioni spente).
-import { useEffect, useState } from "react";
-import { AccessibilityInfo, AppState } from "react-native";
+// "Foil" come la classe .foil della vecchia app (4 dicembre 2026, richiesta dell'utente: "esattamente come nella vecchia
+// app", e solo nella scheda della carta): testo in grassetto riempito da una sfumatura
+// #ff5f6d → #ffc371 → #f9f871 → #47e891 → #3fb7ff → #a66bff → #ff5f6d larga il doppio della scritta, che scorre verso
+// sinistra di due larghezze in 3 secondi, all'infinito (background-size 200%, background-position 0 → 200%, linear).
+// Come in CSS: la scritta fa da maschera (MaskedView) a una striscia con la sfumatura ripetuta due volte, spostata con
+// un'animazione nativa (niente lavoro per il JavaScript mentre scorre).
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, StyleSheet, View } from "react-native";
+import MaskedViewRaw from "@react-native-masked-view/masked-view";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Text } from "./Text";
 
-const STOPS = ["#ff5f6d", "#ffc371", "#f9f871", "#47e891", "#3fb7ff", "#a66bff", "#ff5f6d"].map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const CYCLE = 3000;
-const STEP = 80;
+const COLORS = ["#ff5f6d", "#ffc371", "#f9f871", "#47e891", "#3fb7ff", "#a66bff", "#ff5f6d"];
+let uid = 0;
+// i tipi del pacchetto non combaciano con quelli di React di questo progetto
+const MaskedView: any = MaskedViewRaw;
 
-// colore della sfumatura in un punto (0-1, si ripete)
-function colorAt(p: number) {
-  p = ((p % 1) + 1) % 1;
-  const x = p * (STOPS.length - 1);
-  const i = Math.floor(x),
-    f = x - i;
-  const a = STOPS[i],
-    b = STOPS[Math.min(i + 1, STOPS.length - 1)];
-  const c = (k: number) => Math.round(a[k] + (b[k] - a[k]) * f);
-  return "rgb(" + c(0) + "," + c(1) + "," + c(2) + ")";
-}
-
-// orologio comune
-let phase = 0,
-  timer: any = null,
-  still = false,
-  active = true;
-const subs = new Set<(p: number) => void>();
-AccessibilityInfo.isReduceMotionEnabled()
-  .then((v) => {
-    still = !!v;
-    sync();
-  })
-  .catch(() => {});
-AppState.addEventListener("change", (st) => {
-  active = st === "active";
-  sync();
-});
-function sync() {
-  const run = subs.size > 0 && active && !still;
-  if (run && !timer) {
-    let last = Date.now();
-    timer = setInterval(() => {
-      const now = Date.now();
-      phase = (phase + (now - last) / CYCLE) % 1;
-      last = now;
-      subs.forEach((f) => f(phase));
-    }, STEP);
-  } else if (!run && timer) {
-    clearInterval(timer);
-    timer = null;
-  }
-}
-function usePhase() {
-  const [p, setP] = useState(phase);
+export function Foil({ word, style }: { word: string; style?: any }) {
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const x = useRef(new Animated.Value(0)).current;
+  const id = useRef("foil" + ++uid).current;
+  const w = box.w;
   useEffect(() => {
-    subs.add(setP);
-    sync();
-    return () => {
-      subs.delete(setP);
-      sync();
-    };
-  }, []);
-  return p;
-}
-
-// una parola arcobaleno (da mettere dentro un <Text>)
-function Rainbow({ word }: { word: string }) {
-  const p = usePhase();
-  const n = Math.max(word.length, 1);
+    if (!w) return;
+    x.setValue(0);
+    const a = Animated.loop(Animated.timing(x, { toValue: -2 * w, duration: 3000, easing: Easing.linear, useNativeDriver: true }));
+    a.start();
+    return () => a.stop();
+  }, [w]);
+  const ts = [style, { fontWeight: "700" }];
+  // due giri della sfumatura uno dopo l'altro (4 larghezze): spostandosi di 2 larghezze torna identica
+  const stops: any[] = [];
+  [0, 1].forEach((r) => COLORS.forEach((c, i) => stops.push(<Stop key={r + "-" + i} offset={(r + i / (COLORS.length - 1)) / 2} stopColor={c} />)));
   return (
-    <Text style={{ fontWeight: "700" }}>
-      {word.split("").map((ch, i) => (
-        // la sfumatura scorre verso destra come background-position della vecchia app: il colore di una lettera
-        // arriva da sinistra
-        <Text key={i} style={{ color: colorAt((i + 0.5) / n / 2 - p) }}>
-          {ch}
-        </Text>
-      ))}
-    </Text>
-  );
-}
-
-// testo con le parole "foil" (maiuscole o minuscole) in arcobaleno e il resto normale
-export function FoilWords({ text, style }: { text: string; style?: any }) {
-  if (!/foil/i.test(text)) return <Text style={style}>{text}</Text>;
-  const parts = text.split(/(foil)/i);
-  return (
-    <Text style={style}>
-      {parts.map((s, i) => (i % 2 ? <Rainbow key={i} word={s} /> : s))}
-    </Text>
+    <View
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        const nw = Math.ceil(width),
+          nh = Math.ceil(height);
+        if (nw !== box.w || nh !== box.h) setBox({ w: nw, h: nh });
+      }}
+    >
+      <Text style={[ts, { color: "transparent" }]}>{word}</Text>
+      {w ? (
+        <MaskedView style={StyleSheet.absoluteFill} maskElement={<Text style={[ts, { color: "#000" }]}>{word}</Text>}>
+          <Animated.View style={{ width: 4 * w, height: box.h, transform: [{ translateX: x }] }}>
+            <Svg width={4 * w} height={box.h}>
+              <Defs>
+                <LinearGradient id={id} x1="0" y1="0" x2={4 * w} y2="0" gradientUnits="userSpaceOnUse">
+                  {stops}
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width={4 * w} height={box.h} fill={"url(#" + id + ")"} />
+            </Svg>
+          </Animated.View>
+        </MaskedView>
+      ) : null}
+    </View>
   );
 }
