@@ -475,20 +475,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
           {/* nome, codice, rarità e versione */}
           <View style={{ alignItems: "center", marginBottom: 12 }}>
             <FitText text={c.name + (isAce(c) ? "" : "")} size={25.6} minSize={16} display ace={isAce(c)} boxStyle={{ alignSelf: "stretch" }} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", textAlign: "center" }} />
-            <Text style={{ color: t.ink2, marginTop: 4, textAlign: "center", fontSize: 14.4 }}>
-              {c.code}
-              {rr ? " · " : ""}
-              {markIcon(c, t)}
-              {rr ? <Text style={{ color: RARCOL[rr] || t.ink, fontWeight: "700" }}>{RARITY[rr] || rr}</Text> : null}
-              {verParts(c).map((vp) => (
-                <Text key={vp}>
-                  {" · "}
-                  {/* "Foil" con l'arcobaleno che scorre, come .foil della vecchia app (solo qui) */}
-                  {/foil/i.test(vp) ? <Foil word={vp} style={{ fontSize: 14.4, lineHeight: 19 }} /> : vp}
-                </Text>
-              ))}
-              {vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""}
-            </Text>
+            <HeadLine c={c} rr={rr} tail={vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""} />
             {isAce(c) && <Text style={{ color: t.ink2, fontSize: 11.8, marginTop: 6, textAlign: "center" }}>* ACE è il simbolo stampato accanto al nome delle carte Digimon ACE: non fa parte del nome della carta.</Text>}
           </View>
 
@@ -658,6 +645,36 @@ function verParts(c: Card) {
   // dicitura rinominata a mano nella sezione Diciture: così com'è
   if (c.verU) return [c.ver];
   return c.ver.split(/\s*-\s*/).filter((vp) => !RN[vp.toLowerCase()] && !/^(promo|rare|alternative art)$/i.test(vp));
+}
+// riga sotto il nome: codice · rarità · parti della dicitura · copie. Le parti con "foil" hanno l'arcobaleno che scorre
+// della vecchia app (Foil): la scritta animata non può stare dentro un testo, quindi in quel caso la riga è fatta di
+// pezzi affiancati che vanno a capo da soli, centrati.
+function HeadLine({ c, rr, tail }: { c: Card; rr: string; tail: string }) {
+  const t = useTheme();
+  const hs = { color: t.ink2, textAlign: "center" as const, fontSize: 14.4, lineHeight: 19 };
+  const vps = verParts(c);
+  const head = [c.code, rr ? " · " : "", markIcon(c, t), rr ? <Text key="rr" style={{ color: RARCOL[rr] || t.ink, fontWeight: "700" }}>{RARITY[rr] || rr}</Text> : null];
+  if (!vps.some((vp) => /foil/i.test(vp)))
+    return (
+      <Text style={[hs, { marginTop: 4 }]}>
+        {head}
+        {vps.map((vp) => " · " + vp).join("")}
+        {tail}
+      </Text>
+    );
+  const segs: any[] = [];
+  let cur: any[] = [...head];
+  vps.forEach((vp, i) => {
+    cur.push(" · ");
+    if (/foil/i.test(vp)) {
+      segs.push(<Text key={"t" + i} style={hs}>{cur}</Text>);
+      segs.push(<Foil key={"f" + i} word={vp} style={{ fontSize: 14.4, lineHeight: 19 }} />);
+      cur = [];
+    } else cur.push(vp);
+  });
+  if (tail) cur.push(tail);
+  if (cur.length) segs.push(<Text key="end" style={hs}>{cur}</Text>);
+  return <View style={{ marginTop: 4, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>{segs}</View>;
 }
 // ★, ★★ (sfalsate) e SP come .st1/.st2/.spb del sito. em = grandezza di riferimento, sp = grandezza della SP in em.
 // Dentro un testo un riquadro ignora i margini: lo spazio dopo lo mette chi lo usa.
