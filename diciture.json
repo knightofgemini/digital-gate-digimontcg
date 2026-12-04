@@ -1,10 +1,11 @@
 {
- "t": "2026-12-04T06:20:34.733Z",
+ "t": "2026-12-04T08:34:51.850Z",
  "d": {
   "Foil - Box Topper": {
    "a": "rename",
    "n": "Foil",
-   "at": "2026-12-04"
+   "at": "2026-12-04",
+   "cap": "Box Topper"
   },
   "Foil - Coloured Border": {
    "ok": true,
