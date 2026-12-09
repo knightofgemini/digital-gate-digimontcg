@@ -441,7 +441,7 @@ function build(raw: any, products: any) {
   clear(PRODUCTS);
   Object.assign(PRODUCTS, products || {});
   VERS = raw.versions || ["Normal"];
-  addPreRelease();
+  addPreRelease(raw.cards as RawCard[]);
   clear(ERRATA);
   (raw.errata || []).forEach((k: string) => (ERRATA[k] = 1));
   clear(BAN);
@@ -492,14 +492,23 @@ function build(raw: any, products: any) {
 
 // ---- carte con timbro Pre-release (dicembre 2026, scelta dell'utente): un solo prodotto "Carte Pre-release" in Altri
 // con tutte le versioni "Pre Release", che restano anche nel loro prodotto (x[5] = prodotto di provenienza)
-function addPreRelease() {
+function addPreRelease(rc: RawCard[]) {
   const pre = (vv: number) => /pre release/i.test(VERS[vv] || "");
+  // la stessa carta timbrata compare in entrambi gli Starter della stessa pre-release (es. ST25 e ST26): una volta sola,
+  // presa dal prodotto della carta (ST26-01 da ST26)
+  const by: Record<string, any> = {};
   const all: any[] = [];
   let last = "";
   SETS.slice().forEach((s) => {
     const v = (s.v || []).filter((x) => typeof x !== "number" && pre(x[2]));
     if (!v.length) return;
-    v.forEach((x: any) => all.push([x[0], x[1], x[2], x[3], x[4] || "", s.id]));
+    v.forEach((x: any) => {
+      const code = String(rc[x[0]][0]);
+      const id = code + x[1];
+      const e = [x[0], x[1], x[2], x[3], x[4] || "", s.id];
+      if (!by[id]) all.push((by[id] = e));
+      else if (code.indexOf(s.code + "-") === 0) all[all.indexOf(by[id])] = by[id] = e;
+    });
     if (s.date > last) last = s.date;
   });
   if (!all.length) return;
