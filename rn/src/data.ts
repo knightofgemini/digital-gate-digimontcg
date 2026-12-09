@@ -11,7 +11,7 @@ import { shown } from "./imgstore";
 import { pickData, setApply } from "./dataupd";
 import { applyLabel, capOf, isPlainLabel, onDic } from "./diciture";
 
-export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", AL: "Altri" };
+export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", PR: "Pre-release", AL: "Altri" };
 export const COLORS: Record<string, string> = { Red: "Rosso", Blue: "Blu", Yellow: "Giallo", Green: "Verde", Black: "Nero", Purple: "Viola", White: "Bianco" };
 export const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 
@@ -53,7 +53,7 @@ export type Card = {
   from?: string;
 };
 
-export type CardSet = { id: string; code: string; name: string; type: string; n: number; date: string; v: (number | [number, string, number, any, string?])[] };
+export type CardSet = { id: string; code: string; name: string; type: string; n: number; date: string; v: (number | [number, string, number, any, string?, string?])[]; art?: string; virt?: 1 };
 export type Upcoming = { code: string; name: string; from: string; prec?: string; kind?: string; note?: string };
 export type Product = {
   k: string;
@@ -135,7 +135,8 @@ export function cardsOfSet(id: string): Card[] {
     SETCARDS[id] = ((SETBY[id] && SETBY[id].v) || []).map((x) => {
       if (typeof x === "number") return CARDS[x];
       const e = mkEntry(CARDS[x[0]], x[1], x[2], x[3], x[4]);
-      if (e !== CARDS[x[0]]) e.from = id;
+      // nei prodotti "Pre-release" (anteprima dicembre 2026) la versione resta del suo Starter Deck
+      if (e !== CARDS[x[0]]) e.from = x[5] || id;
       return e;
     });
   }
@@ -171,7 +172,7 @@ export function monthLabel(d: string) {
   return itDate(d.slice(0, 7));
 }
 export function typeOf(code: string) {
-  return /^BT/.test(code) ? "BT" : /^EX/.test(code) ? "EX" : /^ST/.test(code) ? "ST" : /^LM/.test(code) ? "LM" : /^PB/.test(code) ? "PB" : "AL";
+  return /^BT/.test(code) ? "BT" : /^EX/.test(code) ? "EX" : /^ST/.test(code) ? "ST" : /^LM/.test(code) ? "LM" : /^PB/.test(code) ? "PB" : /^PR-/.test(code) ? "PR" : "AL";
 }
 export function cdText(u: Upcoming) {
   if (u.prec === "none") return "Data da annunciare";
@@ -244,6 +245,14 @@ export function setGroups(sid: string, list: Card[], sorted = true): [string, Ca
   const own = (c: Card) => c.set === sid;
   const alt = (c: Card) => !!c.suf;
   if (SETBY[sid].type === "PB") return [["Ristampe · Alternative Art", list]];
+  if (SETBY[sid].type === "PR") return [["Carte con timbro Pre-release", list]];
+  if (sid === "prerel") {
+    // un gruppo per prodotto, dal più recente
+    const ids: string[] = [];
+    list.forEach((c) => c.from && ids.indexOf(c.from) < 0 && ids.push(c.from));
+    ids.sort((a, b) => ((SETBY[a].date || "") < (SETBY[b].date || "") ? 1 : (SETBY[a].date || "") > (SETBY[b].date || "") ? -1 : 0));
+    return ids.map((i) => [SETBY[i].code + " · " + SETBY[i].name, list.filter((c) => c.from === i)] as [string, Card[]]);
+  }
   if (sid === "ad1") {
     const g: [string, Card[]][] = [
       ["Regular", list.filter((c) => own(c) && !alt(c))],
@@ -369,7 +378,7 @@ export const numOf = (c: string) => {
   const m = c.match(/(\d+)/);
   return m ? +m[1] : 0;
 };
-const IMP: Record<string, number> = { BT: 0, EX: 1, ST: 2, LM: 3, PB: 4, AL: 5 };
+const IMP: Record<string, number> = { BT: 0, EX: 1, ST: 2, LM: 3, PB: 4, PR: 5, AL: 6 };
 export function upSorted() {
   return UPCOMING.slice().sort((a, b) => {
     const an = a.prec === "none",
@@ -434,6 +443,7 @@ function build(raw: any, products: any) {
   clear(PRODUCTS);
   Object.assign(PRODUCTS, products || {});
   VERS = raw.versions || ["Normal"];
+  addPreRelease();
   clear(ERRATA);
   (raw.errata || []).forEach((k: string) => (ERRATA[k] = 1));
   clear(BAN);
@@ -480,6 +490,29 @@ function build(raw: any, products: any) {
   (raw.banners || []).forEach((c: string) => (BANNERS[c] = 1));
   clear(SPOILDATE);
   Object.assign(SPOILDATE, raw.sd || {});
+}
+
+// ---- carte con timbro Pre-release (anteprima, dicembre 2026): due proposte insieme per confrontarle
+// A) categoria "Pre-release": un prodotto per evento (PR-ST26…), con l'immagine del suo prodotto
+// B) un solo prodotto "Carte Pre-release" dentro Altri, diviso per prodotto
+function addPreRelease() {
+  const pre = (vv: number) => /pre release/i.test(VERS[vv] || "");
+  const all: any[] = [];
+  let last = "";
+  SETS.slice().forEach((s) => {
+    const v = (s.v || []).filter((x) => typeof x !== "number" && pre(x[2])).map((x: any) => [x[0], x[1], x[2], x[3], x[4] || "", s.id]);
+    if (!v.length) return;
+    const ps: CardSet = { id: "pr-" + s.id, code: "PR-" + s.code, name: s.name, type: "PR", n: v.length, date: s.date, v, art: s.code, virt: 1 };
+    SETS.push(ps);
+    SETBY[ps.id] = ps;
+    v.forEach((x: any) => all.push(x));
+    if (s.date > last) last = s.date;
+  });
+  if (all.length) {
+    const ps: CardSet = { id: "prerel", code: "PRE", name: "Carte Pre-release", type: "AL", n: all.length, date: last, v: all, art: "", virt: 1 };
+    SETS.push(ps);
+    SETBY[ps.id] = ps;
+  }
 }
 
 // dati inclusi nell'APK oppure, se più recenti, gli ultimi scaricati dal sito (dataupd.ts: carte nuove senza un APK nuovo)

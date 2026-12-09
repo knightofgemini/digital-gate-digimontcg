@@ -118,11 +118,13 @@ export default function Prodotto() {
   const hasDate = !!s.date && s.date.charAt(0) !== "0";
   const p = PRODUCTS[s.code];
   const stt = setStats()[s.id];
+  const ac = s.art || s.code; // prodotti Pre-release: immagine del loro Starter Deck
+  const pa = PRODUCTS[ac];
   const head = q ? null : (
     <View>
-      {BANNERS[s.code] || (p && (p.lg || p.pk)) || artFor(s.code, "prod") || logoArt(s.code) ? (
+      {BANNERS[ac] || (pa && (pa.lg || pa.pk)) || artFor(ac, "prod") || logoArt(ac) ? (
         <View style={{ borderRadius: R.img, overflow: "hidden", marginTop: 8 }}>
-          <ProdVisual code={s.code} />
+          <ProdVisual code={ac} />
         </View>
       ) : null}
       <View style={{ marginTop: 12, marginBottom: 12, gap: 12 }}>

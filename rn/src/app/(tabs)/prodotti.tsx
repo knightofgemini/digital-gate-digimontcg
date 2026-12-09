@@ -19,7 +19,7 @@ import { Screen, useBarState } from "../../chrome";
 import { Badge, ProdVisual, ProgLine } from "../../visual";
 import { BOTTOM_PAD, BottomBar, Chip } from "../../BottomBar";
 
-const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", "Altri"]];
+const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["PR", "Pre-release"], ["AL", "Altri"]];
 const spoilerN = (s: CardSet) => cardsOfSet(s.id).filter((c) => !c.suf).length;
 let PORD: "type" | "date" = "type";
 AsyncStorage.getItem("dg-pord").then((v) => v === "date" && (PORD = "date")).catch(() => {});
@@ -89,13 +89,14 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, h, n }: { s: CardSet; hi
   const isNew = !!s.date && daysTo(s.date) >= -60 && daysTo(s.date) <= 0;
   const H = Math.round(w * 1.4);
   useHomeArt();
-  const cover = !!(artFor(s.code, "cover") || COVERS[s.code]);
-  const ban = cover ? null : bannerUrl(s.code);
+  const ac = s.art != null ? s.art : s.code; // prodotti Pre-release: immagine del loro Starter Deck
+  const cover = !!(artFor(ac, "cover") || COVERS[ac]);
+  const ban = cover ? null : bannerUrl(ac);
   const done = n > 0 && h === n;
   return (
     <Pressable onPress={() => router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } })} accessibilityLabel={s.code + " " + s.name + (h ? ", " + h + " su " + n + " carte" : "")} style={{ width: w, height: H, borderRadius: R.chip, overflow: "hidden", backgroundColor: t.surface2 }}>
       {cover ? (
-        <SetArt code={s.code} w={w} h={H} r={0} />
+        <SetArt code={ac || s.code} w={w} h={H} r={0} />
       ) : ban ? (
         // senza copertina tagliata a mano: il banner intero (scritte mai tagliate) su un fondo fatto dallo stesso banner sfocato;
         // con un taglio "Set da completare" fatto nell'editor diventa una copertina a tutta altezza
@@ -105,7 +106,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, h, n }: { s: CardSet; hi
           <Image source={ban} style={{ position: "absolute", left: 0, right: 0, top: Math.round(H * 0.14), height: Math.round((w * 9) / 16) }} contentFit="contain" cachePolicy="disk" transition={120} />
         </>
       ) : (
-        <SetArt code={s.code} w={w} h={H} r={0} />
+        <SetArt code={ac || s.code} w={w} h={H} r={0} />
       )}
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }}>
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
@@ -243,7 +244,7 @@ export default function Prodotti() {
     let groups: [string, CardSet[]][] = [];
     if (pord === "date") {
       const cl = list
-        .filter((s) => s.date && s.date.charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB")))
+        .filter((s) => s.date && s.date.charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB" && s.type !== "PR")))
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) || numOf(b.code) - numOf(a.code));
       cl.forEach((s) => {
         const y = s.date.slice(0, 4);
