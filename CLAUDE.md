@@ -383,6 +383,19 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   vecchia app" e **solo nella scheda della carta**, riga sotto il nome; capsule ed elenchi senza colori): `Foil` in
   `rn/src/foil.tsx`, la parte della dicitura che contiene "foil" in grassetto come maschera (`@react-native-masked-view`)
   di una striscia SVG con la sfumatura ripetuta due volte, spostata di due larghezze in 3 s con animazione nativa.
+- **Carte Pre-release (9 dicembre 2026, ramo `pre-release-anteprima`, scelte dell'utente)**: le versioni con dicitura
+  "Pre Release" (carte con il timbro dorato, 58 carte: ST20/21, ST23/24, ST25/26 e P-035) stanno **solo** nel prodotto
+  "Carte Pre-release" (id `prerel`, codice `PRE`, tipo AL, quindi in Altri), creato nell'app da `addPreRelease` in
+  `data.ts` (non è in `src/data.json`): un solo elenco **dall'uscita più recente** (data del prodotto di provenienza, a
+  parità numero di carta), **senza divisione per prodotto** (scartate la categoria "Pre-release" con un prodotto per
+  evento e la divisione interna). Ogni carta una volta sola: i dati la mettono in entrambi gli Starter della stessa
+  pre-release, si tiene quella del suo prodotto. Dagli Starter Deck le versioni timbrate sono **tolte** (copia del
+  prodotto senza di loro: i dati scaricati restano intatti per le ricostruzioni del catalogo). Il prodotto di
+  provenienza resta il proprietario della versione (`x[5]` → `from`: immagini, chiave della collezione, prezzi).
+  Copertina = timbro ritagliato dall'immagine di ST24-01_P1 su fondo blu notte (`rn/assets/covers/PRE.webp`, `COVERS`).
+  `CardSet.art` = codice da usare per le immagini di un prodotto (non usato ora). Prodotti apribili già filtrati con
+  `digitalgate://prodotti?tipo=AL` (per le foto su emulatore). `tools/probe_stamp.py` (con `analysis.yml`) scarica le
+  immagini grandi di alcune carte dal deposito.
 - **Intro fluida (17 novembre 2026, segnalato dall'utente: la parte finale dell'intro andava a scatti)**: durante
   l'intro la Home rimanda il lavoro non visibile: la capsula di In evidenza parte 600 ms dopo la fine dell'intro e le
   sezioni sotto lo schermo (Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo) si montano 200 ms
