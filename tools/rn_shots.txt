@@ -1,1 +1,1 @@
-pagina:prodotti?tipo=AL,pagina:prodotto/prerel
+pagina:prodotti?tipo=AL,pagina:prodotto/prerel,pagina:prodotto/st26,pagina:prodotto/st24

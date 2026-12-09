@@ -9,6 +9,7 @@ export const COVERS: Record<string, number> = {
   LM06: require("../assets/covers/LM06.webp"),
   LM07: require("../assets/covers/LM07.webp"),
   LM09: require("../assets/covers/LM09.webp"),
+  PRE: require("../assets/covers/PRE.webp"), // timbro Pre-release, preso dall'immagine di ST24-01 (dicembre 2026)
 };
 // `by`: posizione propria per una larghezza di telefono (catena sganciata nella pagina "Tagli della Home"), chiave
 // s/m/l/f come i telefoni della pagina (360/411/448/600 dp): si usa al posto di `src` su quella larghezza (heroPhone).

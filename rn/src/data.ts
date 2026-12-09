@@ -491,7 +491,8 @@ function build(raw: any, products: any) {
 }
 
 // ---- carte con timbro Pre-release (dicembre 2026, scelta dell'utente): un solo prodotto "Carte Pre-release" in Altri
-// con tutte le versioni "Pre Release", che restano anche nel loro prodotto (x[5] = prodotto di provenienza)
+// con tutte le versioni "Pre Release", tolte dagli altri prodotti (Starter Deck); x[5] = prodotto di provenienza, che
+// resta il "proprietario" della versione per immagini, chiave e prezzi
 function addPreRelease(rc: RawCard[]) {
   const pre = (vv: number) => /pre release/i.test(VERS[vv] || "");
   // la stessa carta timbrata compare in entrambi gli Starter della stessa pre-release (es. ST25 e ST26): una volta sola,
@@ -499,9 +500,11 @@ function addPreRelease(rc: RawCard[]) {
   const by: Record<string, any> = {};
   const all: any[] = [];
   let last = "";
-  SETS.slice().forEach((s) => {
+  SETS.slice().forEach((s, i) => {
     const v = (s.v || []).filter((x) => typeof x !== "number" && pre(x[2]));
     if (!v.length) return;
+    // copia del prodotto senza le carte timbrate (i dati scaricati restano intatti per le ricostruzioni del catalogo)
+    SETS[i] = SETBY[s.id] = { ...s, v: s.v.filter((x) => typeof x === "number" || !pre(x[2])) };
     v.forEach((x: any) => {
       const code = String(rc[x[0]][0]);
       const id = code + x[1];
@@ -512,7 +515,7 @@ function addPreRelease(rc: RawCard[]) {
     if (s.date > last) last = s.date;
   });
   if (!all.length) return;
-  const ps: CardSet = { id: "prerel", code: "PRE", name: "Carte Pre-release", type: "AL", n: all.length, date: last, v: all, art: "", virt: 1 };
+  const ps: CardSet = { id: "prerel", code: "PRE", name: "Carte Pre-release", type: "AL", n: all.length, date: last, v: all, virt: 1 };
   SETS.push(ps);
   SETBY[ps.id] = ps;
 }
