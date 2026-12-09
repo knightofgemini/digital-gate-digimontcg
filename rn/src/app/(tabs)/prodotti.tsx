@@ -209,11 +209,11 @@ export default function Prodotti() {
   const t = useTheme();
   const bar = useBarState();
   useStore();
-  const params = useLocalSearchParams<{ seg?: string }>();
+  const params = useLocalSearchParams<{ seg?: string; tipo?: string }>();
   const [seg, setSeg] = useState(params.seg === "soon" ? "soon" : "sets");
   const [pord, setPord] = useState(PORD);
   const [q, setQ] = useState("");
-  const [type, setType] = useState("ALL");
+  const [type, setType] = useState(params.tipo || "ALL");
   const [px, setPx] = useState(false);
   useEffect(() => {
     if (params.seg) setSeg(params.seg === "soon" ? "soon" : "sets");

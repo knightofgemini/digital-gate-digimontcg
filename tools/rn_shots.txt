@@ -1,1 +1,1 @@
-pagina:prodotti@Pre-release,pagina:prodotto/pr-st26,pagina:prodotto/pr-st20,pagina:prodotti@Altri,pagina:prodotto/prerel
+pagina:prodotti?tipo=PR,pagina:prodotti?tipo=AL
