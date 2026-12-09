@@ -19,7 +19,7 @@ import { Screen, useBarState } from "../../chrome";
 import { Badge, ProdVisual, ProgLine } from "../../visual";
 import { BOTTOM_PAD, BottomBar, Chip } from "../../BottomBar";
 
-const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["PR", "Pre-release"], ["AL", "Altri"]];
+const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", "Altri"]];
 const spoilerN = (s: CardSet) => cardsOfSet(s.id).filter((c) => !c.suf).length;
 let PORD: "type" | "date" = "type";
 AsyncStorage.getItem("dg-pord").then((v) => v === "date" && (PORD = "date")).catch(() => {});
@@ -244,7 +244,7 @@ export default function Prodotti() {
     let groups: [string, CardSet[]][] = [];
     if (pord === "date") {
       const cl = list
-        .filter((s) => s.date && s.date.charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB" && s.type !== "PR")))
+        .filter((s) => s.date && s.date.charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB")))
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) || numOf(b.code) - numOf(a.code));
       cl.forEach((s) => {
         const y = s.date.slice(0, 4);
