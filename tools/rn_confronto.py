@@ -83,9 +83,10 @@ def nodes():
         s = n.group(0)
         t = re.search(r' text="([^"]*)"', s)
         d = re.search(r' content-desc="([^"]*)"', s)
+        c = re.search(r' class="([^"]*)"', s)
         b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
         if b:
-            out.append({"t": t.group(1) if t else "", "d": d.group(1) if d else "", "b": tuple(map(int, b.groups()))})
+            out.append({"t": t.group(1) if t else "", "d": d.group(1) if d else "", "c": c.group(1) if c else "", "b": tuple(map(int, b.groups()))})
     return out
 
 
@@ -220,16 +221,25 @@ try:
     gesture("vuota trascinamento dal banner", lambda: swipe(W // 2, int(H * 0.3), int(H * 0.15)))
 
     # 2) profilo fittizio importato con Backup → Unisci
-    open_url("info")
-    tap("^Importa backup$", wait=2.5)
-    f = tap("Incolla qui il testo del backup", wait=1.5)
+    open_url("info", 8)
+    ed = []
+    for _ in range(4):
+        ed = [n for n in nodes() if n["c"] == "android.widget.EditText"]
+        if ed:
+            break
+        tap("^Importa backup$", wait=3)
+    if not ed:
+        raise Gone("foglio Backup non aperto: profilo non importato")
+    tap_at(*mid(ed[0]), 1.5)
     for i in range(0, len(PROFILO), 90):
         adb("shell", "input text '" + PROFILO[i : i + 90] + "'", must=True)
     time.sleep(1)
     adb("shell", "input", "keyevent", "111")  # chiude la tastiera
     time.sleep(1)
-    tap("^Unisci$", wait=2.5)
-    msg = [n["t"] for n in nodes() if re.search(r"(?i)import|unit|aggiunt|backup", n["t"]) and len(n["t"]) < 160]
+    if not tap("^Unisci$", wait=2.5):
+        raise Gone("pulsante Unisci non trovato: profilo non importato")
+    ns = nodes()
+    msg = [n["t"] for n in ns if n["t"] and n["c"] == "android.widget.TextView" and n["b"][1] > H * 0.4 and len(n["t"]) < 160]
     shot("c01_importato")
     check("profilo importato", None, " | ".join(msg[-2:]))
     tap("^Chiudi$", wait=1.5)
