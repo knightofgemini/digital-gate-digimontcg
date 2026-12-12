@@ -27,9 +27,14 @@ def adb(*a):
 
 
 def size():
-    out = adb("shell", "wm", "size")
-    m = re.search(r"Override size: (\d+)x(\d+)", out) or re.search(r"(\d+)x(\d+)", out)
-    return int(m.group(1)), int(m.group(2))
+    # a volte l'emulatore non risponde per qualche secondo (cambio di tema con lo schermo alto): si riprova
+    for _ in range(20):
+        out = adb("shell", "wm", "size")
+        m = re.search(r"Override size: (\d+)x(\d+)", out) or re.search(r"(\d+)x(\d+)", out)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+        time.sleep(3)
+    raise SystemExit("emulatore non raggiungibile (wm size)")
 
 
 W, H = size()
