@@ -1,0 +1,396 @@
+Tasks: 309 total,   1 running, 308 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3728836K used,   287688K free,    53476K buffers
+ Swap:  3012388K total,   323584K used,  2688804K free,  2008544K cached
+200%cpu  14%user   0%nice   7%sys 179%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  728 u0_a165      20   0  13G 248M 142M S 14.2   6.3   0:47.50 com.android.systemui
+ 6691 shell        20   0  10G 4.9M 4.1M R  7.1   0.1   0:00.03 top -b -n 1 -m 12
+  514 system       18  -2  15G 366M 246M S  3.5   9.3   0:20.95 system_server
+  396 system       -3  -8  10G  39M  24M S  3.5   1.0   0:17.70 surfaceflinger
+  370 system       20   0  10G 6.9M 5.9M S  3.5   0.1   0:03.44 android.hardware.sensors-service.multihal
+ 6318 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:1-blk_crypto_wq]
+ 6194 root         20   0    0    0    0 I  0.0   0.0   0:00.50 [kworker/1:0-sock_diag_events]
+ 6178 root         20   0    0    0    0 I  0.0   0.0   0:00.03 [kworker/u4:0-events_unbound]
+ 4630 u0_a192      10 -10  37G 472M 145M S  0.0  12.0   0:35.60 app.digimon.settracker
+ 4531 u0_a132      20   0  14G 166M 120M S  0.0   4.2   0:00.17 com.google.android.googlequicksearchbox
+ 4303 wifi         20   0  10G  11M 9.3M S  0.0   0.2   0:00.05 wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 4030 u0_a174      20   0  13G  97M  51M S  0.0   2.4   0:00.06 com.google.android.adservices.api
+
+---- meminfo
+Applications Memory Usage (in Kilobytes):
+Uptime: 402563 Realtime: 402563
+
+** MEMINFO in pid 4630 [app.digimon.settracker] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   207815   207780        0        0   210992   228488   209563    13875
+  Dalvik Heap    31395    31292        0        0    38896    22528    11264    11264
+ Dalvik Other     2703     1512        0        0     4556                           
+        Stack     1620     1620        0        0     1624                           
+       Ashmem       10        0        0        0      592                           
+    Other dev       14        0       12        0      264                           
+     .so mmap     2439      284      384        0    43356                           
+    .jar mmap     1671        0        4        0    35116                           
+    .apk mmap    35112     1072    25516        0    51776                           
+    .ttf mmap     1228        0      948        0     1844                           
+    .dex mmap    10245        8    10180        0    11180                           
+    .oat mmap      579        0        0        0    14712                           
+    .art mmap     5426     5000       40        0    31280                           
+   Other mmap      725        8      180        0     3376                           
+      Unknown    45334    45332        0        0    45892                           
+        TOTAL   346316   293908    37264        0   495456   251016   220827    25139
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    36332                          70176
+         Native Heap:   207780                         210992
+                Code:    38436                         160408
+               Stack:     1620                           1624
+            Graphics:        0                              0
+       Private Other:    47004
+              System:    15144
+             Unknown:                                   52256
+ 
+           TOTAL PSS:   346316            TOTAL RSS:   495456      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:      935         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       82        Proxy Binders:       72
+       Parcel memory:       12         Parcel count:       50
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      453
+  PAGECACHE_OVERFLOW:      147          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbnam
+---- logcat
+--------- beginning of main
+12-12 19:58:07.221  6669  6669 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-12 19:58:07.231  6669  6669 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-12 19:58:07.231  6669  6669 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-12 19:58:07.231  6669  6669 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-12 19:58:07.232  6669  6669 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 19:58:07.230  6669  6669 W main    : type=1400 audit(0.0:253): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-12 19:58:07.239  6669  6669 D UiAutomationConnection: Created on user UserHandle{0}
+12-12 19:58:07.239  6669  6669 I UiAutomation: Initialized for user 0 on display 0
+12-12 19:58:07.239  6669  6669 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-12 19:58:07.230  6669  6669 W main    : type=1400 audit(0.0:254): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+--------- beginning of system
+12-12 19:58:07.246   514  2073 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-12 19:58:07.246   514  2073 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-12 19:58:07.230  6669  6669 W main    : type=1400 audit(0.0:255): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-12 19:58:07.248   514  2073 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-12 19:58:07.249   514   514 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-12 19:58:07.249  1469  1890 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.250  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.251  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-12 19:58:07.251  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-12 19:58:07.251  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-12 19:58:07.251  6669  6683 V UiAutomation: Init UiAutomation@9dea67e[id=73, displayId=0, flags=0]
+12-12 19:58:07.252   514  1721 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-12 19:58:07.254  1584  1915 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-12 19:58:07.254  1584  1915 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-12 19:58:07.259  1471  1542 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-12 19:58:07.259  1471  1542 I A       : [Memory] eligibility: StashEligibility{4}
+12-12 19:58:07.259  1471  1978 I A       : Unsubscribed to apa or classic variant change.
+12-12 19:58:07.270  1469  1890 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-12 19:58:07.275   728   728 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-12 19:58:07.275   728   728 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-12 19:58:07.277  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.277  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.277  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.277  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:07.278  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:07.279  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-12 19:58:07.279  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-12 19:58:07.280  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-12 19:58:07.295   728   728 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-12 19:58:07.295   728   728 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-12 19:58:08.258  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3c9e33; boundsInParent: Rect(0, 0 - 1080, 0); boundsInScreen: Rect(0, 0 - 1080, 0); boundsInWindow: Rect(0, 0 - 1080, 0); packageName: app.digimon.settracker; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.258  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2d7cf; boundsInParent: Rect(0, 0 - 1080, 0); boundsInScreen: Rect(0, 0 - 1080, 0); boundsInWindow: Rect(0, 0 - 1080, 0); packageName: app.digimon.settracker; className: android.view.ViewGroup; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.262  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1209a; boundsInParent: Rect(0, 0 - 1080, 1103); boundsInScreen: Rect(1080, 128 - 1080, 1231); boundsInWindow: Rect(1080, 128 - 1080, 1231); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: uscito di recente: BT27 Ignition of X, 11 dicembre 2026. Scopri il set; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.262  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@15167; boundsInParent: Rect(0, 0 - 1080, 1103); boundsInScreen: Rect(2160, 128 - 1080, 1231); boundsInWindow: Rect(2160, 128 - 1080, 1231); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: uscito di recente: ST26 Digimon Alysion · Yukinamon, 4 dicembre 2026. Scopri il prodotto; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.262  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18234; boundsInParent: Rect(0, 0 - 1080, 1103); boundsInScreen: Rect(3240, 128 - 1080, 1231); boundsInWindow: Rect(3240, 128 - 1080, 1231); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: uscito di recente: LM09 Distancia Cero, 2 novembre 2026. Scopri il prodotto; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.262  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1b301; boundsInParent: Rect(0, 0 - 1080, 1103); boundsInScreen: Rect(4320, 128 - 1080, 1231); boundsInWindow: Rect(4320, 128 - 1080, 1231); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: uscito di recente: PB23 Premium Heroines Set Ver.2, 1 marzo 2026. Scopri il prodotto; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e6c6b; boundsInParent: Rect(0, 0 - 299, 56); boundsInScreen: Rect(1188, 1700 - 1080, 1756); boundsInWindow: Rect(1188, 1700 - 1080, 1756); packageName: app.digimon.settracker; className: android.widget.TextView; text: Nuovo mazzo 2; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e702c; boundsInParent: Rect(0, 0 - 214, 65); boundsInScreen: Rect(1508, 1696 - 1080, 1761); boundsInWindow: Rect(1508, 1696 - 1080, 1761); packageName: app.digimon.settracker; className: android.view.ViewGroup; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e73ed; boundsInParent: Rect(0, 0 - 172, 55); boundsInScreen: Rect(1529, 1701 - 1080, 1756); boundsInWindow: Rect(1529, 1701 - 1080, 1756); packageName: app.digimon.settracker; className: android.widget.TextView; text: Incompleto; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e77ae; boundsInParent: Rect(0, 0 - 624, 42); boundsInScreen: Rect(1188, 1769 - 1080, 1811); boundsInWindow: Rect(1188, 1769 - 1080, 1811); packageName: app.digimon.settracker; className: android.widget.TextView; text: 1/50 carte · 0/5 Digi-Egg; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e82f1; boundsInParent: Rect(0, 0 - 47, 47); boundsInScreen: Rect(1842, 1748 - 1080, 1795); boundsInWindow: Rect(1842, 1748 - 1080, 1795); packageName: app.digimon.settracker; className: com.horcrux.svg.SvgView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2e7b6f; boundsInParent: Rect(0, 0 - 624, 13); boundsInScreen: Rect(1188, 1832 - 1080, 1845); boundsInWindow: Rect(1188, 1832 - 1080, 1845); packageName: app.digimon.settracker; className: android.view.ViewGroup; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@22ee2; boundsInParent: Rect(0, 0 - 928, 236); boundsInScreen: Rect(1955, 1653 - 1080, 1889); boundsInWindow: Rect(1955, 1653 - 1080, 1889); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Riprendi il mazzo Nuovo mazzo 1: principale 2 su 50, Digi-Egg 1 su 5, Incompleto; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.269  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26af2; boundsInParent: Rect(0, 0 - 928, 236); boundsInScreen: Rect(2914, 1653 - 1080, 1889); boundsInWindow: Rect(2914, 1653 - 1080, 1889); packageName: app.digimon.settracker; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Nuovo mazzo; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1524af; boundsInParent: Rect(0, 0 - 82, 45); boundsInScreen: Rect(1235, 2152 - 1080, 2169); boundsInWindow: Rect(1235, 2152 - 1080, 2169); packageName: app.digimon.settracker; className: android.view.ViewGroup; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@152870; boundsInParent: Rect(0, 0 - 56, 40); boundsInScreen: Rect(1248, 2154 - 1080, 2169); boundsInWindow: Rect(1248, 2154 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.TextView; text: EX2; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@152c31; boundsInParent: Rect(0, 0 - 95, 57); boundsInScreen: Rect(1792, 2146 - 1080, 2169); boundsInWindow: Rect(1792, 2146 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.TextView; text: 1 / 108; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@152ff2; boundsInParent: Rect(0, 0 - 653, 53); boundsInScreen: Rect(1235, 2210 - 1080, 2169); boundsInWindow: Rect(1235, 2210 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.TextView; text: Digital Hazard; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1533b3; boundsInParent: Rect(0, 0 - 652, 13); boundsInScreen: Rect(1235, 2285 - 1080, 2169); boundsInWindow: Rect(1235, 2285 - 1080, 2169); packageName: app.digimon.settracker; className: android.view.ViewGroup; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@153b35; boundsInParent: Rect(0, 0 - 590, 50); boundsInScreen: Rect(1235, 2325 - 1080, 2169); boundsInWindow: Rect(1235, 2325 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.TextView; text: Ti mancano 107 carte; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@153ef6; boundsInParent: Rect(0, 0 - 42, 42); boundsInScreen: Rect(1845, 2330 - 1080, 2169); boundsInWindow: Rect(1845, 2330 - 1080, 2169); packageName: app.digimon.settracker; className: com.horcrux.svg.SvgView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@154a39; boundsInParent: Rect(0, 0 - 1008, 77); boundsInScreen: Rect(37, 2528 - 1045, 2169); boundsInWindow: Rect(37, 2528 - 1045, 2169); packageName: app.digimon.settracker; className: android.view.View; text: Soglia raggiunta; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@154dfa; boundsInParent: Rect(0, 0 - 1080, 259); boundsInScreen: Rect(0, 2637 - 1080, 2169); boundsInWindow: Rect(0, 2637 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.HorizontalScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.275  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@45a76; boundsInParent: Rect(0, 0 - 846, 77); boundsInScreen: Rect(37, 2979 - 883, 2169); boundsInWindow: Rect(37, 2979 - 883, 2169); packageName: app.digimon.settracker; className: android.view.View; text: Ultimi spoiler; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.276  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@45e37; boundsInParent: Rect(0, 0 - 129, 79); boundsInScreen: Rect(915, 2979 - 1044, 2169); boundsInWindow: Rect(915, 2979 - 1044, 2169); packageName: app.digimon.settracker; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: EX14 →; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.276  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@465b9; boundsInParent: Rect(0, 0 - 1080, 592); boundsInScreen: Rect(0, 3089 - 1080, 2169); boundsInWindow: Rect(0, 3089 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.HorizontalScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null]; isTextSelectable: false
+12-12 19:58:08.276  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@64dbb; boundsInParent: Rect(0, 0 - 857, 77); boundsInScreen: Rect(37, 3765 - 894, 2169); boundsInWindow: Rect(37, 3765 - 894, 2169); packageName: app.digimon.settracker; className: android.view.View; text: Usciti di recente; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.277  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@6517c; boundsInParent: Rect(0, 0 - 118, 78); boundsInScreen: Rect(926, 3765 - 1044, 2169); boundsInWindow: Rect(926, 3765 - 1044, 2169); packageName: app.digimon.settracker; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Tutti →; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.277  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@658fe; boundsInParent: Rect(0, 0 - 1080, 889); boundsInScreen: Rect(0, 3875 - 1080, 2169); boundsInWindow: Rect(0, 3875 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.HorizontalScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null]; isTextSelectable: false
+12-12 19:58:08.278  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@15918c; boundsInParent: Rect(0, 0 - 753, 77); boundsInScreen: Rect(37, 4848 - 790, 2169); boundsInWindow: Rect(37, 4848 - 790, 2169); packageName: app.digimon.settracker; className: android.view.View; text: All’orizzonte; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.278  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@15954d; boundsInParent: Rect(0, 0 - 222, 79); boundsInScreen: Rect(822, 4848 - 1044, 2169); boundsInWindow: Rect(822, 4848 - 1044, 2169); packageName: app.digimon.settracker; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Calendario →; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-12 19:58:08.279  6669  6669 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@159ccf; boundsInParent: Rect(0, 0 - 1080, 742); boundsInScreen: Rect(0, 4958 - 1080, 2169); boundsInWindow: Rect(0, 4958 - 1080, 2169); packageName: app.digimon.settracker; className: android.widget.HorizontalScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null]; isTextSelectable: false
+12-12 19:58:08.296  6669  6669 W AccessibilityNodeInfoDumper: Fetch time: 39ms
+12-12 19:58:08.299   514  1742 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-12 19:58:08.299   514  1742 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-12 19:58:08.299  1469  1890 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-12 19:58:08.300   514   514 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-12 19:58:08.300  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:08.300  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:08.300  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:08.300  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Predicting[0]: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: EchoTargets: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Filtered by AiAi flag check: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-12 19:58:08.301  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-12 19:58:08.301  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-12 19:58:08.302  1469  1733 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-12 19:58:08.303  1584  1906 I A       : NGA enabled in interactor.
+12-12 19:58:08.303  1584  1906 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-12 19:58:08.323  1471  2686 I A       : Initializing all components
+12-12 19:58:08.323  6669  6669 D AndroidRuntime: Shutting down VM
+12-12 19:58:08.324  1471  2686 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-12 19:58:08.324  1471  2686 I A       : [Memory] eligibility: StashEligibility{6}
+12-12 19:58:08.324  1471  1993 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-12 19:58:08.325  1471  1978 I A       : onIsEnabledChanged, isEnabled: false
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.325  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 I A       : onOpaVisibilityChanged: false
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.326  1471  1993 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328   728   728 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328   728   728 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-12 19:58:08.328  1471  1978 I A       : Setting session to type: NO_SESSION
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.328  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-12 19:58:08.329  1471  1978 I A       : onDisabled. Registered: false
+12-12 19:58:08.329  1471  1993 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-12 19:58:08.331  1471  1993 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-12 19:58:08.332   514  1972 D OomAdjuster: Not killing cached processes
+12-12 19:58:08.333  1471  1471 E GsaVoiceSerConnection: gsaVis null binding
+12-12 19:58:08.334  1471  1993 I NgaEntryPointEventSendr: setupConnection
+12-12 19:58:08.343  1584  1584 I A       : Creating pss binder().
+12-12 19:58:08.344  1471  1978 I A       : Initialize
+12-12 19:58:08.344  1471  1978 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-12 19:58:08.346  1471  1993 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-12 19:58:08.347  1471  1993 I NgaEntryPointEventSendr: onServiceConnected
+12-12 19:58:08.347  1584  2003 I A       : Calling beginBinderSession().
+12-12 19:58:08.347  1584  2003 I A       : beginBinderSession(): calling binder
+12-12 19:58:08.347  1471  1993 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-12 19:58:08.349  1471  1978 I A       : Successfully initialized all components
+12-12 19:58:08.357   514  1972 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-12 19:58:08.360  1471  1978 I A       : on opa visibility changed false
+12-12 19:58:08.362  1471  1993 I A       : on opa visibility changed false
+12-12 19:58:08.363  1471  1993 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+12-12 19:58:08.364  1584  2433 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-12 19:58:08.367  1584  3331 I PBSessionCacheImpl: Deleted sessionId[6968302778699907] from persistence.
+12-12 19:58:08.367  1584  2433 W SearchServiceCore: Abort, client detached.
+12-12 19:58:09.228  6689  6689 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-12 19:58:09.228  6689  6689 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-12 19:58:09.244   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-12 19:58:09.244  6689  6690 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-12 19:58:09.513     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-12 19:58:09.797   514  1972 D ActivityManager: freezer override set to true
+12-12 19:58:09.798   514  1972 D ActivityManager: sync unfroze 1996 com.android.localtransport for 19
+12-12 19:58:09.798   514  1972 D ActivityManager: sync unfroze 1752 com.android.keychain for 19
+12-12 19:58:09.798   514  1972 D ActivityManager: sync unfroze 2591 com.google.android.onetimeinitializer for 19
+12-12 19:58:09.803   514  1972 D ActivityManager: sync unfroze 2126 com.android.printspooler for 19
+12-12 19:58:09.803   514  1972 D ActivityManager: sync unfroze 2752 com.google.android.webview:webview_service for 19
+12-12 19:58:09.803   514  1972 D ActivityManager: sync unfroze 2862 com.android.externalstorage for 19
+12-12 19:58:09.803   514  1972 D ActivityManager: sync unfroze 2934 com.android.carrierdefaultapp for 19
+12-12 19:58:09.804   514  1972 D ActivityManager: sync unfroze 2983 com.android.camera2 for 19
+12-12 19:58:09.804   514  1972 D ActivityManager: sync unfroze 1832 com.google.android.apps.wallpaper for 19
+12-12 19:58:09.805   514  1972 D ActivityManager: sync unfroze 3063 com.android.dynsystem for 19
+12-12 19:58:09.805   514  1972 D ActivityManager: sync unfroze 3098 com.android.dynsystem:dynsystem for 19
+12-12 19:58:09.805   514  1972 D ActivityManager: sync unfroze 3272 com.google.android.configupdater for 19
+12-12 19:58:09.805   514  1972 D ActivityManager: sync unfroze 3591 com.google.android.projection.gearhead:shared for 19
+12-12 19:58:09.806   514  1972 D ActivityManager: sync unfroze 2576 com.google.android.tts for 19
+12-12 19:58:09.806   514  1972 D ActivityManager: sync unfroze 3169 com.android.providers.calendar for 19
+12-12 19:58:09.811   514  1972 D ActivityManager: sync unfroze 3557 com.google.android.partnersetup for 19
+12-12 19:58:09.811   514  1972 D ActivityManager: sync unfroze 3756 com.android.emergency for 19
+12-12 19:58:09.811   514  1972 D ActivityManager: sync unfroze 2134 com.android.traceur for 19
+12-12 19:58:09.811   514  1972 D ActivityManager: sync unfroze 1027 com.google.android.cellbroadcastreceiver for 19
+12-12 19:58:09.811   514  1972 D ActivityManager: sync unfroze 1366 com.google.android.apps.wellbeing for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 3803 com.google.android.healthconnect.controller for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 3819 com.google.android.marvin.talkback for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 2158 com.google.process.gapps for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 1188 com.google.android.permissioncontroller for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 1573 com.google.android.apps.youtube.music for 19
+12-12 19:58:09.812   514  1972 D ActivityManager: sync unfroze 3024 com.android.imsserviceentitlement for 19
+12-12 19:58:09.813   514  1972 D ActivityManager: sync unfroze 3622 com.google.android.rkpdapp for 19
+12-12 19:58:09.813   514  1972 D ActivityManager: sync unfroze 3326 com.google.android.contacts for 19
+12-12 19:58:09.813   514  1972 D ActivityManager: sync unfroze 3431 com.google.android.gm for 19
+12-12 19:58:09.813   514  1972 D ActivityManager: sync unfroze 1590 com.google.android.youtube for 19
+12-12 19:58:09.814   514  1972 D ActivityManager: sync unfroze 4531 com.google.android.googlequicksearchbox for 19
+12-12 19:58:09.814   514  1972 D ActivityManager: sync unfroze 2773 com.google.android.dialer for 19
+12-12 19:58:09.814   514  1972 D ActivityManager: sync unfroze 1261 android.process.acore for 19
+12-12 19:58:09.815   514  1972 D ActivityManager: sync unfroze 2414 android.process.media for 19
+12-12 19:58:09.815   514  1972 D ActivityManager: sync unfroze 897 com.android.settings for 19
+12-12 19:58:09.815   514  1972 D ActivityManager: sync unfroze 1605 com.google.android.settings.intelligence for 19
+12-12 19:58:09.815   514  1972 D ActivityManager: sync unfroze 2090 com.google.android.apps.messaging for 19
+12-12 19:58:09.816   514  1972 D ActivityManager: sync unfroze 1843 com.google.android.as.oss for 19
+12-12 19:58:09.816   514  1972 D ActivityManager: sync unfroze 3770 com.google.android.gms.ui for 19
+12-12 19:58:09.816   514  1972 D ActivityManager: sync unfroze 3926 com.google.android.gms.unstable for 19
+12-12 19:58:09.816   514  1972 D ActivityManager: sync unfroze 4030 com.google.android.adservices.api for 19
+12-12 19:58:09.825   514  1972 D ActivityManager: sync unfroze 1594 com.google.android.gms for 19
+12-12 19:58:09.942  2983  2992 W android.camera2: Suspending all threads took: 127.477ms
+12-12 19:58:09.966   514  2073 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:09.984  3591  3604 W gearhead:shared: Suspending all threads took: 165.001ms
+12-12 19:58:09.993  1594  4522 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5657058: I/O error during system call, Software caused connection abort
+12-12 19:58:09.994  1594  4600 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5657358: I/O error during system call, Software caused connection abort
+12-12 19:58:09.996  4630  5232 I imon.settracker: Explicit concurrent copying GC freed 577268(20MB) AllocSpace objects, 2(108KB) LOS objects, 49% free, 11MB/22MB, paused 31us,12us total 109.149ms
+12-12 19:58:10.013  4630  5232 W imon.settracker: Suspending all threads took: 11.442ms
+12-12 19:58:10.028   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.029   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.030   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.030   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.031   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.032   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.032   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.043   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.043   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.044   514  1721 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.055   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.057   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.058   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.058   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.059   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.059   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.060   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.060   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.061   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.061   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.062   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.063   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.064   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.064   514  1409 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.080  2773  2917 I DialerVvmSmsDispatcherImpl: com.android.dialer.voicemail.service.impl.sms.VvmSmsDispatcherImpl.lambda$getOmtpSmsMessage$1:83 remove sms listener: 18467410
+12-12 19:58:10.080  2773  2910 E svj     : Got more than one input Future failure. Logging failures after the first
+12-12 19:58:10.080  2773  2910 E svj     : jkr: receive status sms timeout
+12-12 19:58:10.080  2773  2910 E svj     : 	at iyx.a(PG:7)
+12-12 19:58:10.080  2773  2910 E svj     : 	at rst.a(PG:2)
+12-12 19:58:10.080  2773  2910 E svj     : 	at suk.c(PG:2)
+12-12 19:58:10.080  2773  2910 E svj     : 	at sul.run(PG:10)
+12-12 19:58:10.080  2773  2910 E svj     : 	at ocg.run(PG:1)
+12-12 19:58:10.080  2773  2910 E svj     : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-12 19:58:10.080  2773  2910 E svj     : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-12 19:58:10.080  2773  2910 E svj     : 	at oca.run(PG:19)
+12-12 19:58:10.080  2773  2910 E svj     : 	at oca.run(PG:32)
+12-12 19:58:10.080  2773  2910 E svj     : 	at java.lang.Thread.run(Thread.java:1012)
+12-12 19:58:10.080  2773  2910 E svj     : 	at ocj.run(PG:6)
+12-12 19:58:10.082   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.094   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.096   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.097   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.099   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.100   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.104   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.105   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.105   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.106   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.106   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.106   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.107   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.107   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.107   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.108   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.109   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.109   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.110   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.110   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.111   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.111   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.112   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.112   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.112   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.113   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.113   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.113   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.114   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.114   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.114   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.115   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.115   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.115   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.116   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.116   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.116   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.117   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.117   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.117   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.118   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.118   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.119   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.119   514  1969 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-12 19:58:10.164  2090  4378 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5661fd8: I/O error during system call, Software caused connection abort
+12-12 19:58:10.167  2090  4432 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5662218: I/O error during system call, Software caused connection abort
+12-12 19:58:10.171  2090  4391 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5660b98: I/O error during system call, Software caused connection abort
+12-12 19:58:10.172  2090  4421 V NativeCrypto: SSL shutdown failed: ssl=0x71eff5660dd8: I/O error during system call, Software caused connection abort
+12-12 19:58:10.186  2090  3886 I BugleRcsEngine: [90] bscf.run: delay time out, reset attempts 1 and process SIM event
+12-12 19:58:10.208   514  1972 D ActivityManager: freezer override set to false
+12-12 19:58:10.223  2773  2907 W .android.dialer: Long monitor contention with owner main (2773) at boolean njd.handleMessage(android.os.Message)(PG:20) waiters=0 in void noe.d(nod, android.content.ServiceConnection) for 141ms
+12-12 19:58:10.527     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6737 n tail=300 logMask=99 pid=0 start=0ns deadline=0ns

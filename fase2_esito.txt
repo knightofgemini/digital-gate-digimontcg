@@ -1,0 +1,28 @@
+   non trovato: ^(Don.t allow|Allow|Non consentire|Consenti)$
+schermo 1080 x 2400 px
+   foto g00_vuota_senza_rete
+   ordine g00_vuota_senza_rete: collezione → mazzi → spoiler → recenti → orizzonte → inizia collezione
+   non trovato: ^(Don.t allow|Allow|Non consentire|Consenti)$
+   foto g01_vuota
+   ordine g01_vuota: collezione → mazzi → spoiler → recenti → orizzonte → inizia collezione
+?  profilo vuoto: spoiler prima degli inviti a cominciare · collezione → mazzi → spoiler → recenti → orizzonte → inizia collezione
+OK PB14: una carta su due · pulsanti + trovati: 2
+   foto g02_pb14
+   foto g03_soglia_1
+OK avviso di prezzo attivo per ex3|EX3-001 · campo della soglia in vista
+   foto g03_soglia_2
+OK avviso di prezzo attivo per ex3|EX3-002 · campo della soglia in vista
+   non trovato: ^Nuovo mazzo 1$
+   non trovato: Cerca e aggiungi carte
+   non trovato: ^Una in più
+   foto g04_mazzi
+   foto g11_scorri_1
+   adb senza risposta: shell input swipe
+   foto g11_scorri_2
+   adb senza risposta: logcat -d -t
+   foto g11_scorri_3
+   adb senza risposta: logcat -d -t
+   foto g11_scorri_4
+   adb senza risposta: logcat -d -t
+   foto g11_scorri_5
+   adb senza risposta: logcat -d -t
