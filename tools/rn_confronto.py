@@ -230,31 +230,36 @@ try:
         tap("^Importa backup$", wait=3)
     if not ed:
         raise Gone("foglio Backup non aperto: profilo non importato")
-    tap_at(*mid(ed[0]), 1.5)
-    # testo scritto a pezzi piccoli e lenti (a pezzi lunghi la casella ne perdeva una parte), poi riletto: se non è
-    # identico al profilo si cancella e si riscrive
+    # testo scritto a pezzi piccoli e lenti (a pezzi lunghi la casella ne perdeva una parte); poi Unisci: se l'app
+    # risponde che non è un backup, si cancella la casella e si riscrive (al massimo 3 volte)
+    imported = ""
     for tent in range(3):
+        ed = [n for n in nodes() if n["c"] == "android.widget.EditText"]
+        if not ed:
+            raise Gone("casella del backup sparita")
+        tap_at(*mid(ed[0]), 1.2)
+        adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
+        adb("shell", "input", "keyevent", "67")
+        time.sleep(0.8)
         for i in range(0, len(PROFILO), 15):
             adb("shell", "input text '" + PROFILO[i : i + 15] + "'", must=True)
             time.sleep(0.6)
         time.sleep(1.5)
-        got = [n["t"] for n in nodes() if n["c"] == "android.widget.EditText"]
-        same = bool(got) and got[0].replace("&quot;", '"').replace("&amp;", "&") == PROFILO
-        log("   testo nella casella (tentativo %d):" % (tent + 1), "identico al profilo" if same else "diverso (%d caratteri)" % len(got[0] if got else ""))
-        if same:
+        shot("c01_incollato_%d" % (tent + 1))
+        if not finds("^Unisci$"):
+            back(1.5)  # chiude la tastiera (non il foglio)
+        if not tap("^Unisci$", wait=2.5):
+            raise Gone("pulsante Unisci non trovato: profilo non importato")
+        res = [n["t"] for n in nodes() if re.search(r"^(Importate|Il testo incollato)", n["t"])]
+        log("   tentativo %d:" % (tent + 1), res[0] if res else "nessun messaggio")
+        if res and res[0].startswith("Importate"):
+            imported = res[0]
             break
-        adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
-        adb("shell", "input", "keyevent", "67")
-        time.sleep(1)
-    shot("c01_incollato")
-    if not finds("^Unisci$"):
-        back(1.5)  # chiude la tastiera (non il foglio)
-    if not tap("^Unisci$", wait=2.5):
-        raise Gone("pulsante Unisci non trovato: profilo non importato")
-    ns = nodes()
-    msg = [n["t"] for n in ns if n["t"] and n["c"] == "android.widget.TextView" and n["b"][1] > H * 0.4 and len(n["t"]) < 160]
     shot("c01_importato")
-    check("profilo importato", None, " | ".join(msg[-2:]))
+    check("profilo importato con Unisci", bool(imported), imported or "non importato")
+    if not imported:
+        raise Gone("profilo non importato: confronto non valido")
+
     tap("^Chiudi$", wait=1.5)
     back()
 
