@@ -866,6 +866,7 @@ export function DeckModule({ cw }: { cw: number }) {
 // ---- "Soglia raggiunta" (12 dicembre 2026, Fase 2): preferite che non hai con un avviso di prezzo e la quotazione più
 // bassa (Cardmarket o CardTrader) minore o uguale alla soglia salvata. Nessun "prezzo sceso": una quotazione sola non
 // lo dimostra. Tocco = scheda della stampa. Senza voci la sezione non compare.
+const BISECT = true; // PROVA TEMPORANEA: sezione Soglia raggiunta spenta per isolare il blocco su emulatore
 export type Hit = { key: string; limit: number; price: number | null; owned: boolean; c: Card };
 export function alertHits(): Hit[] {
   const out: Hit[] = [];
@@ -911,6 +912,7 @@ function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
 }
 export function AlertModule({ cw }: { cw: number }) {
   usePrices(); // ridisegna quando arrivano prezzi nuovi
+  if (BISECT) return null; // PROVA TEMPORANEA
   const hits = alertHits();
   if (!hits.length) return null;
   const list = hits.map((h) => h.c);
