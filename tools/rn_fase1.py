@@ -214,6 +214,10 @@ f0, q0 = grid_state()
 log("   EX14 iniziale: preferite", f0, "copie", q0)
 # cuore della prima carta
 hs = finds("^Aggiungi alle preferite$", 0.1, 0.85)
+# la prima carta (VictoryGreymon, colonna di sinistra) anche se il suo cuore è più in basso di quello accanto
+if hs:
+    top_y = min(n["b"][1] for n in hs)
+    hs = sorted([n for n in hs if n["b"][1] < top_y + W * 0.25], key=lambda n: n["b"][0]) + [n for n in hs if n["b"][1] >= top_y + W * 0.25]
 nm0 = finds("^VictoryGreymon", 0.1, 0.85, text=True)
 if hs and nm0:
     # il cuore deve stare sotto l'inizio del nome, cioè fuori dall'illustrazione (prima copriva i DP in alto a destra)

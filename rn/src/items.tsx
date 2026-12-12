@@ -222,12 +222,13 @@ export function ListLines({ c, lines = 1 }: { c: Card; lines?: number }) {
   const r = (c.rar || "").trim();
   return (
     <>
+      {/* "·" legato alla parola prima (spazio non separabile): andando a capo resta in fondo alla riga, mai all'inizio */}
       <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={lines}>
-        {[c.ct, c.lv].filter(Boolean).join(" · ")}
+        {[c.ct, c.lv].filter(Boolean).join("\u00a0· ")}
       </Text>
       <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={lines}>
         {c.code}
-        {r || (c.suf && c.mark) ? " · " : ""}
+        {r || (c.suf && c.mark) ? "\u00a0· " : ""}
         <Mark c={c} size={12.8} />
         {r}
       </Text>
