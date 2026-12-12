@@ -231,9 +231,21 @@ try:
     if not ed:
         raise Gone("foglio Backup non aperto: profilo non importato")
     tap_at(*mid(ed[0]), 1.5)
-    for i in range(0, len(PROFILO), 90):
-        adb("shell", "input text '" + PROFILO[i : i + 90] + "'", must=True)
-    time.sleep(1.5)
+    # testo scritto a pezzi piccoli e lenti (a pezzi lunghi la casella ne perdeva una parte), poi riletto: se non è
+    # identico al profilo si cancella e si riscrive
+    for tent in range(3):
+        for i in range(0, len(PROFILO), 15):
+            adb("shell", "input text '" + PROFILO[i : i + 15] + "'", must=True)
+            time.sleep(0.6)
+        time.sleep(1.5)
+        got = [n["t"] for n in nodes() if n["c"] == "android.widget.EditText"]
+        same = bool(got) and got[0].replace("&quot;", '"').replace("&amp;", "&") == PROFILO
+        log("   testo nella casella (tentativo %d):" % (tent + 1), "identico al profilo" if same else "diverso (%d caratteri)" % len(got[0] if got else ""))
+        if same:
+            break
+        adb("shell", "input", "keycombination", "113", "29")  # Ctrl+A
+        adb("shell", "input", "keyevent", "67")
+        time.sleep(1)
     shot("c01_incollato")
     if not finds("^Unisci$"):
         back(1.5)  # chiude la tastiera (non il foglio)
