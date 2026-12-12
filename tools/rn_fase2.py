@@ -288,6 +288,8 @@ def to_mazzi():
 
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
 adb("shell", "cmd", "uimode", "night", "yes")
+# profilo davvero vuoto anche se l'emulatore salvato ha già i dati di una prova precedente
+adb("shell", "pm", "clear", PKG)
 time.sleep(2)
 
 # 1) primo avvio senza rete, profilo vuoto
@@ -356,6 +358,9 @@ shot("g04_mazzi")
 home()
 
 # 4) Home piena: prima lo scorrimento a schermo normale (con lo stato del sistema dopo ogni passo), poi la pagina intera
+# registro di sistema e processi più attivi scritti di continuo su file (restano anche se l'emulatore si blocca)
+LC = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(os.path.join(OUT, "logcat_scorri.txt"), "w"), stderr=subprocess.DEVNULL)
+TP = subprocess.Popen(["adb", "shell", "top", "-b", "-d", "2", "-m", "8", "-o", "PID,%CPU,RES,ARGS"], stdout=open(os.path.join(OUT, "top_scorri.txt"), "w"), stderr=subprocess.DEVNULL)
 home()
 shot("g11_scorri_1")
 diag("scorri_1")
@@ -363,6 +368,8 @@ for i in range(2, 6):
     swipe(0.55)
     shot("g11_scorri_%d" % i)
     diag("scorri_%d" % i)
+for p_ in (LC, TP):
+    p_.terminate()
 o1 = full("g10_piena_scura")
 check("profilo pieno: mazzi, set e soglie subito dopo la collezione", o1[1:4] == ["mazzi", "set", "soglie"], " → ".join(o1))
 dk = [n for n in LAST if n["d"].startswith("Riprendi il mazzo ")]
