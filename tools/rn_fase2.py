@@ -251,8 +251,17 @@ def add_deck(word):
     adb("shell", "input", "text", word)
     time.sleep(2.5)
     tap("^Una in più", wait=1.5, ymin=0.2)
-    back()
-    back()
+    to_mazzi()
+
+
+def to_mazzi():
+    # tastiera, foglio di ricerca e pagina del mazzo chiusi; poi la scheda Mazzi
+    for _ in range(4):
+        if screen() in ("Mazzi", "Home"):
+            break
+        back()
+    home()
+    tap("^Mazzi$", wait=2.5, ymin=0.85)
 
 
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
@@ -286,12 +295,19 @@ shot("g02_pb14")
 # soglie dalla scheda carta (pulsante "Liste e avviso di prezzo" in alto): l'interruttore propone una soglia sotto il
 # prezzo (non raggiunta); per la prima carta si scrive 99 € (raggiunta)
 for i, (key, thr) in enumerate((("ex3|EX3-001", "99"), ("ex3|EX3-002", None))):
-    open_url("carta/" + urllib.parse.quote(key, safe=""), 7)
-    if not tap("^Liste e avviso di prezzo$", wait=2.5):
-        check("foglio Liste e avviso per " + key, False, "pulsante non trovato")
+    open_url("carta/" + urllib.parse.quote(key, safe=""), 9)
+    for _ in range(3):
+        if finds("^Salva in"):
+            break
+        tap("^Liste e avviso di prezzo$", wait=3)
+    if not finds("^Salva in"):
+        check("foglio Liste e avviso per " + key, False, "foglio non aperto")
         back(2)
         continue
-    tap("^Avviso di prezzo$", wait=1.5)
+    # l'interruttore (descrizione "Avviso di prezzo"), non la scritta accanto
+    sw = [n for n in nodes() if n["d"] == "Avviso di prezzo"]
+    if sw:
+        tap_at(*mid(sw[0]), 1.5)
     if thr:
         tap("^Soglia di prezzo in euro$", wait=1.2)
         adb("shell", "input", "keyevent", "123")
@@ -300,21 +316,21 @@ for i, (key, thr) in enumerate((("ex3|EX3-001", "99"), ("ex3|EX3-002", None))):
         adb("shell", "input", "keyevent", "66")
         time.sleep(1.2)
     shot("g03_soglia_%d" % (i + 1))
-    on = finds("^Avviso di prezzo$")
-    check("avviso di prezzo attivo per " + key, None, "interruttore trovato" if on else "interruttore non letto")
+    check("avviso di prezzo attivo per " + key, bool(finds("^Soglia di prezzo in euro$")), "campo della soglia in vista" if finds("^Soglia di prezzo in euro$") else "campo della soglia assente")
     back(1.5)
     back(2)
-home()
-tap("^Mazzi$", wait=2, ymin=0.85)
+to_mazzi()
 add_deck("Agumon")
+time.sleep(1.5)
 add_deck("Barbamon")
+time.sleep(1.5)
 tap("^Nuovo mazzo 1$", wait=2.5)
 tap("Cerca e aggiungi carte", wait=2.5)
 adb("shell", "input", "text", "Koromon")
 time.sleep(2.5)
 tap("^Una in più", wait=1.5, ymin=0.2)
-back()
-back()
+to_mazzi()
+shot("g04_mazzi")
 home()
 
 # 4) Home piena, tema scuro e chiaro, e scorrimento
@@ -339,7 +355,7 @@ home()
 for pat, name in (("^Soglia raggiunta:", "soglia"), ("^Riprendi il mazzo Nuovo", "mazzo")):
     home()
     hit = None
-    for _ in range(4):
+    for _ in range(9):
         hit = finds(pat, 0.1, 0.85)
         if hit:
             break
@@ -359,7 +375,7 @@ check("ordine invariato dopo il ritorno", o2 == o1, " → ".join(o2))
 # 6) completamento di un set: PB14 dalle carte mancanti
 home()
 g = None
-for _ in range(5):
+for _ in range(9):
     g = finds("^PB14 ", 0.1, 0.85)
     if g:
         break
@@ -367,7 +383,12 @@ for _ in range(5):
 if g:
     tap_at(*mid(g[0]), 3)
     shot("g15_pb14_mancanti")
-    pl = finds("^Una in più", 0.1, 0.85)
+    pl = []
+    for _ in range(3):
+        pl = finds("^Una in più", 0.1, 0.85)
+        if pl:
+            break
+        swipe(0.3)
     if pl:
         tap_at(*mid(pl[0]), 1.2)
     back(2.5)
