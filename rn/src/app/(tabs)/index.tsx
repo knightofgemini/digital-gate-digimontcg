@@ -40,9 +40,8 @@ export default function Home() {
       }),
     [store, pv]
   );
-  // PROVA TEMPORANEA: ordine di prima per isolare il blocco su emulatore
-  const OLD: Section[] = ["hero", "collection", "spoilers", "recent", "horizon", "goal", "alerts", "deck"];
-  const data = later ? OLD.filter((x) => order.includes(x)) : OLD.slice(0, 3);
+  // prima dell'intro solo le prime tre sezioni; le altre si aggiungono dopo (così l'intro finisce fluida)
+  const data = later ? order : order.slice(0, 3);
   // 28 novembre 2026 (direzione "Galleria" scelta dall'utente): In evidenza a tutta larghezza sotto la barra in alto, che
   // resta trasparente sopra l'illustrazione e diventa piena quando l'illustrazione esce dallo schermo
   const [solid, setSolid] = useState(false);
