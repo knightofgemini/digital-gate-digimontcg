@@ -22,8 +22,21 @@ def check(name, ok, info=""):
     log(("OK " if ok else ("?  " if ok is None else "NO ")) + name + (" · " + info if info else ""))
 
 
-def adb(*a):
-    return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
+def adb(*a, t=40):
+    # con un limite di tempo: se l'emulatore smette di rispondere la prova non resta ferma fino alla scadenza del flusso
+    try:
+        return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=t).stdout
+    except subprocess.TimeoutExpired:
+        log("   adb senza risposta:", " ".join(a[:3]))
+        return ""
+
+
+def diag(tag):
+    # stato del sistema per capire eventuali blocchi: processi più attivi, memoria dell'app, ultime righe del registro
+    with open(os.path.join(OUT, "diag_%s.txt" % tag), "w") as f:
+        f.write(adb("shell", "top", "-b", "-n", "1", "-m", "12", t=20))
+        f.write("\n---- meminfo\n" + adb("shell", "dumpsys", "meminfo", PKG, t=20)[:3000])
+        f.write("\n---- logcat\n" + adb("logcat", "-d", "-t", "300", t=20))
 
 
 def size():
@@ -99,8 +112,12 @@ def tap(pat, wait=1.5, ymin=0.0, ymax=1.0):
 
 def shot(name):
     nodes()
+    try:
+        png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=40).stdout
+    except subprocess.TimeoutExpired:
+        png = b""
     with open(os.path.join(OUT, name + ".png"), "wb") as f:
-        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+        f.write(png)
     log("   foto", name)
 
 
@@ -338,17 +355,20 @@ to_mazzi()
 shot("g04_mazzi")
 home()
 
-# 4) Home piena, tema scuro e chiaro, e scorrimento
+# 4) Home piena: prima lo scorrimento a schermo normale (con lo stato del sistema dopo ogni passo), poi la pagina intera
+home()
+shot("g11_scorri_1")
+diag("scorri_1")
+for i in range(2, 6):
+    swipe(0.55)
+    shot("g11_scorri_%d" % i)
+    diag("scorri_%d" % i)
 o1 = full("g10_piena_scura")
 check("profilo pieno: mazzi, set e soglie subito dopo la collezione", o1[1:4] == ["mazzi", "set", "soglie"], " → ".join(o1))
 dk = [n for n in LAST if n["d"].startswith("Riprendi il mazzo ")]
 xs = sorted(dk, key=lambda n: (n["b"][1] // 100, n["b"][0]))
 check("primo mazzo = l'ultimo modificato (Nuovo mazzo 1)", bool(xs) and "Nuovo mazzo 1:" in xs[0]["d"], xs[0]["d"][:60] if xs else "nessun mazzo in vista")
-home()
-shot("g11_scorri_1")
-for i in range(2, 6):
-    swipe(0.55)
-    shot("g11_scorri_%d" % i)
+diag("dopo_intera")
 # tema chiaro a schermo normale (12 dicembre 2026: con lo schermo alto l'emulatore si è chiuso due volte qui)
 adb("shell", "cmd", "uimode", "night", "no")
 time.sleep(4)
