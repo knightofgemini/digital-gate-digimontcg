@@ -349,11 +349,18 @@ shot("g11_scorri_1")
 for i in range(2, 6):
     swipe(0.55)
     shot("g11_scorri_%d" % i)
+# tema chiaro a schermo normale (12 dicembre 2026: con lo schermo alto l'emulatore si è chiuso due volte qui)
 adb("shell", "cmd", "uimode", "night", "no")
-time.sleep(3)
-full("g12_piena_chiara")
+time.sleep(4)
+home()
+shot("g12_chiara_1")
+for i in range(2, 5):
+    swipe(0.55)
+    shot("g12_chiara_%d" % i)
+with open(os.path.join(OUT, "logcat_chiaro.txt"), "w") as f:
+    f.write(adb("logcat", "-d", "-t", "600"))
 adb("shell", "cmd", "uimode", "night", "yes")
-time.sleep(3)
+time.sleep(4)
 
 # 5) ritorno da un dettaglio: soglia raggiunta → scheda → indietro; mazzo → indietro
 home()
