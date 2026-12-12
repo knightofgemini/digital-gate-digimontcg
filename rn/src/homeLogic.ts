@@ -137,32 +137,3 @@ export function cutLayout(r: CutRect, W: number, H: number, bw: number) {
   const s = bw / ((r.x1 - r.x0) * W);
   return { width: W * s, height: H * s, left: -r.x0 * W * s, top: -r.y0 * H * s };
 }
-
-// ---- Home che riprende il lavoro dell'utente (12 dicembre 2026, Fase 2 della rifinitura)
-// Ordine delle sezioni: In evidenza e La tua collezione restano in cima; subito sotto, se ci sono, mazzi (dal più
-// recente), set da completare e soglie raggiunte; poi spoiler, uscite recenti e prodotti in arrivo; in fondo gli inviti
-// a cominciare ("Inizia la collezione", "Il tuo primo mazzo") solo quando mancano carte o mazzi.
-// Ogni sezione compare una volta sola; quelle vuote non compaiono.
-export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
-export type HomeState = { decks: number; cards: number; goals: number; alerts: number };
-export function homeSections(s: HomeState): HomeSection[] {
-  const out: HomeSection[] = ["hero", "collection"];
-  if (s.decks > 0) out.push("deck");
-  if (s.cards > 0 && s.goals > 0) out.push("goal");
-  if (s.alerts > 0) out.push("alerts");
-  out.push("spoilers", "recent", "horizon");
-  if (s.cards === 0) out.push("goal");
-  if (s.decks === 0) out.push("deck");
-  return out;
-}
-
-// Soglie raggiunte: preferite non possedute con un avviso di prezzo e una quotazione nota minore o uguale alla soglia.
-// Una quotazione sola non dice che il prezzo è sceso: si confronta solo con la soglia salvata.
-// Ordine: la più sotto la propria soglia (prezzo/soglia più basso), a parità la più economica, poi per chiave.
-export type AlertItem = { key: string; limit: number; price: number | null; owned: boolean };
-export function thresholdHits<T extends AlertItem>(items: T[]): T[] {
-  const r = (x: T) => (x.limit > 0 ? x.price! / x.limit : x.price! > 0 ? Infinity : 0);
-  return items
-    .filter((x) => !x.owned && x.price != null && isFinite(x.price) && x.price <= x.limit)
-    .sort((a, b) => r(a) - r(b) || a.price! - b.price! || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-}
