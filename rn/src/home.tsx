@@ -441,15 +441,24 @@ export function CollectionRow() {
       <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 14 }}>{l}</Text>
     </View>
   );
-  // 28 novembre 2026 (direzione "Galleria"): numeri grandi al posto della riga nel riquadro; tocco = Collezione
+  // 28 novembre 2026 (direzione "Galleria"): numeri grandi al posto della riga nel riquadro.
+  // 12 dicembre 2026 (Fase 1 della rifinitura): due aree separate, una accanto all'altra (nessun pulsante dentro un
+  // altro): le carte e il collegamento portano a Collezione, i mazzi a Mazzi (anche con zero mazzi)
+  const area = { minHeight: 48, justifyContent: "flex-end" as const };
   return (
-    <Pressable onPress={() => goTab("coll")} accessibilityRole="button" accessibilityLabel={"La tua collezione: " + n + " " + word + ", " + nd + (nd === 1 ? " mazzo" : " mazzi")} style={{ marginTop: 20, flexDirection: "row", alignItems: "flex-end", gap: 28 }}>
-      <Num v={n} l={word + " in collezione"} />
-      <Num v={nd} l={nd === 1 ? "mazzo" : "mazzi"} />
-      <View style={{ flex: 1, alignItems: "flex-end", paddingBottom: 2 }}>
-        <Text style={{ color: t.cyan, fontWeight: "600", fontSize: 13.6 }}>Collezione →</Text>
+    <View style={{ marginTop: 20, flexDirection: "row", alignItems: "flex-end", gap: 28 }}>
+      <Pressable onPress={() => goTab("coll")} accessibilityRole="button" accessibilityLabel={n.toLocaleString("it-IT") + " " + word + " in collezione"} accessibilityHint="Apre la Collezione" style={area}>
+        <Num v={n} l={word + " in collezione"} />
+      </Pressable>
+      <Pressable onPress={() => goTab("deck")} accessibilityRole="button" accessibilityLabel={nd + (nd === 1 ? " mazzo" : " mazzi")} accessibilityHint="Apre i Mazzi" style={area}>
+        <Num v={nd} l={nd === 1 ? "mazzo" : "mazzi"} />
+      </Pressable>
+      <View style={{ flex: 1, alignItems: "flex-end" }}>
+        <Pressable onPress={() => goTab("coll")} accessibilityRole="link" accessibilityLabel="Collezione" hitSlop={{ top: 12, bottom: 4, left: 12, right: 8 }} style={{ paddingBottom: 2 }}>
+          <Text style={{ color: t.cyan, fontWeight: "600", fontSize: 13.6 }}>Collezione →</Text>
+        </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 }
 

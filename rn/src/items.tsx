@@ -1,5 +1,5 @@
 // Elementi degli elenchi di carte (ricerca, prodotto, collezione) come nell'app attuale sul telefono:
-// vista a immagini (.tile: carta, barretta dei colori, nome con il cuore, tipo · livello, numero · rarità, −/+ e prezzi)
+// vista a immagini (.tile: carta, barretta dei colori, nome, tipo · livello e numero · rarità con il cuore, −/+ e prezzi)
 // e vista a elenco (.row.card.p1: miniatura con la barretta, nome su tutta la riga con il cuore, righe brevi, pastiglia
 // dei prezzi e −/+). Pulsanti − e + nel riquadro unico: tenendo premuto ±4 (e altre 4 continuando a tenere);
 // toccando il numero si scrive quante copie.
@@ -165,21 +165,23 @@ export function Heart({ on, size = 22, color, onColor }: { on: boolean; size?: n
   );
 }
 // cuore delle preferite (.favb): grigio, arancione pieno se preferita; dopo il tocco l'avviso con "Liste e avviso"
-export function FavButton({ c, size = 24, onToggled, box }: { c: Card; size?: number; onToggled?: (on: boolean) => void; box?: boolean }) {
+// tile: area di tocco 48×48 dp nella griglia (accanto ai dati, sotto il nome), cuore allineato al bordo destro della carta
+export function FavButton({ c, size = 24, onToggled, box, tile }: { c: Card; size?: number; onToggled?: (on: boolean) => void; box?: boolean; tile?: boolean }) {
   const t = useTheme();
   useStore();
   const on = isFav(c);
   return (
     <Pressable
-      hitSlop={box ? 0 : 8}
+      hitSlop={box || tile ? 0 : 8}
       onPress={() => {
         favSet(c, !on);
         favToast(c, !on);
         onToggled && onToggled(!on);
       }}
+      accessibilityRole="button"
       accessibilityLabel={on ? "Togli dalle preferite" : "Aggiungi alle preferite"}
       accessibilityState={{ selected: on }}
-      style={box ? { width: 40, height: 34, marginVertical: -4, marginRight: 4, alignItems: "center", justifyContent: "center" } : undefined}
+      style={tile ? { width: 48, height: 48, alignItems: "flex-end", justifyContent: "center", paddingRight: 1 } : box ? { width: 40, height: 34, marginVertical: -4, marginRight: 4, alignItems: "center", justifyContent: "center" } : undefined}
     >
       <Heart on={on} size={size} color={on ? t.accent : t.ink2} />
     </Pressable>
@@ -214,15 +216,16 @@ export function Mark({ c, size }: { c: Card; size: number }) {
   return <Text style={{ fontSize: size * (c.mark === 2 ? 0.74 : 0.8) }}>{c.mark === 2 ? "★★ " : "★ "}</Text>;
 }
 // righe brevi: 1) tipo · livello  2) numero · rarità
-export function ListLines({ c }: { c: Card }) {
+// lines: righe per ciascuna delle due (griglia: 2, così a larghezza stretta i dati vanno a capo invece di tagliarsi)
+export function ListLines({ c, lines = 1 }: { c: Card; lines?: number }) {
   const t = useTheme();
   const r = (c.rar || "").trim();
   return (
     <>
-      <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={1}>
+      <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={lines}>
         {[c.ct, c.lv].filter(Boolean).join(" · ")}
       </Text>
-      <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={1}>
+      <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={lines}>
         {c.code}
         {r || (c.suf && c.mark) ? " · " : ""}
         <Mark c={c} size={12.8} />
@@ -328,23 +331,22 @@ export const ListRow = memo(function ListRow({ c, list, extra, noPrice, right, d
 });
 
 // vista a immagini (.tile). 28 novembre 2026 (ritocco grafico "Carta protagonista"): niente riquadro intorno, la carta
-// in primo piano con il cuore sopra l'immagine; sotto i colori, nome, dati, copie e prezzi come prima
+// in primo piano; sotto i colori, nome, dati, copie e prezzi come prima.
+// 12 dicembre 2026 (Fase 1 della rifinitura): il cuore non copre più l'illustrazione (nascondeva i DP in alto a destra):
+// sta a destra dei dati, sotto il nome che resta su tutta la larghezza; area di tocco 48 dp separata da copie e prezzi.
+// Con i controlli del mazzo (qty) il cuore resta nascosto, senza spazio vuoto.
 export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen }: { c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void }) {
   const t = useTheme();
   return (
     <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ width, gap: 5 }}>
-      <View>
-        <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 5 / 7, borderRadius: R.btn, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
-        {qty ? null : (
-          <View style={{ position: "absolute", top: 6, right: 6, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(11,17,32,.72)", alignItems: "center", justifyContent: "center" }}>
-            <FavButton c={c} size={20} />
-          </View>
-        )}
-      </View>
+      <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 5 / 7, borderRadius: R.btn, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
       <ColorBand colors={c.colors} height={4} />
-      <FitText text={c.name} size={FS.md} style={{ color: t.ink, fontWeight: "600" }} ace={isAce(c)} />
-      <View>
-        <ListLines c={c} />
+      <FitText text={c.name} size={FS.md} style={{ color: t.ink, fontWeight: "600" }} ace={isAce(c)} wrap />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <ListLines c={c} lines={qty ? 1 : 2} />
+        </View>
+        {qty ? null : <FavButton c={c} size={22} tile />}
       </View>
       <View style={{ marginTop: "auto", paddingTop: 2, alignItems: "stretch" }}>{qty ?? <QtyControl c={c} fill />}</View>
       {qty ? null : <PriceLines c={c} />}
