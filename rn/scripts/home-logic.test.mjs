@@ -2,7 +2,7 @@
 // Uso (dalla cartella rn): node --experimental-strip-types --test scripts/home-logic.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateParts, goals, groupName, heroSlides, pickGoal, upRows } from "../src/homeLogic.ts";
+import { dateParts, goals, groupName, heroSlides, homeSections, pickGoal, thresholdHits, upRows } from "../src/homeLogic.ts";
 
 const yes = () => true;
 
@@ -144,4 +144,40 @@ test("tagli dell'editor: stesso centro e stessa altezza su riquadri di forma div
   // posizione: il rettangolo riempie esattamente il riquadro
   const L = cutLayout({ x0: 0.25, y0: 0.5, x1: 0.75, y1: 1 }, 1000, 1000, 200);
   assert.deepEqual(L, { width: 400, height: 400, left: -100, top: -200 });
+});
+
+// ---- Fase 2: ordine della Home secondo lo stato reale
+test("Home: profilo nuovo, novità prima degli inviti a cominciare", () => {
+  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "spoilers", "recent", "horizon", "goal", "deck"]);
+});
+test("Home: mazzi, set e soglie subito dopo la collezione, nell'ordine mazzi → set → soglie", () => {
+  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "deck", "goal", "alerts", "spoilers", "recent", "horizon"]);
+});
+test("Home: carte senza set incompleti e senza mazzi, niente sezione vuota e primo mazzo in fondo", () => {
+  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "spoilers", "recent", "horizon", "deck"]);
+});
+test("Home: solo un mazzo, nessuna carta: mazzo in alto, invito alla collezione in fondo", () => {
+  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "deck", "spoilers", "recent", "horizon", "goal"]);
+});
+test("Home: ogni sezione una volta sola in tutti gli stati", () => {
+  for (const d of [0, 1]) for (const c of [0, 1]) for (const g of [0, 1]) for (const a of [0, 1]) {
+    const l = homeSections({ decks: d, cards: c, goals: g, alerts: a });
+    assert.equal(new Set(l).size, l.length);
+    for (const x of ["spoilers", "recent", "horizon"]) assert.ok(l.includes(x));
+  }
+});
+
+test("soglie: raggiunta con prezzo minore o uguale, mai senza quotazione o se già posseduta", () => {
+  const h = thresholdHits([
+    { key: "a", limit: 1.5, price: 1.5, owned: false },
+    { key: "b", limit: 1.5, price: 1.51, owned: false },
+    { key: "c", limit: 2, price: null, owned: false },
+    { key: "d", limit: 2, price: 1, owned: true },
+    { key: "e", limit: 4, price: 1, owned: false },
+  ]);
+  assert.deepEqual(h.map((x) => x.key), ["e", "a"]);
+});
+test("soglie: zero esplicito vale solo con quotazione zero; nessuna voce = elenco vuoto", () => {
+  assert.deepEqual(thresholdHits([{ key: "z", limit: 0, price: 0, owned: false }, { key: "y", limit: 0, price: 0.02, owned: false }]).map((x) => x.key), ["z"]);
+  assert.deepEqual(thresholdHits([]), []);
 });

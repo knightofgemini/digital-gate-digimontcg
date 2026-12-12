@@ -9,16 +9,19 @@ import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
-import { CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
+import { BYKEY, CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openSoon, openUpcoming } from "./nav";
 import { FS, R, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
 import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
 import { Deck, S, owned, setStats } from "./store";
+import { bestVal, cmVal, ctVal, eurN, usePrices } from "./prices";
+import { CmMark, CtMark } from "./shops";
+import { rarLine } from "./items";
 import { deckCover, deckState, deckStats, newDeck } from "./decks";
 import { DBadge } from "./deckui";
-import { Focus, dateParts, focusPos, goals, groupName, heroSlides, upRows } from "./homeLogic";
+import { Focus, dateParts, focusPos, goals, groupName, heroSlides, thresholdHits, upRows } from "./homeLogic";
 import FOCUS from "./bannerFocus.json";
 import { COVERS, HERO_ART, HORIZON_ART, heroSrc } from "./covers";
 import { whenIntroDone } from "./Intro";
@@ -855,6 +858,70 @@ export function DeckModule({ cw }: { cw: number }) {
           .slice(0, 10)
           .map((d) => <DeckCard key={d.id} d={d} w={w} />)
           .concat(<NewDeckCard key="nuovo" w={w} />)}
+      </Carousel>
+    </>
+  );
+}
+
+// ---- "Soglia raggiunta" (12 dicembre 2026, Fase 2): preferite che non hai con un avviso di prezzo e la quotazione più
+// bassa (Cardmarket o CardTrader) minore o uguale alla soglia salvata. Nessun "prezzo sceso": una quotazione sola non
+// lo dimostra. Tocco = scheda della stampa. Senza voci la sezione non compare.
+export type Hit = { key: string; limit: number; price: number | null; owned: boolean; c: Card };
+export function alertHits(): Hit[] {
+  const out: Hit[] = [];
+  for (const k of Object.keys(S.fav.a)) {
+    const c = BYKEY[k];
+    if (!c || !S.fav.f[k]) continue;
+    out.push({ key: k, limit: S.fav.a[k], price: bestVal(c), owned: owned(c) > 0, c });
+  }
+  return thresholdHits(out);
+}
+function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
+  const t = useTheme();
+  const c = h.c;
+  const cm = cmVal(c),
+    ct = ctVal(c);
+  const shop = cm != null && cm === h.price ? "cm" : ct != null && ct === h.price ? "ct" : null;
+  return (
+    <Pressable
+      onPress={() => openCard(c, list)}
+      accessibilityRole="button"
+      accessibilityLabel={"Soglia raggiunta: " + c.name + ", " + c.code + ". Quotazione " + eurN(h.price!) + " euro, soglia " + eurN(h.limit) + " euro. Apre la scheda"}
+      style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}
+    >
+      <Image source={thumbUrl(c)} style={{ width: 46, height: 64, borderRadius: 5, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }} numberOfLines={2}>
+          {c.name}
+        </Text>
+        <Text style={{ color: t.ink2, fontSize: 12, lineHeight: 16, marginTop: 1 }} numberOfLines={1}>
+          {rarLine(c)}
+        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8, rowGap: 2, marginTop: 6 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {shop === "cm" ? <CmMark size={14} /> : shop === "ct" ? <CtMark size={14} /> : null}
+            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, fontVariant: ["tabular-nums"] }}>{eurN(h.price!) + " €"}</Text>
+          </View>
+          <Text style={{ color: t.ink2, fontSize: 12, fontVariant: ["tabular-nums"] }}>{"soglia " + eurN(h.limit) + " €"}</Text>
+        </View>
+      </View>
+      <Arrow color={t.accent} size={18} />
+    </Pressable>
+  );
+}
+export function AlertModule({ cw }: { cw: number }) {
+  usePrices(); // ridisegna quando arrivano prezzi nuovi
+  const hits = alertHits();
+  if (!hits.length) return null;
+  const list = hits.map((h) => h.c);
+  const w = hits.length > 1 ? cw - 30 : cw;
+  return (
+    <>
+      <Sec title="Soglia raggiunta" />
+      <Carousel w={w}>
+        {hits.slice(0, 12).map((h) => (
+          <AlertCard key={h.key} h={h} w={w} list={list} />
+        ))}
       </Carousel>
     </>
   );
