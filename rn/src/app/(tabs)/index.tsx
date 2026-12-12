@@ -2,20 +2,18 @@
 // (prima il set con gli spoiler più recenti, poi un prodotto per tipo) con "La tua collezione" sotto; ultimi spoiler;
 // poi, ognuna a scorrimento: Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
 // Barra in alto, menu Altro e barra in basso sono quelli di sempre.
-// 12 dicembre 2026 (Fase 2 della rifinitura): l'ordine dipende da cosa c'è (homeSections): mazzi, set da completare e
-// "Soglia raggiunta" subito dopo la collezione; spoiler, uscite e arrivi dopo; inviti a cominciare in fondo.
 // 29 novembre 2026 (file dato dall'utente, provato sul ramo home-virtualizzata e poi portato qui): le sezioni sono le
 // righe di un elenco progressivo (FlatList) invece di un'unica ScrollView. Grafica e funzioni uguali.
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, View, useWindowDimensions, type ListRenderItem } from "react-native";
 import { Screen, useBarState } from "../../chrome";
-import { AlertModule, CollectionRow, DeckModule, GoalModule, HERO_H, HeroCarousel, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro } from "../../home";
-import { S, setStats, useStore } from "../../store";
-import { SETS, soonSet } from "../../data";
-import { usePrices } from "../../prices";
-import { type HomeSection, goals, homeSections } from "../../homeLogic";
+import { useStore } from "../../store";
+import { CollectionRow, DeckModule, GoalModule, HERO_H, HeroCarousel, Horizon, Recent, SpoilerRow, heroScroll, spoilers, useAfterIntro } from "../../home";
 
-type Section = HomeSection;
+type Section = "hero" | "collection" | "spoilers" | "recent" | "horizon" | "goal" | "deck";
+// prima dell'intro solo le sezioni in cima; quelle sotto lo schermo si aggiungono dopo (così l'intro finisce fluida)
+const initial: Section[] = ["hero", "collection", "spoilers"];
+const full: Section[] = [...initial, "recent", "horizon", "goal", "deck"];
 
 export default function Home() {
   const bar = useBarState();
@@ -26,22 +24,6 @@ export default function Home() {
   // spoiler ricalcolati solo quando cambia qualcosa (prima a ogni disegno della pagina)
   const sp = useMemo(() => spoilers(), [store]);
   const later = useAfterIntro(200);
-  // 12 dicembre 2026 (Fase 2 della rifinitura): ordine secondo lo stato reale (homeSections in homeLogic.ts): subito
-  // dopo la collezione mazzi, set da completare e soglie raggiunte, se ci sono; poi spoiler, uscite e prodotti in arrivo;
-  // in fondo gli inviti a cominciare. Si ricalcola quando cambiano copie, mazzi o preferite (store) e i prezzi (pv)
-  const pv = usePrices();
-  const order = useMemo(
-    () =>
-      homeSections({
-        decks: S.decks.length,
-        cards: Object.keys(S.qty).length,
-        goals: goals(SETS, setStats(), (s) => !soonSet(s)).length,
-        alerts: alertHits().length,
-      }),
-    [store, pv]
-  );
-  // prima dell'intro solo le prime tre sezioni; le altre si aggiungono dopo (così l'intro finisce fluida)
-  const data = later ? order : order.slice(0, 3);
   // 28 novembre 2026 (direzione "Galleria" scelta dall'utente): In evidenza a tutta larghezza sotto la barra in alto, che
   // resta trasparente sopra l'illustrazione e diventa piena quando l'illustrazione esce dallo schermo
   const [solid, setSolid] = useState(false);
@@ -66,8 +48,6 @@ export default function Home() {
           return <GoalModule cw={cw} />;
         case "deck":
           return <DeckModule cw={cw} />;
-        case "alerts":
-          return <AlertModule cw={cw} />;
       }
     },
     [cw, sp]
@@ -75,7 +55,7 @@ export default function Home() {
   return (
     <Screen bs={bar} overlay solid={solid}>
       <FlatList<Section>
-        data={data}
+        data={later ? full : initial}
         extraData={store}
         keyExtractor={(item) => item}
         renderItem={renderItem}
