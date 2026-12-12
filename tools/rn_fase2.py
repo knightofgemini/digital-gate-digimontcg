@@ -364,6 +364,32 @@ TP = subprocess.Popen(["adb", "shell", "top", "-b", "-d", "2", "-m", "8", "-o", 
 home()
 shot("g11_scorri_1")
 diag("scorri_1")
+
+
+def swipe_from(y, frac):
+    adb("shell", "input", "swipe", str(W // 2), str(y), str(W // 2), str(max(5, y - int(H * frac))), "700")
+    time.sleep(1.4)
+
+
+def alive(tag):
+    ok = bool(adb("shell", "wm", "size", t=15))
+    check("emulatore risponde dopo " + tag, ok)
+    return ok
+
+
+# 12 dicembre 2026: con la Fase 2 l'emulatore si bloccava al primo trascinamento, partito sopra la scheda del mazzo.
+# Qui si separano i casi: trascinamento che parte da In evidenza, poi uno che parte dalla scheda del mazzo
+swipe_from(int(H * 0.3), 0.15)
+shot("g11_da_evidenza")
+alive("trascinamento da In evidenza")
+top()
+dk = [n for n in nodes() if n["d"].startswith("Riprendi il mazzo ")]
+if dk:
+    x, y = mid(dk[0])
+    log("   scheda del mazzo a y =", y)
+    swipe_from(y, 0.3)
+    shot("g11_da_mazzo")
+    alive("trascinamento dalla scheda del mazzo")
 for i in range(2, 6):
     swipe(0.55)
     shot("g11_scorri_%d" % i)
