@@ -172,9 +172,9 @@ def home():
 def grid_state():
     # stato delle carte in vista: quante preferite e i numeri delle copie (in ordine di lettura)
     ns = nodes()
-    fav = len(finds("^Togli dalle preferite$", 0.1, 0.9, ns))
+    fav = len(finds("^Togli dalle preferite$", 0.1, 0.85, ns))
     qty = []
-    for q in finds("^Scrivi il numero di copie$", 0.1, 0.9, ns):
+    for q in finds("^Scrivi il numero di copie$", 0.1, 0.85, ns):
         x1, y1, x2, y2 = q["b"]
         v = [n["t"] for n in ns if re.fullmatch(r"\d+", n["t"]) and n["b"][0] >= x1 - 4 and n["b"][2] <= x2 + 4 and n["b"][1] >= y1 - 4 and n["b"][3] <= y2 + 4]
         qty.append(v[0] if v else "?")
@@ -206,19 +206,26 @@ log("schermo", W, "x", H, "px")
 counters("00_zero")
 
 # 2) griglia EX14: VictoryGreymon e Barbamon, profilo nuovo
-open_url("prodotto/ex14")
+# con la ricerca del codice la pagina non ha l'intestazione: le carte sono subito in vista
+open_url("prodotto/ex14?q=ex14")
 shot("f10_ex14_iniziale")
 f0, q0 = grid_state()
 log("   EX14 iniziale: preferite", f0, "copie", q0)
 # cuore della prima carta
-hs = finds("^Aggiungi alle preferite$", 0.1, 0.9)
+hs = finds("^Aggiungi alle preferite$", 0.1, 0.85)
+nm0 = finds("^VictoryGreymon", 0.1, 0.85)
+if hs and nm0:
+    # il cuore deve stare sotto l'inizio del nome, cioè fuori dall'illustrazione (prima copriva i DP in alto a destra)
+    check("cuore fuori dall'illustrazione (sotto il nome)", hs[0]["b"][1] >= nm0[0]["b"][1], "cuore y=%d, nome y=%d" % (hs[0]["b"][1], nm0[0]["b"][1]))
+    x1, y1, x2, y2 = hs[0]["b"]
+    check("area di tocco del cuore almeno 48 dp", None, "%d×%d px (48 dp = %d px a 420 dpi)" % (x2 - x1, y2 - y1, 126))
 if hs:
-    tap_at(*mid(hs[0]), 1.2)
+    tap_at(*mid(hs[0]), 0.6)
+    li = finds("^Liste e avviso$")
+    shot("f11_ex14_cuore")
+    check("avviso con «Liste e avviso» dopo il cuore", bool(li))
     f1, q1 = grid_state()
     check("tocco sul cuore: una preferita in più, copie invariate", f1 == f0 + 1 and q1 == q0, "preferite %d→%d, copie %s→%s" % (f0, f1, q0, q1))
-    li = finds("^Liste e avviso$")
-    check("avviso con «Liste e avviso» dopo il cuore", bool(li))
-    shot("f11_ex14_cuore")
     if li:
         tap_at(*mid(li[0]), 2)
         shot("f12_liste_e_avviso")
@@ -227,14 +234,14 @@ else:
     check("cuore nella griglia EX14", False, "non trovato")
 f1, q1 = grid_state()
 # + sulla prima carta due volte e sulla seconda una volta, − sulla prima
-plus = finds("^Una in più", 0.1, 0.9)
+plus = finds("^Una in più", 0.1, 0.85)
 if len(plus) >= 2:
     tap_at(*mid(plus[0]), 1.0)
     tap_at(*mid(plus[0]), 1.0)
     tap_at(*mid(plus[1]), 1.0)
     f2, q2 = grid_state()
     check("tocchi su +: copie 2 e 1, preferite invariate", q2[:2] == ["2", "1"] and f2 == f1, "copie %s, preferite %d" % (q2, f2))
-    minus = finds("^Una in meno", 0.1, 0.9)
+    minus = finds("^Una in meno", 0.1, 0.85)
     if minus:
         tap_at(*mid(minus[0]), 1.0)
     f3, q3 = grid_state()
@@ -244,7 +251,7 @@ else:
 f4, q4 = grid_state()
 shot("f13_ex14_stato")
 # tocco sul nome e sull'immagine della prima carta: scheda, nessuna variazione
-nm = finds("^VictoryGreymon", 0.1, 0.9)
+nm = finds("^VictoryGreymon", 0.1, 0.85)
 if nm:
     x, y = mid(nm[0])
     tap_at(x, y, 3)
@@ -262,10 +269,10 @@ else:
     check("nome VictoryGreymon nella griglia", False, "non trovato")
 
 # 3) prezzo: un prodotto con i prezzi (EX3), tocco su Cardmarket della prima carta
-open_url("prodotto/ex3")
+open_url("prodotto/ex3?q=ex3")
 shot("f20_ex3")
 fa, qa = grid_state()
-pr = finds("^Apri la carta su (Cardmarket|CardTrader)$", 0.1, 0.9)
+pr = finds("^Apri la carta su (Cardmarket|CardTrader)$", 0.1, 0.85)
 if pr:
     tap_at(*mid(pr[0]), 4)
     fg = foreground()
@@ -290,14 +297,14 @@ shot("f22_bt27_nomi_lunghi_2")
 
 # 5) riapertura: preferite, copie e vista conservate
 launch(16)
-open_url("prodotto/ex14")
+open_url("prodotto/ex14?q=ex14")
 f6, q6 = grid_state()
 shot("f30_ex14_riaperta")
 check("riapertura: preferite e copie conservate", f6 == f4 and q6 == q4, "preferite %d→%d, copie %s→%s" % (f4, f6, q4, q6))
 tap("^Vista a elenco$", wait=2)
 shot("f31_ex14_elenco")
 launch(16)
-open_url("prodotto/ex14")
+open_url("prodotto/ex14?q=ex14")
 le = finds("^Vista a elenco$")
 check("riapertura: vista a elenco conservata", bool(le and le[0]["sel"]), "selezionata" if le and le[0]["sel"] else "non selezionata")
 shot("f32_ex14_elenco_riaperta")
@@ -340,7 +347,7 @@ for dp, dens, fs in ((320, 540, "1.0"), (360, 480, "1.0"), (430, 402, "1.0"), (3
         tag = "%ddp%s_%s" % (dp, "_testo130" if fs != "1.0" else "", "scuro" if theme == "yes" else "chiaro")
         top()
         shot("f5_home_" + tag)
-        open_url("prodotto/ex14")
+        open_url("prodotto/ex14?q=ex14")
         shot("f6_ex14_" + tag)
         open_url("prodotto/bt27?q=Antibody")
         shot("f7_bt27_" + tag)
