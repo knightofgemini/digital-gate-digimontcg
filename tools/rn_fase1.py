@@ -62,11 +62,12 @@ def nodes():
     return []
 
 
-def finds(pat, ymin=0.0, ymax=1.0, ns=None):
+def finds(pat, ymin=0.0, ymax=1.0, ns=None, text=False):
+    # text: solo le scritte (la tessera intera ha come descrizione tutte le sue scritte, nome compreso)
     hits = []
     for n in ns if ns is not None else nodes():
         x1, y1, x2, y2 = n["b"]
-        if (re.search(pat, n["t"]) or re.search(pat, n["d"])) and y1 >= H * ymin and y2 <= H * ymax and x2 > x1 and y2 > y1:
+        if (re.search(pat, n["t"]) or (not text and re.search(pat, n["d"]))) and y1 >= H * ymin and y2 <= H * ymax and x2 > x1 and y2 > y1:
             hits.append(n)
     hits.sort(key=lambda n: (n["b"][1] // 40, n["b"][0]))
     return hits
@@ -213,7 +214,7 @@ f0, q0 = grid_state()
 log("   EX14 iniziale: preferite", f0, "copie", q0)
 # cuore della prima carta
 hs = finds("^Aggiungi alle preferite$", 0.1, 0.85)
-nm0 = finds("^VictoryGreymon", 0.1, 0.85)
+nm0 = finds("^VictoryGreymon", 0.1, 0.85, text=True)
 if hs and nm0:
     # il cuore deve stare sotto l'inizio del nome, cioè fuori dall'illustrazione (prima copriva i DP in alto a destra)
     check("cuore fuori dall'illustrazione (sotto il nome)", hs[0]["b"][1] >= nm0[0]["b"][1], "cuore y=%d, nome y=%d" % (hs[0]["b"][1], nm0[0]["b"][1]))
@@ -251,7 +252,7 @@ else:
 f4, q4 = grid_state()
 shot("f13_ex14_stato")
 # tocco sul nome e sull'immagine della prima carta: scheda, nessuna variazione
-nm = finds("^VictoryGreymon", 0.1, 0.85)
+nm = finds("^VictoryGreymon", 0.1, 0.85, text=True)
 if nm:
     x, y = mid(nm[0])
     tap_at(x, y, 3)
@@ -323,10 +324,11 @@ adb("shell", "input", "swipe", str(W // 2), str(int(H * 0.55)), str(W // 2), str
 time.sleep(1.5)
 shot("f40_mazzo_griglia")
 check("griglia del mazzo senza cuori", not finds("alle preferite$", 0.2, 0.95), "cuori in vista: %d" % len(finds("alle preferite$", 0.2, 0.95)))
-tap("^Una in più", wait=1.5, ymin=0.2)
-shot("f41_mazzo_griglia_aggiunta")
 tap("^Vista a elenco$", wait=2, ymin=0.2)
 shot("f42_mazzo_elenco")
+tap("^Vista a immagini$", wait=2, ymin=0.2)
+tap("^Una in più", wait=1.5, ymin=0.2)
+shot("f41_mazzo_griglia_aggiunta")
 back()
 back()
 home()
