@@ -3,7 +3,7 @@
 # prima e dopo la modifica, su un profilo di prova creato da zero (APK appena installato).
 # Foto in OUT con il prefisso "g"; esito in OUT/fase2_esito.txt (OK / NO / ? = dato riportato senza giudizio).
 # Uso: python3 tools/rn_fase2.py OUT  (adb già collegato all'emulatore, APK appena installato)
-import os, re, subprocess, sys, time
+import os, re, subprocess, sys, time, urllib.parse
 
 OUT = sys.argv[1]
 PKG = "app.digimon.settracker"
@@ -242,7 +242,11 @@ def net(on):
 
 
 def add_deck(word):
-    tap("^Nuovo mazzo$", wait=2.5)
+    for _ in range(3):
+        if screen() == "Mazzi" and tap("^Nuovo mazzo$", wait=2.5):
+            break
+        home()
+        tap("^Mazzi$", wait=2.5, ymin=0.85)
     tap("Cerca e aggiungi carte", wait=2.5)
     adb("shell", "input", "text", word)
     time.sleep(2.5)
@@ -268,35 +272,38 @@ check("profilo vuoto: spoiler prima degli inviti a cominciare", None, " → ".jo
 
 # 3) profilo pieno: PB14 a metà (1 su 2), due preferite di EX3 (una con soglia 99 €, una con la soglia proposta
 #    dall'app, sotto il prezzo), due mazzi e poi una modifica al primo
-open_url("prodotto/pb14?q=pb14")
-pl = finds("^Una in più", 0.1, 0.85)
+open_url("prodotto/pb14")
+pl = []
+for _ in range(4):
+    pl = finds("^Una in più", 0.1, 0.85)
+    if len(pl) >= 2:
+        break
+    swipe(0.3)
 if pl:
     tap_at(*mid(pl[0]), 1.2)
 check("PB14: una carta su due", len(pl) == 2, "pulsanti + trovati: %d" % len(pl))
 shot("g02_pb14")
-open_url("prodotto/ex3?q=ex3")
-hs = finds("^Aggiungi alle preferite$", 0.1, 0.85)
-for i, thr in enumerate(("99", None)):
-    hs = finds("^Aggiungi alle preferite$", 0.1, 0.85)
-    if not hs:
-        check("cuore EX3 %d" % (i + 1), False, "non trovato")
-        break
-    tap_at(*mid(hs[0]), 0.6)
-    if not tap("^Liste e avviso$", wait=2.5):
+# soglie dalla scheda carta (pulsante "Liste e avviso di prezzo" in alto): l'interruttore propone una soglia sotto il
+# prezzo (non raggiunta); per la prima carta si scrive 99 € (raggiunta)
+for i, (key, thr) in enumerate((("ex3|EX3-001", "99"), ("ex3|EX3-002", None))):
+    open_url("carta/" + urllib.parse.quote(key, safe=""), 7)
+    if not tap("^Liste e avviso di prezzo$", wait=2.5):
+        check("foglio Liste e avviso per " + key, False, "pulsante non trovato")
+        back(2)
         continue
     tap("^Avviso di prezzo$", wait=1.5)
     if thr:
-        f = tap("^Soglia di prezzo in euro$", wait=1.2)
+        tap("^Soglia di prezzo in euro$", wait=1.2)
         adb("shell", "input", "keyevent", "123")
         adb("shell", "input", "keyevent", *(["67"] * 10))
         adb("shell", "input", "text", thr)
         adb("shell", "input", "keyevent", "66")
         time.sleep(1.2)
     shot("g03_soglia_%d" % (i + 1))
+    on = finds("^Avviso di prezzo$")
+    check("avviso di prezzo attivo per " + key, None, "interruttore trovato" if on else "interruttore non letto")
     back(1.5)
-    back(1.5)
-    if foreground() != PKG or screen() == "Home":
-        open_url("prodotto/ex3?q=ex3")
+    back(2)
 home()
 tap("^Mazzi$", wait=2, ymin=0.85)
 add_deck("Agumon")
