@@ -233,9 +233,10 @@ try:
     tap_at(*mid(ed[0]), 1.5)
     for i in range(0, len(PROFILO), 90):
         adb("shell", "input text '" + PROFILO[i : i + 90] + "'", must=True)
-    time.sleep(1)
-    adb("shell", "input", "keyevent", "111")  # chiude la tastiera
-    time.sleep(1)
+    time.sleep(1.5)
+    shot("c01_incollato")
+    if not finds("^Unisci$"):
+        back(1.5)  # chiude la tastiera (non il foglio)
     if not tap("^Unisci$", wait=2.5):
         raise Gone("pulsante Unisci non trovato: profilo non importato")
     ns = nodes()
