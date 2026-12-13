@@ -545,11 +545,13 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   (`SheetScrollView`) per il testo grande. (3) **Prossime uscite solo in Home**: tolti la scheda «In arrivo» di Prodotti,
   la voce del menu, la pagina `up-CODICE` e la pagina dei prodotti futuri (anche con spoiler: `openSet` e la pagina
   prodotto mandano ad «All'orizzonte»). Stato della sezione in `src/horizon.ts` (`hzOpen`/`hzToggle`/`hzClose`, `req` =
-  richiesta di scorrere); `openHorizon` in `nav.ts`; in `home.tsx` «Calendario completo» espande la sezione sul posto
-  (`HorizonCalendar`, `CalRow`, `CalInfo`: uscita per regione, pre-release, carte svelate), la Home scorre fino al
-  prodotto (`HZ_SCROLL`, `CELL_Y` da `CellRendererComponent` in `(tabs)/index.tsx`), Indietro richiude restando sulla
-  sezione. Vecchi collegamenti (`/prodotti?seg=soon`, `/prodotto/up-X`, prodotto futuro) riscritti da
-  `src/app/+native-intent.tsx` (`hzRedirect`) in `/?hz=…`. Nella pagina prodotto niente date future (`ProdBox`), in
+  richiesta di scorrere); `openHorizon` in `nav.ts`. **Nessun calendario delle uscite** (scelta dell'utente, 13 dicembre
+  2026: "non voglio che il calendario delle uscite esista più"): resta solo la fila di «All'orizzonte»; un tocco su una
+  scheda (o sul banner di un prodotto futuro, o un vecchio collegamento) apre sotto la fila le informazioni sull'uscita
+  (`InfoHead` + `CalInfo` in `home.tsx`: uscita per regione, pre-release, carte svelate), la Home ci scorre
+  (`HZ_SCROLL`, `CELL_Y` da `CellRendererComponent` in `(tabs)/index.tsx`); nuovo tocco sulla stessa scheda, «Chiudi»
+  o Indietro le richiudono restando sulla sezione. Vecchi collegamenti (`/prodotti?seg=soon`, `/prodotto/up-X`, prodotto futuro) riscritti da
+  `src/app/+native-intent.tsx` (`hzRedirect`) in `/?hz=…` (`1` = solo la sezione, altrimenti il codice da aprire). Nella pagina prodotto niente date future (`ProdBox`), in
   «Carte nuove» niente etichetta «SPOILER · IN ARRIVO» né collegamento al prodotto futuro. Copertine: `coverSize` in
   `homeLogic.ts` (412 dp → 177 × 248) per «Usciti di recente» e per la griglia Prodotti (coppia centrata). (4) **Chiusura
   della scheda carta**: tolto `exitTo`/`hostSet` alla chiusura, sempre indietro alla pagina di partenza (o Ricerca carte);

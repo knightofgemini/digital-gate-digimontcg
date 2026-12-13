@@ -1,13 +1,13 @@
 // "All'orizzonte" della Home: l'unico posto dell'app con le prossime uscite (13 dicembre 2026, Fase 1.2 della rifinitura).
-// Stato della sezione condiviso tra Home (che scorre fino alla sezione), la sezione stessa (calendario espanso e prodotti
-// scelti) e nav.ts (openHorizon: banner di un prodotto futuro, vecchi collegamenti /prodotti?seg=soon e /prodotto/up-…).
-// Nessun import da React Native: si prova con node (scripts/horizon.test.mjs).
+// Nessun calendario delle uscite (scelta dell'utente, 13 dicembre 2026): solo la fila della sezione e, sotto, le
+// informazioni sull'uscita dei prodotti toccati (anche dal banner di un prodotto futuro o da un vecchio collegamento).
+// Stato condiviso tra Home (che scorre fino alla sezione), la sezione stessa e nav.ts (openHorizon).
+// Nessun import da React Native: si prova con node (scripts/fase12.test.mjs).
 export type HzState = {
-  open: boolean; // calendario completo aperto dentro la sezione
-  sel: string[]; // codici dei prodotti scelti (un gruppo dello stesso giorno = più codici), con i dettagli aperti
+  sel: string[]; // codici dei prodotti con le informazioni aperte (un gruppo dello stesso giorno = più codici)
   req: number; // cresce a ogni richiesta di mostrare la sezione: la Home ci scorre
 };
-let st: HzState = { open: false, sel: [], req: 0 };
+let st: HzState = { sel: [], req: 0 };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 export const hzState = () => st;
@@ -17,22 +17,15 @@ export function hzSubscribe(f: () => void) {
     subs.delete(f);
   };
 }
-// apre il calendario con i prodotti indicati (nessuno = solo il calendario) e chiede alla Home di mostrarlo
-// (scroll false: aperto dal collegamento della sezione stessa, che è già in vista)
-export function hzOpen(codes?: string[], scroll = true) {
-  st = { open: true, sel: codes && codes.length ? codes.slice() : [], req: st.req + (scroll ? 1 : 0) };
+// apre le informazioni dei prodotti indicati (nessuno = solo la sezione) e chiede alla Home di mostrarla
+export function hzOpen(codes?: string[]) {
+  st = { sel: codes && codes.length ? codes.slice() : [], req: st.req + 1 };
   emit();
 }
-// richiude il calendario (tasto indietro, "Chiudi calendario"): la Home resta sulla sezione
+// richiude le informazioni (tasto indietro, "Chiudi", nuovo tocco sulla stessa scheda): la Home resta sulla sezione
 export function hzClose() {
-  if (!st.open && !st.sel.length) return;
-  st = { open: false, sel: [], req: st.req };
-  emit();
-}
-// tocco su una voce del calendario: dettagli aperti o chiusi sul posto, senza scorrere
-export function hzToggle(code: string) {
-  const on = st.sel.indexOf(code) >= 0;
-  st = { ...st, open: true, sel: on ? st.sel.filter((c) => c !== code) : st.sel.concat(code) };
+  if (!st.sel.length) return;
+  st = { sel: [], req: st.req };
   emit();
 }
 

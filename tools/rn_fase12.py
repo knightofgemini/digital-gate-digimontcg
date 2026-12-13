@@ -1,5 +1,5 @@
 # Prova della Fase 1.2 sull'emulatore (13 dicembre 2026): solo griglia, ⋯ > Personalizzazione, prossime uscite solo in
-# Home, copertine dei prodotti, ritorno alla chiusura della scheda carta, spazio fra capsule e frase negli effetti.
+# Home (senza calendario), copertine dei prodotti, ritorno alla chiusura della scheda carta, spazio fra capsule e frase negli effetti.
 # Uso: python3 tools/rn_fase12.py OUT prima|dopo [parti]
 #   parti (facoltativo, separate da virgole): agg, menu, effetti, lunghi, copertine, uscite, link, chiusura
 #   (vuoto = tutte tranne "lunghi", che rifà solo le foto degli effetti lunghi)
@@ -422,29 +422,29 @@ try:
 
     screen(412)
     if "uscite" in PARTI:
-        # 5) prossime uscite: Home e calendario
+        # 5) prossime uscite: solo in Home, senza calendario; tocco su una scheda = informazioni sotto la fila
         launch(18)
         for _ in range(8):
             if finds("^All.orizzonte$", 0.1, 0.8, text=True):
                 break
             swipe(H * 0.75, H * 0.35)
         shot("u_home_orizzonte")
-        if tap("^Calendario", 3, 0.1, 0.9, text=True):
-            shot("u_calendario")
+        if DOPO:
+            check("nessun calendario delle uscite", not finds("Calendario", text=True))
+        if tap("EX14, ", 3, 0.1, 0.92) or tap("^Calendario", 3, 0.1, 0.9, text=True):
+            shot("u_ex14_informazioni")
             if DOPO:
-                check("calendario aperto in Home", bool(finds("^All.orizzonte$|Chiudi calendario", text=True)))
-                if tap("EX14 ", 2.5, 0.1, 0.92):
-                    shot("u_calendario_ex14")
-                    t2 = [n for n in finds("EX14-", 0.1, 0.95) if n["b"][3] - n["b"][1] > 100]
-                    if t2:
-                        tap_at(*mid(t2[0]), 3)
-                        shot("u_carta_spoiler")
-                        back(2.5)
-                        shot("u_dopo_carta")
-                        check("chiusa la carta spoiler: di nuovo la Home col calendario", bool(finds("Chiudi calendario|^Uscita$|carte svelate", text=True)))
+                check("informazioni di EX14 sotto la fila", bool(finds("^Uscita$|carte svelate", text=True)))
+                t2 = [n for n in finds("EX14-", 0.1, 0.95) if n["b"][3] - n["b"][1] > 100]
+                if t2:
+                    tap_at(*mid(t2[0]), 3)
+                    shot("u_carta_spoiler")
+                    back(2.5)
+                    shot("u_dopo_carta")
+                    check("chiusa la carta spoiler: di nuovo la Home con le informazioni", bool(finds("^Uscita$|carte svelate", text=True)))
                 back(2)
                 shot("u_indietro_chiude")
-                check("indietro richiude il calendario restando in Home", bool(finds("^All.orizzonte$", text=True)) and not finds("Chiudi calendario", text=True))
+                check("indietro richiude le informazioni restando in Home", bool(finds("^All.orizzonte$", text=True)) and not finds("^Uscita$", text=True))
             else:
                 back(2)
 
@@ -456,9 +456,10 @@ try:
             shot("u_link_" + name)
             if DOPO:
                 ns = nodes()
-                # calendario aperto (scritta del collegamento) o informazioni del prodotto aperte; niente pagina "In arrivo"
-                ok = bool(finds("Chiudi calendario|^Uscita$", ns=ns, text=True)) and not finds("In arrivo ·", ns=ns, text=True)
-                check("collegamento %s → Home con il calendario" % path, ok)
+                # Home su All'orizzonte (con le informazioni del prodotto, se indicato); niente pagina "In arrivo" né calendario
+                want = "^All.orizzonte$" if "seg=soon" in path else "^Uscita$"
+                ok = bool(finds(want, ns=ns, text=True)) and not finds("In arrivo ·|Calendario", ns=ns, text=True)
+                check("collegamento %s → Home, All'orizzonte" % path, ok)
 
     if "chiusura" in PARTI:
         # 6) chiusura della scheda carta da PB14

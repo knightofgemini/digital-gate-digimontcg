@@ -1,12 +1,12 @@
 // Prove della Fase 1.2 (13 dicembre 2026) senza grafica: misura delle copertine (homeLogic.ts), spazio fra una riga di
-// capsule e la frase sotto (richLogic.ts), stato di "All'orizzonte" e vecchi collegamenti alle uscite (horizon.ts).
+// capsule e la frase sotto (richLogic.ts), stato di "All'orizzonte" (senza calendario) e vecchi collegamenti (horizon.ts).
 // Uso (dalla cartella rn): node --experimental-strip-types --test scripts/fase12.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { coverSize } from "../src/homeLogic.ts";
 import { CAPS_GAP, capsGap, capsOnly, startsWithText } from "../src/richLogic.ts";
-import { hzClose, hzOpen, hzRedirect, hzState, hzToggle } from "../src/horizon.ts";
+import { hzClose, hzOpen, hzRedirect, hzState } from "../src/horizon.ts";
 
 test("copertine: misura di Usciti di recente anche in Prodotti", () => {
   // finestra di 412 dp: larghezza utile della Home 412 − 28 = 384 → 177 × 248
@@ -75,19 +75,15 @@ test("effetti: righe di sole capsule e inizio con una frase", () => {
   assert.ok(!startsWithText("[Main] Reveal"));
 });
 
-test("All'orizzonte: apri, scegli, richiudi", () => {
+test("All'orizzonte: informazioni aperte e richiuse, niente calendario", () => {
   const r0 = hzState().req;
+  hzOpen(["PB27", "PB28"]); // gruppo dello stesso giorno
+  assert.deepEqual(hzState(), { sel: ["PB27", "PB28"], req: r0 + 1 });
+  hzOpen([]); // vecchio collegamento /prodotti?seg=soon: solo la sezione
+  assert.deepEqual(hzState(), { sel: [], req: r0 + 2 });
   hzOpen(["EX14"]);
-  assert.deepEqual(hzState(), { open: true, sel: ["EX14"], req: r0 + 1 });
-  hzToggle("PB25");
-  assert.deepEqual(hzState().sel, ["EX14", "PB25"]);
-  hzToggle("EX14");
-  assert.deepEqual(hzState().sel, ["PB25"]);
-  assert.equal(hzState().req, r0 + 1); // un tocco nel calendario non fa scorrere la Home
-  hzOpen([], false);
-  assert.equal(hzState().req, r0 + 1);
   hzClose();
-  assert.deepEqual(hzState(), { open: false, sel: [], req: r0 + 1 });
+  assert.deepEqual(hzState(), { sel: [], req: r0 + 3 }); // richiudere non fa scorrere la Home
 });
 
 test("vecchi collegamenti alle uscite: Home con il calendario", () => {

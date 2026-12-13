@@ -8,8 +8,8 @@ export let NAVLIST: Card[] = [];
 // carte nuove arrivate ad app aperta: l'elenco punta alle carte aggiornate (quelle tolte dal catalogo restano com'erano)
 onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 
-// Prossime uscite (13 dicembre 2026, Fase 1.2): si vedono solo in Home, nella sezione "All'orizzonte". Queste aperture
-// tornano alla Home (chiudendo le pagine sopra) e aprono lì il calendario, con i prodotti indicati già scelti.
+// Prossime uscite (13 dicembre 2026, Fase 1.2): si vedono solo in Home, nella sezione "All'orizzonte" (senza calendario).
+// Queste aperture tornano alla Home (chiudendo le pagine sopra) e aprono lì le informazioni dei prodotti indicati.
 // Nessuna pagina a sé per i prodotti futuri, nemmeno quella con le carte spoiler.
 export function openHorizon(codes?: string | string[]) {
   hzOpen(codes == null ? [] : Array.isArray(codes) ? codes : [codes]);

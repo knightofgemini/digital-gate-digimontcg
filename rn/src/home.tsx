@@ -9,9 +9,9 @@ import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
-import { BYKEY, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, itDate, logoUrl, markText, monthLabel, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
+import { BYKEY, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, itDate, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openHorizon, openSet, openUpcoming } from "./nav";
-import { hzClose, hzOpen, hzState, hzSubscribe, hzToggle } from "./horizon";
+import { hzClose, hzState, hzSubscribe } from "./horizon";
 import { FS, R, TYPE, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
@@ -578,13 +578,13 @@ export function SquareArt({ code }: { code: string }) {
 }
 
 // ---- All'orizzonte: una scheda per data; i prodotti dello stesso giorno (data esatta, stesso tipo, stesse uscite
-// per regione) stanno nella stessa scheda, che apre il calendario dove ognuno ha la sua voce
+// per regione) stanno nella stessa scheda; toccandola si aprono sotto le informazioni di ognuno
 const relKey = (u: { code: string }) => {
   const p = PRODUCTS[u.code];
   return JSON.stringify((p && p.rel) || []);
 };
 
-// stato di "All'orizzonte" (calendario espanso e prodotti scelti, horizon.ts)
+// stato di "All'orizzonte" (prodotti con le informazioni aperte, horizon.ts)
 export function useHorizon() {
   return useSyncExternalStore(hzSubscribe, hzState, hzState);
 }
@@ -606,7 +606,7 @@ function hz(r: Upcoming[]): HzInfo {
   const dp = dateParts(u);
   const name = groupName(r.map((x) => x.name));
   const codes = r.map((x) => x.code).join(" + ");
-  // dettagli dell'uscita (anche di un gruppo dello stesso giorno, o di un prodotto senza scheda) nel calendario espanso qui
+  // informazioni sull'uscita (anche di un gruppo dello stesso giorno, o di un prodotto senza scheda) qui sotto la fila
   const go = () => openHorizon(r.map((x) => x.code));
   return { u, dp, name, codes, badge: upBadge(u), day: u.prec === "day", go, label: (dp ? dp.label : "Data da definire") + ": " + codes + ", " + name };
 }
@@ -640,19 +640,19 @@ function ProdImg({ code, prefer, fit = "cover", pos }: { code: string; prefer: "
 }
 // in alto una linea con un punto per ogni data (arancione: giorno esatto, azzurro: solo il mese), sotto l'immagine
 // quadrata del prodotto (illustrazione, altrimenti confezione, logo o codice), codici, nome e conto alla rovescia
-// 13 dicembre 2026 (Fase 1.2): unico posto con le prossime uscite. "Calendario completo" la espande sul posto (nessuna
-// pagina a parte): tutte le uscite per mese, una voce per prodotto (anche quelli dello stesso giorno), e toccando una
-// voce si aprono lì sotto le informazioni (uscita per regione, pre-release, carte svelate). Un tocco su una scheda della
-// fila, sul banner di un prodotto futuro o un vecchio collegamento apre il calendario con quei prodotti già aperti e la
-// Home ci scorre; il tasto indietro lo richiude (vedi (tabs)/index.tsx).
+// 13 dicembre 2026 (Fase 1.2): unico posto con le prossime uscite, senza calendario (scelta dell'utente). Un tocco su una
+// scheda della fila (anche un gruppo dello stesso giorno o un prodotto senza scheda ufficiale), sul banner di un prodotto
+// futuro o un vecchio collegamento apre qui sotto le informazioni sull'uscita (date per regione, pre-release, carte
+// svelate) e la Home ci scorre; un nuovo tocco sulla stessa scheda, "Chiudi" o il tasto indietro le richiudono
+// (vedi (tabs)/index.tsx).
 function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const t = useTheme();
   useHomeArt();
   const hs = useHorizon();
   const w = coverSize(cw).w;
   const root = useRef<any>(null);
-  const items = useRef<Record<string, any>>({});
-  // richiesta di mostrare la sezione: dopo il disegno si misura la prima voce scelta (o l'inizio della sezione) e la
+  const info = useRef<any>(null);
+  // richiesta di mostrare la sezione: dopo il disegno si misurano le informazioni aperte (o l'inizio della sezione) e la
   // Home scorre fin lì; se la sezione non c'era ancora, la richiesta resta e si serve quando compare
   useEffect(() => {
     if (hs.req <= HZ_DONE) return;
@@ -660,29 +660,29 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
     const tm = setTimeout(() => {
       if (req <= HZ_DONE) return;
       HZ_DONE = req;
-      const target = hs.sel.length ? items.current[hs.sel[0]] : null;
       const r = root.current;
       if (!r || !HZ_SCROLL.to) return;
-      if (target)
-        target.measureLayout(
+      if (hs.sel.length && info.current)
+        info.current.measureLayout(
           r,
-          (_x: number, y: number) => HZ_SCROLL.to && HZ_SCROLL.to(Math.max(0, y - 54)),
+          (_x: number, y: number) => HZ_SCROLL.to && HZ_SCROLL.to(Math.max(0, y - 120)),
           () => HZ_SCROLL.to && HZ_SCROLL.to(0)
         );
       else HZ_SCROLL.to(0);
     }, 80);
     return () => clearTimeout(tm);
   }, [hs.req, hs.sel]);
-  const all = upSorted();
+  // informazioni nell'ordine delle uscite
+  const open = upSorted().filter((u) => hs.sel.indexOf(u.code) >= 0);
   return (
     <View ref={root} collapsable={false}>
-      <Sec title="All’orizzonte" link={hs.open ? "Chiudi calendario" : "Calendario completo"} onLink={() => (hs.open ? hzClose() : hzOpen([]))} />
+      <Sec title="All’orizzonte" />
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
           const on = r.some((x) => hs.sel.indexOf(x.code) >= 0);
           return (
-            <Pressable key={i.u.code} onPress={i.go} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={i.label} style={{ width: w }}>
+            <Pressable key={i.u.code} onPress={on ? hzClose : i.go} accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={i.label} style={{ width: w }}>
               <View style={{ height: 22, justifyContent: "center", marginBottom: 6 }}>
                 <View style={{ position: "absolute", left: k === 0 ? 6 : -GAP, right: -GAP, height: 2, backgroundColor: t.line }} />
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -719,78 +719,43 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
           );
         })}
       </Carousel>
-      {hs.open ? <HorizonCalendar list={all} sel={hs.sel} items={items} /> : null}
+      {open.length ? (
+        <View ref={info} collapsable={false} style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderLeftColor: t.accent }}>
+          {open.map((u, i) => (
+            <View key={u.code} style={{ marginTop: i ? 14 : 0 }}>
+              <InfoHead u={u} />
+              <CalInfo u={u} />
+            </View>
+          ))}
+          <Pressable onPress={hzClose} accessibilityRole="button" style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: R.btn, borderWidth: 1, borderColor: t.line }}>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Chiudi</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const REGIONS: Record<string, string> = { Europe: "Europa", "North America": "Nord America", "Latin America": "America Latina", Oceania: "Oceania", "United States": "Stati Uniti", "Other regions": "Altre regioni" };
 
-// calendario completo dentro la sezione: linea del tempo per mese (come la vecchia scheda "In arrivo" di Prodotti)
-function HorizonCalendar({ list, sel, items }: { list: Upcoming[]; sel: string[]; items: { current: Record<string, any> } }) {
+// intestazione delle informazioni di un prodotto: codice e tipo, nome, data e conto alla rovescia
+function InfoHead({ u }: { u: Upcoming }) {
   const t = useTheme();
-  const groups: { k: string; label: string; items: Upcoming[] }[] = [];
-  const byKey: Record<string, (typeof groups)[0]> = {};
-  list.forEach((u) => {
-    const k = u.prec === "none" ? "tbd" : u.from.slice(0, 7);
-    if (!byKey[k]) groups.push((byKey[k] = { k, label: k === "tbd" ? "Senza data" : monthLabel(u.from), items: [] }));
-    byKey[k].items.push(u);
-  });
-  return (
-    <View style={{ marginTop: 18 }}>
-      <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 19, marginBottom: 14 }}>Tutte le prossime uscite, dalla più vicina. Le date possono riferirsi all’uscita giapponese: quella inglese può arrivare più tardi.</Text>
-      {groups.map((g) => (
-        <View key={g.k} style={{ paddingLeft: 18, borderLeftWidth: 2, borderLeftColor: t.line, marginLeft: 5, paddingBottom: 14 }}>
-          <View style={{ position: "absolute", left: -7, top: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: t.cyan, boxShadow: `0 0 0 4px ${t.bg}` }} />
-          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg, marginBottom: 2, paddingTop: 2 }}>{g.label}</Text>
-          {g.items.map((u, i) => (
-            <View key={u.code} ref={(r) => void (items.current[u.code] = r)} collapsable={false}>
-              <CalRow u={u} open={sel.indexOf(u.code) >= 0} last={i === g.items.length - 1} />
-            </View>
-          ))}
-        </View>
-      ))}
-      <Pressable onPress={hzClose} accessibilityRole="button" style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, marginLeft: 25 }}>
-        <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Chiudi calendario</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-// una voce del calendario: tocco = informazioni aperte o chiuse sul posto (anche per i prodotti senza scheda ufficiale)
-function CalRow({ u, open, last }: { u: Upcoming; open: boolean; last: boolean }) {
-  const t = useTheme();
-  const sps = spoilerSet(u.code);
-  const nCards = sps ? cardsOfSet(sps.id).filter((c) => !c.suf).length : 0;
   const day = u.prec === "day";
   return (
-    <View style={{ borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <Pressable onPress={() => hzToggle(u.code)} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={u.code + " " + u.name + ", " + upWhen(u) + (nCards ? ", " + nCards + " carte svelate" : "")} style={{ flexDirection: "row", gap: 14, paddingVertical: 12 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 12, overflow: "hidden", borderWidth: open ? 2 : 0, borderColor: t.accent }}>
-          <SquareArt code={u.code} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
-          <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 0.6 }} numberOfLines={1}>
-            {u.code}
-            {u.kind ? " · " + u.kind : ""}
-          </Text>
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: FS.md, lineHeight: 19, marginTop: 2 }} numberOfLines={2}>
-            {u.name}
-          </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 6, marginTop: 5 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: day ? t.accent : t.cyan }} />
-            <Text style={{ color: day ? t.accent : t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12 }}>{u.prec === "none" ? "Da definire" : upWhen(u)}</Text>
-            <Text style={{ color: t.ink2, fontSize: 11.5 }}>· {upBadge(u)}</Text>
-          </View>
-          {nCards ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "600", marginTop: 3 }}>{nCards + (nCards === 1 ? " carta svelata" : " carte svelate")}</Text> : null}
-        </View>
-        <View style={{ justifyContent: "center" }}>
-          <Svg width={16} height={16} viewBox="0 0 24 24" style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
-            <Path d="M5 9l7 7 7-7" stroke={t.ink2} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </Svg>
-        </View>
-      </Pressable>
-      {open ? <CalInfo u={u} /> : null}
+    <View style={{ marginBottom: 6 }}>
+      <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 0.6 }} numberOfLines={1}>
+        {u.code}
+        {u.kind ? " · " + u.kind : ""}
+      </Text>
+      <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg, lineHeight: 22, marginTop: 2 }}>
+        {u.name}
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 6, marginTop: 4 }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: day ? t.accent : t.cyan }} />
+        <Text style={{ color: day ? t.accent : t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12 }}>{u.prec === "none" ? "Da definire" : upWhen(u)}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.5 }}>· {upBadge(u)}</Text>
+      </View>
     </View>
   );
 }
