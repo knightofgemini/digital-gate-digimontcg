@@ -3,9 +3,8 @@
 // collezione" sotto), Ultimi spoiler, Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
 // Ultimi spoiler: sezione a sé (SpoilerRow, scelta dell'utente tra due proposte; scartate le miniature nel banner).
 // Stili solo di questa pagina: i componenti condivisi (Banner, SecHead, Progress…) restano come sono.
-import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { ReactNode, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
@@ -26,6 +25,8 @@ import { Focus, coverSize, dateParts, focusPos, goals, groupName, heroSlides, th
 import FOCUS from "./bannerFocus.json";
 import { COVERS, HERO_ART, HORIZON_ART, heroSrc } from "./covers";
 import { whenIntroDone } from "./Intro";
+import { HeroPager, Segments } from "./HeroPager";
+import { heroVisible } from "./heroPagerLogic";
 import { type Art, CutImg, LogoLay, artFor, logoArt, useHomeArt } from "./homeArt";
 
 // punto da inquadrare scelto a mano per ogni banner (vedi focusPos in homeLogic.ts)
@@ -38,13 +39,8 @@ const SEC_TOP = 32;
 const GAP = 12;
 // tipi di prodotto del banner scorrevole, in quest'ordine (uno per tipo)
 const HERO_TYPES = ["BT", "EX", "ST", "LM", "PB"];
-// In evidenza scorre da solo come un carosello (16 novembre 2026, richiesta dell'utente): una scheda ogni 5 secondi
-const HERO_AUTO = 5000;
-// puntino che si riempie (scheda in vista con il passaggio automatico): un po' più lungo degli altri, per vedere la barra
-const DOT_RUN = 28;
-const DOT_H = 9;
-// passo del riempimento della capsula (ms): 4 aggiornamenti al secondo invece di uno a ogni fotogramma
-const CAPS_STEP = 250;
+// In evidenza scorre da solo (16 novembre 2026); dal 13 dicembre 2026 (Fase 1.1 del redesign immersivo) con HeroPager:
+// 7 s per scheda, passaggio di circa 600 ms, indicatori segmentati animati dal telefono (vedi HeroPager.tsx)
 // vero un po' dopo la fine dell'intro: la Home intanto non fa lavori che si possono rimandare (capsula di In evidenza,
 // sezioni sotto lo schermo), così la sfumatura finale dell'intro resta fluida (17 novembre 2026, segnalato dall'utente)
 export function useAfterIntro(delay: number) {
@@ -63,10 +59,11 @@ export function useAfterIntro(delay: number) {
   return ok;
 }
 
-// In evidenza in vista (la Home lo dice scorrendo, heroScroll): fuori vista la capsula si ferma
+// In evidenza in vista (la Home lo dice scorrendo, heroScroll): fuori vista il carosello si ferma. Soglia ricavata
+// dall'altezza del banner (prima fissa a 320 dp)
 const HERO_VIS = { v: true, subs: new Set<(v: boolean) => void>() };
-export function heroScroll(y: number) {
-  const v = y < 320;
+export function heroScroll(y: number, h = HERO_H) {
+  const v = heroVisible(y, h);
   if (v === HERO_VIS.v) return;
   HERO_VIS.v = v;
   HERO_VIS.subs.forEach((f) => f(v));
@@ -135,91 +132,17 @@ function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: (
 
 // fila scorrevole: schede larghe w una accanto all'altra, si fermano sempre all'inizio di una scheda; la scheda dopo
 // si vede appena sul bordo, così si capisce che si può scorrere. Le schede di una fila hanno tutte la stessa altezza.
-// dots: puntini sotto la fila con la scheda in vista; onIndex: scheda in primo piano (la prima a sinistra);
-// auto: millisecondi dopo cui passa da sola alla scheda dopo (dall'ultima torna alla prima). Si ferma mentre il dito è
-// sulla fila, quando si cambia scheda a mano riparte da capo, e non gira con la pagina non in vista o con
-// "Riduci movimento" attivo nel telefono. Con auto il puntino della scheda in vista si riempie piano piano come una
-// barra: quando è pieno si passa alla scheda dopo (16 novembre 2026, richiesta dell'utente)
-function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; auto?: number; gap?: number; edge?: number }) {
+// dots: puntini sotto la fila con la scheda in vista; onIndex: scheda in primo piano (la prima a sinistra).
+// Lo scorrimento automatico (auto) è passato a HeroPager il 13 dicembre 2026 (Fase 1.1 del redesign immersivo).
+function Carousel({ w, children, dots, onIndex, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; gap?: number; edge?: number }) {
   const t = useTheme();
   const [i, setI] = useState(0);
   const n = children.length;
-  const ref = useRef<any>(null); // ScrollView (il tipo di RN 0.88 non accetta useRef<ScrollView>)
   const cur = useRef(0);
-  const geo = useRef({ w, n, gap });
-  geo.current = { w, n, gap };
-  const [seen, setSeen] = useState(true);
-  const [still, setStill] = useState(false);
-  // riempimento della capsula a piccoli passi (CAPS_STEP), non più con un'animazione continua: con In evidenza a tutta
-  // larghezza (28 novembre 2026) ridisegnare lo schermo a ogni fotogramma appesantiva la Home (segnalato dall'utente).
-  // Si ferma quando In evidenza esce dallo schermo o si cambia pagina e riprende da dove era; quando la capsula è piena
-  // si passa alla scheda dopo. Storia: 16 novembre animazione con ritaglio, poi scatti di 0,4 s, 17 novembre
-  // animazione continua fatta dal telefono, 28 novembre di nuovo a passi.
-  const fill = useRef(new Animated.Value(0)).current;
-  // riempimento come spostamento della striscia: 0 = tutta fuori a sinistra, 1 = capsula piena
-  const fillX = useRef(fill.interpolate({ inputRange: [0, 1], outputRange: [-DOT_RUN, 0] })).current;
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pos = useRef(0); // punto raggiunto (0-1)
-  const autoAt = useRef(0); // momento dell'ultimo passaggio automatico (il suo fine scorrimento non riparte da capo)
-  const [inView, setInView] = useState(HERO_VIS.v);
-  const running = !!auto && n > 1 && seen && !still;
-  const ready = useAfterIntro(600);
-  const active = running && inView && ready;
-  const activeRef = useRef(active);
-  activeRef.current = active;
-  const stop = () => {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-  };
-  const go = (from: number) => {
-    stop();
-    pos.current = from;
-    fill.setValue(from);
-    if (!activeRef.current || !auto) return;
-    const inc = CAPS_STEP / auto;
-    timer.current = setInterval(() => {
-      const v = pos.current + inc;
-      if (v < 0.999) {
-        pos.current = v;
-        fill.setValue(v);
-        return;
-      }
-      stop();
-      const g = geo.current;
-      const k = (cur.current + 1) % g.n;
-      autoAt.current = Date.now();
-      ref.current?.scrollTo({ x: k * (g.w + g.gap), animated: true });
-      go(0);
-    }, CAPS_STEP);
-  };
-  useFocusEffect(
-    useCallback(() => {
-      pos.current = 0;
-      setSeen(true);
-      return () => setSeen(false);
-    }, [])
-  );
-  useEffect(() => {
-    if (!auto) return;
-    HERO_VIS.subs.add(setInView);
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setStill);
-    return () => {
-      HERO_VIS.subs.delete(setInView);
-      sub.remove();
-    };
-  }, [auto]);
-  // in vista: parte o riprende da dove era; fuori vista o pagina lasciata: si ferma lì
-  useEffect(() => {
-    if (active) go(pos.current);
-    else stop();
-    return stop;
-  }, [active, auto]);
-  const track = dots || onIndex || auto;
+  const track = dots || onIndex;
   return (
     <View>
       <ScrollView
-        ref={ref}
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToInterval={w + gap}
@@ -240,30 +163,14 @@ function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { 
               }
             : undefined
         }
-        // col dito sopra la capsula si svuota e resta ferma; lasciata la fila riparte da capo
-        onScrollBeginDrag={auto ? () => (stop(), (pos.current = 0), fill.setValue(0)) : undefined}
-        onScrollEndDrag={auto ? () => go(0) : undefined}
-        // dopo il passaggio automatico la capsula è già ripartita: niente salto
-        onMomentumScrollEnd={auto ? () => Date.now() - autoAt.current > 900 && go(0) : undefined}
         scrollEventThrottle={32}
       >
         {children}
       </ScrollView>
       {dots && n > 1 ? (
-        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: DOT_H }} accessibilityLabel={"Scheda " + (i + 1) + " di " + n}>
+        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: 6 }} accessibilityLabel={"Scheda " + (i + 1) + " di " + n}>
           {children.map((_, k) => (
-            k === i && running ? (
-              // capsula con il contorno arancione, che si riempie da sinistra (16 novembre 2026, richiesta dell'utente)
-              // 30 novembre 2026 (segnalato dall'utente): il riempimento è una striscia che entra da sinistra dentro la forma della
-              // capsula (ritaglio arrotondato), e il contorno è disegnato sopra: niente fessura in basso e niente pezzo che
-              // esce dalla capsula all'inizio (prima la striscia era schiacciata con scaleX e i suoi bordi tondi si deformavano)
-              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, overflow: "hidden" }}>
-                <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: DOT_RUN, backgroundColor: t.accent, transform: [{ translateX: fillX }] }} />
-                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }} />
-              </View>
-            ) : (
-              <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
-            )
+            <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
           ))}
         </View>
       ) : null}
@@ -374,20 +281,23 @@ function HeroFallback({ code }: { code: string }) {
 
 // altezza di In evidenza a tutta larghezza (28 novembre 2026, direzione "Galleria" scelta dall'utente)
 export const HERO_H = 420;
-function HeroSlide({ h, w }: { h: HeroData; w: number }) {
+// spazio in fondo al banner per gli indicatori segmentati (Fase 1.1)
+const SEG_H = 22;
+// load: immagine da caricare (scheda in vista o vicina, HeroPager); le altre mostrano solo il fondo finché ci si avvicina
+const HeroSlide = memo(function HeroSlide({ h, w, load }: { h: HeroData; w: number; load: boolean }) {
   useHomeArt();
   const t = useTheme();
   const sw = useWindowDimensions().width;
-  const cut = artFor(h.code, "hero", sw);
-  const art = HERO_ART[h.code];
-  const b = bannerUrl(h.code);
+  const cut = load ? artFor(h.code, "hero", sw) : null;
+  const art = load ? HERO_ART[h.code] : undefined;
+  const b = load ? bannerUrl(h.code) : null;
   const label = h.spoil ? "Nuovi spoiler" : h.badge === "IN ARRIVO" ? "In arrivo" : "Uscito di recente";
   // "Uscito di recente · PB23 · Premium Bandai" (senza ripetere "Uscito" alla fine)
   const eyebrow = h.eyebrow.replace(/ · Uscito$/, "");
   return (
     <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.badge.toLowerCase() + ": " + h.code + " " + h.name + ", " + h.when + ". " + h.cta} style={{ width: w, height: HERO_H, overflow: "hidden", backgroundColor: HERO.bg, justifyContent: "flex-end" }}>
       {/* taglio scelto nell'editor dell'app (homeArt.tsx), poi l'illustrazione dentro l'APK (covers.ts), poi il banner */}
-      {cut ? (
+      {!load ? null : cut ? (
         <CutImg a={cut} size={{ w, h: HERO_H }} />
       ) : art ? (
         <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />
@@ -402,7 +312,7 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
           vista stessa (backgroundImage) invece che da un disegno SVG grande quanto il riquadro, stessi colori e punti */}
       <View pointerEvents="none" style={[FILL, { backgroundImage: heroFade(t.bg) }]} />
       {cut ? <CutLogo code={h.code} a={cut} /> : null}
-      <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: SEG_H }}>
         <Text style={{ color: h.spoil ? t.accent : t.ink2, fontSize: FS.sm, lineHeight: 18, fontWeight: "500", marginBottom: 2 }} numberOfLines={1}>
           {label + " · " + eyebrow}
         </Text>
@@ -416,18 +326,45 @@ function HeroSlide({ h, w }: { h: HeroData; w: number }) {
       </View>
     </Pressable>
   );
+});
+
+// In evidenza in vista (heroScroll): fuori vista il carosello si ferma
+function useHeroInView() {
+  const [v, set] = useState(HERO_VIS.v);
+  useEffect(() => {
+    HERO_VIS.subs.add(set);
+    set(HERO_VIS.v);
+    return () => {
+      HERO_VIS.subs.delete(set);
+    };
+  }, []);
+  return v;
 }
 
 export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
-  const list = heroData(sp);
+  const t = useTheme();
+  const list = useMemo(() => heroData(sp), [sp]);
   const sw = useWindowDimensions().width;
+  const visible = useHeroInView();
+  const ready = useAfterIntro(600);
   if (!list.length) return null;
   return (
-    <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
-      {list.map((h) => (
-        <HeroSlide key={h.key} h={h} w={sw} />
-      ))}
-    </Carousel>
+    <HeroPager
+      n={list.length}
+      slideW={sw}
+      pageW={sw}
+      height={HERO_H}
+      visible={visible}
+      ready={ready}
+      renderSlide={(i, load) => <HeroSlide h={list[i]} w={sw} load={load} />}
+      onPress={(i) => list[i].go()}
+      label={(i) => "In evidenza: " + list[i].code + " " + list[i].name + ". " + list[i].cta}
+      overlay={(api) => (
+        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: 8 }}>
+          <Segments n={list.length} index={api.index} progress={api.progress} running={api.running} width={sw - 32} color={t.accent} track={t.line} />
+        </View>
+      )}
+    />
   );
 }
 
