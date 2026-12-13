@@ -467,6 +467,22 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   pulsanti e campi dai gettoni `R`.
   **Contatore delle copie senza contenitore** (28 novembre 2026, richiesta dell'utente): `QtyControl` in `items.tsx` (usato
   anche dal mazzo con `DeckQty`) è solo − numero + affiancati, senza il riquadro arrotondato intorno.
+- **Emulatore e Home piena: limite noto (12-13 dicembre 2026, Fasi 1-2 della rifinitura, ramo `fase2-home`)**: con un
+  profilo pieno (mazzi, set iniziati, preferite con avviso) l'emulatore di `prova-emulatore.yml` (Android 14, pixel_6,
+  `swiftshader_indirect`, senza scheda grafica) si blocca scorrendo la Home: `input swipe` non torna, `wm size` fallisce,
+  il registro Android si ferma senza errori dell'app e il processo `qemu-system-x86` resta acceso al massimo del
+  processore oppure si chiude da solo (porta 5554 rifiutata). Memoria del computer libera; con `-memory 4096` uguale.
+  **Succede anche con la Home della Fase 1** a parità di profilo (profilo dell'utente importato con Backup → Unisci:
+  prova 158 Fase 1, prova 157 Fase 2); sul telefono dell'utente la stessa Home (APK «Digital Gate Test», 13 dicembre)
+  scorre senza problemi e tutti i controlli sono riusciti. **Decisione dell'utente**: è un limite dell'emulatore, non
+  della Home; niente modifiche grafiche né ottimizzazioni per aggirarlo. Per le fasi successive: sull'emulatore solo
+  profilo vuoto o pagine diverse dalla Home piena; lo scorrimento della Home piena si verifica sul telefono con un APK
+  separato (`.github/workflows/apk-test-fase2.yml`, solo sul ramo: pacchetto `app.digimon.settracker.fase2`, nome
+  «Digital Gate Test», collegamenti `digitalgatetest://`, build 0, solo allegato dell'esecuzione, nessuna release).
+  Le prove devono fallire quando l'emulatore smette di rispondere: `tools/rn_confronto.py` esce con 2 (interrotta) o 1
+  (controlli non superati) e registra dal computer ospite stato del processo e memoria (`host_stato.txt`) e il registro
+  Android continuo (`logcat.txt`); `tools/rn_fase2.py` ha limiti di tempo su adb. Il primo mazzo si controlla per
+  posizione (la prima scheda a sinistra della fila). Le foto 1080×7200 (schermo alto) vanno in un'esecuzione separata.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

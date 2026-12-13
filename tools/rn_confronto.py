@@ -22,7 +22,12 @@ def log(*a):
     LOG.flush()
 
 
+FAILS = []
+
+
 def check(name, ok, info=""):
+    if ok is False:
+        FAILS.append(name)
     log(("OK " if ok else ("?  " if ok is None else "NO ")) + name + (" · " + info if info else ""))
 
 
@@ -186,21 +191,36 @@ def home():
     top()
 
 
+def deck_row(ns):
+    # schede della fila "Riprendi il mazzo" in vista, da sinistra a destra (posizione vera sullo schermo)
+    cards = [n for n in ns if n["d"].startswith("Riprendi il mazzo ") and n["b"][2] > n["b"][0]]
+    if not cards:
+        return []
+    y0 = min(n["b"][1] for n in cards)
+    row = [n for n in cards if abs(n["b"][1] - y0) < 60]  # stessa fila
+    return [re.match(r"Riprendi il mazzo (.*?):", n["d"]).group(1) for n in sorted(row, key=lambda n: n["b"][0]) if re.match(r"Riprendi il mazzo (.*?):", n["d"])]
+
+
 def titles():
+    # sezioni dall'alto in basso, tutte le descrizioni viste e la fila dei mazzi come appare la prima volta (con la
+    # fila orizzontale ancora all'inizio, appena aperta la Home)
     pats = [("in collezione$", "collezione"), ("^Riprendi il mazzo$", "mazzi"), ("^Deckbuilding$", "primo mazzo"), ("^Set da completare$", "set"), ("^Inizia la collezione$", "inizia"), ("^Soglia raggiunta$", "soglie"), ("^Ultimi spoiler$", "spoiler"), ("^Usciti di recente$", "recenti"), ("^All.orizzonte$", "orizzonte")]
     seen = {}
     descs = set()
+    decks = []
     home()
     for i in range(8):
         ns = nodes()
         for n in ns:
             descs.add(n["d"])
+        if not decks:
+            decks = deck_row(ns)
         for p, name in pats:
             if name not in seen and any(re.search(p, n["t"]) for n in ns):
                 seen[name] = i * 10000 + min(n["b"][1] for n in ns if re.search(p, n["t"]))
         swipe(W // 2, int(H * 0.72), int(H * 0.72) - int(H * 0.4))
     home()
-    return [k for k, _ in sorted(seen.items(), key=lambda x: x[1])], descs
+    return [k for k, _ in sorted(seen.items(), key=lambda x: x[1])], descs, decks
 
 
 try:
@@ -266,10 +286,13 @@ try:
     # 3) Home piena: sezioni, primo mazzo, PB14, soglia
     home()
     shot("c10_piena")
-    order, descs = titles()
+    order, descs, decks = titles()
     log("   sezioni:", " → ".join(order))
-    dk = [d for d in descs if d.startswith("Riprendi il mazzo ")]
-    check("primo mazzo «Nuovo mazzo 1»", any(d.startswith("Riprendi il mazzo Nuovo mazzo 1:") for d in dk), "; ".join(sorted(d[:40] for d in dk)))
+    # posizione vera: la prima scheda a sinistra della fila dei mazzi deve essere "Nuovo mazzo 1" (l'ultimo
+    # modificato, anche se nel backup è salvato per secondo)
+    check("primo mazzo a sinistra «Nuovo mazzo 1»", bool(decks) and decks[0] == "Nuovo mazzo 1", ("fila: " + " | ".join(decks)) if decks else "fila dei mazzi non vista")
+    if "mazzi" in order:
+        log("   posizione della sezione dei mazzi: %d di %d (dopo %s)" % (order.index("mazzi") + 1, len(order), order[order.index("mazzi") - 1] if order.index("mazzi") else "niente"))
     pb = [d for d in descs if d.startswith("PB14 ")]
     check("PB14 a 1 su 2", any(": 1 su 2." in d for d in pb), "; ".join(d[:70] for d in pb) or "non visto")
     sg = sorted(d for d in descs if d.startswith("Soglia raggiunta:"))
@@ -323,7 +346,7 @@ try:
     if len(pl) >= 2:
         tap_at(*mid(pl[1]), 1.2)  # LadyDevimon, seconda carta di PB14
     shot("c30_pb14")
-    order2, descs2 = titles()
+    order2, descs2, _ = titles()
     pb2 = [d for d in descs2 if d.startswith("PB14 ")]
     check("PB14 completato esce dai set da completare", not pb2, "; ".join(d[:60] for d in pb2) or "PB14 assente")
     log("   EX2:", "; ".join(d[:60] for d in descs2 if d.startswith("EX2 ")) or "non visto")
@@ -336,10 +359,18 @@ try:
     for k in ("wifi", "data"):
         adb("shell", "svc", k, "enable")
     log("fine")
+    ESITO = 1 if FAILS else 0
 except Gone as e:
     log("FERMATA: " + str(e))
     log("   emulatore ancora raggiungibile:", alive())
+    ESITO = 2
 finally:
     STOP = True
     time.sleep(3)
     LC.terminate()
+# esito per GitHub Actions (13 dicembre 2026, richiesta dell'utente): prima l'emulatore che smetteva di rispondere
+# lasciava la prova "riuscita". 0 = completa e tutti i controlli OK; 1 = completa con controlli NO; 2 = interrotta
+# (emulatore non risponde, foto non valida, profilo non importato): il passo del flusso risulta fallito.
+log("ESITO:", {0: "completa, controlli OK", 1: "completa con controlli non superati: " + "; ".join(FAILS), 2: "INTERROTTA (incompleta)"}[ESITO])
+LOG.close()
+sys.exit(ESITO)
