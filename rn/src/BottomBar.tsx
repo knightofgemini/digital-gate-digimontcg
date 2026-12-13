@@ -4,7 +4,7 @@
 import { ReactNode, useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import { DISPLAY, Text, TextInput } from "./Text";
 import { R, useTheme } from "./theme";
 import { useKbH } from "./chrome";
@@ -98,16 +98,9 @@ export function BottomBar({ q, setQ, placeholder, chips, cam, filter, x, below, 
   }, [focus]);
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: kbH, paddingTop: 18, paddingHorizontal: 14, paddingBottom: 8, gap: 8 }}>
-      <Svg pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-        <Defs>
-          <LinearGradient id="mbotfade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={t.bg} stopOpacity={0} />
-            <Stop offset={below ? 0.24 : 0.38} stopColor={t.bg} stopOpacity={1} />
-            <Stop offset="1" stopColor={t.bg} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="10" height="100" fill="url(#mbotfade)" />
-      </Svg>
+      {/* sfumatura dietro la barra (contenuto che svanisce sotto il campo): disegnata dalla vista. 13 dicembre 2026,
+          segnalato dall'utente: il disegno SVG a misura "100%" a volte copriva solo una parte e l'ombra sembrava tagliata */}
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundImage: "linear-gradient(to bottom, " + t.bg + "00 0%, " + t.bg + " " + (below ? 24 : 38) + "%, " + t.bg + " 100%)" }} />
       {chips ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>{chips}</View> : null}
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
         <View style={{ flex: 1, minWidth: 0, height: 50, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, boxShadow: SHADOW, justifyContent: "center" }}>

@@ -9,7 +9,7 @@ import { artFor, useHomeArt } from "../../homeArt";
 import { COVERS } from "../../covers";
 import { useLocalSearchParams, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Path, Rect } from "react-native-svg";
 import { DISPLAY, Text } from "../../Text";
 import { CardSet, bannerUrl, SETS, TYPES, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, useData } from "../../data";
 import { SetArt } from "../../home";
@@ -88,18 +88,8 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n }: { s: CardSet;
       ) : (
         <SetArt code={ac || s.code} w={w} h={H} r={0} />
       )}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
-          <Defs>
-            <LinearGradient id={"pt" + s.id} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#0b1120" stopOpacity={0} />
-              <Stop offset="0.55" stopColor="#0b1120" stopOpacity={0.78} />
-              <Stop offset="1" stopColor="#0b1120" stopOpacity={0.95} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="100" fill={"url(#pt" + s.id + ")"} />
-        </Svg>
-      </View>
+      {/* sfumatura in basso dietro le scritte, disegnata dalla vista (come la barra di ricerca, 13 dicembre 2026) */}
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%", backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,0) 0%, rgba(11,17,32,.78) 55%, rgba(11,17,32,.95) 100%)" }} />
       {isNew ? (
         <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
           <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>NUOVO</Text>
