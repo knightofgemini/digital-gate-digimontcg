@@ -9,13 +9,13 @@ import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
-import { BYKEY, CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
+import { BYKEY, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openSoon, openUpcoming } from "./nav";
 import { FS, R, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
 import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
-import { Deck, S, owned, setStats } from "./store";
+import { Deck, S, collStats, owned, setStats } from "./store";
 import { bestVal, cmVal, ctVal, eurN, usePrices } from "./prices";
 import { CmMark, CtMark } from "./shops";
 import { rarLine } from "./items";
@@ -430,12 +430,12 @@ export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
   );
 }
 
-// ---- accesso alla collezione: "carte diverse" come nel riepilogo della Collezione e nel menu Altro
-// (una voce per ogni carta posseduta, le copie non contano)
+// ---- accesso alla collezione: copie fisiche possedute (varianti e doppioni compresi) e mazzi
+// 13 dicembre 2026 (correzione della Fase 1): prima contava solo le carte Regular possedute, quindi chi aveva solo
+// Alternative Art vedeva 0; ora il numero viene da collStats (store.ts), lo stesso calcolo di Collezione e menu Altro
 export function CollectionRow() {
   const t = useTheme();
-  let n = 0;
-  CARDS.forEach((c) => owned(c) && n++);
+  const n = collStats().copies;
   const word = n === 1 ? "carta" : "carte";
   const nd = S.decks.length;
   const Num = ({ v, l }: { v: number; l: string }) => (

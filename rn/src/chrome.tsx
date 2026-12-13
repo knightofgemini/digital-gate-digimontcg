@@ -7,10 +7,10 @@ import { router, usePathname, useGlobalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Text, DISPLAY } from "./Text";
-import { CARDS, UPCOMING } from "./data";
+import { UPCOMING } from "./data";
 import { decksTodo } from "./decks";
 import { openSoon } from "./nav";
-import { owned, useStore } from "./store";
+import { collStats, useStore } from "./store";
 import { R, FS, setThemePref, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { RUN, useOffline } from "./offline";
@@ -67,13 +67,14 @@ export function MoreSheet() {
   useEffect(() => onKey(() => keyTick((n) => n + 1)), []);
   const offRun = RUN;
   // contato solo con il menu aperto; in chiusura resta l'ultimo valore mentre il foglio scende
-  const uq = useRef(0);
+  // 13 dicembre 2026 (correzione della Fase 1): versioni possedute su tutte le versioni del catalogo (collStats)
+  const uq = useRef({ v: 0, t: 1 });
   if (open) {
-    let n = 0;
-    CARDS.forEach((c) => owned(c) && n++);
-    uq.current = n;
+    const c = collStats();
+    uq.current = { v: c.versions, t: Math.max(1, c.versionsTotal) };
   }
-  const uniq = uq.current;
+  const uniq = uq.current.v,
+    allV = uq.current.t;
   // navigate: se la pagina è già aperta ci si torna invece di aprirne una seconda copia
   const go = (href: any) => {
     setOpen(false);
@@ -151,10 +152,10 @@ export function MoreSheet() {
         <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</Text>
         <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderColor: t.line }}>
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6, marginBottom: 8 }}>
-            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "600" }}>{uniq}</Text> / {CARDS.length} carte
+            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "600" }}>{uniq.toLocaleString("it-IT")}</Text> / {allV.toLocaleString("it-IT")} versioni
           </Text>
           <View style={{ height: 4, backgroundColor: t.surface2, borderRadius: 2, overflow: "hidden" }}>
-            <View style={{ height: "100%", width: `${(uniq / CARDS.length) * 100}%`, backgroundColor: t.accent }} />
+            <View style={{ height: "100%", width: `${Math.min(100, (uniq / allV) * 100)}%`, backgroundColor: t.accent }} />
           </View>
         </View>
     </Sheet>

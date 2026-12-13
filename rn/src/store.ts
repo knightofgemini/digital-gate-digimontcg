@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BYKEY, Card, SETS, cardsOfSet, onData } from "./data";
+import { type CollCounts, collectionCounts } from "./collCount";
 
 export type FavList = { id: string; n: string; k: Record<string, number> };
 export type Fav = { f: Record<string, number>; l: FavList[]; a: Record<string, number> };
@@ -37,6 +38,7 @@ const subs = new Set<(n: number) => void>();
 function changed() {
   ver++;
   STATS = null;
+  COLL = null;
   subs.forEach((f) => f(ver));
 }
 // carte nuove arrivate ad app aperta: statistiche dei prodotti da rifare e schermate da ridisegnare
@@ -182,6 +184,13 @@ export function setStats() {
     });
   }
   return STATS;
+}
+
+// ---- conteggi globali della collezione (copie, versioni, codici): stesso calcolo per Home, Collezione e menu Altro
+let COLL: CollCounts | null = null;
+export function collStats(): CollCounts {
+  if (!COLL) COLL = collectionCounts(S.qty, BYKEY);
+  return COLL;
 }
 
 // ---- backup: stesso contenuto delle chiavi dell'app attuale

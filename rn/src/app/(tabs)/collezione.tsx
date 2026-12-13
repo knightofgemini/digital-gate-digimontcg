@@ -5,12 +5,12 @@ import { ReactNode, useCallback, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text, TextInput } from "../../Text";
 import { router, useFocusEffect } from "expo-router";
-import { CARDS, Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance } from "../../data";
+import { Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance } from "../../data";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, allVers, cardMatches } from "../../filters";
 import { CardList, CountRow, Heart, ViewToggle } from "../../items";
 import { bestVal, cmVal, ctVal, eurN, eurT, usePrices } from "../../prices";
-import { S, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../../store";
+import { S, collStats, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../../store";
 import { FS, R, useTheme } from "../../theme";
 import { Logo } from "../../ui";
 import { Screen, TABNAV, goTab } from "../../chrome";
@@ -224,14 +224,8 @@ export default function Collezione() {
 // ---- Tutte: riepilogo (.cstats) e avanzamento per prodotto (.csets)
 function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: boolean) => void }) {
   const t = useTheme();
-  let uniq = 0,
-    tot = 0,
-    dup = 0;
-  CARDS.forEach((c) => owned(c) && uniq++);
-  Object.keys(S.qty).forEach((k) => {
-    tot += S.qty[k];
-    if (S.qty[k] > 1) dup++;
-  });
+  // 13 dicembre 2026 (correzione della Fase 1): conteggi da collStats (store.ts), gli stessi di Home e menu Altro
+  const cc = collStats();
   const stats = setStats();
   const started = SETS.filter((x) => stats[x.id] && stats[x.id].n && stats[x.id].h).sort((a, b) => {
     const A = stats[a.id],
@@ -239,18 +233,20 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
     return B.h / B.n - A.h / A.n || (a.date < b.date ? 1 : -1);
   });
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
-  const tiles: [string, number, string, string][] = [
-    ["Carte diverse", uniq, "/ " + CARDS.length, "Una voce per ogni carta"],
-    ["Copie totali", tot, "", "Tutte le quantità, illustrazioni comprese"],
-    ["Con doppioni", dup, "", "Carte o illustrazioni con più di una copia"],
-    ["Prodotti completi", done, "/ " + started.length, "Sui prodotti che hai iniziato"],
+  const f = (n: number) => n.toLocaleString("it-IT");
+  const tiles: [string, string, string, string][] = [
+    ["Versioni diverse", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa una volta: Alternative Art, SP, ristampe e Pre-release comprese"],
+    ["Copie totali", f(cc.copies), "", "Tutte le copie, varianti e doppioni compresi"],
+    ["Codici diversi", f(cc.codes), "/ " + f(cc.codesTotal), "Numeri di carta, qualunque stampa"],
+    ["Con doppioni", f(cc.dup), "", "Versioni con più di una copia"],
+    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti che hai iniziato"],
   ];
   const lim = 4;
   return (
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
         {tiles.map(([l, v, sub, note]) => (
-          <View key={l} style={{ width: "48.6%", flexGrow: 1, borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
+          <View key={l} style={{ width: "48.6%", borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
             <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{l}</Text>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>
               {v}

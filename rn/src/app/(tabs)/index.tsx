@@ -10,7 +10,7 @@ import { useCallback, useMemo, useState } from "react";
 import { FlatList, View, useWindowDimensions, type ListRenderItem } from "react-native";
 import { Screen, useBarState } from "../../chrome";
 import { AlertModule, CollectionRow, DeckModule, GoalModule, HERO_H, HeroCarousel, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro } from "../../home";
-import { S, setStats, useStore } from "../../store";
+import { S, collStats, setStats, useStore } from "../../store";
 import { SETS, soonSet } from "../../data";
 import { usePrices } from "../../prices";
 import { type HomeSection, goals, homeSections } from "../../homeLogic";
@@ -34,7 +34,7 @@ export default function Home() {
     () =>
       homeSections({
         decks: S.decks.length,
-        cards: Object.keys(S.qty).length,
+        cards: collStats().copies,
         goals: goals(SETS, setStats(), (s) => !soonSet(s)).length,
         alerts: alertHits().length,
       }),

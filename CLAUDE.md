@@ -505,6 +505,18 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   `scripts/deck-avail.test.mjs` (2 copie da 1,15 € + 1 senza prezzo = 2,30 € con 1 copia senza quotazione, nessun prezzo,
   zero esplicito, due stampe dello stesso numero, testo copiato). Nessuna modifica a wishlist, collezione o mazzo, nessun
   prezzo nuovo raccolto.
+- **Conteggi della collezione (13 dicembre 2026, correzione della Fase 1 della rifinitura, ramo `fase4-acquisti`)**:
+  prima Home, Collezione e menu Altro contavano solo le carte Regular possedute (`CARDS`), quindi chi aveva solo
+  Alternative Art vedeva 0. Ora un solo calcolo, `rn/src/collCount.ts` (`collectionCounts`, senza import) con la cache
+  `collStats()` in `store.ts` (svuotata a ogni cambiamento): **copie** = somma delle quantità salvate (varianti e
+  doppioni compresi, anche chiavi non più nel catalogo); **versioni** = chiavi di `BYKEY` possedute su tutte le chiavi
+  del catalogo (Regular, Alternative Art, SP, ristampe, Pre-release; la stessa stampa in più prodotti ha la stessa
+  chiave e conta una volta: nel catalogo di dicembre 6663 versioni, 2129 voci alternative elencate, 2055 diverse);
+  **codici** = numeri di carta posseduti, qualunque stampa; **doppioni** = versioni con più di una copia. Home: numero
+  delle copie ("carte in collezione"); Collezione: Versioni diverse, Copie totali, Codici diversi, Con doppioni,
+  Prodotti completi (il quinto riquadro resta a metà larghezza); Altro: "N / M versioni" con la barra. L'avanzamento
+  dei singoli prodotti (`setStats`) non cambia. Prove: `node --experimental-strip-types --test
+  scripts/coll-count.test.mjs` (profilo PB14: solo ST10-05_P1 e ST10-12_P1 = 2 copie, 2 versioni, 2 codici).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
