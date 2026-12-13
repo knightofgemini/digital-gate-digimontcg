@@ -128,7 +128,7 @@ export default function Home() {
         case "spoilers":
           return <SpoilerRow sp={sp} />;
         case "recent":
-          return <Recent cw={cw} preset={preset} />;
+          return <Recent cw={cw} />;
         case "horizon":
           return <Horizon cw={cw} />;
         case "goal":

@@ -14,14 +14,14 @@ import { hzReq, hzSubscribe } from "./horizon";
 import { FS, R, TYPE, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
-import { Btn, Glow, ICO_ARROW, ICO_PLUS, ProdVisual, Progress } from "./visual";
+import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
 import { Deck, S, collStats, owned, setStats } from "./store";
 import { bestVal, cmVal, ctVal, eurN, usePrices } from "./prices";
 import { CmMark, CtMark } from "./shops";
 import { rarLine } from "./items";
 import { deckCover, deckState, deckStats, newDeck } from "./decks";
 import { DBadge } from "./deckui";
-import { Focus, type HomePreset, coverSize, dateParts, focusPos, goals, groupName, heroSlides, releaseCard, thresholdHits } from "./homeLogic";
+import { Focus, coverSize, dateParts, focusPos, goals, groupName, heroSlides, thresholdHits } from "./homeLogic";
 import FOCUS from "./bannerFocus.json";
 import { COVERS, HORIZON_ART } from "./covers";
 import { whenIntroDone } from "./Intro";
@@ -365,40 +365,55 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   );
 }
 
-// ---- "Ultime uscite" (Fase 2 del redesign immersivo, 13 dicembre 2026, brief dell'utente): i prodotti usciti
-// (recentSets, stessa scelta e stesso ordine di prima) come banner orizzontali 16:9 (ProdVisual: taglio "Banner prodotti"
-// dell'editor, poi banner, logo o confezione) e "Tutte" verso la pagina Prodotti. Prima (11 novembre) copertine verticali.
-export function Recent({ cw, preset = "immersive" }: { cw: number; preset?: HomePreset }) {
-  const t = useTheme();
+// ---- "Ultime uscite": recentSets (stessa scelta e stesso ordine di prima), a scorrimento. 13 dicembre 2026 (redesign
+// immersivo, richiesta dell'utente dopo la prima prova): copertine verticali con le misure di prima (coverSize), solo il
+// titolo è "Ultime uscite" come nel brief; scartati i banner 16:9.
+export function Recent({ cw }: { cw: number }) {
   const stats = setStats();
   const list = recentSets(10);
   if (!list.length) return null;
-  const { w, h } = releaseCard(preset, cw);
+  // copertina (11 novembre 2026, scelta dell'utente tra copertina, quadrato e locandina): formato carta come "Set da
+  // completare" (stessi tagli dell'editor), larga come le schede di All'orizzonte, scritte uguali alle altre file
+  // misura condivisa con la griglia della pagina Prodotti (coverSize in homeLogic.ts)
+  const { w, h } = coverSize(cw);
   return (
     <>
       <Sec title="Ultime uscite" link="Tutte →" onLink={() => goTab("sets")} />
       <Carousel w={w}>
-        {list.map((x) => {
-          const st = stats[x.id];
-          const isNew = daysTo(x.date) >= -60;
-          const has = !!st && st.n > 0;
-          return (
-            <Pressable key={x.id} onPress={() => openSet(x.id, "home")} accessibilityRole="button" accessibilityLabel={x.code + " " + x.name + (isNew ? ", nuovo" : "") + (has ? ": " + st.h + " su " + st.n + " carte" : "")} style={{ width: w }}>
-              <View style={{ width: w, height: h, borderRadius: R.img, overflow: "hidden" }}>
-                <ProdVisual code={x.code} radius={R.img} />
-                {isNew ? <GlassTag text="NUOVO" color="#4ade80" /> : null}
-              </View>
-              <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={1}>
-                {x.name}
-              </Text>
-              <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15 }} numberOfLines={1}>
-                {x.code + " · " + upWhen({ code: x.code, name: x.name, from: x.date, prec: "day" }) + (has ? " · " + st.h + "/" + st.n : "")}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {list.map((x) => (
+          <RecentCover key={x.id} x={x} st={stats[x.id]} w={w} h={h} />
+        ))}
       </Carousel>
     </>
+  );
+}
+
+function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number }; w: number; h: number }) {
+  const t = useTheme();
+  const isNew = daysTo(x.date) >= -60;
+  const has = !!st && st.n > 0;
+  const done = has && st!.h === st!.n;
+  return (
+    <Pressable onPress={() => openSet(x.id, "home")} accessibilityRole="button" accessibilityLabel={x.code + " " + x.name + (isNew ? ", nuovo" : "") + (has ? ": " + st!.h + " su " + st!.n + " carte" : "")} style={{ width: w }}>
+      <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
+        <SetArt code={x.code} w={w} h={h} />
+        {isNew ? <GlassTag text="NUOVO" color="#4ade80" /> : null}
+      </View>
+      <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={2}>
+        {x.name}
+      </Text>
+      <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15 }} numberOfLines={1}>
+        {x.code}
+      </Text>
+      {has ? (
+        <View style={{ marginTop: 6 }}>
+          <Progress h={st!.h} n={st!.n} height={4} color={done ? t.ok : t.cyan} />
+          <Text style={{ color: done ? t.ok : t.ink2, fontSize: 11.5, lineHeight: 16, marginTop: 3, fontVariant: ["tabular-nums"] }}>
+            {st!.h} / {st!.n} carte
+          </Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 

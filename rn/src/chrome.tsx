@@ -290,6 +290,9 @@ export function Screen({ children, bar, bs, title, overlay, solid, back, immersi
         <Animated.View onLayout={(e) => st.setH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, left: 0, right: 0, transform: [{ translateY: st.y }] }}>
           <AppBar title={title} overlay={overlay} solid={solid} back={back} bell={bell} inset={immersive ? ins.top : 0}>{bar}</AppBar>
         </Animated.View>
+        {/* Home immersiva scorsa in basso: la barra in alto si nasconde, ma ora e batteria restano su fondo pieno (il testo
+            della pagina non passa sotto di loro) */}
+        {immersive && solid ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: ins.top, backgroundColor: t.bg }} /> : null}
       </View>
     </SafeAreaView>
   );

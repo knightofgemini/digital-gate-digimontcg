@@ -2,7 +2,7 @@
 // Uso (dalla cartella rn): node --experimental-strip-types --test scripts/home-logic.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateParts, goals, groupName, heroLayout, heroSlides, homeSections, pickGoal, readPreset, releaseCard, thresholdHits, upRows } from "../src/homeLogic.ts";
+import { dateParts, goals, groupName, heroLayout, heroSlides, homeSections, pickGoal, readPreset, thresholdHits, upRows } from "../src/homeLogic.ts";
 
 const yes = () => true;
 
@@ -200,9 +200,6 @@ test("Home: tre personalizzazioni distinguibili", () => {
   // Compatta: banner basso, contatori prima
   assert.ok(co.height <= 380);
   assert.equal(co.slideW, 412);
-  // in Galleria le ultime uscite sono più grandi
-  assert.ok(releaseCard("gallery", 384).w > releaseCard("immersive", 384).w);
-  assert.equal(releaseCard("immersive", 384).h, Math.round((releaseCard("immersive", 384).w * 9) / 16));
 });
 test("Home: schermi stretti e larghi restano entro i limiti", () => {
   for (const [w, h] of [[320, 640], [360, 780], [412, 915], [600, 960]]) {

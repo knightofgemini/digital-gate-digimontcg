@@ -200,9 +200,3 @@ export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayo
   if (preset === "compact") return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.4, 300, 380), radius: 0, behind: true, title: 28 };
   return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.66, 480, 660), radius: 0, behind: true, title: 38 };
 }
-
-// "Ultime uscite": banner orizzontali 16:9; in Galleria più grandi (la fila delle espansioni ha più spazio)
-export function releaseCard(preset: HomePreset, cw: number) {
-  const w = Math.round(preset === "gallery" ? cw - 44 : Math.min(cw * 0.78, 420));
-  return { w, h: Math.round((w * 9) / 16) };
-}

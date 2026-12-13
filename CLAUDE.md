@@ -589,6 +589,7 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   con la barra piena o fuori dalla Home (`setStatusBarStyle` alla messa a fuoco). In evidenza = `rn/src/homeHero.tsx`
   (`HomeHero`): illustrazione (taglio dell'editor → `HERO_ART` → banner) un po' ingrandita con parallasse (scorrimento
   della pagina con `Animated.event` nativo in `(tabs)/index.tsx`, e passaggio fra schede), spenta con "Riduci movimento";
+  con la Home scorsa (barra piena) una fascia del colore di fondo dietro ora e batteria (`Screen` immersive + `solid`);
   sfumatura scura in alto per ora, batteria e logo; in basso etichetta NUOVI SPOILER / IN ARRIVO, categoria · codice nel
   colore della scheda, titolo in corsivo marcato, riga dei dettagli (`meta` di `heroData`), pulsante "Esplora set"
   ("Esplora prodotto" fuori da BT/EX) e indicatori. **Colore per scheda**: `rn/src/heroPalette.json` precalcolato da
@@ -596,16 +597,16 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   dominante schiarito fino al contrasto 5:1 sul fondo scuro) con le scelte a mano di `tools/hero_palette_fix.json`
   (BT24 Time Stranger viola, BT14 Blast Ace ambra, dal brief: il calcolo dava arancione e blu); senza voce il colore più
   frequente delle carte del prodotto (`heroTint`, memorizzato, svuotato con `onData`), poi l'arancione. Cambiano con la
-  scheda pulsante (testo scuro o bianco secondo il contrasto, `inkOn`), indicatore attivo e luce di sfondo sotto il banner
-  (`Glow`: due strati in dissolvenza 600 ms); la barra in basso resta arancione. Sotto il banner **contatori** "Carte in
+  scheda pulsante (testo scuro o bianco secondo il contrasto, `inkOn`) e indicatore attivo; la barra in basso resta
+  arancione. **Niente luce colorata sotto il banner** (tolta dopo la prima prova, richiesta dell'utente). Sotto il banner **contatori** "Carte in
   collezione" (copie, varianti comprese, `collStats`) e "Mazzi" in due riquadri con freccia (→ Collezione, → Mazzi), poi
-  **Ultime uscite** (`Recent`: banner 16:9 `ProdVisual`, NUOVO a 60 giorni, "Tutte →" verso Prodotti; prima copertine
-  verticali) e le sezioni di prima (`homeSections`: `recent` subito dopo `collection`). Prossime uscite solo in Home
+  **Ultime uscite** (`Recent`/`RecentCover`: le **copertine verticali di prima** con le stesse misure, `coverSize`, e
+  l'avanzamento; cambia solo il titolo, "Tutte →" verso Prodotti. Richiesta dell'utente dopo la prima prova: scartati i
+  banner 16:9) e le sezioni di prima (`homeSections`: `recent` subito dopo `collection`). Prossime uscite solo in Home
   come prima. **Personalizzazioni** (⋯ > Personalizzazione > Home, `dg-home-preset-v1`, `homePreset.ts`, `heroLayout`
   e `releaseCard` in `homeLogic.ts`, prove in `home-logic.test.mjs`): **Immersiva** (predefinita, tutta larghezza,
   alta circa 2/3 dello schermo, 480-660 dp, titolo 38), **Galleria** (schede arrotondate larghe schermo − 48 dp con la
-  successiva che si intravede, sotto la barra in alto che resta piena, indicatori sotto le schede, Ultime uscite più
-  grandi), **Compatta** (tutta larghezza, 300-380 dp, titolo 28). "Nomi delle carte" resta com'era. Prove: test con
+  successiva che si intravede, sotto la barra in alto che resta piena, indicatori sotto le schede), **Compatta** (tutta larghezza, 300-380 dp, titolo 28). "Nomi delle carte" resta com'era. Prove: test con
   `node --experimental-strip-types --test scripts/*.test.mjs`; emulatore `prova-emulatore.yml` con `immersiva`
   (`tools/rn_immersiva.py`: APK «prima» da `base_immersiva` e APK del ramo sullo stesso emulatore, profilo vuoto, file
   `prima_*`/`dopo_*`); APK «Digital Gate Test» per il telefono `.github/workflows/apk-test-immersiva.yml` (solo sul ramo,

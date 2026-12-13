@@ -5,10 +5,11 @@
 //   corsivo marcato, riga dei dettagli, pulsante "Esplora set" e indicatori; sfumatura verso il fondo della pagina.
 // - Galleria: le espansioni come schede arrotondate affiancate, la successiva si intravede a destra.
 // - Compatta: come Immersiva ma bassa, così contatori e sezioni si vedono subito.
-// Colore della scheda (heroPalette.ts, precalcolato): pulsante, indicatore attivo e luce di sfondo cambiano con la scheda;
+// Colore della scheda (heroPalette.ts, precalcolato): pulsante e indicatore attivo cambiano con la scheda (la luce colorata
+// sotto il banner è stata tolta il 13 dicembre 2026, richiesta dell'utente);
 // la barra in basso resta arancione. Parallasse leggera (scorrimento della pagina e passaggio fra le schede) con
 // animazioni del telefono; spenta con "Riduci movimento". Il carosello è HeroPager (Fase 1.1).
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo } from "react";
 import { Animated, Platform, Pressable, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { DISPLAY, Text } from "./Text";
@@ -108,50 +109,19 @@ const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }:
   );
 });
 
-// luce di sfondo sotto il banner, del colore della scheda in vista: due strati che si scambiano in dissolvenza
-// (opacità animata dal telefono), così il colore cambia insieme alla scheda senza salti
-function Glow({ color, top, reduce }: { color: string; top: number; reduce: boolean }) {
-  const [c, setC] = useState<[string, string]>([color, color]);
-  const front = useRef(0);
-  const op = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const cur = c[front.current];
-    if (cur === color) return;
-    const next = front.current === 0 ? 1 : 0;
-    setC((p) => (next === 1 ? [p[0], color] : [color, p[1]]));
-    front.current = next;
-    Animated.timing(op, { toValue: next, duration: reduce ? 0 : 600, useNativeDriver: NATIVE, isInteraction: false }).start();
-  }, [color]);
-  const o0 = useMemo(() => op.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [op]);
-  const layer = (col: string) => ({ position: "absolute" as const, top, left: 0, right: 0, height: 380, backgroundImage: "linear-gradient(to bottom, " + rgba("#000000", 0) + " 0%, " + col + " 22%, " + rgba("#000000", 0) + " 100%)" });
-  return (
-    <>
-      <Animated.View pointerEvents="none" style={[layer(c[0]), { opacity: o0 }]} />
-      <Animated.View pointerEvents="none" style={[layer(c[1]), { opacity: op }]} />
-    </>
-  );
-}
-
-// luce di sfondo più tenue nel tema chiaro (sul fondo chiaro il colore si vede molto di più)
-const glowOf = (accent: string, dark: boolean) => rgba(accent, dark ? 0.26 : 0.12);
-
 export function HomeHero({ sp, L, scrollY, barPad, topInset }: { sp: Spoil[]; L: HeroLayout; scrollY: Animated.Value; barPad: number; topInset: number }) {
   const t = useTheme();
   const list = useMemo(() => heroData(sp), [sp]);
   const visible = useHeroInView();
   const ready = useAfterIntro(600);
   const reduce = useReduceMotion();
-  const [idx, setIdx] = useState(0);
   if (!list.length) return null;
-  const cur = list[Math.min(idx, list.length - 1)];
-  const tint = heroTint(cur.code);
   const card = L.preset === "gallery";
   // Galleria: le schede cominciano sotto la barra in alto (che resta piena); le altre dal bordo dello schermo
   const top = card ? barPad + 8 : 0;
   const segW = card ? L.slideW : L.slideW - 40;
   return (
     <View style={{ marginHorizontal: -14, paddingTop: top }}>
-      <Glow color={glowOf(tint.accent, t.dark)} top={top + L.height - 24} reduce={reduce} />
       <HeroPager
         n={list.length}
         slideW={L.slideW}
@@ -160,7 +130,6 @@ export function HomeHero({ sp, L, scrollY, barPad, topInset }: { sp: Spoil[]; L:
         height={L.height}
         visible={visible}
         ready={ready}
-        onIndex={setIdx}
         onPress={(i) => list[i].go()}
         label={(i) => "In evidenza: " + list[i].kind + " " + list[i].code + ", " + list[i].name + ". " + list[i].meta + ". " + list[i].cta}
         renderSlide={(i, load, x, k) => <Slide h={list[i]} k={k} load={load} x={x} scrollY={scrollY} L={L} reduce={reduce} topPad={topInset} />}
