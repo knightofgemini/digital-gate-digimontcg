@@ -7,7 +7,7 @@ import { hzRedirect } from "../horizon";
 export function redirectSystemPath({ path }: { path: string; initial: boolean }) {
   try {
     return hzRedirect(path, (id) => (soonSet(SETBY[id]) ? SETBY[id].code : null)) || path;
-  } catch (e) {
+  } catch {
     return path;
   }
 }
