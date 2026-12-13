@@ -483,6 +483,16 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   (controlli non superati) e registra dal computer ospite stato del processo e memoria (`host_stato.txt`) e il registro
   Android continuo (`logcat.txt`); `tools/rn_fase2.py` ha limiti di tempo su adb. Il primo mazzo si controlla per
   posizione (la prima scheda a sinistra della fila). Le foto 1080×7200 (schermo alto) vanno in un'esecuzione separata.
+- **Disponibilità del mazzo (13 dicembre 2026, Fase 3 della rifinitura, ramo `fase3-disponibilita`)**: nelle Statistiche del
+  mazzo (`Stats` in `rn/src/app/mazzo/[id].tsx`) "Dalla tua collezione" mostra due risultati sullo stesso totale (tutte
+  le copie del mazzo, Digi-Egg comprese, scritto sotto): **Per giocare** (per ogni numero di carta il minimo fra copie
+  richieste e copie possedute di tutte le stampe di quel numero) e **Versioni scelte** (stampa per stampa). Calcolo in
+  `rn/src/deckAvail.ts` (senza import; chiavi risolte con `BYKEY`, stampe di un numero da `BYCODE`, ogni chiave una volta
+  sola, mai codici ricavati tagliando le chiavi); chiavi che il catalogo non conosce = "Da verificare" (restano nel totale,
+  fuori dai conteggi, e niente frase "hai tutto"); mazzo vuoto = invito ad aggiungere carte. Non cambia mazzi, collezione
+  o wishlist e non dipende dalla validità del mazzo. Prove: `node --experimental-strip-types --test
+  scripts/deck-avail.test.mjs` (esempi Omnimon BT5-086 RB1/PB21 del brief, BT1-084 che non copre BT5-086, uova, `#2`,
+  Pre-release, chiavi sconosciute, e confronto su 2000 casi casuali con la funzione `disponibilita` del prototipo).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

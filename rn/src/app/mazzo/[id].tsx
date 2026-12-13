@@ -16,13 +16,14 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, useData, verLabel } from "../../data";
+import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
 import { banEffective, banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
 import { openCard } from "../../nav";
-import { owned, saveDecks, useStore } from "../../store";
+import { S, saveDecks, useStore } from "../../store";
+import { deckAvailability } from "../../deckAvail";
 import { FS, R, useTheme } from "../../theme";
 import { toast } from "../../toast";
 import { ColorBand, common } from "../../ui";
@@ -728,8 +729,6 @@ function Stats({ d }: { d: any }) {
   const t = useTheme();
   const s = common(t);
   const comp: Record<string, number> = { Digimon: 0, Tamer: 0, Option: 0, "Digi-Egg": 0 };
-  let need = 0,
-    have = 0;
   deckGroups(d).forEach(([, cs]) =>
     cs.forEach((c) => {
       const n = d.cards[c.k];
@@ -737,10 +736,18 @@ function Stats({ d }: { d: any }) {
       else if (/^Digimon/.test(c.ct)) comp.Digimon += n;
       else if (c.ct === "Tamer") comp.Tamer += n;
       else comp.Option += n;
-      need += n;
-      have += Math.min(n, owned(c));
     })
   );
+  // 13 dicembre 2026 (Fase 3 della rifinitura): due risultati separati sullo stesso totale (deckAvail.ts).
+  // "Per giocare" somma tutte le stampe dello stesso numero; "Versioni scelte" conta solo le stampe del mazzo.
+  // Si ricalcola a ogni disegno (copie, mazzo e catalogo nuovo ridisegnano la pagina); non tocca né mazzo né collezione.
+  const av = deckAvailability(
+    d.cards,
+    (k) => (BYKEY[k] ? BYKEY[k].code : null),
+    (code) => (BYCODE[code] || []).map((c) => c.k),
+    (k) => S.qty[k] || 0
+  );
+  const eggs = comp["Digi-Egg"];
   const cols = deckColors(d);
   const totc = cols.reduce((m, x) => m + x[1], 0) || 1;
   return (
@@ -772,14 +779,48 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
-      {need > 0 && (
-        <Panel title="Dalla tua collezione">
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6 }}>{have + " / " + need}</Text>
-          <Text style={{ color: t.ink2, fontSize: 13.4, marginTop: 2, marginBottom: 8 }}>{have === need ? "Hai già tutte le copie del mazzo." : (need - have === 1 ? "Ti manca 1 copia" : "Ti mancano " + (need - have) + " copie") + " (contando la versione scelta nel mazzo)."}</Text>
-          <Progress h={have} n={need} />
-        </Panel>
-      )}
+      <Panel title="Dalla tua collezione">
+        {av.required === 0 ? (
+          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Il mazzo è vuoto: aggiungi delle carte per vedere quante ne hai già nella collezione.</Text>
+        ) : (
+          <View style={{ gap: 14 }}>
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Conta tutte le stampe dello stesso numero di carta." />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Conta solo le stampe scelte nel mazzo." />
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }}>
+              {"Su " + av.required + (av.required === 1 ? " copia del mazzo" : " copie del mazzo") + (eggs || av.unknown ? ", comprese " + [eggs ? eggs + " Digi-Egg" : "", av.unknown ? av.unknown + " da verificare" : ""].filter(Boolean).join(" e ") : "") + (eggs ? "" : " (nessuna Digi-Egg)") + ". "}
+              {av.unknown
+                ? ""
+                : av.playable === av.required
+                  ? "Hai tutte le copie per giocarlo" + (av.exact < av.required ? "; nelle versioni scelte " + (av.required - av.exact === 1 ? "ne manca 1." : "ne mancano " + (av.required - av.exact) + ".") : ", anche nelle versioni scelte.")
+                  : "Per giocare ti " + (av.required - av.playable === 1 ? "manca 1 copia." : "mancano " + (av.required - av.playable) + " copie.")}
+            </Text>
+            {av.unknown ? (
+              <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
+                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
+                  {"Il catalogo non riconosce " + (av.unresolved.length === 1 ? "questa carta: " : "queste carte: ") + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + ". Restano nel totale e non sono contate come possedute."}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        )}
+      </Panel>
       <BanNote top={8} />
+    </View>
+  );
+}
+
+// riga della disponibilità: etichetta, "h / n", barra e spiegazione
+function AvailRow({ label, h, n, color, note }: { label: string; h: number; n: number; color: string; note: string }) {
+  const t = useTheme();
+  return (
+    <View accessible accessibilityLabel={label + ": " + h + " su " + n + ". " + note}>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+        <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }}>{label}</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6, fontVariant: ["tabular-nums"] }}>{h + " / " + n}</Text>
+      </View>
+      <Progress h={h} n={n} color={color} style={{ marginTop: 6 }} />
+      <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 4 }}>{note}</Text>
     </View>
   );
 }
