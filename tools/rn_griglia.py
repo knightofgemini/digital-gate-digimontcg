@@ -255,10 +255,13 @@ def coll_counts(tag):
 
 def plus_find(code_pat):
     # scorre la pagina del prodotto finché il + della carta è in vista (le carte sono sotto i dettagli del prodotto)
-    for _ in range(6):
-        p = plus_under(code_pat, nodes())
+    for k in range(6):
+        ns = nodes()
+        p = plus_under(code_pat, ns)
         if p:
             return p
+        if k == 0:
+            json.dump(ns, open(os.path.join(OUT, "griglia_nodi_%s.json" % re.sub(r"\W", "", code_pat)), "w"), indent=0)
         swipe(W // 2, int(H * 0.75), int(H * 0.45))
     return None
 
@@ -363,7 +366,8 @@ try:
             tap_at(*mid(nb[0]), 1.5)
             shot("g_a_numero")
             check("tocco sul numero: la scheda non si apre", not is_card())
-            back(1.2)  # chiude la tastiera
+            adb("shell", "input", "keyevent", "66")  # Invio: conferma il numero (con Indietro restava in modifica)
+            time.sleep(1.2)
             if is_card():
                 back(1.5)
             c = finds(r"^\d+ carte$", 0.0, 0.3)
