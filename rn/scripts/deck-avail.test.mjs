@@ -3,7 +3,7 @@
 // Le chiavi sono quelle vere del catalogo: stampa base "set|codice", alternative "set|codice~_Pn", doppioni "set|codice#2".
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deckAvailability } from "../src/deckAvail.ts";
+import { buyExact, centsText, deckAvailability, euroCents, listText } from "../src/deckAvail.ts";
 
 // catalogo di prova: Omnimon BT5-086 (base, RB1 = ~_P7, PB21 = ~_P9), Omnimon BT1-084 (stesso nome, altro numero),
 // una Digi-Egg, un doppione "#2" e una stampa Pre-release (chiave del prodotto di provenienza)
@@ -131,4 +131,46 @@ test("uguale al riferimento del prototipo su 2000 casi casuali", () => {
     const b = disponibilita({ cards, deck, owned: own });
     assert.deepEqual({ required: a.required, playable: a.playable, exact: a.exact, unknown: a.unknown }, b, JSON.stringify({ deck, own }));
   }
+});
+
+// ---- Fase 4: lista degli acquisti
+test("stima: due copie da 1,15 € e una senza prezzo → subtotale 2,30 € e 1 copia senza quotazione", () => {
+  const av = run({ [RB1]: 2, [PB21]: 1 }, {});
+  const price = { [RB1]: euroCents(1.15), [PB21]: euroCents(null) };
+  const e = buyExact(av, (k) => price[k] ?? null);
+  assert.equal(e.cents, 230);
+  assert.equal(centsText(e.cents), "2,30 €");
+  assert.equal(e.unpriced, 1);
+  assert.equal(e.priced, 2);
+  assert.deepEqual(e.rows.map((r) => [r.k, r.missing, r.unit, r.total]), [[RB1, 2, 115, 230], [PB21, 1, null, null]]);
+});
+test("stima: nessun prezzo, zero esplicito, niente da comprare", () => {
+  const av = run({ [RB1]: 2 }, {});
+  const none = buyExact(av, () => null);
+  assert.equal(none.priced, 0);
+  assert.equal(none.unpriced, 2);
+  assert.match(listText("M", "exact", [{ n: 2, code: "BT5-086", name: "Omnimon", total: null }], [], none), /Stima non disponibile/);
+  const zero = buyExact(av, () => euroCents(0));
+  assert.equal(zero.cents, 0);
+  assert.equal(zero.priced, 2);
+  const done = buyExact(run({ [RB1]: 1 }, { [RB1]: 3 }), () => 115);
+  assert.deepEqual([done.missing, done.rows.length], [0, 0]);
+});
+test("centesimi calcolati una volta per copia (1,15 € × 3 = 3,45 €, non 3,449999)", () => {
+  assert.equal(euroCents(1.15) * 3, 345);
+  assert.equal(centsText(123456), "1.234,56 €");
+  assert.equal(euroCents(-1), null);
+  assert.equal(euroCents(NaN), null);
+});
+test("due stampe dello stesso numero: per giocare una riga sola, versioni scelte una riga per stampa", () => {
+  const av = run({ [RB1]: 2, [PB21]: 2 }, { "bt5|BT5-086": 1 });
+  assert.deepEqual(av.byCode, [{ code: "BT5-086", need: 4, have: 1, missing: 3 }]);
+  assert.equal(buyExact(av, () => 100).rows.length, 2);
+});
+test("testo di Copia lista: mazzo, modalità, codici, quantità e carte da verificare", () => {
+  const txt = listText("Draghi blu", "play", [{ n: 3, code: "BT5-086", name: "Omnimon" }], [{ k: "zz|ZZ-999", n: 2 }]);
+  assert.equal(txt, "Digital Gate · Lista degli acquisti\nMazzo: Draghi blu\nModalità: Per giocare (va bene qualsiasi stampa dello stesso numero)\n3× BT5-086 Omnimon\nDa verificare: zz|ZZ-999 ×2");
+  const av = run({ [RB1]: 2, [PB21]: 1 }, {});
+  const e = buyExact(av, (k) => (k === RB1 ? 115 : null));
+  assert.match(listText("D", "exact", [], [], e), /Stima: 2,30 € senza spedizioni \(1 copia senza quotazione\)/);
 });

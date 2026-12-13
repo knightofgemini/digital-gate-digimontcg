@@ -493,6 +493,18 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   o wishlist e non dipende dalla validità del mazzo. Prove: `node --experimental-strip-types --test
   scripts/deck-avail.test.mjs` (esempi Omnimon BT5-086 RB1/PB21 del brief, BT1-084 che non copre BT5-086, uova, `#2`,
   Pre-release, chiavi sconosciute, e confronto su 2000 casi casuali con la funzione `disponibilita` del prototipo).
+- **Lista degli acquisti (13 dicembre 2026, Fase 4 della rifinitura, ramo `fase4-acquisti`)**: pagina `rn/src/app/lista/[id].tsx`
+  (aperta dal pulsante "Lista degli acquisti" nelle Statistiche del mazzo, nessuna scheda in più in basso), due
+  alternative che non si sommano: **Per giocare** (numeri di carta con le copie ancora necessarie, la stampa la sceglie
+  l'utente, nessun prezzo) e **Versioni scelte** (stampa, codice, copie mancanti, prezzo più basso tra Cardmarket e
+  CardTrader con `bestVal` convertito in centesimi una volta per copia e poi moltiplicato, collegamenti ai negozi, date
+  dei prezzi, "N/D" se manca la quotazione, "Subtotale stimato" + copie senza quotazione, "Stima non disponibile" se non
+  c'è nessun prezzo, messaggio di completamento se non manca niente, stima "senza spedizioni"). Carte "da verificare" a
+  parte, fuori da lista e stima. **Copia lista** = testo con nome del mazzo, modalità, codici e quantità (`listText`).
+  Calcoli in `rn/src/deckAvail.ts` (`buyExact`, `euroCents`, `centsText`, `listText`), prove in
+  `scripts/deck-avail.test.mjs` (2 copie da 1,15 € + 1 senza prezzo = 2,30 € con 1 copia senza quotazione, nessun prezzo,
+  zero esplicito, due stampe dello stesso numero, testo copiato). Nessuna modifica a wishlist, collezione o mazzo, nessun
+  prezzo nuovo raccolto.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

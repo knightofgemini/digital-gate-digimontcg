@@ -794,6 +794,8 @@ function Stats({ d }: { d: any }) {
                   ? "Hai tutte le copie per giocarlo" + (av.exact < av.required ? "; nelle versioni scelte " + (av.required - av.exact === 1 ? "ne manca 1." : "ne mancano " + (av.required - av.exact) + ".") : ", anche nelle versioni scelte.")
                   : "Per giocare ti " + (av.required - av.playable === 1 ? "manca 1 copia." : "mancano " + (av.required - av.playable) + " copie.")}
             </Text>
+            {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
+            <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
               <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
                 <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>

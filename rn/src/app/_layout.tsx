@@ -41,6 +41,7 @@ function Root() {
         {/* sopra la pagina da cui si apre (che resta visibile tirando giù la scheda per chiuderla) */}
         <Stack.Screen name="carta/[k]" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
         <Stack.Screen name="mazzo/[id]" />
+        <Stack.Screen name="lista/[id]" />
         <Stack.Screen name="scansiona" options={{ animation: "fade", presentation: "fullScreenModal", contentStyle: { backgroundColor: "#000" } }} />
         <Stack.Screen name="offline" />
         <Stack.Screen name="info" />

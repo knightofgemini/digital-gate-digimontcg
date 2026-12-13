@@ -56,3 +56,47 @@ export function deckAvailability(deck: Record<string, number>, codeOf: (k: strin
   }
   return r;
 }
+
+// ---- Lista degli acquisti (13 dicembre 2026, Fase 4 della rifinitura): due alternative che non si sommano.
+// "Per giocare" = av.byCode (numero di carta e copie ancora necessarie, la stampa la sceglie l'utente, nessun prezzo).
+// "Versioni scelte" = av.byPrint con la stima: prezzo della stampa convertito in centesimi una volta per copia e poi
+// moltiplicato per le copie mancanti. Una quotazione sconosciuta resta "N/D" (null), lo zero esplicito vale 0.
+
+// euro → centesimi (null se il prezzo manca o non è un numero valido)
+export function euroCents(v: number | null | undefined): number | null {
+  return typeof v === "number" && isFinite(v) && v >= 0 ? Math.round(v * 100) : null;
+}
+export type BuyRow = AvailRow & { missing: number; unit: number | null; total: number | null };
+export type BuyEstimate = { rows: BuyRow[]; missing: number; cents: number; priced: number; unpriced: number };
+export function buyExact(av: Avail, unitCents: (k: string) => number | null): BuyEstimate {
+  const r: BuyEstimate = { rows: [], missing: 0, cents: 0, priced: 0, unpriced: 0 };
+  for (const x of av.byPrint) {
+    const missing = x.need - x.have;
+    const unit = unitCents(x.k);
+    const total = unit == null ? null : unit * missing;
+    r.rows.push({ ...x, missing, unit, total });
+    r.missing += missing;
+    if (total == null) r.unpriced += missing;
+    else {
+      r.cents += total;
+      r.priced += missing;
+    }
+  }
+  return r;
+}
+// centesimi → "2,30 €"
+export const centsText = (c: number) => (c / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €";
+
+// testo di "Copia lista": nome del mazzo, modalità, codici e quantità (nomi delle carte in inglese come stampati)
+export type ListLine = { n: number; code: string; name: string; ver?: string; total?: number | null };
+export function listText(deck: string, mode: "play" | "exact", lines: ListLine[], unresolved: { k: string; n: number }[], est?: BuyEstimate): string {
+  const out = ["Digital Gate · Lista degli acquisti", "Mazzo: " + deck, "Modalità: " + (mode === "play" ? "Per giocare (va bene qualsiasi stampa dello stesso numero)" : "Versioni scelte (stampe precise del mazzo)")];
+  if (!lines.length) out.push(mode === "play" ? "Hai già tutte le copie per giocare questo mazzo." : "Hai già tutte le versioni scelte.");
+  for (const l of lines) out.push(l.n + "× " + l.code + " " + l.name + (l.ver ? " · " + l.ver : "") + (mode === "exact" ? " · " + (l.total == null ? "N/D" : centsText(l.total)) : ""));
+  if (mode === "exact" && est && est.missing) {
+    if (!est.priced) out.push("Stima non disponibile.");
+    else out.push("Stima: " + centsText(est.cents) + " senza spedizioni" + (est.unpriced ? " (" + est.unpriced + (est.unpriced === 1 ? " copia senza quotazione)" : " copie senza quotazione)") : ""));
+  }
+  if (unresolved.length) out.push("Da verificare: " + unresolved.map((x) => x.k + " ×" + x.n).join(", "));
+  return out.join("\n");
+}
