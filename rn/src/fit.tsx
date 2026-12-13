@@ -40,13 +40,20 @@ export function FitText({ text, size, minSize = 11, style, boxStyle, lines = 2, 
   }
   return (
     <View style={[{ minWidth: 0 }, boxStyle]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Text style={[style, { fontSize: fs, lineHeight: Math.round(fs * 1.25) }]} numberOfLines={w && !wrap ? n : lines}>
-        {text.replace(/\//g, "/​")}
-        {ace ? " " : null}
-        {ace ? (
-          <Text style={{ fontFamily: DISPLAY, fontWeight: "700", fontStyle: "italic", fontSize: fs * 0.74, color: "#fff", backgroundColor: "#e0401f", letterSpacing: 0.3 }}>{" ACE "}</Text>
-        ) : null}
+      <Text accessibilityLabel={wrap ? text + (ace ? " ACE" : "") : undefined} style={[style, { fontSize: fs, lineHeight: Math.round(fs * 1.25) }]} numberOfLines={w && !wrap ? n : lines}>
+        {nameParts(text.replace(/\//g, "/​"), fs, ace)}
       </Text>
     </View>
+  );
+}
+
+// Lo stesso contrassegno ACE in tutte le modalità della griglia.
+export function nameParts(text: string, fs: number, ace?: boolean) {
+  if (!ace) return text;
+  return (
+    <>
+      {text + " "}
+      <Text style={{ fontFamily: DISPLAY, fontWeight: "700", fontStyle: "italic", fontSize: fs * 0.74, color: "#fff", backgroundColor: "#e0401f", letterSpacing: 0.3 }}>{" ACE "}</Text>
+    </>
   );
 }

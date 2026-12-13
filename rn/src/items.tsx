@@ -15,6 +15,7 @@ import { S, favSet, isFav, owned, setQty, setView, useStore, useView } from "./s
 import { FS, R, useTheme } from "./theme";
 import { ColorBand } from "./ui";
 import { FitText } from "./fit";
+import { GridName, NameModeButton, useGridNames, type GridNames } from "./GridNames";
 import { useBar } from "./chrome";
 import { CmMark, CtMark } from "./shops";
 import { BOTTOM_PAD } from "./BottomBar";
@@ -336,13 +337,13 @@ export const ListRow = memo(function ListRow({ c, list, extra, noPrice, right, d
 // 12 dicembre 2026 (Fase 1 della rifinitura): il cuore non copre più l'illustrazione (nascondeva i DP in alto a destra):
 // sta a destra dei dati, sotto il nome che resta su tutta la larghezza; area di tocco 48 dp separata da copie e prezzi.
 // Con i controlli del mazzo (qty) il cuore resta nascosto, senza spazio vuoto.
-export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen }: { c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void }) {
+export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void }) {
   const t = useTheme();
   return (
     <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ width, gap: 5 }}>
       <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 5 / 7, borderRadius: R.btn, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
       <ColorBand colors={c.colors} height={4} />
-      <FitText text={c.name} size={FS.md} style={{ color: t.ink, fontWeight: "600" }} ace={isAce(c)} wrap />
+      <GridName names={names} id={c.k} text={c.name} width={width} ace={isAce(c)} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <ListLines c={c} lines={qty ? 1 : 2} />
@@ -380,7 +381,8 @@ export function ViewToggle({ value, onChange }: { value?: "list" | "grid"; onCha
     );
   };
   return (
-    <View style={{ flexDirection: "row", gap: 6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      {!onChange && S.view === "grid" ? <NameModeButton /> : null}
       {b("list", "Vista a elenco")}
       {b("grid", "Vista a immagini")}
     </View>
@@ -391,7 +393,7 @@ export function ViewToggle({ value, onChange }: { value?: "list" | "grid"; onCha
 export function CountRow({ n, top = 14 }: { n: number; top?: number }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: top, marginBottom: 8 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginTop: top, marginBottom: 8 }}>
       <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + (n === 1 ? " carta" : " carte")}</Text>
       <ViewToggle />
     </View>
@@ -409,10 +411,11 @@ export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }:
   const { width } = useWindowDimensions();
   const bar = useBar();
   const grid = view === "grid";
+  const { names, events } = useGridNames(grid, bar.onScroll);
   const tw = Math.floor((width - 32 - 12) / 2);
   const renderItem = useCallback(
-    ({ item }: { item: Card }) => (grid ? <GridTile c={item} list={list} width={tw} extra={extra && extra(item)} /> : <ListRow c={item} list={list} extra={extra && extra(item)} />),
-    [grid, list, tw, extra]
+    ({ item }: { item: Card }) => (grid ? <GridTile names={names} c={item} list={list} width={tw} extra={extra && extra(item)} /> : <ListRow c={item} list={list} extra={extra && extra(item)} />),
+    [grid, list, tw, extra, names]
   );
   return (
     <FlatList
@@ -425,7 +428,7 @@ export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }:
       ListHeaderComponent={header}
       columnWrapperStyle={grid ? { gap: 12 } : undefined}
       ItemSeparatorComponent={grid ? SepG : Sep}
-      onScroll={bar.onScroll} scrollEventThrottle={16}
+      {...(grid ? events : { onScroll: bar.onScroll })} scrollEventThrottle={16}
       contentContainerStyle={{ paddingHorizontal: grid ? 16 : 14, paddingTop: bar.pad, paddingBottom: padBottom }}
       initialNumToRender={grid ? 8 : 10}
       windowSize={7}

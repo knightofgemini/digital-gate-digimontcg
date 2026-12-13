@@ -13,6 +13,8 @@ import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, itDate, mo
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, cardMatches, qmHolder } from "../../filters";
 import { CountRow, GridTile, ListRow } from "../../items";
+import { useGridNames } from "../../GridNames";
+import { productRowKey } from "../../gridNameLogic";
 import { usePrices } from "../../prices";
 import { S, owned, setStats, useStore } from "../../store";
 import { FS, R, useTheme } from "../../theme";
@@ -42,6 +44,7 @@ export default function Prodotto() {
   const [miss, setMiss] = useState(miss0 === "1");
   usePrices();
   const grid = S.view === "grid";
+  const { names, events } = useGridNames(grid, bar.onScroll);
   const cols = grid ? 2 : 1;
   const tw = Math.floor((width - 28 - 6) / 2);
   const up = id.startsWith("up-") ? UPCOMING.find((u) => u.code === id.slice(3)) : undefined;
@@ -172,7 +175,7 @@ export default function Prodotto() {
       <SectionList
         key={s.id}
         sections={sections}
-        keyExtractor={(row) => row[0].k}
+        keyExtractor={productRowKey}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -188,7 +191,7 @@ export default function Prodotto() {
             )}
           </View>
         }
-        onScroll={bar.onScroll} scrollEventThrottle={16}
+        {...events} scrollEventThrottle={16}
         contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: BOTTOM_PAD + (nf || miss ? 42 : 0) }}
         initialNumToRender={6}
         renderSectionHeader={({ section }) =>
@@ -198,7 +201,7 @@ export default function Prodotto() {
           grid ? (
             <View style={{ flexDirection: "row", gap: 6, marginBottom: 6 }}>
               {item.map((c) => (
-                <GridTile key={c.k} c={c} list={flat} width={tw} />
+                <GridTile names={names} key={c.k} c={c} list={flat} width={tw} />
               ))}
             </View>
           ) : (
