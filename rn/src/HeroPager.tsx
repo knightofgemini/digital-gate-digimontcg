@@ -137,6 +137,11 @@ export function HeroPager({
   const go = (k: number, duration: number) => {
     const s = st.current;
     pause();
+    // la scheda nuova parte con l'indicatore vuoto (prima restava pieno per tutto il passaggio e poi si svuotava)
+    progress.stopAnimation();
+    s.runAt = 0;
+    s.p = 0;
+    progress.setValue(0);
     s.moving = true;
     s.target = k;
     show(k);
