@@ -271,14 +271,14 @@ if r:
         shot("h20_spoiler_%d" % i)
 for k in ("animator_duration_scale", "transition_animation_scale", "window_animation_scale"):
     adb("shell", "settings", "put", "global", k, "0")
-# 1a) informazioni di un prodotto in arrivo sotto All'orizzonte, pagina intera (dal 13 dicembre 2026 il calendario delle
-# uscite non c'è più: si tocca la prima scheda della fila)
+# 1a) pagina del primo prodotto di All'orizzonte, intera (dal 13 dicembre 2026 non c'è più il calendario delle uscite:
+# ogni scheda della fila apre la pagina del suo prodotto)
 home()
 for _ in range(5):
     if tap("^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|Data da definire)", wait=3, ymax=0.9):
         break
     swipe(0.35)
-full("h18_orizzonte_intera")
+full("h18_prodotto_in_arrivo_intera")
 home()
 # 1b) "In evidenza" sui pieghevoli aperti (10 novembre 2026, segnalato dall'utente: pulsante tagliato): 600 dp, Galaxy Z
 # Fold (circa 690 dp) e Pixel Fold (circa 840 dp, schermo più largo che alto)
@@ -322,7 +322,7 @@ for _ in range(4):
     if tap("^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|Data da definire)", wait=3, ymax=0.85):
         break
     swipe(0.35)
-shot("h13_orizzonte_informazioni")
+shot("h13_prodotto_in_arrivo")
 home()
 for _ in range(5):
     if tap("^Riprendi il mazzo ", wait=3, ymax=0.9):

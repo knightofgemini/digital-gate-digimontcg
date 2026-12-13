@@ -7,14 +7,14 @@
 // 29 novembre 2026 (file dato dall'utente, provato sul ramo home-virtualizzata e poi portato qui): le sezioni sono le
 // righe di un elenco progressivo (FlatList) invece di un'unica ScrollView. Grafica e funzioni uguali.
 // 13 dicembre 2026 (Fase 1.2): "All'orizzonte" è l'unico posto con le prossime uscite. Quando qualcosa chiede di
-// mostrarla (banner di un prodotto futuro, scheda della fila, vecchio collegamento ?hz=…) la pagina scorre fino alla
-// sezione o alle informazioni del prodotto; il tasto indietro le richiude restando sulla sezione (niente calendario).
+// mostrarla (vecchio collegamento ?hz=…, prodotto futuro aperto da un'altra pagina) la pagina scorre fino alla sezione.
+// Le pagine dei prodotti in arrivo si aprono solo toccando il prodotto in Home; nessun calendario.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, FlatList, View, useWindowDimensions, type ListRenderItem } from "react-native";
-import { useFocusEffect, useLocalSearchParams, router } from "expo-router";
+import { FlatList, View, useWindowDimensions, type ListRenderItem } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
 import { Screen, useBarState } from "../../chrome";
 import { AlertModule, CollectionRow, DeckModule, GoalModule, HERO_H, HZ_SCROLL, HeroCarousel, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
-import { hzClose, hzOpen, hzState } from "../../horizon";
+import { hzOpen } from "../../horizon";
 import { S, collStats, setStats, useStore } from "../../store";
 import { SETS, soonSet } from "../../data";
 import { usePrices } from "../../prices";
@@ -81,29 +81,16 @@ export default function Home() {
   // se la sezione non è ancora disegnata (più in basso), prima ci si avvicina; poi la sezione stessa precisa la posizione
   const idx = data.indexOf("horizon");
   useEffect(() => {
-    if (!hs.req || idx < 0 || !list.current) return;
+    if (!hs || idx < 0 || !list.current) return;
     if (CELL_Y.horizon == null) list.current.scrollToIndex({ index: idx, animated: true, viewOffset: bar.pad });
-  }, [hs.req, idx, bar.pad]);
-  // vecchi collegamenti (+native-intent.tsx): /?hz=1 → la sezione; /?hz=CODICE → la sezione con quel prodotto aperto
+  }, [hs, idx, bar.pad]);
+  // vecchi collegamenti alle uscite (+native-intent.tsx): /?hz=1 → la Home scorre fino ad All'orizzonte
   const { hz } = useLocalSearchParams<{ hz?: string }>();
   useEffect(() => {
     if (!hz) return;
-    hzOpen(hz === "1" ? [] : [hz]);
+    hzOpen();
     router.setParams({ hz: undefined } as any);
   }, [hz]);
-  // indietro: richiude le informazioni e resta sulla sezione (non torna in cima, non esce dall'app)
-  useFocusEffect(
-    useCallback(() => {
-      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-        if (!hzState().sel.length) return false;
-        hzClose();
-        const top = CELL_Y.horizon;
-        if (top != null && list.current && scrollY.current > top - bar.pad) list.current.scrollToOffset({ offset: Math.max(0, top - bar.pad - 4), animated: false });
-        return true;
-      });
-      return () => sub.remove();
-    }, [bar.pad])
-  );
   const renderItem = useCallback<ListRenderItem<Section>>(
     ({ item }) => {
       switch (item) {

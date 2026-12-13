@@ -1,6 +1,6 @@
 // Aperture di pagine usate da più schermate.
 import { router } from "expo-router";
-import { BYKEY, Card, SETBY, onData, soonSet } from "./data";
+import { BYKEY, Card, SETBY, onData, soonSet, spoilerSet } from "./data";
 import { hzOpen } from "./horizon";
 
 // elenco da cui è stata aperta la scheda carta: con il dito a destra/sinistra si passa alla precedente/successiva
@@ -8,21 +8,24 @@ export let NAVLIST: Card[] = [];
 // carte nuove arrivate ad app aperta: l'elenco punta alle carte aggiornate (quelle tolte dal catalogo restano com'erano)
 onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 
-// Prossime uscite (13 dicembre 2026, Fase 1.2): si vedono solo in Home, nella sezione "All'orizzonte" (senza calendario).
-// Queste aperture tornano alla Home (chiudendo le pagine sopra) e aprono lì le informazioni dei prodotti indicati.
-// Nessuna pagina a sé per i prodotti futuri, nemmeno quella con le carte spoiler.
-export function openHorizon(codes?: string | string[]) {
-  hzOpen(codes == null ? [] : Array.isArray(codes) ? codes : [codes]);
+// Prossime uscite (13 dicembre 2026, Fase 1.2, scelte dell'utente): nessun calendario né elenco; ogni prodotto in
+// arrivo ha la sua pagina (le carte spoiler, oppure solo la scheda "up-CODICE"), aperta solo toccando il prodotto in Home.
+export function openUpcoming(code: string) {
+  const sp = spoilerSet(code);
+  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code } });
+}
+// da fuori della Home (vecchia scheda "In arrivo", prodotto futuro aperto da un'altra pagina): Home, sezione All'orizzonte
+export function openHorizon() {
+  hzOpen();
   if (router.canDismiss()) router.dismissAll();
   router.navigate("/");
 }
-export const openUpcoming = (code: string) => openHorizon(code);
 export const openSoon = () => openHorizon();
 // from "home": aperto dalla Home ("← Home"); miss: solo le carte che mancano (set da completare della Home)
-// un prodotto ancora in arrivo (con le sole carte spoiler) non ha pagina: si apre "All'orizzonte" della Home
+// un prodotto ancora in arrivo si apre solo dalla Home: da qui si torna ad "All'orizzonte"
 export function openSet(id: string, from?: string, miss?: boolean) {
   const s = SETBY[id];
-  if (soonSet(s)) return openHorizon(s.code);
+  if (soonSet(s)) return openHorizon();
   const params: Record<string, string> = { id };
   if (from) params.from = from;
   if (miss) params.miss = "1";

@@ -1,5 +1,5 @@
-# Prova della Fase 1.2 sull'emulatore (13 dicembre 2026): solo griglia, ⋯ > Personalizzazione, prossime uscite solo in
-# Home (senza calendario), copertine dei prodotti, ritorno alla chiusura della scheda carta, spazio fra capsule e frase negli effetti.
+# Prova della Fase 1.2 sull'emulatore (13 dicembre 2026): solo griglia, ⋯ > Personalizzazione, prossime uscite solo dalla
+# Home (senza calendario, ogni prodotto apre la sua pagina), copertine dei prodotti, ritorno alla chiusura della scheda carta, spazio fra capsule e frase negli effetti.
 # Uso: python3 tools/rn_fase12.py OUT prima|dopo [parti]
 #   parti (facoltativo, separate da virgole): agg, menu, effetti, lunghi, copertine, uscite, link, chiusura
 #   (vuoto = tutte tranne "lunghi", che rifà solo le foto degli effetti lunghi)
@@ -422,7 +422,7 @@ try:
 
     screen(412)
     if "uscite" in PARTI:
-        # 5) prossime uscite: solo in Home, senza calendario; tocco su una scheda = informazioni sotto la fila
+        # 5) prossime uscite: niente calendario; ogni scheda di All'orizzonte apre la pagina del suo prodotto
         launch(18)
         for _ in range(8):
             if finds("^All.orizzonte$", 0.1, 0.8, text=True):
@@ -431,22 +431,27 @@ try:
         shot("u_home_orizzonte")
         if DOPO:
             check("nessun calendario delle uscite", not finds("Calendario", text=True))
-        if tap("EX14, ", 3, 0.1, 0.92) or tap("^Calendario", 3, 0.1, 0.9, text=True):
-            shot("u_ex14_informazioni")
-            if DOPO:
-                check("informazioni di EX14 sotto la fila", bool(finds("^Uscita$|carte svelate", text=True)))
-                t2 = [n for n in finds("EX14-", 0.1, 0.95) if n["b"][3] - n["b"][1] > 100]
-                if t2:
-                    tap_at(*mid(t2[0]), 3)
-                    shot("u_carta_spoiler")
-                    back(2.5)
-                    shot("u_dopo_carta")
-                    check("chiusa la carta spoiler: di nuovo la Home con le informazioni", bool(finds("^Uscita$|carte svelate", text=True)))
-                back(2)
-                shot("u_indietro_chiude")
-                check("indietro richiude le informazioni restando in Home", bool(finds("^All.orizzonte$", text=True)) and not finds("^Uscita$", text=True))
-            else:
-                back(2)
+        for code, name in (("EX14", "ex14_con_carte"), ("PB25", "pb25_senza_carte")):
+            for _ in range(4):
+                if finds(code + ", ", 0.1, 0.92):
+                    break
+                card0 = finds(r"^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|Data da definire)", 0.1, 0.92)
+                if not card0:
+                    break
+                y = mid(card0[0])[1]
+                adb("shell", "input", "swipe", str(int(W * 0.8)), str(y), str(int(W * 0.3)), str(y), "400", must=True)
+                time.sleep(2)
+            if tap(code + ", ", 3.5, 0.1, 0.92):
+                shot("u_pagina_" + name)
+                if DOPO:
+                    ns = nodes()
+                    check("%s: si apre la sua pagina (In arrivo)" % code, bool(finds("^In arrivo", ns=ns, text=True)) and not finds("^All.orizzonte$", ns=ns, text=True))
+                back(2.5)
+                shot("u_ritorno_" + name)
+                if DOPO:
+                    check("%s: indietro torna alla Home su All'orizzonte" % code, bool(finds("^All.orizzonte$", text=True)))
+            elif DOPO:
+                check("%s in All'orizzonte" % code, False)
 
     if "link" in PARTI:
         # vecchi collegamenti alle uscite
@@ -456,9 +461,8 @@ try:
             shot("u_link_" + name)
             if DOPO:
                 ns = nodes()
-                # Home su All'orizzonte (con le informazioni del prodotto, se indicato); niente pagina "In arrivo" né calendario
-                want = "^All.orizzonte$" if "seg=soon" in path else "^Uscita$"
-                ok = bool(finds(want, ns=ns, text=True)) and not finds("In arrivo ·|Calendario", ns=ns, text=True)
+                # Home su All'orizzonte: le pagine dei prodotti in arrivo si aprono solo dalla Home
+                ok = bool(finds("^All.orizzonte$", ns=ns, text=True)) and not finds("^In arrivo|Calendario", ns=ns, text=True)
                 check("collegamento %s → Home, All'orizzonte" % path, ok)
 
     if "chiusura" in PARTI:

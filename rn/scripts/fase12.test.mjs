@@ -1,12 +1,12 @@
 // Prove della Fase 1.2 (13 dicembre 2026) senza grafica: misura delle copertine (homeLogic.ts), spazio fra una riga di
-// capsule e la frase sotto (richLogic.ts), stato di "All'orizzonte" (senza calendario) e vecchi collegamenti (horizon.ts).
+// capsule e la frase sotto (richLogic.ts), richiesta di mostrare "All'orizzonte" e vecchi collegamenti (horizon.ts).
 // Uso (dalla cartella rn): node --experimental-strip-types --test scripts/fase12.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { coverSize } from "../src/homeLogic.ts";
 import { CAPS_GAP, capsGap, capsOnly, startsWithText } from "../src/richLogic.ts";
-import { hzClose, hzOpen, hzRedirect, hzState } from "../src/horizon.ts";
+import { hzOpen, hzRedirect, hzReq } from "../src/horizon.ts";
 
 test("copertine: misura di Usciti di recente anche in Prodotti", () => {
   // finestra di 412 dp: larghezza utile della Home 412 − 28 = 384 → 177 × 248
@@ -75,24 +75,21 @@ test("effetti: righe di sole capsule e inizio con una frase", () => {
   assert.ok(!startsWithText("[Main] Reveal"));
 });
 
-test("All'orizzonte: informazioni aperte e richiuse, niente calendario", () => {
-  const r0 = hzState().req;
-  hzOpen(["PB27", "PB28"]); // gruppo dello stesso giorno
-  assert.deepEqual(hzState(), { sel: ["PB27", "PB28"], req: r0 + 1 });
-  hzOpen([]); // vecchio collegamento /prodotti?seg=soon: solo la sezione
-  assert.deepEqual(hzState(), { sel: [], req: r0 + 2 });
-  hzOpen(["EX14"]);
-  hzClose();
-  assert.deepEqual(hzState(), { sel: [], req: r0 + 3 }); // richiudere non fa scorrere la Home
+test("All'orizzonte: richiesta di mostrare la sezione", () => {
+  const r0 = hzReq();
+  hzOpen();
+  hzOpen();
+  assert.equal(hzReq(), r0 + 2);
 });
 
-test("vecchi collegamenti alle uscite: Home con il calendario", () => {
+test("vecchi collegamenti alle uscite: Home, All'orizzonte", () => {
   const soon = (id) => (id === "ex14" ? "EX14" : null);
   assert.equal(hzRedirect("digitalgate://prodotti?seg=soon", soon), "/?hz=1");
   assert.equal(hzRedirect("/prodotti?seg=soon", soon), "/?hz=1");
-  assert.equal(hzRedirect("digitalgatetest://prodotto/up-PB25", soon), "/?hz=PB25");
-  assert.equal(hzRedirect("digitalgate://prodotto/ex14", soon), "/?hz=EX14");
-  assert.equal(hzRedirect("digitalgate://prodotto/ex14?q=ex14", soon), "/?hz=EX14");
+  // le pagine dei prodotti in arrivo si aprono solo dalla Home: i vecchi collegamenti portano ad All'orizzonte
+  assert.equal(hzRedirect("digitalgatetest://prodotto/up-PB25", soon), "/?hz=1");
+  assert.equal(hzRedirect("digitalgate://prodotto/ex14", soon), "/?hz=1");
+  assert.equal(hzRedirect("digitalgate://prodotto/ex14?q=ex14", soon), "/?hz=1");
   // gli altri restano com'erano
   assert.equal(hzRedirect("digitalgate://prodotto/bt27", soon), null);
   assert.equal(hzRedirect("digitalgate://prodotti?tipo=AL", soon), null);

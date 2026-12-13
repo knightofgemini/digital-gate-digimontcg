@@ -2,17 +2,17 @@
 // tipo · codice e nome, "La tua collezione" (solo arrivando dalla Collezione), dettagli del prodotto e rarità
 // richiudibili (chiusi arrivando dalla Collezione), poi le carte per sezioni (Regular, Alternative Art, Ristampe…).
 // Ricerca, fotocamera e Filtri nella barra in basso; mentre si cerca l'intestazione si nasconde.
-// 13 dicembre 2026 (Fase 1.2): i prodotti non ancora usciti non hanno pagina (le prossime uscite sono solo in Home):
-// "up-CODICE" o un prodotto in arrivo con le sole carte spoiler aprono "All'orizzonte" della Home. Uscito, il prodotto
-// ha la sua pagina normale. Nei dettagli niente date future (es. una regione in cui deve ancora uscire).
-import { ReactNode, useEffect, useMemo, useState } from "react";
+// "up-CODICE" = prodotto in arrivo senza carte: solo la scheda. 13 dicembre 2026 (Fase 1.2, scelta dell'utente): le
+// pagine dei prodotti in arrivo restano, ma ci si arriva solo toccando il prodotto in Home (All'orizzonte, In evidenza,
+// Ultimi spoiler); non c'è più nessuna pagina che le elenca tutte. Nei prodotti già usciti niente date future (es. una
+// regione in cui deve ancora uscire).
+import { ReactNode, useMemo, useState } from "react";
 import { Linking, Pressable, SectionList, View, useWindowDimensions } from "react-native";
 import { DISPLAY, Text } from "../../Text";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { BANNERS, Card, PRODUCTS, SETBY, TYPES, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet } from "../../data";
-import { openHorizon } from "../../nav";
+import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen } from "../../data";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, cardMatches, qmHolder } from "../../filters";
 import { CountRow, GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, gridTileW } from "../../items";
@@ -28,6 +28,7 @@ import { BOTTOM_PAD, BottomBar, FltChip } from "../../BottomBar";
 
 const REGIONS: Record<string, string> = { Europe: "Europa", "North America": "Nord America", "Latin America": "America Latina", Oceania: "Oceania", "United States": "Stati Uniti", "Other regions": "Altre regioni" };
 const UNITS: Record<string, string> = { pack: "a busta", deck: "a mazzo", box: "a box" };
+const spoilerN = (id: string) => cardsOfSet(id).filter((c) => !c.suf).length;
 
 // "Tutte le espansioni" nei Filtri: Ricerca carte con la stessa ricerca e gli stessi filtri (Filtri resta aperto)
 function allCards(q: string, f: Filters) {
@@ -49,12 +50,10 @@ export default function Prodotto() {
   const { names, events } = useGridNames(true, bar.onScroll);
   const cols = 2;
   const tw = gridTileW(width);
+  const up = id.startsWith("up-") ? UPCOMING.find((u) => u.code === id.slice(3)) : undefined;
   const set = SETBY[id];
-  // prodotto futuro: nessuna pagina, si va ad "All'orizzonte" della Home con quel prodotto aperto
-  const future = id.startsWith("up-") ? id.slice(3) : soonSet(set) ? set.code : "";
-  useEffect(() => {
-    if (future) openHorizon(future);
-  }, [future]);
+  const code = set ? set.code : up ? up.code : "";
+  const type = set ? set.type : typeOf(code);
   const fromColl = from === "coll";
 
   const [q, setQ] = useState(q0 || "");
@@ -87,13 +86,37 @@ export default function Prodotto() {
     return { sections, flat, n: l.length };
   }, [set, cols, q, f, miss, miss ? sv : 0]);
 
-  if (future) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
-  if (!set)
+  if (!set && !up)
     return (
       <Screen bs={bar} title="Prodotto" back={() => (router.canGoBack() ? router.back() : router.replace("/prodotti"))}>
         <View style={{ paddingHorizontal: 14, paddingTop: bar.pad }}>
           <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Prodotto non trovato.</Text>
         </View>
+      </Screen>
+    );
+
+  // ---- prodotto in arrivo senza carte: solo la scheda
+  if (up && !set)
+    return (
+      <Screen bs={bar} title={up.code} back={() => (router.canGoBack() ? router.back() : router.replace("/prodotti"))}>
+        <SectionList
+          sections={[]}
+          renderItem={() => null} onScroll={bar.onScroll} scrollEventThrottle={16}
+          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: bar.pad, paddingBottom: 28 }}
+          ListHeaderComponent={
+            <View>
+              <View style={{ marginTop: 4, marginBottom: 6 }}>
+                <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18.4 }} numberOfLines={1} adjustsFontSizeToFit>
+                  {up.code} · {up.name}
+                </Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6 }}>In arrivo · {upWhen(up)}</Text>
+              </View>
+              <ProdBox code={up.code} type={type} kind={up.kind || ""} fallback={null} />
+              {up.note ? <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 12 }}>{up.note}</Text> : null}
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Le carte saranno aggiunte al catalogo dopo l'uscita.</Text>
+            </View>
+          }
+        />
       </Screen>
     );
 
@@ -127,6 +150,21 @@ export default function Prodotto() {
           </View>
         ) : null}
       </View>
+      {soonSet(s) ? (
+        <View style={{ gap: 4, marginTop: 4, marginBottom: 14, paddingVertical: 4, paddingLeft: 14, borderLeftWidth: 3, borderColor: t.accent }}>
+          <Text style={{ color: t.accent, fontWeight: "700", fontSize: 14.4 }}>In arrivo · {(() => {
+            const su = UPCOMING.find((x) => x.code === s.code);
+            return su ? upWhen(su) : monthLabel(s.date);
+          })()}</Text>
+          <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20 }}>
+            {(() => {
+              const nS = spoilerN(s.id),
+                nAlt = cardsOfSet(s.id).length - nS;
+              return "Spoiler: " + nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate finora, con le immagini di anteprima ufficiali (con la scritta SAMPLE). Le altre arriveranno man mano che vengono annunciate.";
+            })()}
+          </Text>
+        </View>
+      ) : null}
       {p ? (
         <Details title="Dettagli del prodotto e rarità" open={!fromColl && !miss}>
           <ProdBox code={s.code} type={s.type} kind={s.type === "AL" ? "" : TYPES[s.type]} fallback={hasDate ? s.date.slice(0, 7) : null} inDetails />
@@ -217,8 +255,10 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
   const rows: [string, ReactNode][] = [],
     wide: [string, ReactNode][] = [];
   if (kind) rows.push(["Tipo", kind]);
-  // solo le date già passate: una regione in cui il prodotto deve ancora uscire non si mostra (Fase 1.2)
-  const past = (d: string) => daysTo(d.length === 7 ? d + "-01" : d) <= 0;
+  // prodotto già uscito: solo le date passate (una regione in cui deve ancora uscire non si mostra, Fase 1.2); per un
+  // prodotto in arrivo (pagina aperta dalla Home) tutte le date annunciate
+  const soon = !!UPCOMING.find((u) => u.code === code) || soonSet(SETBY[Object.keys(SETBY).find((k) => SETBY[k].code === code) || ""]);
+  const past = (d: string) => soon || daysTo(d.length === 7 ? d + "-01" : d) <= 0;
   const rel0 = p.rel && p.rel.length ? p.rel.filter((x) => past(x[1])) : [];
   const rel = rel0.length ? rel0 : fallback && past(fallback) ? [["", fallback] as [string, string]] : [];
   if (rel.length === 1 && !rel[0][0]) rows.push(["Uscita", itDate(rel[0][1])]);

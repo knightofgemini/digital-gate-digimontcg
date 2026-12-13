@@ -1,35 +1,24 @@
-// "All'orizzonte" della Home: l'unico posto dell'app con le prossime uscite (13 dicembre 2026, Fase 1.2 della rifinitura).
-// Nessun calendario delle uscite (scelta dell'utente, 13 dicembre 2026): solo la fila della sezione e, sotto, le
-// informazioni sull'uscita dei prodotti toccati (anche dal banner di un prodotto futuro o da un vecchio collegamento).
-// Stato condiviso tra Home (che scorre fino alla sezione), la sezione stessa e nav.ts (openHorizon).
-// Nessun import da React Native: si prova con node (scripts/fase12.test.mjs).
-export type HzState = {
-  sel: string[]; // codici dei prodotti con le informazioni aperte (un gruppo dello stesso giorno = più codici)
-  req: number; // cresce a ogni richiesta di mostrare la sezione: la Home ci scorre
-};
-let st: HzState = { sel: [], req: 0 };
+// "All'orizzonte" della Home: l'unico punto di partenza per le prossime uscite (13 dicembre 2026, Fase 1.2 della
+// rifinitura, scelte dell'utente). Nessun calendario né elenco delle uscite: ogni prodotto in arrivo ha la sua pagina, a
+// cui si arriva solo toccando il prodotto in Home. Qui c'è solo la richiesta alla Home di scorrere fino alla sezione
+// (vecchi collegamenti alle uscite, prodotti futuri aperti da altre pagine). Nessun import da React Native.
+let req = 0;
 const subs = new Set<() => void>();
-const emit = () => subs.forEach((f) => f());
-export const hzState = () => st;
+export const hzReq = () => req;
 export function hzSubscribe(f: () => void) {
   subs.add(f);
   return () => {
     subs.delete(f);
   };
 }
-// apre le informazioni dei prodotti indicati (nessuno = solo la sezione) e chiede alla Home di mostrarla
-export function hzOpen(codes?: string[]) {
-  st = { sel: codes && codes.length ? codes.slice() : [], req: st.req + 1 };
-  emit();
-}
-// richiude le informazioni (tasto indietro, "Chiudi", nuovo tocco sulla stessa scheda): la Home resta sulla sezione
-export function hzClose() {
-  if (!st.sel.length) return;
-  st = { sel: [], req: st.req };
-  emit();
+// chiede alla Home di mostrare la sezione All'orizzonte
+export function hzOpen() {
+  req += 1;
+  subs.forEach((f) => f());
 }
 
-// collegamenti di sistema (digitalgate://…) delle vecchie pagine delle uscite → Home con la sezione aperta.
+// collegamenti di sistema (digitalgate://…) alle vecchie pagine delle uscite → Home, sezione All'orizzonte (le pagine
+// dei prodotti in arrivo si aprono solo dalla Home).
 // soonCode: codice del prodotto se l'id è un prodotto ancora in arrivo (con le sole carte spoiler), altrimenti null.
 // Restituisce il nuovo percorso, o null se il collegamento resta com'è.
 export function hzRedirect(path: string, soonCode: (id: string) => string | null): string | null {
@@ -40,9 +29,7 @@ export function hzRedirect(path: string, soonCode: (id: string) => string | null
   const pm = p.match(/^\/prodotto\/([^/]+)\/?$/);
   if (pm) {
     const id = decodeURIComponent(pm[1]);
-    if (/^up-/.test(id)) return "/?hz=" + encodeURIComponent(id.slice(3));
-    const c = soonCode(id);
-    if (c) return "/?hz=" + encodeURIComponent(c);
+    if (/^up-/.test(id) || soonCode(id)) return "/?hz=1";
   }
   return null;
 }
