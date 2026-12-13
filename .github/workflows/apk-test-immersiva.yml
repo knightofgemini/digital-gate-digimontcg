@@ -1,6 +1,6 @@
 name: APK di prova redesign immersivo (Digital Gate Test)
 # 13 dicembre 2026 (redesign immersivo, Fasi 1.1 e 2): APK di prova da provare sul telefono (scorrimento della Home piena,
-# gesti sul carosello, personalizzazioni; ricostruito dopo le osservazioni del 13 dicembre sera).
+# gesti sul carosello, personalizzazioni; ricostruito con la copertina dritta di Riprendi il mazzo).
 # Stesso pacchetto della prova della Fase 2: si installa sopra «Digital Gate Test» (stessa chiave), non sull'app vera.
 # Vive solo sul ramo fase2-immersiva e parte solo quando cambia questo file. NON pubblica niente: nessuna release, nessun
 # sito, nessun invio su altri rami. L'APK resta solo come allegato scaricabile di questa esecuzione (7 giorni).
