@@ -68,7 +68,9 @@ export function HeroPager({
   const [touching, setTouching] = useState(false);
   const x = useRef(new Animated.Value(0)).current;
   const progress = useRef(new Animated.Value(0)).current;
-  const st = useRef({ idx: 0, target: 0, p: 0, moving: false, startX: 0, from: 0, n, pageW, auto: false, reduce: false });
+  // curX / anim / run: posizione e animazioni seguite anche in JavaScript (calcolate dal tempo trascorso): con la nuova
+  // architettura la lettura del valore dal telefono (stopAnimation con callback) può non tornare mai, e il dito restava a metà
+  const st = useRef({ idx: 0, target: 0, p: 0, moving: false, curX: 0, anim: null as null | { from: number; to: number; t0: number; d: number }, runAt: 0, runFrom: 0, startX: 0, from: 0, n, pageW, auto: false, reduce: false });
   st.current.n = n;
   st.current.pageW = pageW;
   st.current.reduce = reduce;
@@ -98,18 +100,34 @@ export function HeroPager({
   };
 
   // ---- avanzamento della scheda in vista (animazione del telefono, da dove era arrivato)
-  const pause = () => progress.stopAnimation((v) => (st.current.p = v));
+  // punto raggiunto dall'avanzamento, dal tempo trascorso (animazione lineare)
+  const pNow = () => {
+    const s = st.current;
+    return s.runAt ? Math.min(1, s.runFrom + (Date.now() - s.runAt) / HERO_DWELL) : s.p;
+  };
+  const pause = () => {
+    const s = st.current;
+    if (!s.runAt) return;
+    s.p = pNow();
+    s.runAt = 0;
+    progress.stopAnimation();
+    progress.setValue(s.p);
+  };
   const run = () => {
-    if (!st.current.auto || st.current.moving) return;
-    const p = st.current.p;
-    Animated.timing(progress, { toValue: 1, duration: remaining(p), easing: Easing.linear, useNativeDriver: NATIVE, isInteraction: false }).start(({ finished }) => {
+    const s = st.current;
+    if (!s.auto || s.moving || s.runAt) return;
+    s.runAt = Date.now();
+    s.runFrom = s.p;
+    Animated.timing(progress, { toValue: 1, duration: remaining(s.p), easing: Easing.linear, useNativeDriver: NATIVE, isInteraction: false }).start(({ finished }) => {
       if (!finished) return;
-      st.current.p = 1;
-      go(st.current.idx + 1, HERO_TRANSITION);
+      s.runAt = 0;
+      s.p = 1;
+      go(s.idx + 1, HERO_TRANSITION);
     });
   };
   const restart = () => {
     progress.stopAnimation();
+    st.current.runAt = 0;
     st.current.p = 0;
     progress.setValue(0);
     run();
@@ -122,11 +140,18 @@ export function HeroPager({
     s.moving = true;
     s.target = k;
     show(k);
-    Animated.timing(x, { toValue: -k * s.pageW, duration: s.reduce ? 0 : duration, easing: EASE, useNativeDriver: NATIVE, isInteraction: false }).start(({ finished }) => {
+    const d = s.reduce ? 0 : duration;
+    s.anim = { from: s.curX, to: -k * s.pageW, t0: Date.now(), d };
+    Animated.timing(x, { toValue: -k * s.pageW, duration: d, easing: EASE, useNativeDriver: NATIVE, isInteraction: false }).start(({ finished }) => {
       // interrotto dal dito: ci pensa il gesto
       if (!finished) return;
+      s.anim = null;
+      s.curX = -k * s.pageW;
       // arrivati sulla copia della prima: si torna all'inizio della fila (stessa immagine, nessun salto visibile)
-      if (k >= s.n) x.setValue(0);
+      if (k >= s.n) {
+        x.setValue(0);
+        s.curX = 0;
+      }
       s.moving = false;
       restart();
     });
@@ -143,7 +168,10 @@ export function HeroPager({
       st.current.idx = 0;
       setIndex(0);
     }
+    x.stopAnimation();
     x.setValue(-st.current.idx * pageW);
+    st.current.curX = -st.current.idx * pageW;
+    st.current.anim = null;
     st.current.moving = false;
     setLoaded((l) => nearSlides(l.filter((k) => k < n), st.current.idx, n));
   }, [pageW, n]);
@@ -159,32 +187,27 @@ export function HeroPager({
           const s = st.current;
           setTouching(true);
           fn.current.pause();
-          if (!s.moving) {
-            // a riposo la posizione è nota: dalla prima scheda verso destra si parte dalla copia in fondo (stessa
-            // immagine), così compare l'ultima
-            const wrapBack = s.idx === 0 && g.dx > 0;
-            s.from = wrapBack ? s.n : s.idx;
-            s.startX = -s.from * s.pageW;
-            if (wrapBack) x.setValue(s.startX);
-          } else {
-            // durante un passaggio: valore provvisorio subito, quello vero dal telefono un attimo dopo
-            s.from = s.target;
-            s.startX = -s.target * s.pageW;
-            x.stopAnimation((v) => {
-              let start = v;
-              if (Math.abs(start) < 1 && g.dx > 0) {
-                start = -s.n * s.pageW;
-                x.setValue(start);
-              }
-              s.startX = start;
-              s.from = Math.round(-start / s.pageW);
-            });
+          // posizione attuale: a riposo è nota; durante un passaggio si calcola dal tempo trascorso
+          let cur = s.curX;
+          if (s.moving && s.anim) {
+            const a = s.anim;
+            const f = a.d > 0 ? Math.min(1, (Date.now() - a.t0) / a.d) : 1;
+            cur = a.from + (a.to - a.from) * EASE(f);
           }
+          x.stopAnimation();
+          s.anim = null;
+          // dalla prima scheda verso destra si parte dalla copia in fondo (stessa immagine): compare l'ultima
+          if (Math.abs(cur) < 1 && g.dx > 0) cur = -s.n * s.pageW;
+          x.setValue(cur);
+          s.curX = cur;
+          s.startX = cur;
+          s.from = Math.max(0, Math.min(s.n, Math.round(-cur / s.pageW)));
           s.moving = true;
         },
         onPanResponderMove: (_e, g) => {
           const s = st.current;
-          x.setValue(rubber(s.startX + g.dx, -s.n * s.pageW, 0));
+          s.curX = rubber(s.startX + g.dx, -s.n * s.pageW, 0);
+          x.setValue(s.curX);
         },
         onPanResponderRelease: (_e, g) => fn.current.end(g.vx),
         onPanResponderTerminate: (_e, g) => fn.current.end(g.vx),
@@ -193,14 +216,14 @@ export function HeroPager({
   );
   const end = (vx: number) => {
     const s = st.current;
-    x.stopAnimation((v) => {
-      const k = settleTarget(-v / s.pageW, vx, s.n, s.from);
-      setTouching(false);
-      // la permanenza riparte da capo sulla scheda dove ci si è fermati
-      st.current.p = 0;
-      progress.setValue(0);
-      go(k, HERO_SETTLE);
-    });
+    const k = settleTarget(-s.curX / s.pageW, vx, s.n, s.from);
+    setTouching(false);
+    // la permanenza riparte da capo sulla scheda dove ci si è fermati
+    s.p = 0;
+    s.runAt = 0;
+    progress.setValue(0);
+    s.moving = false;
+    go(k, HERO_SETTLE);
   };
 
   fn.current = { end, pause, onIndex };
@@ -218,7 +241,10 @@ export function HeroPager({
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === "increment") go(st.current.idx + 1, HERO_SETTLE);
         else if (e.nativeEvent.actionName === "decrement") {
-          if (st.current.idx === 0) x.setValue(-n * pageW);
+          if (st.current.idx === 0 && !st.current.moving) {
+            x.setValue(-n * pageW);
+            st.current.curX = -n * pageW;
+          }
           go(st.current.idx === 0 ? n - 1 : st.current.idx - 1, HERO_SETTLE);
         } else if (e.nativeEvent.actionName === "activate") onPress && onPress(st.current.idx);
       }}
