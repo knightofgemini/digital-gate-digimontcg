@@ -145,12 +145,14 @@ export function cutLayout(r: CutRect, W: number, H: number, bw: number) {
 // Ogni sezione compare una volta sola; quelle vuote non compaiono.
 export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
 export type HomeState = { decks: number; cards: number; goals: number; alerts: number };
+// 13 dicembre 2026 (Fase 2 del redesign immersivo, brief dell'utente): "Ultime uscite" subito sotto i contatori, poi
+// le sezioni secondo lo stato come prima (mazzi → set → soglie), poi spoiler e arrivi, inviti in fondo.
 export function homeSections(s: HomeState): HomeSection[] {
-  const out: HomeSection[] = ["hero", "collection"];
+  const out: HomeSection[] = ["hero", "collection", "recent"];
   if (s.decks > 0) out.push("deck");
   if (s.cards > 0 && s.goals > 0) out.push("goal");
   if (s.alerts > 0) out.push("alerts");
-  out.push("spoilers", "recent", "horizon");
+  out.push("spoilers", "horizon");
   if (s.cards === 0) out.push("goal");
   if (s.decks === 0) out.push("deck");
   return out;
@@ -174,4 +176,33 @@ export const COVER_GAP = 12;
 export function coverSize(cw: number) {
   const w = Math.max(1, Math.floor((cw - COVER_GAP) / 2.1));
   return { w, h: Math.round((w * 91) / 65) };
+}
+
+// ---- Personalizzazioni della Home (Fase 2 del redesign immersivo, 13 dicembre 2026)
+// immersive: illustrazione a tutta larghezza fino al bordo alto, dietro la barra di stato (come il PNG di riferimento);
+// gallery: le espansioni come schede affiancate, la successiva si intravede a destra;
+// compact: banner basso, contatori e contenuti subito in vista.
+export type HomePreset = "immersive" | "gallery" | "compact";
+export const HOME_PRESETS: HomePreset[] = ["immersive", "gallery", "compact"];
+export const readPreset = (v: string | null): HomePreset => (v === "gallery" || v === "compact" ? v : "immersive");
+
+export type HeroLayout = { preset: HomePreset; slideW: number; pageW: number; lead: number; height: number; radius: number; behind: boolean; title: number };
+// sw, sh = larghezza e altezza della finestra in dp
+export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayout {
+  const clamp = (v: number, a: number, b: number) => Math.round(Math.max(a, Math.min(b, v)));
+  if (preset === "gallery") {
+    const lead = 16,
+      gap = 12,
+      peek = 20;
+    const slideW = Math.max(200, Math.round(sw - lead - gap - peek));
+    return { preset, slideW, pageW: slideW + gap, lead, height: clamp(slideW * 1.2, 300, Math.max(300, sh * 0.62)), radius: 20, behind: false, title: 30 };
+  }
+  if (preset === "compact") return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.4, 300, 380), radius: 0, behind: true, title: 28 };
+  return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.66, 480, 660), radius: 0, behind: true, title: 38 };
+}
+
+// "Ultime uscite": banner orizzontali 16:9; in Galleria più grandi (la fila delle espansioni ha più spazio)
+export function releaseCard(preset: HomePreset, cw: number) {
+  const w = Math.round(preset === "gallery" ? cw - 44 : Math.min(cw * 0.78, 420));
+  return { w, h: Math.round((w * 9) / 16) };
 }

@@ -10,7 +10,7 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, PanResponder, Platform, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { HERO_DWELL, HERO_SETTLE, HERO_TRANSITION, canAuto, nearSlides, remaining, rubber, segState, segments, settleTarget, wrap } from "./heroPagerLogic";
+import { HERO_SETTLE, HERO_TRANSITION, canAuto, nearSlides, remaining, rubber, segState, segments, settleTarget, wrap } from "./heroPagerLogic";
 
 const NATIVE = Platform.OS !== "web";
 const EASE = Easing.bezier(0.4, 0, 0.2, 1);
@@ -43,6 +43,7 @@ export function HeroPager({
   ready,
   renderSlide,
   overlay,
+  below,
   onIndex,
   onPress,
   label,
@@ -54,8 +55,10 @@ export function HeroPager({
   lead?: number;
   visible: boolean;
   ready: boolean;
-  renderSlide: (i: number, load: boolean, x: Animated.Value) => ReactNode;
+  // i = scheda vera, k = posizione nella fila (la copia della prima ha k = n): serve alla parallasse
+  renderSlide: (i: number, load: boolean, x: Animated.Value, k: number) => ReactNode;
   overlay?: (api: HeroPagerApi) => ReactNode;
+  below?: (api: HeroPagerApi) => ReactNode;
   onIndex?: (i: number) => void;
   onPress?: (i: number) => void;
   label?: (i: number) => string;
@@ -199,6 +202,7 @@ export function HeroPager({
   const slides = n > 1 ? n + 1 : n;
   const api: HeroPagerApi = { index, progress, running: auto || (n > 1 && !reduce && touching), reduce, x };
   return (
+    <View>
     <View
       style={{ height, overflow: "hidden" }}
       accessible
@@ -220,12 +224,14 @@ export function HeroPager({
           const i = wrap(k, n);
           return (
             <View key={k} style={{ width: slideW, height, marginRight: pageW - slideW }}>
-              {renderSlide(i, loaded.includes(i), x)}
+              {renderSlide(i, loaded.includes(i), x, k)}
             </View>
           );
         })}
       </Animated.View>
       {overlay ? overlay(api) : null}
+    </View>
+    {below ? below(api) : null}
     </View>
   );
 }

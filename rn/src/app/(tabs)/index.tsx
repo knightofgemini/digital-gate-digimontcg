@@ -9,16 +9,25 @@
 // 13 dicembre 2026 (Fase 1.2): "All'orizzonte" è l'unico posto con le prossime uscite. Quando qualcosa chiede di
 // mostrarla (vecchio collegamento ?hz=…, prodotto futuro aperto da un'altra pagina) la pagina scorre fino alla sezione.
 // Le pagine dei prodotti in arrivo si aprono solo toccando il prodotto in Home; nessun calendario.
+// 13 dicembre 2026 (Fase 2 del redesign immersivo): In evidenza da homeHero.tsx nelle tre personalizzazioni
+// (Immersiva, Galleria, Compatta: ⋯ > Personalizzazione > Home); la pagina arriva fino al bordo alto dello schermo, dietro
+// la barra di stato (Screen immersive), con logo e campanella sopra l'illustrazione. Scorrimento della pagina anche come
+// valore animato dal telefono (scrollY) per la parallasse del banner.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, View, useWindowDimensions, type ListRenderItem } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
+import { Animated, FlatList, Platform, View, useWindowDimensions, type ListRenderItem } from "react-native";
+import { useFocusEffect, useLocalSearchParams, router } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, useBarState } from "../../chrome";
-import { AlertModule, CollectionRow, DeckModule, GoalModule, HERO_H, HZ_SCROLL, HeroCarousel, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
+import { AlertModule, CollectionRow, DeckModule, GoalModule, HZ_SCROLL, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
+import { HomeHero } from "../../homeHero";
+import { useHomePreset } from "../../homePreset";
+import { useTheme } from "../../theme";
 import { hzOpen } from "../../horizon";
 import { S, collStats, setStats, useStore } from "../../store";
 import { SETS, soonSet } from "../../data";
 import { usePrices } from "../../prices";
-import { type HomeSection, goals, homeSections } from "../../homeLogic";
+import { type HomeSection, goals, heroLayout, homeSections } from "../../homeLogic";
 
 type Section = HomeSection;
 
@@ -38,10 +47,16 @@ function Cell({ item, onLayout, cellKey, index, ...p }: any) {
 
 export default function Home() {
   const bar = useBarState();
+  const t = useTheme();
+  const ins = useSafeAreaInsets();
+  const win = useWindowDimensions();
+  const preset = useHomePreset();
+  const L = useMemo(() => heroLayout(preset, win.width, win.height), [preset, win.width, win.height]);
+  const scrollY = useRef(new Animated.Value(0)).current;
   // numero che cresce a ogni cambiamento (copie, mazzi, carte nuove arrivate ad app aperta: anche quelle passano da
   // store.changed). Ridisegna la pagina e, come extraData, anche le righe già montate dell'elenco
   const store = useStore();
-  const cw = useWindowDimensions().width - 28;
+  const cw = win.width - 28;
   // spoiler ricalcolati solo quando cambia qualcosa (prima a ogni disegno della pagina)
   const sp = useMemo(() => spoilers(), [store]);
   const later = useAfterIntro(200);
@@ -64,8 +79,20 @@ export default function Home() {
   // 28 novembre 2026 (direzione "Galleria" scelta dall'utente): In evidenza a tutta larghezza sotto la barra in alto, che
   // resta trasparente sopra l'illustrazione e diventa piena quando l'illustrazione esce dallo schermo
   const [solid, setSolid] = useState(false);
+  // Galleria: barra in alto sempre piena (le schede cominciano sotto)
+  const full = preset === "gallery" || solid;
+  // barra di stato chiara sopra l'illustrazione, del tema quando la barra in alto è piena o si lascia la Home
+  const themeBar = t.dark ? "light" : "dark";
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle(full ? themeBar : "light");
+      return () => setStatusBarStyle(themeBar);
+    }, [full, themeBar])
+  );
   const list = useRef<FlatList<Section>>(null);
-  const scrollY = useRef(0);
+  // righe già montate ridisegnate quando cambiano dati, personalizzazione o misure (non a ogni disegno della pagina)
+  const extra = useMemo(() => [store, preset, L], [store, preset, L]);
+  const SCROLL_REF = useRef({ y: 0, solid: false, bar: (_e: any) => {}, hero: (_y: number) => {} });
   const hs = useHorizon();
   // la Home scorre a y (dentro la sezione All'orizzonte), sotto la barra in alto
   useEffect(() => {
@@ -95,17 +122,13 @@ export default function Home() {
     ({ item }) => {
       switch (item) {
         case "hero":
-          return (
-            <View style={{ marginHorizontal: -14 }}>
-              <HeroCarousel cw={cw} sp={sp} />
-            </View>
-          );
+          return <HomeHero sp={sp} L={L} scrollY={scrollY} barPad={bar.pad} topInset={ins.top} />;
         case "collection":
           return <CollectionRow />;
         case "spoilers":
           return <SpoilerRow sp={sp} />;
         case "recent":
-          return <Recent cw={cw} />;
+          return <Recent cw={cw} preset={preset} />;
         case "horizon":
           return <Horizon cw={cw} />;
         case "goal":
@@ -116,19 +139,45 @@ export default function Home() {
           return <AlertModule cw={cw} />;
       }
     },
-    [cw, sp]
+    [cw, sp, L, bar.pad, ins.top, preset]
   );
+  // scorrimento: valore animato dal telefono per la parallasse (scrollY) e, in JavaScript, barra in alto, visibilità del
+  // carosello e barra piena (solo quando si passa la soglia: nessun ridisegno a ogni fotogramma)
+  const onScroll = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+        useNativeDriver: Platform.OS !== "web",
+        listener: (e: any) => {
+          const y = e.nativeEvent.contentOffset.y;
+          SCROLL.y = y;
+          SCROLL.bar(e);
+          SCROLL.hero(y);
+        },
+      }),
+    []
+  );
+  const SCROLL = SCROLL_REF.current;
+  SCROLL.bar = bar.onScroll;
+  SCROLL.hero = (y: number) => {
+    // In evidenza fuori dallo schermo: il carosello si ferma
+    heroScroll(y, L.height + (preset === "gallery" ? bar.pad : 0));
+    const sd = y > L.height - 140;
+    if (sd !== SCROLL.solid) {
+      SCROLL.solid = sd;
+      setSolid(sd);
+    }
+  };
   return (
-    <Screen bs={bar} overlay solid={solid}>
-      <FlatList<Section>
-        ref={list}
+    <Screen bs={bar} overlay solid={full} immersive bell>
+      <Animated.FlatList<Section>
+        ref={list as any}
         data={data}
         CellRendererComponent={Cell}
         onScrollToIndexFailed={(info) => {
           list.current && list.current.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
           setTimeout(() => list.current && idx >= 0 && CELL_Y.horizon == null && list.current.scrollToIndex({ index: idx, animated: true, viewOffset: bar.pad }), 250);
         }}
-        extraData={store}
+        extraData={extra}
         keyExtractor={(item) => item}
         renderItem={renderItem}
         initialNumToRender={3}
@@ -139,15 +188,7 @@ export default function Home() {
         // file orizzontali dentro le righe (che escono dai margini) e la capsula di In evidenza può lasciare file vuote
         // al ritorno; spento, la pagina si disegna come con la ScrollView di prima
         removeClippedSubviews={false}
-        onScroll={(e) => {
-          const y = e.nativeEvent.contentOffset.y;
-          scrollY.current = y;
-          bar.onScroll(e);
-          // In evidenza fuori dallo schermo: la sua capsula si ferma (niente animazione mentre si scorre il resto)
-          heroScroll(y);
-          const sd = y > HERO_H - 120;
-          if (sd !== solid) setSolid(sd);
-        }}
+        onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 0, paddingBottom: 28 }}
       />

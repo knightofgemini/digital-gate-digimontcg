@@ -2,7 +2,7 @@
 // Uso (dalla cartella rn): node --experimental-strip-types --test scripts/home-logic.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateParts, goals, groupName, heroSlides, homeSections, pickGoal, thresholdHits, upRows } from "../src/homeLogic.ts";
+import { dateParts, goals, groupName, heroLayout, heroSlides, homeSections, pickGoal, readPreset, releaseCard, thresholdHits, upRows } from "../src/homeLogic.ts";
 
 const yes = () => true;
 
@@ -148,16 +148,16 @@ test("tagli dell'editor: stesso centro e stessa altezza su riquadri di forma div
 
 // ---- Fase 2: ordine della Home secondo lo stato reale
 test("Home: profilo nuovo, novità prima degli inviti a cominciare", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "spoilers", "recent", "horizon", "goal", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "goal", "deck"]);
 });
-test("Home: mazzi, set e soglie subito dopo la collezione, nell'ordine mazzi → set → soglie", () => {
-  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "deck", "goal", "alerts", "spoilers", "recent", "horizon"]);
+test("Home: Ultime uscite sotto i contatori, poi mazzi → set → soglie", () => {
+  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"]);
 });
 test("Home: carte senza set incompleti e senza mazzi, niente sezione vuota e primo mazzo in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "spoilers", "recent", "horizon", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "deck"]);
 });
 test("Home: solo un mazzo, nessuna carta: mazzo in alto, invito alla collezione in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "deck", "spoilers", "recent", "horizon", "goal"]);
+  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "deck", "spoilers", "horizon", "goal"]);
 });
 test("Home: ogni sezione una volta sola in tutti gli stati", () => {
   for (const d of [0, 1]) for (const c of [0, 1]) for (const g of [0, 1]) for (const a of [0, 1]) {
@@ -180,4 +180,36 @@ test("soglie: raggiunta con prezzo minore o uguale, mai senza quotazione o se gi
 test("soglie: zero esplicito vale solo con quotazione zero; nessuna voce = elenco vuoto", () => {
   assert.deepEqual(thresholdHits([{ key: "z", limit: 0, price: 0, owned: false }, { key: "y", limit: 0, price: 0.02, owned: false }]).map((x) => x.key), ["z"]);
   assert.deepEqual(thresholdHits([]), []);
+});
+
+// ---- Fase 2 del redesign immersivo: personalizzazioni della Home
+test("Home: personalizzazione salvata, valore assente o sconosciuto = Immersiva", () => {
+  for (const v of ["immersive", "gallery", "compact"]) assert.equal(readPreset(v), v);
+  for (const v of [null, "", "galleria", "x"]) assert.equal(readPreset(v), "immersive");
+});
+test("Home: tre personalizzazioni distinguibili", () => {
+  const im = heroLayout("immersive", 412, 915), ga = heroLayout("gallery", 412, 915), co = heroLayout("compact", 412, 915);
+  // Immersiva: tutta larghezza, dietro la barra di stato, la più alta
+  assert.equal(im.slideW, 412);
+  assert.equal(im.behind, true);
+  assert.ok(im.height > co.height && im.height > 480);
+  // Galleria: schede più strette della finestra, la successiva si intravede (almeno 16 dp)
+  assert.ok(ga.slideW < 412 && ga.lead + ga.pageW < 412 - 15);
+  assert.equal(ga.behind, false);
+  assert.ok(ga.radius > 0);
+  // Compatta: banner basso, contatori prima
+  assert.ok(co.height <= 380);
+  assert.equal(co.slideW, 412);
+  // in Galleria le ultime uscite sono più grandi
+  assert.ok(releaseCard("gallery", 384).w > releaseCard("immersive", 384).w);
+  assert.equal(releaseCard("immersive", 384).h, Math.round((releaseCard("immersive", 384).w * 9) / 16));
+});
+test("Home: schermi stretti e larghi restano entro i limiti", () => {
+  for (const [w, h] of [[320, 640], [360, 780], [412, 915], [600, 960]]) {
+    for (const p of ["immersive", "gallery", "compact"]) {
+      const l = heroLayout(p, w, h);
+      assert.ok(l.height >= 300 && l.height <= 660, p + " " + w);
+      assert.ok(l.slideW <= w && l.slideW >= 200, p + " " + w);
+    }
+  }
 });

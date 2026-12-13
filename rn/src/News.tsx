@@ -16,7 +16,7 @@ import { FitText } from "./fit";
 import { ColorBand } from "./ui";
 import { R, FS, useTheme } from "./theme";
 import { BYKEY, Card, MONTHS, SETBY, soonSet, thumbUrl } from "./data";
-import { News, NewsCard, NewsGroup, newsSeen, startupNews } from "./dataupd";
+import { News, NewsCard, NewsGroup, newsSeen, savedNews, startupNews } from "./dataupd";
 import { openCard, openSet } from "./nav";
 import { NEWS_HOOK, autoOn, bootNow } from "./offline";
 import { whenIntroDone } from "./Intro";
@@ -32,6 +32,18 @@ export function resumeNews() {
   if (b) setTimeout(() => b.reopen(b.n), 120);
 }
 let queued: News | null = null;
+
+// campanella della Home (Fase 2 del redesign immersivo, 13 dicembre 2026): riapre l'ultimo riepilogo delle carte
+// nuove, anche se già visto. false = nessun riepilogo da mostrare
+export function openLastNews(): boolean {
+  const n = savedNews();
+  if (!n || !host) return false;
+  setShowing(true);
+  host(n);
+  return true;
+}
+// c'è un riepilogo non ancora visto (pallino sulla campanella)
+export const hasUnseenNews = () => !!startupNews();
 
 // avvisi in fila (12 novembre 2026, richiesta dell'utente: l'avviso "Nuova versione disponibile" copriva il riquadro):
 // finché il riquadro delle carte nuove è in arrivo o aperto gli altri avvisi aspettano (Update.tsx → useNewsBusy)

@@ -14,6 +14,8 @@ import { R, FS, setThemePref, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { RUN, useOffline } from "./offline";
 import { hasKey, onKey } from "./ghArt";
+import { hasUnseenNews, openLastNews, useNewsBusy } from "./News";
+import { toast } from "./toast";
 
 export const TABH = 64; // altezza della barra in basso (senza il bordo inferiore del telefono)
 
@@ -167,12 +169,37 @@ export function MoreSheet() {
 // Una sola intestazione (28 novembre 2026, ritocco grafico): nelle pagine c'è il titolo della pagina nella barra in alto,
 // il marchio Digital Gate solo in Home. overlay = Home: barra trasparente sopra l'illustrazione di In evidenza, piena
 // (solid) quando l'illustrazione è uscita dallo schermo.
-export function AppBar({ children, title, overlay, solid, back }: { children?: ReactNode; title?: string; overlay?: boolean; solid?: boolean; back?: () => void }) {
+// Campanella delle novità (Fase 2 del redesign immersivo, solo in Home): riapre l'ultimo riepilogo "Carte nuove"; pallino
+// arancione se c'è un riepilogo non ancora visto
+function Bell({ color }: { color: string }) {
+  const t = useTheme();
+  useNewsBusy(); // ridisegna quando il riepilogo si apre o si chiude (visto)
+  const unseen = hasUnseenNews();
+  return (
+    <Pressable
+      onPress={() => {
+        if (!openLastNews()) toast("Nessuna novità per ora: le carte nuove compaiono qui appena arrivano.");
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={unseen ? "Novità: ci sono carte nuove da vedere" : "Novità: ultime carte arrivate"}
+      style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+    >
+      <Svg width={21} height={21} viewBox="0 0 24 24">
+        <Path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.5a2.2 2.2 0 0 0 4 0" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+      {unseen ? <View style={{ position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: t.accent, borderWidth: 1.5, borderColor: t.bg }} /> : null}
+    </Pressable>
+  );
+}
+
+// immersive (Fase 2 del redesign immersivo, Home): la pagina arriva fino al bordo alto dietro la barra di stato, la barra
+// in alto lascia lo spazio della barra di stato (e del foro della fotocamera) sopra logo e comandi
+export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 }: { children?: ReactNode; title?: string; overlay?: boolean; solid?: boolean; back?: () => void; bell?: boolean; inset?: number }) {
   const t = useTheme();
   const clear = overlay && !solid;
   const ink = clear ? "#f4f7fd" : t.ink;
   return (
-    <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingVertical: 6 }}>
+    <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingTop: 6 + inset, paddingBottom: 6 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 48 }}>
         {back ? (
           <Pressable onPress={back} accessibilityLabel="Indietro" style={{ width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" }}>
@@ -191,6 +218,7 @@ export function AppBar({ children, title, overlay, solid, back }: { children?: R
             <Text style={{ color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
           </Pressable>
         )}
+        {bell ? <Bell color={clear ? ink : t.ink2} /> : null}
         <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: personalizzazione, immagini offline, regole, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill={clear ? ink : t.ink2}>
             <Circle cx={5} cy={12} r={1.8} />
@@ -250,16 +278,17 @@ export function useBarState(): BarState {
 }
 const NOBAR_STATE: BarState = { pad: 0, onScroll: () => {}, y: new Animated.Value(0), setH: () => {} };
 export const useBar = () => useContext(BarCtx) || NOBAR_STATE;
-export function Screen({ children, bar, bs, title, overlay, solid, back }: { children: ReactNode; bar?: ReactNode; bs?: BarState; title?: string; overlay?: boolean; solid?: boolean; back?: () => void }) {
+export function Screen({ children, bar, bs, title, overlay, solid, back, immersive, bell }: { children: ReactNode; bar?: ReactNode; bs?: BarState; title?: string; overlay?: boolean; solid?: boolean; back?: () => void; immersive?: boolean; bell?: boolean }) {
   const t = useTheme();
   const own = useBarState();
   const st = bs || own;
+  const ins = useSafeAreaInsets();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={immersive ? [] : ["top"]}>
       <View style={{ flex: 1, overflow: "hidden" }}>
         <BarCtx.Provider value={st}>{children}</BarCtx.Provider>
         <Animated.View onLayout={(e) => st.setH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, left: 0, right: 0, transform: [{ translateY: st.y }] }}>
-          <AppBar title={title} overlay={overlay} solid={solid} back={back}>{bar}</AppBar>
+          <AppBar title={title} overlay={overlay} solid={solid} back={back} bell={bell} inset={immersive ? ins.top : 0}>{bar}</AppBar>
         </Animated.View>
       </View>
     </SafeAreaView>
