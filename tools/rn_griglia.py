@@ -76,7 +76,10 @@ def size():
 def nodes():
     xml = ""
     for _ in range(3):
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", t=40)
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        o = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", t=40)
+        if "dumped" not in o:
+            log("   uiautomator:", o.strip()[:120])
         xml = adb("shell", "cat", "/sdcard/ui.xml")
         if "<node" in xml:
             break
@@ -260,6 +263,29 @@ def plus_under(code_pat, ns):
     return min(ps, key=lambda n: n["b"][1]) if ps else None
 
 
+def prep():
+    # finestra "Pixel Launcher isn't responding" all'accensione dell'emulatore (13 dicembre 2026: copriva tutte le foto)
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(2)
+
+
+def fresh():
+    adb("shell", "pm", "clear", PKG)
+    time.sleep(2)
+    # niente richiesta del permesso delle notifiche (copre la pagina e ferma i movimenti)
+    adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+
+
+def series(prefix, n):
+    for i in range(n):
+        shot("%s_%02d" % (prefix, i), quiet=True)
+
+
+EX14 = "prodotto/ex14?q=ex14"
+PATS = ["^VictoryGreymon", "^Barbamon"]
+
 try:
     if "1" not in (adb("shell", "getprop", "ro.kernel.qemu") + adb("shell", "getprop", "ro.boot.qemu")):
         log("non è un emulatore: prova annullata")
@@ -267,50 +293,44 @@ try:
     W, H = size()
     dens = adb("shell", "wm", "density")
     log("schermo", W, "x", H, "px ·", dens.strip().replace("\n", " "), "· versione", open("sha.txt").read().strip() if os.path.exists("sha.txt") else "")
+    prep()
     adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
     adb("shell", "settings", "put", "system", "font_scale", "1.0")
     adb("shell", "cmd", "uimode", "night", "yes")
-    adb("shell", "pm", "clear", PKG)
-    time.sleep(2)
-    anim(True)  # animazioni accese: con le animazioni spente Android dice "movimento ridotto" e Compatta resta ferma
-    launch(26)
+    fresh()
 
-    # 1) EX14 in griglia, modalità iniziale (Compatta)
-    open_url("prodotto/ex14?q=ex14", 3)
+    # A) animazioni spente = "movimento ridotto" per Android. Qui uiautomator legge la pagina (con nomi che si muovono
+    # non risponde: aspetta che lo schermo stia fermo). Compatta diventa due righe ferme.
+    anim(False)
+    launch(26)
+    open_url(EX14, 5)
     grid_on()
+    shot("g_a_ridotto_compatta")
     b, cur = mode_button()
     check("prima apertura: modalità Compatta", cur == "Compatta", cur or "pulsante non trovato")
-    PATS = ["^VictoryGreymon", "^Barbamon"]
-    # riapertura per far ripartire il ciclo da capo, poi foto ogni ~0,7 s per ~10 s e una registrazione
-    open_url("prodotto/ex14?q=ex14", 0.5)
-    rec = record("g_compatta_ex14", 14)
-    t_open = time.time()
-    for i in range(14):
-        shot("g_c_%02d" % i, quiet=True)
-    MIS["apertura_compatta"] = round(t_open - T0, 2)
-    pull_rec(rec, "g_compatta_ex14")
-    hts = []
-    for k in range(3):
-        r, _ = name_nodes("compatta_%d" % k, PATS)
-        hts.append(tuple(v[3] - v[1] for v in r.values()))
-        time.sleep(1.3)
-    check("altezza del nome invariata mentre scorre", len(set(hts)) == 1 and bool(hts[0]), str(hts))
-
-    # 2) gesto verticale durante il movimento (registrato: il nome deve fermarsi e ripartire dall'inizio)
-    rec = record("g_compatta_gesto", 12)
-    time.sleep(4)
-    swipe(W // 2, int(H * 0.75), int(H * 0.55), 900)
-    swipe(W // 2, int(H * 0.55), int(H * 0.75), 900)
-    for i in range(5):
-        shot("g_gesto_%d" % i, quiet=True)
-    pull_rec(rec, "g_compatta_gesto")
-
-    # 3) tocchi nella cella: cuore, +, tieni premuto, numero scritto: la scheda della carta non deve aprirsi
+    r, ns = name_nodes("ridotto", PATS)
+    vg, bb = r.get("^VictoryGreymon"), r.get("^Barbamon")
+    check("movimento ridotto: VictoryGreymon su due righe ferme, Barbamon su una", bool(vg and bb) and (vg[3] - vg[1]) > 1.6 * (bb[3] - bb[1]), "%s / %s" % (vg, bb))
+    for label in ("Estesa", "Essenziale"):
+        if set_mode(label):
+            time.sleep(1)
+            shot("g_a_%s" % label.lower())
+            name_nodes(label.lower(), PATS)
+    launch(16)
+    open_url(EX14, 5)
+    _, cur = mode_button()
+    check("preferenza ricordata dopo la riapertura (Essenziale)", cur == "Essenziale", cur or "non trovata")
     ns = nodes()
-    hs = finds("^Aggiungi alle preferite$", 0.1, 0.9, ns=ns)
+    full = [n for n in ns if n["d"].startswith("VictoryGreymon/Dramon Breaker") or n["t"].startswith("VictoryGreymon/Dramon Breaker")]
+    check("Essenziale: nome completo per il lettore di schermo", bool(full), (full[0]["d"] or full[0]["t"]) if full else "non trovato")
+    r, _ = name_nodes("essenziale_riaperta", PATS)
+    MIS["fascia_nomi"] = {k: list(v) for k, v in r.items()}
+
+    # tocchi nella cella: cuore, +, −, tieni premuto, numero scritto: la scheda della carta non deve aprirsi
+    hs = finds("^Aggiungi alle preferite$", 0.1, 0.9)
     if hs:
         tap_at(*mid(hs[0]), 1.2)
-        check("cuore: la scheda non si apre", not is_card(), "")
+        check("cuore: la scheda non si apre", not is_card())
         tap("^Chiudi$", wait=0.8)
     pl = finds("^Una in più", 0.1, 0.95)
     if pl:
@@ -331,105 +351,104 @@ try:
         nb = finds("^Scrivi il numero di copie$", 0.1, 0.95)
         if nb:
             tap_at(*mid(nb[0]), 1.5)
-            shot("g_numero")
+            shot("g_a_numero")
             check("tocco sul numero: la scheda non si apre", not is_card())
             back(1.2)
             if is_card():
                 back(1.5)
-    shot("g_tocchi_fine")
-    # torna a 0 copie su EX14 (le prove sui conteggi partono da zero)
-    adb("shell", "pm", "clear", PKG)
-    time.sleep(2)
-    launch(22)
-
-    # 4) Estesa ed Essenziale, preferenza ricordata dopo la riapertura dell'app
-    open_url("prodotto/ex14?q=ex14", 4)
-    grid_on()
-    for label in ("Estesa", "Essenziale"):
-        if set_mode(label):
-            time.sleep(1)
-            shot("g_%s_ex14" % label.lower())
-            name_nodes(label.lower(), PATS)
-    launch(18)
-    open_url("prodotto/ex14?q=ex14", 4)
-    _, cur = mode_button()
-    check("preferenza ricordata dopo la riapertura (Essenziale)", cur == "Essenziale", cur or "non trovata")
-    ns = nodes()
-    full = [n for n in ns if n["d"].startswith("VictoryGreymon/Dramon Breaker") or n["t"].startswith("VictoryGreymon/Dramon Breaker")]
-    check("Essenziale: nome completo per il lettore di schermo", bool(full), (full[0]["d"] or full[0]["t"]) if full else "non trovato")
+    else:
+        check("pulsanti + nella griglia", False)
+    shot("g_a_tocchi_fine")
+    # tocco sull'immagine: la scheda si apre (controllo che il tocco arrivi)
+    im = finds("^VictoryGreymon", 0.1, 0.9)
+    if im:
+        x0, y0, x1, y1 = im[0]["b"]
+        tap_at((x0 + x1) // 2, max(int(H * 0.12), y0 - (x1 - x0)), 3)
+        check("tocco sull'immagine: la scheda si apre", is_card())
+        shot("g_a_scheda")
+        back(2.5)
     set_mode("Compatta")
 
-    # 5) ACE, nomi doppi con la barra, varianti
-    for path, tag in (("prodotto/bt17?q=BT17-077", "ace_bt17"), ("prodotto/pb14", "varianti_pb14"), ("prodotto/st10?q=ST10-05", "st10")):
-        open_url(path, 1)
-        time.sleep(4)
-        shot("g_" + tag + "_a")
-        time.sleep(3)
-        shot("g_" + tag + "_b")
-
-    # 6) movimento ridotto (animazioni spente) e testo grande: Compatta diventa ferma su due righe
-    anim(False)
-    launch(18)
-    open_url("prodotto/ex14?q=ex14", 6)
-    shot("g_ridotto_ex14")
-    r, _ = name_nodes("ridotto", PATS)
-    vg = r.get("^VictoryGreymon")
-    check("movimento ridotto: VictoryGreymon su due righe", bool(vg) and (vg[3] - vg[1]) > (hts[0][0] if hts and hts[0] else 999) * 1.5, str(vg))
+    # B) animazioni accese: Compatta si muove. Solo foto e registrazioni (uiautomator non legge pagine in movimento).
+    fresh()
     anim(True)
+    launch(24)
+    open_url(EX14, 0.3)
+    rec = record("g_compatta_ex14", 16)
+    MIS["apertura_compatta"] = round(time.time() - T0, 2)
+    series("g_c", 14)
+    pull_rec(rec, "g_compatta_ex14")
+    # gesto verticale durante il movimento: il nome deve fermarsi e ripartire da capo dopo la pausa
+    rec = record("g_compatta_gesto", 16)
+    time.sleep(4.5)
+    MIS["gesto_inizio"] = round(time.time() - T0, 2)
+    swipe(W // 2, int(H * 0.75), int(H * 0.5), 900)
+    swipe(W // 2, int(H * 0.5), int(H * 0.75), 900)
+    MIS["gesto_fine"] = round(time.time() - T0, 2)
+    series("g_gesto", 6)
+    pull_rec(rec, "g_compatta_gesto")
+    # ritorno da una carta (tocco sull'immagine in alto a sinistra) e app in secondo piano
+    tap_at(int(W * 0.25), int(H * 0.2), 3)
+    shot("g_b_scheda")
+    back(2)
+    series("g_ritorno", 5)
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(3)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(1)
+    series("g_primo_piano", 5)
+    for path, tag in (("prodotto/bt17?q=BT17-077", "ace_bt17"), ("prodotto/pb14", "varianti_pb14"), ("carte?q=EX14", "ricerca_ex14"), ("collezione", "collezione")):
+        open_url(path, 1)
+        time.sleep(2.5)
+        shot("g_b_" + tag + "_a")
+        time.sleep(3)
+        shot("g_b_" + tag + "_b")
+    adb("shell", "cmd", "uimode", "night", "no")
+    launch(16)
+    open_url(EX14, 3)
+    series("g_chiaro", 4)
+    adb("shell", "cmd", "uimode", "night", "yes")
     adb("shell", "settings", "put", "system", "font_scale", "1.3")
-    launch(18)
-    open_url("prodotto/ex14?q=ex14", 6)
-    shot("g_testo130_ex14")
-    name_nodes("testo130", PATS)
+    launch(16)
+    open_url(EX14, 5)
+    shot("g_b_testo130")
     adb("shell", "settings", "put", "system", "font_scale", "1.0")
 
-    # 7) tema chiaro, Ricerca carte, Collezione (stesso comportamento)
-    adb("shell", "cmd", "uimode", "night", "no")
-    launch(18)
-    open_url("prodotto/ex14?q=ex14", 6)
-    shot("g_chiaro_ex14")
-    adb("shell", "cmd", "uimode", "night", "yes")
-    launch(18)
-    open_url("carte?q=EX14", 7)
-    shot("g_ricerca_ex14")
-    name_nodes("ricerca", PATS)
-
-    # 8) conteggi con il profilo PB14 (carte aggiunte dalla griglia del prodotto)
+    # C) conteggi con il profilo PB14 (animazioni spente per leggere la pagina; carte aggiunte con i pulsanti dell'app)
+    anim(False)
+    fresh()
+    launch(20)
     open_url("prodotto/pb14", 5)
     grid_on()
     ns = nodes()
     p = plus_under("^ST10-05", ns)
     if not p:
+        shot("g_c_pb14_senza_piu")
         raise Gone("PB14: + di Angewomon non trovato")
     tap_at(*mid(p), 1.5)
     c1 = coll_counts("1_angewomon")
     check("Angewomon PB14: 1 copia, 1 versione, 1 codice", (c1.get("Copie totali"), c1.get("Versioni diverse"), c1.get("Codici diversi")) == (1, 1, 1), str(c1))
     check("PB14 a 1/2", c1.get("PB14") == "1/2", str(c1.get("PB14")))
     open_url("prodotto/pb14", 5)
-    ns = nodes()
-    p = plus_under("^ST10-12", ns)
+    p = plus_under("^ST10-12", nodes())
     if p:
         tap_at(*mid(p), 1.5)
     c2 = coll_counts("2_ladydevimon")
     check("con LadyDevimon PB14: 2 copie, 2 versioni, PB14 2/2", (c2.get("Copie totali"), c2.get("Versioni diverse"), c2.get("PB14")) == (2, 2, "2/2"), str(c2))
     open_url("prodotto/pb14", 5)
-    ns = nodes()
-    p = plus_under("^ST10-05", ns)
+    p = plus_under("^ST10-05", nodes())
     if p:
         tap_at(*mid(p), 1.5)
     c3 = coll_counts("3_copia_in_piu")
     check("copia in più della stessa stampa: solo le copie salgono", (c3.get("Copie totali"), c3.get("Versioni diverse"), c3.get("Codici diversi")) == (3, 2, 2), str(c3))
     open_url("prodotto/st10?q=ST10-05", 5)
     grid_on()
-    ns = nodes()
-    p = plus_under("^ST10-05", ns)
+    p = plus_under("^ST10-05", nodes())
     if p:
         tap_at(*mid(p), 1.5)
-    shot("g_st10_regular")
+    shot("g_c_st10_regular")
     c4 = coll_counts("4_altra_illustrazione")
     check("altra illustrazione dello stesso codice: versioni +1, codici invariati", (c4.get("Copie totali"), c4.get("Versioni diverse"), c4.get("Codici diversi")) == (4, 3, 2), str(c4))
-    # Collezione in griglia: stessi nomi
-    shot("g_collezione_griglia")
     log("fine")
     ESITO = 1 if FAILS else 0
 except Gone as e:

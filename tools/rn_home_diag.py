@@ -71,7 +71,10 @@ def size():
 def nodes():
     xml = ""
     for _ in range(3):
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", t=40)
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        o = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", t=40)
+        if "dumped" not in o:
+            log("   uiautomator:", o.strip()[:120])
         xml = adb("shell", "cat", "/sdcard/ui.xml")
         if "<node" in xml:
             break
@@ -140,6 +143,8 @@ def gfx_reset():
 
 def gfx(name, secs):
     o = adb("shell", "dumpsys", "gfxinfo", PKG)
+    with open(os.path.join(OUT, "home_gfxinfo_%s.txt" % name), "w") as f:
+        f.write(o)
     r = {"secondi": round(secs, 1)}
     for key, pat in (("fotogrammi", r"Total frames rendered: (\d+)"), ("lenti", r"Janky frames: (\d+)"), ("p50_ms", r"50th percentile: (\d+)ms"), ("p90_ms", r"90th percentile: (\d+)ms"), ("p95_ms", r"95th percentile: (\d+)ms"), ("p99_ms", r"99th percentile: (\d+)ms")):
         m = re.search(pat, o)
@@ -195,9 +200,14 @@ try:
     W, H = size()
     log("schermo", W, "x", H, "px ·", adb("shell", "wm", "density").strip().replace("\n", " "), "· versione", open("sha.txt").read().strip() if os.path.exists("sha.txt") else "")
     log("ritaglio del display:", re.findall(r"(?:DisplayCutout|cutout)[^\n]{0,160}", adb("shell", "dumpsys", "display"))[:2])
+    # finestra "Pixel Launcher isn't responding" all'accensione dell'emulatore e richiesta delle notifiche: coprivano la Home
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+    adb("shell", "input", "keyevent", "3")
     adb("shell", "cmd", "uimode", "night", "yes")
     adb("shell", "pm", "clear", PKG)
     time.sleep(2)
+    adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
     for k in ANIM:
         adb("shell", "settings", "put", "global", k, "1")
     # 1) avvio: il primo dopo pm clear recupera i dati della vecchia app e salva la cache; poi due avvii a freddo
@@ -242,21 +252,16 @@ try:
     rec = record("h_cambi_automatici", int(secs))
     gfx_reset()
     t = time.time()
+    # la posizione del banner si legge poi dalla registrazione (uiautomator non legge di sicuro una pagina in movimento)
     while time.time() - t < secs - 2:
-        s = slide_idx()
-        RES["schede"].append([round(time.time() - t, 1), s[0] if s else None])
-        time.sleep(0.3)
+        time.sleep(0.5)
     gfx("cambi_automatici_%ds" % int(secs), time.time() - t)
     pull_rec(rec, "h_cambi_automatici")
     log("   posizione del banner nel tempo:", RES["schede"])
     # passaggio dall'ultimo al primo: foto ravvicinate quando la capsula dell'ultimo è quasi piena
-    for _ in range(int(n) + 1):
-        s = slide_idx()
-        if s and s[0] == s[1]:
-            break
-        time.sleep(2)
-    rec = record("h_ultimo_al_primo", 10)
-    time.sleep(10.5)
+    # una seconda registrazione lunga, per avere di sicuro almeno un passaggio dall'ultimo al primo
+    rec = record("h_ultimo_al_primo", int(secs))
+    time.sleep(secs + 1)
     pull_rec(rec, "h_ultimo_al_primo")
 
     # 7) blocco dello schermo e ritorno in primo piano
