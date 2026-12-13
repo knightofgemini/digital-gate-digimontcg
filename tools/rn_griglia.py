@@ -376,7 +376,11 @@ try:
     im = finds("^VictoryGreymon", 0.1, 0.9)
     if im:
         x0, y0, x1, y1 = im[0]["b"]
-        tap_at((x0 + x1) // 2, y0 - int((x1 - x0) * 0.6), 3)  # al centro dell'illustrazione, sopra il nome
+        # al centro dell'illustrazione, sopra il nome; se il numero era ancora in modifica il primo tocco lo chiude
+        tap_at((x0 + x1) // 2, y0 - int((x1 - x0) * 0.6), 3)
+        if not is_card():
+            log("   primo tocco sull'immagine senza scheda (numero ancora in modifica?): secondo tocco")
+            tap_at((x0 + x1) // 2, y0 - int((x1 - x0) * 0.6), 3)
         check("tocco sull'immagine: la scheda si apre", is_card())
         shot("g_a_scheda")
         back(2.5)
@@ -433,7 +437,7 @@ try:
     launch(20)
     open_url("prodotto/pb14", 5)
     grid_on()
-    p = plus_find("^ST10-05")
+    p = plus_find("ST10-05")
     if not p:
         shot("g_c_pb14_senza_piu")
         raise Gone("PB14: + di Angewomon non trovato")
@@ -442,20 +446,20 @@ try:
     check("Angewomon PB14: 1 copia, 1 versione, 1 codice", (c1.get("Copie totali"), c1.get("Versioni diverse"), c1.get("Codici diversi")) == (1, 1, 1), str(c1))
     check("PB14 a 1/2", c1.get("PB14") == "1/2", str(c1.get("PB14")))
     open_url("prodotto/pb14", 5)
-    p = plus_find("^ST10-12")
+    p = plus_find("ST10-12")
     if p:
         tap_at(*mid(p), 1.5)
     c2 = coll_counts("2_ladydevimon")
     check("con LadyDevimon PB14: 2 copie, 2 versioni, PB14 2/2", (c2.get("Copie totali"), c2.get("Versioni diverse"), c2.get("PB14")) == (2, 2, "2/2"), str(c2))
     open_url("prodotto/pb14", 5)
-    p = plus_find("^ST10-05")
+    p = plus_find("ST10-05")
     if p:
         tap_at(*mid(p), 1.5)
     c3 = coll_counts("3_copia_in_piu")
     check("copia in più della stessa stampa: solo le copie salgono", (c3.get("Copie totali"), c3.get("Versioni diverse"), c3.get("Codici diversi")) == (3, 2, 2), str(c3))
     open_url("prodotto/st10?q=ST10-05", 5)
     grid_on()
-    p = plus_find("^ST10-05")
+    p = plus_find("ST10-05")
     if p:
         tap_at(*mid(p), 1.5)
     shot("g_c_st10_regular")
