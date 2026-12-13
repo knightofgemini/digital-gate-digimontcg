@@ -239,8 +239,19 @@ const eurC = (v: number) => (v >= 100 ? Math.round(v).toLocaleString("it-IT") : 
 const open = (u: string | null) => u && Linking.openURL(u);
 
 // riga prezzo compatta (.pline): logo · valore · MIN/TR; toccandola si apre il negozio
-function PLine({ shop, c }: { shop: "cm" | "ct"; c: Card }) {
+function PLine({ shop, c, ghost }: { shop: "cm" | "ct"; c: Card; ghost?: boolean }) {
   const t = useTheme();
+  // riga vuota della stessa altezza (Fase 1.1 del redesign): tiene allineati prezzi e contatori tra carte vicine
+  if (ghost)
+    return (
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents="none" style={{ opacity: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 5, paddingHorizontal: 8 }}>
+        <CmMark />
+        <Text style={{ flex: 1, fontSize: 12.5, lineHeight: 14 }}> </Text>
+        <View style={{ width: 31, paddingVertical: 2, borderWidth: 1, borderColor: "transparent" }}>
+          <Text style={{ fontFamily: DISPLAY, fontWeight: "700", fontSize: 9.3, lineHeight: 10 }}> </Text>
+        </View>
+      </View>
+    );
   let v: number | null = null,
     tag = "";
   if (shop === "cm") {
@@ -263,15 +274,22 @@ function PLine({ shop, c }: { shop: "cm" | "ct"; c: Card }) {
     </Pressable>
   );
 }
-export function PriceLines({ c }: { c: Card }) {
+const shopRows = (c?: Card) => (c ? (cmCovered(c) ? 1 : 0) + (ctCovered(c) ? 1 : 0) : 0);
+// peer = carta accanto nella stessa riga della griglia: il riquadro dei prezzi è alto quanto il più alto dei due
+// (righe vuote al posto dei negozi che mancano), così contatori e prezzi restano allineati anche senza prezzi
+export function PriceLines({ c, peer }: { c: Card; peer?: Card }) {
   usePrices();
   const cm = cmCovered(c),
     ct = ctCovered(c);
-  if (!cm && !ct) return null;
+  const rows = Math.max(shopRows(c), shopRows(peer));
+  if (!rows) return null;
+  const ghosts = rows - shopRows(c);
   return (
     <View style={{ gap: 4 }}>
       {cm ? <PLine shop="cm" c={c} /> : null}
       {ct ? <PLine shop="ct" c={c} /> : null}
+      {ghosts > 0 ? <PLine shop="cm" c={c} ghost /> : null}
+      {ghosts > 1 ? <PLine shop="cm" c={c} ghost /> : null}
     </View>
   );
 }
@@ -281,7 +299,10 @@ export function PriceLines({ c }: { c: Card }) {
 // 12 dicembre 2026 (Fase 1 della rifinitura): il cuore non copre più l'illustrazione (nascondeva i DP in alto a destra):
 // sta a destra dei dati, sotto il nome che resta su tutta la larghezza; area di tocco 48 dp separata da copie e prezzi.
 // Con i controlli del mazzo (qty) il cuore resta nascosto, senza spazio vuoto.
-export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void }) {
+// 13 dicembre 2026 (Fase 1.1 del redesign immersivo): contatore e prezzi stanno in un blocco spinto in fondo alla cella
+// (le due celle di una riga hanno la stessa altezza) e il blocco dei prezzi è alto quanto quello della carta accanto
+// (peer): nomi su due righe, dati che vanno a capo o prezzi mancanti non spostano più i contatori tra carte vicine.
+export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names, peer }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void; peer?: Card }) {
   const t = useTheme();
   return (
     <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ width, gap: 5 }}>
@@ -294,9 +315,11 @@ export const GridTile = memo(function GridTile({ c, list, width, extra, qty, dec
         </View>
         {qty ? null : <FavButton c={c} size={22} tile />}
       </View>
-      <View style={{ marginTop: "auto", paddingTop: 2, alignItems: "stretch" }}>{qty ?? <QtyControl c={c} fill />}</View>
-      {qty ? null : <PriceLines c={c} />}
-      {extra}
+      <View style={{ marginTop: "auto", paddingTop: 2, gap: 5 }}>
+        <View style={{ alignItems: "stretch" }}>{qty ?? <QtyControl c={c} fill />}</View>
+        {qty ? null : <PriceLines c={c} peer={peer} />}
+        {extra}
+      </View>
     </Pressable>
   );
 });
@@ -325,7 +348,8 @@ export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }:
   const bar = useBar();
   const { names, events } = useGridNames(true, bar.onScroll);
   const tw = gridTileW(width);
-  const renderItem = useCallback(({ item }: { item: Card }) => <GridTile names={names} c={item} list={list} width={tw} extra={extra && extra(item)} />, [list, tw, extra, names]);
+  // carta accanto nella stessa riga (colonne a coppie: 0-1, 2-3…) per allineare contatori e prezzi
+  const renderItem = useCallback(({ item, index }: { item: Card; index: number }) => <GridTile names={names} c={item} peer={list[index ^ 1]} list={list} width={tw} extra={extra && extra(item)} />, [list, tw, extra, names]);
   return (
     <FlatList
       data={list}

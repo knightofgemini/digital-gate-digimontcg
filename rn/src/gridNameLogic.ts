@@ -11,9 +11,12 @@ export function shownNameMode(pref: NameMode, reduceMotion: boolean, fontScale: 
 
 // Il testo scorre una sola volta da destra verso sinistra per ciclo. Torna all'inizio
 // durante la dissolvenza, senza far leggere il nome a ritroso.
+// Sotto 1 dp di differenza (arrotondamenti della misura) il nome resta fermo: lo scorrimento parte solo quando il
+// testo supera davvero lo spazio (Fase 1.1 del redesign immersivo, 13 dicembre 2026).
+export const NAME_MIN_OVERFLOW = 1;
 export function nameCycle(text: number, width: number) {
   const distance = text - width;
-  if (!(width > 0 && distance > 0 && Number.isFinite(distance))) return null;
+  if (!(width > 0 && distance >= NAME_MIN_OVERFLOW && Number.isFinite(distance))) return null;
   const start = 2000;
   const end = start + Math.ceil((distance * 1000) / 24);
   const fade = end + 1500;

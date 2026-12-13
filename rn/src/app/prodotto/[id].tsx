@@ -202,8 +202,8 @@ export default function Prodotto() {
         }
         renderItem={({ item }) => (
           <View style={{ flexDirection: "row", gap: GRID_GAP, marginBottom: GRID_ROW }}>
-            {item.map((c) => (
-              <GridTile names={names} key={c.k} c={c} list={flat} width={tw} />
+            {item.map((c, j) => (
+              <GridTile names={names} key={c.k} c={c} peer={item[j ^ 1]} list={flat} width={tw} />
             ))}
           </View>
         )}

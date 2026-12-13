@@ -18,7 +18,9 @@ test("griglia: riduzione movimento e caratteri grandi mantengono leggibile il no
 test("griglia: nomi corti, al limite esatto o ancora da misurare restano fermi", () => {
   for (const [w, box] of [[0, 0], [120, 0], [0, 175], [110, 175], [175, 175], [NaN, 130]])
     assert.equal(nameCycle(w, box), null);
-  assert.equal(nameCycle(175.5, 175).distance, 0.5);
+  // mezzo dp in più è un arrotondamento della misura, non un nome lungo
+  assert.equal(nameCycle(175.5, 175), null);
+  assert.equal(nameCycle(176, 175).distance, 1);
 });
 
 test("griglia: partenza dopo 2 s, 24 dp/s, sosta finale di 1,5 s e ripresa in dissolvenza", () => {
