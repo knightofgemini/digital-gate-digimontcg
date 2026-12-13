@@ -267,12 +267,13 @@ def plus_find(code_pat):
 
 
 def plus_under(code_pat, ns):
-    # pulsante «Una in più» della carta il cui codice corrisponde (stessa colonna, subito sotto)
-    c = finds(code_pat, 0.08, 0.92, ns=ns, text=True)
+    # pulsante «Una in più» della carta il cui codice corrisponde (stessa colonna, subito sotto). Il codice è nella
+    # descrizione dell'intera carta (i testi semplici della cella non sono voci a sé per Android)
+    c = [n for n in finds(code_pat, 0.0, 1.0, ns=ns) if n["d"]]
     if not c:
         return None
     x0, y0, x1, _ = c[0]["b"]
-    ps = [n for n in finds("^Una in più", 0.08, 0.95, ns=ns) if n["b"][1] > y0 and n["b"][0] < x1 and n["b"][2] > x0]
+    ps = [n for n in finds("^Una in più", 0.08, 0.95, ns=ns) if n["b"][1] >= y0 and n["b"][0] < x1 and n["b"][2] > x0 and not n["d"].startswith(c[0]["d"][:12])]
     return min(ps, key=lambda n: n["b"][1]) if ps else None
 
 
@@ -377,7 +378,7 @@ try:
         check("pulsanti + nella griglia", False)
     shot("g_a_tocchi_fine")
     # tocco sull'immagine: la scheda si apre (controllo che il tocco arrivi)
-    im = finds("^VictoryGreymon", 0.1, 0.9)
+    im = finds("^VictoryGreymon", 0.1, 0.9, text=True)  # il nome (non la descrizione dell'intera carta)
     if im:
         x0, y0, x1, y1 = im[0]["b"]
         # al centro dell'illustrazione, sopra il nome; se il numero era ancora in modifica il primo tocco lo chiude
