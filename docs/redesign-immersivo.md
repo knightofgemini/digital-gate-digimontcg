@@ -81,3 +81,12 @@ giorni) è pronto per questo.
 - **Fase 1.1**: non unire `fase1-1-nomi-fluidita`; se già unito, `git revert` di 5e4e3a0, del commit successivo e di
   4d964d0 (carosello) e/o d072bd3 (griglia), separatamente. Nessun dato salvato da cancellare.
 - In tutti i casi niente cambia nei dati del catalogo, nella collezione, nei mazzi o nel Backup.
+
+## Correzioni dopo la prima prova sul telefono (13 dicembre 2026, sera)
+
+Richieste dell'utente: tolta la luce colorata che scendeva sotto il carosello; l'indicatore della scheda nuova parte
+vuoto (prima restava pieno per tutto il passaggio e poi si svuotava; correzione anche su `fase1-1-nomi-fluidita`);
+"Ultime uscite" con le copertine verticali di prima (stesse misure, `coverSize`, con l'avanzamento), al posto dei banner
+16:9. In più: con la Home scorsa, fondo pieno dietro ora e batteria (il titolo del banner passava sotto la barra di
+stato). Emulatore: esecuzione 49144213994 (Home, indicatori controllati fotogramma per fotogramma); APK di prova:
+esecuzione 49144213456.
