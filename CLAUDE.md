@@ -598,7 +598,10 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   (BT24 Time Stranger viola, BT14 Blast Ace ambra, dal brief: il calcolo dava arancione e blu); senza voce il colore più
   frequente delle carte del prodotto (`heroTint`, memorizzato, svuotato con `onData`), poi l'arancione. Cambiano con la
   scheda pulsante (testo scuro o bianco secondo il contrasto, `inkOn`) e indicatore attivo; la barra in basso resta
-  arancione. **Niente luce colorata sotto il banner** (tolta dopo la prima prova, richiesta dell'utente). Sotto il banner **contatori** "Carte in
+  arancione. **Niente luce colorata sotto il banner** (tolta dopo la prima prova, richiesta dell'utente). Pagina di un
+  prodotto aperta dalla Home: nella barra in basso è acceso **Prodotti**, non più Home (`curTab` in `chrome.tsx`). Sfumatura
+  dietro la barra di ricerca (`BottomBar`) e in fondo alle copertine di Prodotti disegnata dalla vista (`backgroundImage`):
+  l'SVG a misura "100%" copriva solo una parte (ombra tagliata, segnalato dall'utente). Sotto il banner **contatori** "Carte in
   collezione" (copie, varianti comprese, `collStats`) e "Mazzi" in due riquadri con freccia (→ Collezione, → Mazzi), poi
   **Ultime uscite** (`Recent`/`RecentCover`: le **copertine verticali di prima** con le stesse misure, `coverSize`, e
   l'avanzamento; cambia solo il titolo, "Tutte →" verso Prodotti. Richiesta dell'utente dopo la prima prova: scartati i
