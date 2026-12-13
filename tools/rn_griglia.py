@@ -242,11 +242,16 @@ def coll_counts(tag):
     txt = [n["t"] for n in sorted(ns, key=lambda n: (n["b"][1] // 20, n["b"][0])) if n["t"]]
     shot("g_coll_" + tag)
     out = {}
+    # il numero sta sotto la sua etichetta, nella stessa colonna (13 dicembre 2026: leggendo in ordine di riga si
+    # prendeva il numero del riquadro accanto)
     for lab in ("Versioni diverse", "Copie totali", "Codici diversi", "Con doppioni"):
-        if lab in txt:
-            i = txt.index(lab)
-            m = re.match(r"^([\d.]+)", txt[i + 1] if i + 1 < len(txt) else "")
-            out[lab] = int(m.group(1).replace(".", "")) if m else None
+        l = [n for n in ns if n["t"] == lab]
+        if not l:
+            continue
+        x0, y0, x1, y1 = l[0]["b"]
+        v = [n for n in ns if n["t"] and n["b"][1] >= y1 - 4 and n["b"][1] < y1 + 160 and abs(n["b"][0] - x0) < 30 and re.match(r"^[\d.]+", n["t"])]
+        v.sort(key=lambda n: n["b"][1])
+        out[lab] = int(re.match(r"^([\d.]+)", v[0]["t"]).group(1).replace(".", "")) if v else None
     i = next((j for j, t in enumerate(txt) if t.startswith("Tamer Goods Set Angewomon")), -1)
     out["PB14"] = next((t for t in txt[i + 1 : i + 6] if re.search(r"^\d+/\d+$", t)), None) if i >= 0 else None
     log("   collezione (%s):" % tag, out)
