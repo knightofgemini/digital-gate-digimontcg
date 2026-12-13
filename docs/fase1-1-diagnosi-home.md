@@ -57,8 +57,9 @@ registrazioni dello schermo (posizione e riempimento della capsula arancione, 10
   dall'avanzamento, per confrontare gli stessi gesti con e senza capsula e distinguere immagini, animazioni e ridisegni.
   Non preparato ora: cambia il codice della Home, quindi dopo la revisione.
 
-## Registrazioni e foto (ramo `rn-shots` dell'ultima esecuzione con la Home)
+## Registrazioni e foto
 
-`h_cambi_automatici.mp4`, `h_ultimo_al_primo.mp4` (cambi automatici, 41 s ciascuna), `h_prima_del_blocco.mp4`,
-`h_dopo_il_blocco.mp4`, foto `h00`-`h31`, tempi dei fotogrammi in `home_gfxinfo_*.txt`, riepilogo in
-`home_misure.json` e `home_esito.txt`.
+Il ramo `rn-shots` tiene solo l'ultima esecuzione (le prove successive della griglia l'hanno sostituita): le
+registrazioni della Home sono state consegnate a parte nella conversazione del 13 dicembre 2026
+(`fase1-1-home-ultimo-al-primo.png` e `.mp4`). Si rifanno con `prova-emulatore.yml` → `fase11` senza `griglia_sola`
+(file `h_*.mp4`, foto `h00`-`h31`, `home_gfxinfo_*.txt`, `home_misure.json`, `home_esito.txt`).

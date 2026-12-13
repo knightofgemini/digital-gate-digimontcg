@@ -517,6 +517,24 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   Prodotti completi (il quinto riquadro resta a metà larghezza); Altro: "N / M versioni" con la barra. L'avanzamento
   dei singoli prodotti (`setStats`) non cambia. Prove: `node --experimental-strip-types --test
   scripts/coll-count.test.mjs` (profilo PB14: solo ST10-05_P1 e ST10-12_P1 = 2 copie, 2 versioni, 2 codici).
+- **Nomi nella griglia (13 dicembre 2026, Fase 1.1 della rifinitura, ramo `fase1-1-griglia`, patch dell'utente
+  `DigitalGate-1.1.patch` applicata così com'è su `4340658`)**: pulsante **Aa ▾** accanto a elenco/immagini (solo in
+  griglia, non nell'editor dei mazzi) con tre modi salvati nel telefono (`dg-grid-names-v1`, `gridNamePref.ts`):
+  **Compatta** (una riga; dopo 2 s scorre a 24 dp/s solo il nome più lungo della colonna, 1,5 s ferma alla fine, poi
+  dissolvenza e da capo), **Estesa** (due righe ferme, il `FitText` della Fase 1), **Essenziale** (una riga con i
+  puntini). `GridNames.tsx` (`useGridNames`, `GridName`, `NameModeButton`), logica senza grafica in `gridNameLogic.ts`
+  (prove `scripts/grid-names.test.mjs`): un coordinatore per elenco ferma i nomi durante lo scorrimento, fuori vista,
+  lasciando la pagina o con l'app in secondo piano; con movimento ridotto, lettore di schermo o testo oltre il 120%
+  Compatta diventa due righe ferme. Ricerca, Collezione, Preferite, Wishlist (`CardList`) e dettaglio prodotto.
+  **Prove su emulatore** (`prova-emulatore.yml` → `fase11`, `tools/rn_griglia.py`; `griglia_sola` salta la diagnosi
+  della Home `tools/rn_home_diag.py`): (1) le animazioni dell'emulatore spente valgono "movimento ridotto" e Compatta
+  resta ferma: per vederla muovere si accendono `animator_duration_scale` e simili prima di aprire l'app; (2) **con
+  nomi o banner in movimento uiautomator non legge la pagina** (risposta vuota): letture solo ad animazioni spente,
+  il movimento si misura da foto e registrazioni (`screenrecord`); (3) all'accensione l'emulatore può mostrare
+  "Pixel Launcher isn't responding" sopra tutto: `settings put global hide_error_dialogs 1` e `am force-stop` del
+  launcher; (4) nella griglia la descrizione per Android è quella dell'intera carta (nome, dati, codice, pulsanti): i
+  testi semplici della cella non sono voci a sé, il nome sì (ha la sua etichetta). Diagnosi della Home in
+  `docs/fase1-1-diagnosi-home.md` (nessuna modifica alla Home).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
