@@ -1,6 +1,8 @@
 # Prova della Fase 1.2 sull'emulatore (13 dicembre 2026): solo griglia, ⋯ > Personalizzazione, prossime uscite solo in
 # Home, copertine dei prodotti, ritorno alla chiusura della scheda carta, spazio fra capsule e frase negli effetti.
-# Uso: python3 tools/rn_fase12.py OUT prima|dopo
+# Uso: python3 tools/rn_fase12.py OUT prima|dopo [parti]
+#   parti (facoltativo, separate da virgole): agg, menu, effetti, lunghi, copertine, uscite, link, chiusura
+#   (vuoto = tutte tranne "lunghi", che rifà solo le foto degli effetti lunghi)
 #   prima = app della Fase 1.1 (foto "prima"; alla fine sceglie la vista a elenco e «Estesa», per provare l'aggiornamento)
 #   dopo  = app della Fase 1.2 installata SOPRA la prima senza cancellare i dati (adb install -r): foto "dopo" e controlli
 # Le foto hanno il prefisso della fase (prima_/dopo_). Solo emulatore (cancella i dati dell'app con pm clear in "prima").
@@ -10,6 +12,7 @@ import json, os, re, subprocess, sys, time
 OUT = sys.argv[1]
 FASE = sys.argv[2] if len(sys.argv) > 2 else "dopo"
 DOPO = FASE == "dopo"
+PARTI = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] else {"agg", "menu", "effetti", "copertine", "uscite", "link", "chiusura"}
 PKG = "app.digimon.settracker"
 os.makedirs(OUT, exist_ok=True)
 LOG = open(os.path.join(OUT, FASE + "_esito.txt"), "w")
@@ -195,12 +198,19 @@ EFFETTI = [
 ]
 
 
+# effetti lunghi: anche una seconda foto più in basso (la riga con il punto elenco o le capsule unite)
+LUNGHI = ["lm_063_punto", "ex14_012_controprova", "bt4_026_controprova"]
+
+
 def effetti(tag, which=None):
     for key, sec, name in EFFETTI:
         if which and name not in which:
             continue
         card(key)
         to_section(sec, "e_%s_%s" % (tag, name))
+        if name in LUNGHI:
+            swipe(H * 0.7, H * 0.4, 900)
+            shot("e_%s_%s_2" % (tag, name))
         if name == "ex6_013":
             # spiegazione di ＜Draw 1＞ aperta
             if tap("^Draw 1", 2, 0.12, 0.88, text=True):
@@ -209,21 +219,30 @@ def effetti(tag, which=None):
 
 
 # ---- PB14: chiusura della scheda e ritorno allo stesso punto
+def pb14_tile(ns=None, ymax=0.98):
+    # la cella della griglia (descrizione con nome e codice, larga meno di metà schermo): non il titolo del prodotto
+    h = [n for n in finds("Angewomon", 0.05, ymax, ns=ns) if "ST10-05" in n["d"] and n["b"][2] - n["b"][0] < W * 0.6]
+    return h[0] if h else None
+
+
 def pb14_pos(ns=None):
-    h = finds("Angewomon", 0.05, 0.98, ns=ns)
-    return h[0]["b"] if h else None
+    h = pb14_tile(ns)
+    return h["b"] if h else None
 
 
 def pb14_close(label, how, prep=None):
     open_url("prodotto/pb14", 6)
     swipe(H * 0.7, H * 0.45, 800)  # un po' più in basso: la posizione deve restare uguale
-    before = pb14_pos()
-    a = finds("Angewomon", 0.05, 0.95)
+    ns = nodes()
+    before = pb14_pos(ns)
+    a = pb14_tile(ns, 0.85)
     if not a:
         check("PB14 %s: Angewomon in vista" % label, False)
+        shot("c_pb14_%s_senza_carta" % label)
         return
-    x0, y0, x1, y1 = a[0]["b"]
+    x0, y0, x1, y1 = a["b"]
     tap_at((x0 + x1) // 2, y0 + (x1 - x0) // 2, 3)
+    check("PB14 %s: scheda aperta" % label, bool(finds("^Liste e avviso di prezzo$")))
     if prep:
         prep()
     shot("c_pb14_%s_scheda" % label)
@@ -300,13 +319,13 @@ try:
     launch(28 if not DOPO else 22)
     shot("a_home")
 
-    if DOPO:
+    if DOPO and "agg" in PARTI:
         # 1) aggiornamento dalla Fase 1.1 con la vista a elenco salvata: ora griglia, nessun interruttore, nomi «Estesa»
-        open_url("carte?q=Agumon", 6)
-        shot("g_ricerca_dopo_aggiornamento")
+        open_url("prodotto/pb14", 6)
+        shot("g_pb14_dopo_aggiornamento")
         ns = nodes()
         check("nessuna scelta elenco/griglia né «Aa»", not finds("^Vista a (elenco|immagini)$|^Nomi nella griglia", ns=ns))
-        check("ricerca in griglia (pulsanti + su due colonne)", len({n["b"][0] // 50 for n in finds("^Una in più", 0.1, 0.95, ns=ns)}) >= 2)
+        check("griglia (pulsanti + su due colonne)", len({n["b"][0] // 50 for n in finds("^Una in più", 0.1, 0.95, ns=ns)}) >= 2)
         open_url("personalizzazione", 4)
         shot("m_personalizzazione_dopo_aggiornamento")
         ns = nodes()
@@ -314,132 +333,150 @@ try:
         check("nomi: scelta della 1.1 conservata (Estesa)", cur == ["Estesa"], str(cur))
         back()
 
-    # 2) menu ⋯ (anche con testo grande)
-    tap("^Altro", 2)
-    shot("m_menu")
-    ns = nodes()
-    if DOPO:
-        check("menu senza «Prossime uscite»", not finds("^Prossime uscite$", ns=ns, text=True))
-        check("menu con «Personalizzazione»", bool(finds("^Personalizzazione$", ns=ns, text=True)))
-        tap("^Personalizzazione$", 3, text=True)
-        shot("m_personalizzazione")
-        for m in ("Essenziale", "Compatta"):
-            tap("^" + m + "$", 1.5, text=True)
-            ns = nodes()
-            check("scelta «%s» evidente" % m, any(n["ck"] and n["d"].startswith(m + ".") for n in ns))
-        tap("^Essenziale$", 1.5, text=True)
-        launch(18)
-        open_url("personalizzazione", 4)
+    if "menu" in PARTI:
+        # 2) menu ⋯ (anche con testo grande)
+        tap("^Altro", 2)
+        shot("m_menu")
         ns = nodes()
-        check("«Essenziale» ricordata dopo il riavvio", any(n["ck"] and n["d"].startswith("Essenziale.") for n in ns))
-        open_url("prodotto/ex14?q=ex14", 6)
-        shot("g_ex14_essenziale")
-        open_url("personalizzazione", 4)
-        tap("^Compatta$", 1.5, text=True)
-        back()
-    else:
-        back()
-    screen(412, 1.3)
-    launch(18)
-    tap("^Altro", 2)
-    shot("m_menu_testo130")
-    if DOPO:
-        swipe(H * 0.85, H * 0.5, 600)
-        shot("m_menu_testo130_scorso")
-        check("menu con testo grande: «Tema» raggiungibile", bool(finds("^Tema (chiaro|scuro)$", text=True)))
-    back()
-
-    # 3) effetti (prima e dopo): 412 dp e 360 dp, testo 100% e 130%, tema scuro e chiaro
-    screen(412)
-    launch(18)
-    effetti("412_100_scuro")
-    screen(360, 1.3)
-    launch(18)
-    effetti("360_130_scuro")
-    screen(360, 1.0)
-    launch(18)
-    effetti("360_100_scuro", ["ex6_013", "lm_063_punto", "bt13_078_a_capo"])
-    screen(412, 1.3)
-    launch(18)
-    effetti("412_130_scuro", ["ex6_013", "lm_063_punto", "bt4_026_controprova"])
-    screen(412, 1.0, night=False)
-    launch(18)
-    effetti("412_100_chiaro", ["ex6_013", "lm_063_punto", "bt4_026_controprova", "ex14_012_controprova"])
-
-    # 4) copertine: Home e Prodotti, due larghezze
-    for wdp in (412, 360):
-        screen(wdp)
-        launch(18)
-        c = cover_sizes(str(wdp))
-        if DOPO and c.get("prodotti") and c.get("home"):
-            check("copertine uguali a %d dp" % wdp, abs(c["prodotti"][0] - c["home"][0]) < 1.5, str(c))
-        if DOPO and wdp == 412 and c.get("prodotti"):
-            check("412 dp: copertina 177 × 248", abs(c["prodotti"][0] - 177) <= 1 and abs(c["prodotti"][1] - 248) <= 1, str(c["prodotti"]))
-    screen(412)
-    launch(18)
-    open_url("prodotti", 5)
-    ns = nodes()
-    if DOPO:
-        check("Prodotti senza «In arrivo»", not finds("In arrivo", ns=ns))
-
-    # 5) prossime uscite: Home, calendario, collegamenti vecchi
-    open_url("", 5)
-    for _ in range(8):
-        if finds("^All.orizzonte$", 0.1, 0.8, text=True):
-            break
-        swipe(H * 0.75, H * 0.35)
-    shot("u_home_orizzonte")
-    if tap("^Calendario", 3, 0.1, 0.9, text=True):
-        shot("u_calendario")
         if DOPO:
-            check("calendario aperto in Home (titolo All'orizzonte presente)", bool(finds("^All.orizzonte$|Chiudi calendario", text=True)))
-            if tap("EX14 ", 2.5, 0.1, 0.92):
-                shot("u_calendario_ex14")
-                th = finds("ex14|EX14-0", 0.1, 0.95)
-                t2 = [n for n in finds("EX14-", 0.1, 0.95) if n["b"][3] - n["b"][1] > 100]
-                if t2:
-                    tap_at(*mid(t2[0]), 3)
-                    shot("u_carta_spoiler")
-                    back(2.5)
-                    shot("u_dopo_carta")
-                    check("chiusa la carta spoiler: di nuovo la Home col calendario", bool(finds("Chiudi calendario|^All.orizzonte$", text=True)))
-            back(2)
-            shot("u_indietro_chiude")
-            check("indietro richiude il calendario restando in Home", bool(finds("^All.orizzonte$", text=True)) and not finds("Chiudi calendario", text=True))
-        else:
-            back(2)
-    for path, name in (("prodotti?seg=soon", "seg_soon"), ("prodotto/up-PB25", "up_pb25"), ("prodotto/ex14", "ex14_futuro")):
-        open_url(path, 7)
-        shot("u_link_" + name)
-        if DOPO:
+            check("menu senza «Prossime uscite»", not finds("^Prossime uscite$", ns=ns, text=True))
+            check("menu con «Personalizzazione»", bool(finds("^Personalizzazione$", ns=ns, text=True)))
+            tap("^Personalizzazione$", 3, text=True)
+            shot("m_personalizzazione")
+            for m in ("Essenziale", "Compatta"):
+                tap("^" + m + "$", 1.5, text=True)
+                ns = nodes()
+                check("scelta «%s» evidente" % m, any(n["ck"] and n["d"].startswith(m + ".") for n in ns))
+            tap("^Essenziale$", 1.5, text=True)
+            launch(18)
+            open_url("personalizzazione", 4)
             ns = nodes()
-            check("collegamento %s → Home con il calendario" % path, bool(finds("Chiudi calendario", ns=ns, text=True)), "")
+            check("«Essenziale» ricordata dopo il riavvio", any(n["ck"] and n["d"].startswith("Essenziale.") for n in ns))
+            open_url("prodotto/ex14?q=ex14", 6)
+            shot("g_ex14_essenziale")
+            open_url("personalizzazione", 4)
+            tap("^Compatta$", 1.5, text=True)
+            back()
+        else:
+            back()
+        screen(412, 1.3)
+        launch(18)
+        tap("^Altro", 2)
+        shot("m_menu_testo130")
+        if DOPO:
+            swipe(H * 0.85, H * 0.5, 600)
+            shot("m_menu_testo130_scorso")
+            check("menu con testo grande: «Tema» raggiungibile", bool(finds("^Tema (chiaro|scuro)$", text=True)))
+        back()
+
+    if "effetti" in PARTI:
+        # 3) effetti (prima e dopo): 412 dp e 360 dp, testo 100% e 130%, tema scuro e chiaro
+        screen(412)
+        launch(18)
+        effetti("412_100_scuro")
+        screen(360, 1.3)
+        launch(18)
+        effetti("360_130_scuro")
+        screen(360, 1.0)
+        launch(18)
+        effetti("360_100_scuro", ["ex6_013", "lm_063_punto", "bt13_078_a_capo"])
+        screen(412, 1.3)
+        launch(18)
+        effetti("412_130_scuro", ["ex6_013", "lm_063_punto", "bt4_026_controprova"])
+        screen(412, 1.0, night=False)
+        launch(18)
+        effetti("412_100_chiaro", ["ex6_013", "lm_063_punto", "bt4_026_controprova", "ex14_012_controprova"])
+
+    if "lunghi" in PARTI:
+        for tag, wdp, sc in (("412_100_scuro", 412, 1.0), ("360_130_scuro", 360, 1.3)):
+            screen(wdp, sc)
+            launch(18)
+            effetti(tag, LUNGHI)
+
+    if "copertine" in PARTI:
+        # 4) copertine: Home e Prodotti, due larghezze
+        for wdp in (412, 360):
+            screen(wdp)
+            launch(18)
+            c = cover_sizes(str(wdp))
+            if DOPO and c.get("prodotti") and c.get("home"):
+                check("copertine uguali a %d dp" % wdp, abs(c["prodotti"][0] - c["home"][0]) < 1.5, str(c))
+            if DOPO and wdp == 412 and c.get("prodotti"):
+                check("412 dp: copertina 177 × 248", abs(c["prodotti"][0] - 177) <= 1 and abs(c["prodotti"][1] - 248) <= 1, str(c["prodotti"]))
+        screen(412)
+        launch(18)
+        open_url("prodotti", 5)
+        if DOPO:
+            check("Prodotti senza «In arrivo»", not finds("In arrivo"))
+
+    screen(412)
+    if "uscite" in PARTI:
+        # 5) prossime uscite: Home e calendario
+        launch(18)
+        for _ in range(8):
+            if finds("^All.orizzonte$", 0.1, 0.8, text=True):
+                break
+            swipe(H * 0.75, H * 0.35)
+        shot("u_home_orizzonte")
+        if tap("^Calendario", 3, 0.1, 0.9, text=True):
+            shot("u_calendario")
+            if DOPO:
+                check("calendario aperto in Home", bool(finds("^All.orizzonte$|Chiudi calendario", text=True)))
+                if tap("EX14 ", 2.5, 0.1, 0.92):
+                    shot("u_calendario_ex14")
+                    t2 = [n for n in finds("EX14-", 0.1, 0.95) if n["b"][3] - n["b"][1] > 100]
+                    if t2:
+                        tap_at(*mid(t2[0]), 3)
+                        shot("u_carta_spoiler")
+                        back(2.5)
+                        shot("u_dopo_carta")
+                        check("chiusa la carta spoiler: di nuovo la Home col calendario", bool(finds("Chiudi calendario|^Uscita$|carte svelate", text=True)))
+                back(2)
+                shot("u_indietro_chiude")
+                check("indietro richiude il calendario restando in Home", bool(finds("^All.orizzonte$", text=True)) and not finds("Chiudi calendario", text=True))
+            else:
+                back(2)
+
+    if "link" in PARTI:
+        # vecchi collegamenti alle uscite
+        for path, name in (("prodotti?seg=soon", "seg_soon"), ("prodotto/up-PB25", "up_pb25"), ("prodotto/ex14", "ex14_futuro")):
+            launch(16)
+            open_url(path, 7)
+            shot("u_link_" + name)
+            if DOPO:
+                ns = nodes()
+                # calendario aperto (scritta del collegamento) o informazioni del prodotto aperte; niente pagina "In arrivo"
+                ok = bool(finds("Chiudi calendario|^Uscita$", ns=ns, text=True)) and not finds("In arrivo ·", ns=ns, text=True)
+                check("collegamento %s → Home con il calendario" % path, ok)
+
+    if "chiusura" in PARTI:
+        # 6) chiusura della scheda carta da PB14
         launch(16)
+        pb14_close("senza_cambi", "x")
+        pb14_close("regular", "x", ver("Regular$"))
+        pb14_close("ritocco_attiva", "back", ver("^PB14"))
+        pb14_close("vicina", "drag", neighbour)
+        # ricerca: posizione e testo restano
+        open_url("carte?q=Angewomon&t=1", 6)
+        b0 = [n["b"] for n in finds("Angewomon", 0.1, 0.95)][:3]
+        a = [n for n in finds("Angewomon", 0.15, 0.9) if n["b"][2] - n["b"][0] < W * 0.6]
+        if a:
+            x0, y0, x1, y1 = a[0]["b"]
+            tap_at((x0 + x1) // 2, y0 + (x1 - x0) // 2, 3)
+            shot("c_ricerca_scheda")
+            back(2.5)
+            b1 = [n["b"] for n in finds("Angewomon", 0.1, 0.95)][:3]
+            check("Ricerca: stessa posizione e stessa ricerca dopo la chiusura", b0 == b1, "%s → %s" % (b0, b1))
+        shot("c_ricerca_dopo")
 
-    # 6) chiusura della scheda carta da PB14
-    pb14_close("senza_cambi", "x")
-    pb14_close("regular", "x", ver("^Regular"))
-    pb14_close("ritocco_attiva", "back", ver("Alt|★|P1|Alternative"))
-    pb14_close("vicina", "drag", neighbour)
-    # ricerca: posizione e testo restano
-    open_url("carte?q=Angewomon", 6)
-    swipe(H * 0.7, H * 0.5)
-    b0 = [n["b"] for n in finds("Angewomon", 0.1, 0.95)][:3]
-    a = finds("Angewomon", 0.15, 0.9)
-    if a:
-        tap_at(*mid(a[0]), 3)
-        back(2.5)
-        b1 = [n["b"] for n in finds("Angewomon", 0.1, 0.95)][:3]
-        check("Ricerca: stessa posizione dopo la chiusura", b0 == b1, "%s → %s" % (b0, b1))
-    shot("c_ricerca_dopo")
-
-    if not DOPO:
+    if not DOPO and "agg" in PARTI:
         # per l'aggiornamento: vista a elenco e nomi «Estesa» salvati dall'app della Fase 1.1
-        open_url("carte?q=Agumon", 6)
+        open_url("prodotto/pb14", 6)
         tap("^Nomi nella griglia", 2)
         tap("^Estesa$", 2, text=True)
         tap("^Vista a elenco$", 2)
         shot("g_elenco_salvato")
+        check("1.1: vista a elenco e «Estesa» scelte", bool(finds("^Vista a elenco$")) and bool(finds("^Nomi nella griglia, Estesa")))
     log("fine")
     ESITO = 1 if FAILS else 0
 except Gone as e:

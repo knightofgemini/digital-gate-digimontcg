@@ -676,7 +676,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const all = upSorted();
   return (
     <View ref={root} collapsable={false}>
-      <Sec title="All’orizzonte" link={hs.open ? "Chiudi calendario" : "Calendario completo"} onLink={() => (hs.open ? hzClose() : hzOpen([], false))} />
+      <Sec title="All’orizzonte" link={hs.open ? "Chiudi calendario" : "Calendario completo"} onLink={() => (hs.open ? hzClose() : hzOpen([]))} />
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
