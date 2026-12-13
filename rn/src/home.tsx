@@ -680,7 +680,8 @@ function DeckCard({ d, w }: { d: Deck; w: number }) {
   const cv = deckCover(d);
   return (
     <Pressable onPress={() => openDeck(d.id)} accessibilityRole="button" accessibilityLabel={"Riprendi il mazzo " + d.name + ": principale " + s.main + " su 50, Digi-Egg " + s.egg + " su 5, " + label} style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-      <View style={{ width: 46, height: 64, marginLeft: 2, borderRadius: 5, transform: [{ rotate: "-7deg" }], boxShadow: `4px 2px 0 ${t.surface2}` }}>
+      {/* copertina dritta (13 dicembre 2026, richiesta dell'utente: prima era inclinata di 7°) */}
+      <View style={{ width: 46, height: 64, marginLeft: 2, borderRadius: 5, boxShadow: `4px 2px 0 ${t.surface2}` }}>
         <View style={{ flex: 1, borderRadius: 5, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: t.surface2 }}>
           {cv ? <Image source={thumbUrl(cv)} style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={cv.k} /> : <Icon name="deck" color={t.ink2} size={20} />}
         </View>
