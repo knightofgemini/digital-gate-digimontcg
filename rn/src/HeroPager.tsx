@@ -71,7 +71,7 @@ export function HeroPager({
   const [touching, setTouching] = useState(false);
   const x = useRef(new Animated.Value(0)).current;
   const progress = useRef(new Animated.Value(0)).current;
-  const st = useRef({ idx: 0, p: 0, moving: false, startX: 0, from: 0, n, pageW, auto: false, reduce: false });
+  const st = useRef({ idx: 0, target: 0, p: 0, moving: false, startX: 0, from: 0, n, pageW, auto: false, reduce: false });
   st.current.n = n;
   st.current.pageW = pageW;
   st.current.reduce = reduce;
@@ -123,6 +123,7 @@ export function HeroPager({
     const s = st.current;
     pause();
     s.moving = true;
+    s.target = k;
     show(k);
     Animated.timing(x, { toValue: -k * s.pageW, duration: s.reduce ? 0 : duration, easing: EASE, useNativeDriver: NATIVE, isInteraction: false }).start(({ finished }) => {
       // interrotto dal dito: ci pensa il gesto
@@ -161,19 +162,27 @@ export function HeroPager({
           const s = st.current;
           setTouching(true);
           fn.current.pause();
-          // valore provvisorio subito (la lettura dal telefono arriva un attimo dopo)
-          s.startX = -s.idx * s.pageW;
-          s.from = s.idx;
-          x.stopAnimation((v) => {
-            let start = v;
-            // dalla prima scheda verso destra: si parte dalla copia in fondo, così compare l'ultima
-            if (Math.abs(start) < 1 && g.dx > 0) {
-              start = -s.n * s.pageW;
-              x.setValue(start);
-            }
-            s.startX = start;
-            s.from = Math.round(-start / s.pageW);
-          });
+          if (!s.moving) {
+            // a riposo la posizione è nota: dalla prima scheda verso destra si parte dalla copia in fondo (stessa
+            // immagine), così compare l'ultima
+            const wrapBack = s.idx === 0 && g.dx > 0;
+            s.from = wrapBack ? s.n : s.idx;
+            s.startX = -s.from * s.pageW;
+            if (wrapBack) x.setValue(s.startX);
+          } else {
+            // durante un passaggio: valore provvisorio subito, quello vero dal telefono un attimo dopo
+            s.from = s.target;
+            s.startX = -s.target * s.pageW;
+            x.stopAnimation((v) => {
+              let start = v;
+              if (Math.abs(start) < 1 && g.dx > 0) {
+                start = -s.n * s.pageW;
+                x.setValue(start);
+              }
+              s.startX = start;
+              s.from = Math.round(-start / s.pageW);
+            });
+          }
           s.moving = true;
         },
         onPanResponderMove: (_e, g) => {
