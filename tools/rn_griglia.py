@@ -253,6 +253,16 @@ def coll_counts(tag):
     return out
 
 
+def plus_find(code_pat):
+    # scorre la pagina del prodotto finché il + della carta è in vista (le carte sono sotto i dettagli del prodotto)
+    for _ in range(6):
+        p = plus_under(code_pat, nodes())
+        if p:
+            return p
+        swipe(W // 2, int(H * 0.75), int(H * 0.45))
+    return None
+
+
 def plus_under(code_pat, ns):
     # pulsante «Una in più» della carta il cui codice corrisponde (stessa colonna, subito sotto)
     c = finds(code_pat, 0.08, 0.92, ns=ns, text=True)
@@ -353,9 +363,12 @@ try:
             tap_at(*mid(nb[0]), 1.5)
             shot("g_a_numero")
             check("tocco sul numero: la scheda non si apre", not is_card())
-            back(1.2)
+            back(1.2)  # chiude la tastiera
             if is_card():
                 back(1.5)
+            c = finds(r"^\d+ carte$", 0.0, 0.3)
+            if c:
+                tap_at(*mid(c[0]), 1.2)  # tocco neutro: il numero smette di essere in modifica
     else:
         check("pulsanti + nella griglia", False)
     shot("g_a_tocchi_fine")
@@ -363,7 +376,7 @@ try:
     im = finds("^VictoryGreymon", 0.1, 0.9)
     if im:
         x0, y0, x1, y1 = im[0]["b"]
-        tap_at((x0 + x1) // 2, max(int(H * 0.12), y0 - (x1 - x0)), 3)
+        tap_at((x0 + x1) // 2, y0 - int((x1 - x0) * 0.6), 3)  # al centro dell'illustrazione, sopra il nome
         check("tocco sull'immagine: la scheda si apre", is_card())
         shot("g_a_scheda")
         back(2.5)
@@ -388,7 +401,7 @@ try:
     series("g_gesto", 6)
     pull_rec(rec, "g_compatta_gesto")
     # ritorno da una carta (tocco sull'immagine in alto a sinistra) e app in secondo piano
-    tap_at(int(W * 0.25), int(H * 0.2), 3)
+    tap_at(int(W * 0.25), int(H * 0.38), 3)
     shot("g_b_scheda")
     back(2)
     series("g_ritorno", 5)
@@ -420,8 +433,7 @@ try:
     launch(20)
     open_url("prodotto/pb14", 5)
     grid_on()
-    ns = nodes()
-    p = plus_under("^ST10-05", ns)
+    p = plus_find("^ST10-05")
     if not p:
         shot("g_c_pb14_senza_piu")
         raise Gone("PB14: + di Angewomon non trovato")
@@ -430,20 +442,20 @@ try:
     check("Angewomon PB14: 1 copia, 1 versione, 1 codice", (c1.get("Copie totali"), c1.get("Versioni diverse"), c1.get("Codici diversi")) == (1, 1, 1), str(c1))
     check("PB14 a 1/2", c1.get("PB14") == "1/2", str(c1.get("PB14")))
     open_url("prodotto/pb14", 5)
-    p = plus_under("^ST10-12", nodes())
+    p = plus_find("^ST10-12")
     if p:
         tap_at(*mid(p), 1.5)
     c2 = coll_counts("2_ladydevimon")
     check("con LadyDevimon PB14: 2 copie, 2 versioni, PB14 2/2", (c2.get("Copie totali"), c2.get("Versioni diverse"), c2.get("PB14")) == (2, 2, "2/2"), str(c2))
     open_url("prodotto/pb14", 5)
-    p = plus_under("^ST10-05", nodes())
+    p = plus_find("^ST10-05")
     if p:
         tap_at(*mid(p), 1.5)
     c3 = coll_counts("3_copia_in_piu")
     check("copia in più della stessa stampa: solo le copie salgono", (c3.get("Copie totali"), c3.get("Versioni diverse"), c3.get("Codici diversi")) == (3, 2, 2), str(c3))
     open_url("prodotto/st10?q=ST10-05", 5)
     grid_on()
-    p = plus_under("^ST10-05", nodes())
+    p = plus_find("^ST10-05")
     if p:
         tap_at(*mid(p), 1.5)
     shot("g_c_st10_regular")

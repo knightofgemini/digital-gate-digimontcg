@@ -265,18 +265,18 @@ try:
     pull_rec(rec, "h_ultimo_al_primo")
 
     # 7) blocco dello schermo e ritorno in primo piano
-    before = slide_idx()
+    # (la posizione del banner si legge dalle registrazioni prima e dopo)
+    rec = record("h_prima_del_blocco", 4)
+    time.sleep(4.5)
+    pull_rec(rec, "h_prima_del_blocco")
     adb("shell", "input", "keyevent", "26")
-    time.sleep(6)
+    time.sleep(8)
     adb("shell", "input", "keyevent", "224")
-    time.sleep(1)
+    time.sleep(0.5)
     adb("shell", "wm", "dismiss-keyguard")
-    time.sleep(1.5)
-    after = slide_idx()
-    time.sleep(7)
-    later = slide_idx()
-    log("   blocco schermo 6 s: banner prima %s, al ritorno %s, dopo 7 s %s" % (before, after, later))
-    RES["blocco"] = [before, after, later]
+    rec = record("h_dopo_il_blocco", 16)
+    time.sleep(16.5)
+    pull_rec(rec, "h_dopo_il_blocco")
     shot("h20_dopo_blocco")
     # 8) barra di stato: foto in alto con tema scuro e chiaro
     shot("h30_barra_stato_scuro")
