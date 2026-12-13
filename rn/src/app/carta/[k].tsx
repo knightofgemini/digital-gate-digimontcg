@@ -344,6 +344,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
   const vers = carVers(c);
   const hs = SETBY[hostSet(c)];
   const num = parseInt(c.code.split("-")[1] || "", 10);
+  const nOf = hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? "Carta " + num + " di " + hs.n : "";
   const ex = splitExtra(c, iconClass);
   const rr = (c.rar || "").trim();
   const maxW = Math.min(width, 560);
@@ -421,10 +422,12 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           a destra, e non prende i tocchi; X, cuore e liste restano sopra e raggiungibili */}
       <View onLayout={(e) => setHeadB(Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height))} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 14, paddingRight: 8, paddingTop: 10, paddingBottom: 10 }}>
         <View pointerEvents="none" style={{ position: "absolute", left: HEAD_SIDE, right: HEAD_SIDE, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 18, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {/* nome intero su due righe se serve; con "Carta N di M" sotto, una riga sola con i puntini (niente testo
+              rimpicciolito: su Android diventava illeggibile) */}
+          <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 18, textAlign: "center" }} numberOfLines={nOf ? 1 : 2}>
             {hs ? hs.name : ""}
           </Text>
-          {hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 15 }}>{"Carta " + num + " di " + hs.n}</Text> : null}
+          {nOf ? <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 15 }}>{nOf}</Text> : null}
         </View>
         <Pressable onPress={close} accessibilityLabel="Chiudi" style={headBtn(t)}>
           <Svg width={20} height={20} viewBox="0 0 24 24">

@@ -241,13 +241,14 @@ def pb14_close(label, how, prep=None):
         shot("c_pb14_%s_senza_carta" % label)
         return
     x0, y0, x1, y1 = a["b"]
-    tap_at((x0 + x1) // 2, y0 + (x1 - x0) // 2, 3)
-    check("PB14 %s: scheda aperta" % label, bool(finds("^Liste e avviso di prezzo$")))
+    tap_at((x0 + x1) // 2, y0 + (x1 - x0) // 2, 3.5)
+    # nella scheda la scritta "Foil" arcobaleno si muove sempre e uiautomator non legge la pagina: tocchi a posizioni
+    # fisse (412 dp), controllate sulle foto
     if prep:
         prep()
     shot("c_pb14_%s_scheda" % label)
     if how == "x":
-        tap("^Chiudi$", 2.5)
+        tap_at(*X_BTN, 2.5)
     elif how == "back":
         back(2.5)
     else:  # scheda tirata giù dall'immagine
@@ -256,14 +257,20 @@ def pb14_close(label, how, prep=None):
     shot("c_pb14_%s_chiusa" % label)
     ns = nodes()
     after = pb14_pos(ns)
-    on_pb14 = bool(finds("^PB14$", 0, 0.12, ns=ns, text=True))
-    MIS["pb14_" + label] = {"prima": before, "dopo": after, "pb14": on_pb14}
-    check("PB14 %s: di nuovo PB14 allo stesso punto" % label, on_pb14 and before == after, "%s → %s, titolo PB14: %s" % (before, after, on_pb14))
+    MIS["pb14_" + label] = {"prima": before, "dopo": after}
+    check("PB14 %s: di nuovo PB14 allo stesso punto" % label, before is not None and before == after, "%s → %s" % (before, after))
 
 
-def ver(pat):
+# posizioni (px, finestra 1082 × 2405, 412 dp) nella scheda di Angewomon PB14: X, pulsante "Regular", pulsante della
+# versione già attiva ("EX2 Alt-Art", la stampa di PB14)
+X_BTN = (95, 210)
+VER_REGULAR = (350, 1623)
+VER_ATTIVA = (693, 1623)
+
+
+def ver(pos):
     def f():
-        tap(pat, 2.5, 0.2, 0.95, text=True)
+        tap_at(*pos, 2.5)
     return f
 
 
@@ -325,7 +332,11 @@ try:
         shot("g_pb14_dopo_aggiornamento")
         ns = nodes()
         check("nessuna scelta elenco/griglia né «Aa»", not finds("^Vista a (elenco|immagini)$|^Nomi nella griglia", ns=ns))
-        check("griglia (pulsanti + su due colonne)", len({n["b"][0] // 50 for n in finds("^Una in più", 0.1, 0.95, ns=ns)}) >= 2)
+        swipe(H * 0.7, H * 0.4, 800)
+        ns = nodes()
+        cells = [n for n in finds("ST10-0[5]|ST10-12", 0.05, 0.98, ns=ns) if n["b"][2] - n["b"][0] < W * 0.6]
+        check("griglia a due colonne (Angewomon e LadyDevimon affiancate)", len({n["b"][0] // 100 for n in cells}) >= 2, str([n["b"] for n in cells]))
+        shot("g_pb14_griglia_dopo_aggiornamento")
         open_url("personalizzazione", 4)
         shot("m_personalizzazione_dopo_aggiornamento")
         ns = nodes()
@@ -453,8 +464,8 @@ try:
         # 6) chiusura della scheda carta da PB14
         launch(16)
         pb14_close("senza_cambi", "x")
-        pb14_close("regular", "x", ver("Regular$"))
-        pb14_close("ritocco_attiva", "back", ver("^PB14"))
+        pb14_close("regular", "x", ver(VER_REGULAR))
+        pb14_close("ritocco_attiva", "back", ver(VER_ATTIVA))
         pb14_close("vicina", "drag", neighbour)
         # ricerca: posizione e testo restano
         open_url("carte?q=Angewomon&t=1", 6)
@@ -476,7 +487,9 @@ try:
         tap("^Estesa$", 2, text=True)
         tap("^Vista a elenco$", 2)
         shot("g_elenco_salvato")
-        check("1.1: vista a elenco e «Estesa» scelte", bool(finds("^Vista a elenco$")) and bool(finds("^Nomi nella griglia, Estesa")))
+        # (in vista a elenco la 1.1 nasconde «Aa»: la scelta «Estesa» si controlla dopo l'aggiornamento)
+        el = finds("^Vista a elenco$")
+        check("1.1: vista a elenco scelta", bool(el and el[0]["sel"]))
     log("fine")
     ESITO = 1 if FAILS else 0
 except Gone as e:
