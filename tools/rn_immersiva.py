@@ -16,6 +16,8 @@ PARTI = set(p for p in (sys.argv[3] if len(sys.argv) > 3 else "").split(",") if 
 PKG = "app.digimon.settracker"
 os.makedirs(OUT, exist_ok=True)
 LOG = open(os.path.join(OUT, V + "_esito.txt"), "w")
+# registro Android continuo (errori dell'app, blocchi dell'emulatore)
+LC = subprocess.Popen(["adb", "logcat", "-v", "time", "*:W"], stdout=open(os.path.join(OUT, V + "_logcat.txt"), "w"), stderr=subprocess.DEVNULL)
 RES = {"variante": V, "fotogrammi": {}, "controlli": {}}
 FAILS = []
 ANIM = ("animator_duration_scale", "transition_animation_scale", "window_animation_scale")
@@ -210,7 +212,9 @@ def set_preset(label):
     h = tap("^" + label + r"\. ", 2)
     ok = bool(h) and any(n["ck"] for n in finds("^" + label + r"\. "))
     check("personalizzazione " + label + " scelta", ok)
-    open_url("", 6)
+    # Home riaperta da capo (app chiusa e riaperta): la scelta deve restare salvata, e l'emulatore senza scheda grafica
+    # non deve ridisegnare la Home piena mentre cambia forma
+    launch(14)
 
 
 try:
@@ -361,4 +365,5 @@ finally:
     with open(os.path.join(OUT, V + "_misure.json"), "w") as f:
         json.dump(RES, f, indent=1, ensure_ascii=False)
 log("esito", RES["esito"], "controlli non superati:", FAILS)
+LC.terminate()
 sys.exit(RES["esito"])
