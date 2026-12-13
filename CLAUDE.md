@@ -565,6 +565,51 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   (`tools/rn_fase12.py`: compila anche l'app di `base_fase12`, foto `prima_*`, poi installa sopra la 1.2 senza cancellare i
   dati, foto `dopo_*` e controlli). La lint di Expo non è configurata nel progetto: si prova con una configurazione
   temporanea (`eslint-config-expo`), senza aggiungerla.
+- **Redesign immersivo, Fasi 1.1 e 2 (13 dicembre 2026, brief dell'utente `Digital-Gate-Immersive-Claude.md` con il
+  riferimento `Digital-Gate-Immersive.png`, rami `fase1-1-nomi-fluidita` e `fase2-immersiva`, partiti da
+  `fase1-2-rifiniture`; da non unire senza l'ok dell'utente)**. Resoconto, prove e ritorno indietro in
+  `docs/redesign-immersivo.md`.
+  **Fase 1.1** (nomi e fluidità, ramo `fase1-1-nomi-fluidita`): (1) griglia: contatore e prezzi in un blocco in fondo alla
+  cella e prezzi alti quanto quelli della carta accanto (`PriceLines` con `peer`, righe vuote `PLine ghost`), così nomi
+  su due righe, dati che vanno a capo o prezzi mancanti non spostano i contatori; il nome scorre solo se supera lo spazio
+  di almeno 1 dp (`NAME_MIN_OVERFLOW` in `gridNameLogic.ts`). (2) **Carosello In evidenza** = `rn/src/HeroPager.tsx`
+  (logica in `heroPagerLogic.ts`, prove `scripts/hero-pager.test.mjs`): fila spostata con `translateX` e avanzamento
+  degli indicatori segmentati (`Segments`) con animazioni del telefono (`useNativeDriver`), 7 s per scheda
+  (`HERO_DWELL`), passaggio 600 ms (`HERO_TRANSITION`), copia della prima scheda in fondo alla fila (ultima → prima va
+  avanti di una scheda e torna a 0 senza movimento visibile, niente più riavvolgimento), dito con `PanResponder` (preso
+  solo se il gesto è più orizzontale che verticale, elastico ai bordi, assestamento 320 ms, al massimo una scheda per
+  gesto) e permanenza che riparte da capo sulla scheda raggiunta; pausa con Home non in primo piano, app in sottofondo o
+  schermo bloccato (`AppState`, mancava), carosello fuori vista (`heroScroll(y, altezza)`, soglia ricavata dall'altezza)
+  e "Riduci movimento"; immagini caricate solo per la scheda in vista e le due vicine (`nearSlides`). Stato React
+  cambiato solo al cambio di scheda. Tolti da `Carousel` di `home.tsx` lo scorrimento automatico e la capsula a passi.
+  **Fase 2** (Home immersiva, ramo `fase2-immersiva`): `Screen` con `immersive` (niente margine di sicurezza in alto:
+  la Home arriva dietro la barra di stato; `AppBar` con `inset` = spazio della barra di stato e del foro della
+  fotocamera) e `bell` (campanella: riapre l'ultimo riepilogo "Carte nuove" anche già visto, `openLastNews`/`savedNews`,
+  pallino se non visto, altrimenti avviso "Nessuna novità per ora"). Barra di stato chiara sopra l'illustrazione, del tema
+  con la barra piena o fuori dalla Home (`setStatusBarStyle` alla messa a fuoco). In evidenza = `rn/src/homeHero.tsx`
+  (`HomeHero`): illustrazione (taglio dell'editor → `HERO_ART` → banner) un po' ingrandita con parallasse (scorrimento
+  della pagina con `Animated.event` nativo in `(tabs)/index.tsx`, e passaggio fra schede), spenta con "Riduci movimento";
+  sfumatura scura in alto per ora, batteria e logo; in basso etichetta NUOVI SPOILER / IN ARRIVO, categoria · codice nel
+  colore della scheda, titolo in corsivo marcato, riga dei dettagli (`meta` di `heroData`), pulsante "Esplora set"
+  ("Esplora prodotto" fuori da BT/EX) e indicatori. **Colore per scheda**: `rn/src/heroPalette.json` precalcolato da
+  `tools/hero_palette.py` (illustrazione dell'editor nel ramo `home-art`, poi keyvisual o banner di `set-assets`; colore
+  dominante schiarito fino al contrasto 5:1 sul fondo scuro) con le scelte a mano di `tools/hero_palette_fix.json`
+  (BT24 Time Stranger viola, BT14 Blast Ace ambra, dal brief: il calcolo dava arancione e blu); senza voce il colore più
+  frequente delle carte del prodotto (`heroTint`, memorizzato, svuotato con `onData`), poi l'arancione. Cambiano con la
+  scheda pulsante (testo scuro o bianco secondo il contrasto, `inkOn`), indicatore attivo e luce di sfondo sotto il banner
+  (`Glow`: due strati in dissolvenza 600 ms); la barra in basso resta arancione. Sotto il banner **contatori** "Carte in
+  collezione" (copie, varianti comprese, `collStats`) e "Mazzi" in due riquadri con freccia (→ Collezione, → Mazzi), poi
+  **Ultime uscite** (`Recent`: banner 16:9 `ProdVisual`, NUOVO a 60 giorni, "Tutte →" verso Prodotti; prima copertine
+  verticali) e le sezioni di prima (`homeSections`: `recent` subito dopo `collection`). Prossime uscite solo in Home
+  come prima. **Personalizzazioni** (⋯ > Personalizzazione > Home, `dg-home-preset-v1`, `homePreset.ts`, `heroLayout`
+  e `releaseCard` in `homeLogic.ts`, prove in `home-logic.test.mjs`): **Immersiva** (predefinita, tutta larghezza,
+  alta circa 2/3 dello schermo, 480-660 dp, titolo 38), **Galleria** (schede arrotondate larghe schermo − 48 dp con la
+  successiva che si intravede, sotto la barra in alto che resta piena, indicatori sotto le schede, Ultime uscite più
+  grandi), **Compatta** (tutta larghezza, 300-380 dp, titolo 28). "Nomi delle carte" resta com'era. Prove: test con
+  `node --experimental-strip-types --test scripts/*.test.mjs`; emulatore `prova-emulatore.yml` con `immersiva`
+  (`tools/rn_immersiva.py`: APK «prima» da `base_immersiva` e APK del ramo sullo stesso emulatore, profilo vuoto, file
+  `prima_*`/`dopo_*`); APK «Digital Gate Test» per il telefono `.github/workflows/apk-test-immersiva.yml` (solo sul ramo,
+  solo allegato dell'esecuzione).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

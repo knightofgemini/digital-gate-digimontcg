@@ -238,8 +238,8 @@ try:
     r = record("carosello", 20)
     measure("home_ferma_banner", lambda: time.sleep(10))
     pull_rec(r, "carosello")
-    r = record("giro_completo", 60, "2000000")
-    time.sleep(61)
+    r = record("giro_completo", 50, "2000000")
+    time.sleep(51)
     pull_rec(r, "giro_completo")
 
     # dito sul banner: scheda dopo, scheda prima, poi trascinamento verticale partendo dal banner
@@ -251,10 +251,10 @@ try:
 
     # scorrimento della pagina (registrazione breve) e foto della pagina scorsa
     r = record("scorrimento", 14)
-    measure("scorrimento_giu", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.28), 450) or time.sleep(1.1) for _ in range(4)])
+    measure("scorrimento_giu", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.28), 450) or time.sleep(1.1) for _ in range(3)])
     shot("home_scorsa")
     measure("home_ferma_fuori_vista", lambda: time.sleep(6))
-    measure("scorrimento_su", lambda: [swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.8), 450) or time.sleep(1.1) for _ in range(5)])
+    measure("scorrimento_su", lambda: [swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.8), 450) or time.sleep(1.1) for _ in range(4)])
     pull_rec(r, "scorrimento")
     shot("home_ritorno_in_cima")
 
