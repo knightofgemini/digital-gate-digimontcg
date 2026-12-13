@@ -12,7 +12,7 @@ onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 // arrivo ha la sua pagina (le carte spoiler, oppure solo la scheda "up-CODICE"), aperta solo toccando il prodotto in Home.
 export function openUpcoming(code: string) {
   const sp = spoilerSet(code);
-  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code } });
+  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code, from: "home" } });
 }
 // da fuori della Home (vecchia scheda "In arrivo", prodotto futuro aperto da un'altra pagina): Home, sezione All'orizzonte
 export function openHorizon() {

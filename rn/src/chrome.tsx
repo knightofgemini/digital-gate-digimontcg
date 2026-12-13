@@ -357,7 +357,8 @@ export function goSearch() {
 
 function curTab(path: string, from?: string): TabId | null {
   if (path === "/") return "home";
-  if (path.startsWith("/prodott")) return from === "coll" ? "coll" : "sets";
+  // pagina di un prodotto aperta dalla Collezione o dalla Home (anche i prodotti in arrivo, che si aprono solo da lì)
+  if (path.startsWith("/prodott")) return from === "coll" ? "coll" : from === "home" ? "home" : "sets";
   if (path.startsWith("/carte")) return "cards";
   if (path.startsWith("/collezione")) return "coll";
   if (path.startsWith("/mazz")) return "deck";
