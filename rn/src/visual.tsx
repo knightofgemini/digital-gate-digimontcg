@@ -177,7 +177,7 @@ export function Panel({ title, children, style }: { title?: string; children: Re
   const t = useTheme();
   return (
     <View style={[{ borderTopWidth: 1, borderColor: t.line, paddingVertical: 16 }, style]}>
-      {title ? <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg, marginBottom: 10 }}>{title}</Text> : null}
+      {title ? <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl, lineHeight: 25, marginBottom: 10 }}>{title}</Text> : null}
       {children}
     </View>
   );

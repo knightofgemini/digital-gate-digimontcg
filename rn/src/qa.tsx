@@ -8,7 +8,7 @@ import { File, Paths } from "expo-file-system";
 import { documentDirectory, writeAsStringAsync } from "expo-file-system/legacy";
 import { DISPLAY, Text } from "./Text";
 import { Rich } from "./rich";
-import { FS, R, useTheme } from "./theme";
+import { FS, R, TYPE, useTheme } from "./theme";
 import Svg, { Path } from "react-native-svg";
 
 // [numero, domanda, risposta, data] e, per le regole, [categoria, voce, numero, domanda, risposta, data]
@@ -113,7 +113,7 @@ export function QASection({ code, H3 }: { code: string; H3: any }) {
   const now = Date.now();
   const nuove = list.filter((x) => x[3] && now - Date.parse(x[3]) < 30 * 86400000).length;
   return (
-    <View style={{ marginTop: 4, marginBottom: 14 }}>
+    <View style={{ marginBottom: 16 }}>
       <Text style={H3}>Domande e risposte</Text>
       <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
         <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 56, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -151,14 +151,14 @@ export function QAItem({ n, q, a, d, now }: { n: number; q: string; a: string; d
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Badge l="Q" bg={t.accent} ink={t.accentInk} />
         <View style={{ flex: 1 }}>
-          <Rich text={tags(q)} style={{ color: t.ink, fontSize: 14.5, lineHeight: 21, fontWeight: "600" }} />
+          <Rich text={tags(q)} style={{ color: t.ink, ...TYPE.body, fontWeight: "600" }} />
         </View>
       </View>
       <View style={{ height: 1, backgroundColor: t.line, marginVertical: 8, marginLeft: 34 }} />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Badge l="A" bg={t.ok} ink="#fff" />
         <View style={{ flex: 1 }}>
-          <Rich text={tags(a)} style={{ color: t.ink, fontSize: 14.5, lineHeight: 21 }} />
+          <Rich text={tags(a)} style={{ color: t.ink, ...TYPE.body }} />
         </View>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, marginLeft: 34 }}>

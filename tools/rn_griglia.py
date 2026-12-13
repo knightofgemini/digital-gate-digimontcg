@@ -92,7 +92,7 @@ def nodes():
         c = re.search(r' class="([^"]*)"', s)
         b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
         if b:
-            out.append({"t": t.group(1) if t else "", "d": d.group(1) if d else "", "c": c.group(1) if c else "", "b": tuple(map(int, b.groups()))})
+            out.append({"t": t.group(1) if t else "", "d": d.group(1) if d else "", "c": c.group(1) if c else "", "b": tuple(map(int, b.groups())), "ck": ' checked="true"' in s})
     return out
 
 
@@ -195,14 +195,23 @@ def is_card(ns=None):
 
 
 def grid_on():
+    # dal 13 dicembre 2026 (Fase 1.2) c'è solo la griglia: niente da scegliere
     g = finds("^Vista a immagini$")
     if g:
         tap_at(*mid(g[0]), 2)
 
 
+MODES = ("Compatta", "Estesa", "Essenziale")
+
+
 def mode_button(ns=None):
-    b = finds("^Nomi nella griglia, ", ns=ns)
-    return (b[0], b[0]["d"].split(", ", 1)[1]) if b else (None, "")
+    # Fase 1.2: la scelta dei nomi è in ⋯ > Personalizzazione (niente più pulsante «Aa ▾» nella griglia). Si apre la
+    # pagina, si legge la voce scelta e si torna indietro.
+    open_url("personalizzazione", 3)
+    ns = nodes()
+    cur = next((m for m in MODES for n in ns if n["ck"] and n["d"].startswith(m + ".")), "")
+    back(1.5)
+    return (True if cur else None, cur)
 
 
 def name_nodes(tag, pats):
@@ -219,18 +228,15 @@ def name_nodes(tag, pats):
 
 
 def set_mode(label):
-    b, cur = mode_button()
-    if not b:
-        check("pulsante «Aa ▾» in vista", False)
-        return False
-    tap_at(*mid(b), 1.8)
+    open_url("personalizzazione", 3)
     shot("g_menu_%s" % label.lower())
     opt = finds("^" + label + "$", text=True)
     if not opt:
-        check("voce «%s» nel menu" % label, False)
+        check("voce «%s» in Personalizzazione" % label, False)
         back()
         return False
     tap_at(*mid(opt[0]), 1.8)
+    back(1.5)
     _, now = mode_button()
     check("modalità scelta: " + label, now == label, "pulsante: " + (now or "non trovato"))
     return now == label

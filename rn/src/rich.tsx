@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, TextStyle, View } from "react-native";
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { kwInfo } from "./keywords";
-import { useTheme } from "./theme";
+import { capsGap } from "./richLogic";
+import { TYPE, useTheme } from "./theme";
 
 const TIMING = /^(On Play|When Digivolving|When Attacking|On Deletion|Your Turn|Opponent's Turn|All Turns|Main|Start of Your Main Phase|Start of Opponent's Main Phase|Start of Your Turn|Start of Opponent's Turn|End of Your Turn|End of Opponent's Turn|End of All Turns|End of Attack|When Linking|When Moving|Counter|Security)$/;
 const ZONE = /^(Hand|Trash|Breeding)$/;
@@ -159,6 +160,8 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
   // una riga alla volta: la spiegazione di una keyword si apre subito dopo la sua riga (più spiegazioni nell'ordine delle keyword)
   const lines = String(text).split("\n");
   const out: any[] = [];
+  // spiegazione aperta sotto la riga di prima: il suo margine basta, niente spazio in più (Fase 1.2)
+  let prevOpen = false;
   lines.forEach((ln, li) => {
     const parts = ln.split(/(\[[^\]\n]+\]|＜[^＞\n]+＞|⟦[^⟧\n]+⟧)/);
     const nodes: any[] = [];
@@ -188,17 +191,21 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
       if (isOpen) here.push(key);
       nodes.push(<Chip key={i} text={inner} cls={cls} fs={fs} maxW={maxW} line={cls === "trt" ? edge : undefined} open={isOpen} onPress={can ? () => setOpen(isOpen ? open.filter((x) => x !== key) : open.concat(key)) : undefined} />);
     });
+    // riga di sole capsule (almeno una keyword) seguita da una frase: 4 dp in più sopra la frase (capsGap). Solo fra
+    // righe del testo: non fra due righe di capsule, non fra frasi, non in fondo, non dentro una frase che va a capo
+    const gap = li > 0 && !prevOpen ? capsGap(lines[li - 1], ln) : 0;
     out.push(
-      <Text key={"l" + li} style={style}>
+      <Text key={"l" + li} style={gap ? [style, { marginTop: gap }] : style}>
         {nodes.length ? nodes : " "}
       </Text>
     );
+    prevOpen = here.length > 0;
     here.forEach((key) => {
       const k = key.split("|").slice(2).join("|");
       out.push(
         <Pressable key={key} onPress={() => setOpen(open.filter((x) => x !== key))} style={{ marginTop: 6, marginBottom: 8, paddingTop: 8, paddingHorizontal: 11, paddingBottom: 9, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: GKW.test(k) ? "#0a7a6a" : "#d8661f", backgroundColor: t.surface2 }}>
           <Text style={{ color: GKW.test(k) ? "#0f9a85" : t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12.2, letterSpacing: 0.25, marginBottom: 2 }}>{/^-\d+$/.test(k) ? "Overflow " + k : k.length > 24 ? k.replace(/\s*\(.*$/, "") : k}</Text>
-          <Rich text={kwInfo(k) || ""} style={{ color: t.ink, fontSize: 14.4, lineHeight: 21.6 }} noKw />
+          <Rich text={kwInfo(k) || ""} style={{ color: t.ink, ...TYPE.body }} noKw />
         </Pressable>
       );
     });

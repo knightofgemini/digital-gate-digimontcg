@@ -1,7 +1,6 @@
 // Elementi degli elenchi di carte (ricerca, prodotto, collezione) come nell'app attuale sul telefono:
-// vista a immagini (.tile: carta, barretta dei colori, nome, tipo · livello e numero · rarità con il cuore, −/+ e prezzi)
-// e vista a elenco (.row.card.p1: miniatura con la barretta, nome su tutta la riga con il cuore, righe brevi, pastiglia
-// dei prezzi e −/+). Pulsanti − e + nel riquadro unico: tenendo premuto ±4 (e altre 4 continuando a tenere);
+// griglia a immagini (.tile: carta, barretta dei colori, nome, tipo · livello e numero · rarità con il cuore, −/+ e prezzi).
+// Dal 13 dicembre 2026 (Fase 1.2) la vista a elenco non c'è più. Pulsanti − e + nel riquadro unico: tenendo premuto ±4 (e altre 4 continuando a tenere);
 // toccando il numero si scrive quante copie.
 import { ReactNode, memo, useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, Linking, Pressable, View, useWindowDimensions } from "react-native";
@@ -11,11 +10,10 @@ import { Image } from "expo-image";
 import { Card, fullUrl, isAce, thumbUrl } from "./data";
 import { openCard } from "./nav";
 import { cmCovered, cmOf, cmUrl, ctCovered, ctOf, ctUrl, eurN, usePrices } from "./prices";
-import { S, favSet, isFav, owned, setQty, setView, useStore, useView } from "./store";
+import { favSet, isFav, owned, setQty, useStore } from "./store";
 import { FS, R, useTheme } from "./theme";
 import { ColorBand } from "./ui";
-import { FitText } from "./fit";
-import { GridName, NameModeButton, useGridNames, type GridNames } from "./GridNames";
+import { GridName, useGridNames, type GridNames } from "./GridNames";
 import { useBar } from "./chrome";
 import { CmMark, CtMark } from "./shops";
 import { BOTTOM_PAD } from "./BottomBar";
@@ -278,60 +276,6 @@ export function PriceLines({ c }: { c: Card }) {
   );
 }
 
-// pastiglia con i due prezzi (.ppill): Cardmarket | CardTrader, ogni metà apre il suo negozio
-export function PricePill({ c }: { c: Card }) {
-  const t = useTheme();
-  usePrices();
-  const cm = cmCovered(c),
-    ct = ctCovered(c);
-  if (!cm && !ct) return null;
-  const p = cmOf(c),
-    a = p && p[1] != null ? p[1] : p && p[0] != null ? p[0] : null;
-  const q = ctOf(c),
-    b = q && q[0] != null ? q[0] : null;
-  const seg = (mark: ReactNode, v: number | null, url: string | null, label: string) => (
-    <Pressable onPress={() => open(url)} accessibilityLabel={label} hitSlop={{ top: 6, bottom: 6 }} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      {mark}
-      <Text style={{ color: v == null ? t.ink2 : t.ink, fontWeight: v == null ? "500" : "600", fontSize: 12.2, lineHeight: 16, fontVariant: ["tabular-nums"] }}>{v == null ? "N/D" : eurC(v) + " €"}</Text>
-    </Pressable>
-  );
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, height: 24, marginTop: 5, paddingHorizontal: 9, borderRadius: 99, backgroundColor: t.surface2, maxWidth: "100%" }}>
-      {cm ? seg(<CmMark size={13} />, a, cmUrl(c), "Apri la carta su Cardmarket") : null}
-      {cm && ct ? <View style={{ width: 1, height: 12, backgroundColor: t.line }} /> : null}
-      {ct ? seg(<CtMark size={13} />, b, ctUrl(c), "Apri la carta su CardTrader") : null}
-    </View>
-  );
-}
-
-// vista a elenco (.row.card.p1)
-// right: al posto delle copie della collezione (es. copie nel mazzo); deck: scheda aperta dall'editor del mazzo
-export const ListRow = memo(function ListRow({ c, list, extra, noPrice, right, deck, onOpen }: { c: Card; list: Card[]; extra?: ReactNode; noPrice?: boolean; right?: ReactNode; deck?: string; onOpen?: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingLeft: 10, paddingRight: 12, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 10 }}>
-      <View style={{ width: 46, gap: 4 }}>
-        <Image source={thumbUrl(c)} style={{ width: 46, height: 64, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
-        <ColorBand colors={c.colors} height={4} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <FitText text={c.name} size={15} boxStyle={{ flex: 1 }} style={{ color: t.ink, fontWeight: "500" }} ace={isAce(c)} />
-          {right ? null : <FavButton c={c} box />}
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <ListLines c={c} />
-            {noPrice ? null : <PricePill c={c} />}
-            {extra}
-          </View>
-          {right ?? <QtyControl c={c} />}
-        </View>
-      </View>
-    </Pressable>
-  );
-});
-
 // vista a immagini (.tile). 28 novembre 2026 (ritocco grafico "Carta protagonista"): niente riquadro intorno, la carta
 // in primo piano; sotto i colori, nome, dati, copie e prezzi come prima.
 // 12 dicembre 2026 (Fase 1 della rifinitura): il cuore non copre più l'illustrazione (nascondeva i DP in alto a destra):
@@ -357,80 +301,45 @@ export const GridTile = memo(function GridTile({ c, list, width, extra, qty, dec
   );
 });
 
-// interruttore elenco / immagini (.vbtns), salvato come nell'app attuale
-// value/onChange: vista separata (es. ricerca nel mazzo, "dg-dkview"); senza, quella di tutta l'app ("dgm-view")
-export function ViewToggle({ value, onChange }: { value?: "list" | "grid"; onChange?: (v: "list" | "grid") => void } = {}) {
-  const t = useTheme();
-  useStore();
-  const b = (v: "list" | "grid", label: string) => {
-    const on = (value || S.view) === v;
-    const col = on ? t.bg : t.ink2;
-    return (
-      <Pressable onPress={() => (onChange ? onChange(v) : setView(v))} accessibilityLabel={label} accessibilityState={{ selected: on }} style={{ width: 36, height: 32, borderRadius: 8, borderWidth: 1, borderColor: on ? t.ink : t.line, backgroundColor: on ? t.ink : t.surface, alignItems: "center", justifyContent: "center" }}>
-        <Svg width={18} height={18} viewBox="0 0 24 24">
-          {v === "list" ? (
-            <Path d="M4 6h16M4 12h16M4 18h16" stroke={col} strokeWidth={2} strokeLinecap="round" />
-          ) : (
-            <>
-              <Rect x={3.5} y={4} width={7} height={16} rx={1.5} stroke={col} strokeWidth={2} fill="none" strokeLinejoin="round" />
-              <Rect x={13.5} y={4} width={7} height={16} rx={1.5} stroke={col} strokeWidth={2} fill="none" strokeLinejoin="round" />
-            </>
-          )}
-        </Svg>
-      </Pressable>
-    );
-  };
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      {!onChange && S.view === "grid" ? <NameModeButton /> : null}
-      {b("list", "Vista a elenco")}
-      {b("grid", "Vista a immagini")}
-    </View>
-  );
-}
-
-// riga "N carte" con l'interruttore della vista (.group-title.withv)
+// numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
 export function CountRow({ n, top = 14 }: { n: number; top?: number }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginTop: top, marginBottom: 8 }}>
+    <View style={{ minHeight: 24, justifyContent: "center", marginTop: top, marginBottom: 8 }}>
       <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + (n === 1 ? " carta" : " carte")}</Text>
-      <ViewToggle />
     </View>
   );
 }
 
-const Sep = () => <View style={{ height: 6 }} />;
-const SepG = () => <View style={{ height: 22 }} />;
-// elenco di carte già filtrato, nella vista scelta (griglia a due colonne o elenco)
+// misure comuni delle griglie di carte (Fase 1.2): 16 dp ai lati, 12 fra le colonne, 20 fra le righe
+export const GRID_SIDE = 16;
+export const GRID_GAP = 12;
+export const GRID_ROW = 20;
+export const gridTileW = (width: number) => Math.floor((width - GRID_SIDE * 2 - GRID_GAP) / 2);
+const SepG = () => <View style={{ height: GRID_ROW }} />;
+// elenco di carte già filtrato, sempre in griglia a due colonne
 export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }: { list: Card[]; header?: React.ReactElement; empty?: string; extra?: (c: Card) => ReactNode; padBottom?: number }) {
   const t = useTheme();
-  // l'elenco si ridisegna solo cambiando vista: contatori, cuori e prezzi delle carte si aggiornano da soli
-  // (prima ogni tocco su + ridisegnava tutte le carte già caricate)
-  const view = useView();
+  // contatori, cuori e prezzi delle carte si aggiornano da soli (ogni tocco su + non ridisegna tutte le carte)
   const { width } = useWindowDimensions();
   const bar = useBar();
-  const grid = view === "grid";
-  const { names, events } = useGridNames(grid, bar.onScroll);
-  const tw = Math.floor((width - 32 - 12) / 2);
-  const renderItem = useCallback(
-    ({ item }: { item: Card }) => (grid ? <GridTile names={names} c={item} list={list} width={tw} extra={extra && extra(item)} /> : <ListRow c={item} list={list} extra={extra && extra(item)} />),
-    [grid, list, tw, extra, names]
-  );
+  const { names, events } = useGridNames(true, bar.onScroll);
+  const tw = gridTileW(width);
+  const renderItem = useCallback(({ item }: { item: Card }) => <GridTile names={names} c={item} list={list} width={tw} extra={extra && extra(item)} />, [list, tw, extra, names]);
   return (
     <FlatList
-      key={grid ? "g" : "l"}
       data={list}
-      numColumns={grid ? 2 : 1}
+      numColumns={2}
       keyExtractor={(c) => c.k}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       ListHeaderComponent={header}
-      columnWrapperStyle={grid ? { gap: 12 } : undefined}
-      ItemSeparatorComponent={grid ? SepG : Sep}
-      {...(grid ? events : { onScroll: bar.onScroll })} scrollEventThrottle={16}
-      contentContainerStyle={{ paddingHorizontal: grid ? 16 : 14, paddingTop: bar.pad, paddingBottom: padBottom }}
-      initialNumToRender={grid ? 8 : 10}
+      columnWrapperStyle={{ gap: GRID_GAP }}
+      ItemSeparatorComponent={SepG}
+      {...events}
+      scrollEventThrottle={16}
+      contentContainerStyle={{ paddingHorizontal: GRID_SIDE, paddingTop: bar.pad, paddingBottom: padBottom }}
+      initialNumToRender={8}
       windowSize={7}
       renderItem={renderItem}
       ListEmptyComponent={empty ? <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 30 }}>{empty}</Text> : undefined}

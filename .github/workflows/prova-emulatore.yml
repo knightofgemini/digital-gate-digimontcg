@@ -11,10 +11,12 @@ name: Prova su emulatore
 # con "fase2" quella della Fase 2 (tools/rn_fase2.py: Home secondo lo stato, soglie raggiunte, ritorno, set completato).
 # Con "fase11" la prova della Fase 1.1 (tools/rn_griglia.py: nomi nella griglia) e poi, separata, la diagnosi della Home
 # (tools/rn_home_diag.py: misure e registrazioni con profilo vuoto); file con prefisso g_/griglia_ e h_/home_.
+# Con "fase12" la prova della Fase 1.2 (tools/rn_fase12.py): compila anche l'app della Fase 1.1 (rn/src di base_fase12),
+# fa le foto "prima" con quella, poi installa sopra la Fase 1.2 senza cancellare i dati e fa le foto "dopo".
 on:
   push:
     branches: [rn-tag, rn-scan, rn-novita]
-    paths: ["rn/**", "tools/rn_shots*", "tools/rn_gestures.py", "tools/rn_mazzo.py", "tools/rn_news.py", "tools/rn_home.py", "tools/rn_fase1.py", "tools/rn_fase2.py", "tools/rn_confronto.py", "tools/rn_griglia.py", "tools/rn_home_diag.py", ".github/workflows/prova-emulatore.yml"]
+    paths: ["rn/**", "tools/rn_shots*", "tools/rn_fase12.py", "tools/rn_gestures.py", "tools/rn_mazzo.py", "tools/rn_news.py", "tools/rn_home.py", "tools/rn_fase1.py", "tools/rn_fase2.py", "tools/rn_confronto.py", "tools/rn_griglia.py", "tools/rn_home_diag.py", ".github/workflows/prova-emulatore.yml"]
   workflow_dispatch:
     inputs:
       scansione: { description: "Prova della scansione senza rete al posto delle foto delle carte", type: boolean, default: false }
@@ -25,6 +27,8 @@ on:
       fase2: { description: "Prova della Fase 2 (Home secondo lo stato: tools/rn_fase2.py)", type: boolean, default: false }
       griglia_sola: { description: "Con fase11: solo i nomi nella griglia, senza la diagnosi della Home", type: boolean, default: false }
       fase11: { description: "Fase 1.1: nomi nella griglia (tools/rn_griglia.py) e diagnosi della Home (tools/rn_home_diag.py)", type: boolean, default: false }
+      fase12: { description: "Fase 1.2: foto prima/dopo e controlli (tools/rn_fase12.py)", type: boolean, default: false }
+      base_fase12: { description: "Con fase12: ramo o commit dell'app «prima»", type: string, default: "fase1-1-griglia" }
       confronto: { description: "Confronto breve Fase 1 / Fase 2 (tools/rn_confronto.py: profilo fittizio, gesti, registri dell'ospite)", type: boolean, default: false }
 permissions:
   contents: write
@@ -97,6 +101,16 @@ jobs:
           chmod +x gradlew && ./gradlew assembleRelease --no-daemon 2>&1 | tail -40 | tee /tmp/gradle.txt
           ccache -s | tee -a /tmp/gradle.txt
       - run: cp rn/android/app/build/outputs/apk/release/app-release.apk prova.apk
+      # Fase 1.2: stessa compilazione con il codice dell'app della Fase 1.1 (solo rn/src cambia: si ricompila solo il JS)
+      - name: APK «prima» (Fase 1.1)
+        if: ${{ inputs.fase12 }}
+        run: |
+          set -o pipefail
+          git fetch -q --depth=1 origin "${{ inputs.base_fase12 }}"
+          rm -rf rn/src && git checkout FETCH_HEAD -- rn/src
+          (cd rn/android && ./gradlew assembleRelease --no-daemon 2>&1 | tail -15 | tee -a /tmp/gradle.txt)
+          cp rn/android/app/build/outputs/apk/release/app-release.apk prima.apk
+          rm -rf rn/src && git checkout HEAD -- rn/src
       - name: Foto di una carta per la prova della scansione
         if: ${{ inputs.scansione || github.ref_name == 'rn-scan' }}
         run: pip install pillow && python3 -c "from PIL import Image; Image.open('src/errata/BT10-086.webp').convert('RGB').save('carta.jpg', quality=92)"
@@ -134,7 +148,7 @@ jobs:
           # con "fase2" più memoria all'emulatore (12 dicembre 2026: con 2,5 GB andava in swap e si bloccava scorrendo la Home piena)
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-save ${{ inputs.fase2 && '-memory 4096' || '' }}
           disable-animations: true
-          script: adb install -r prova.apk && if [ "${{ inputs.fase11 }}" = "true" ]; then python3 tools/rn_griglia.py foto; G=$?; D=0; if [ "${{ inputs.griglia_sola }}" != "true" ]; then python3 tools/rn_home_diag.py foto; D=$?; fi; echo "griglia $G, home $D"; [ $G -eq 0 ] && [ $D -eq 0 ]; elif [ "${{ inputs.confronto }}" = "true" ]; then python3 tools/rn_confronto.py foto; elif [ "${{ inputs.fase1 }}" = "true" ]; then python3 tools/rn_fase1.py foto; elif [ "${{ inputs.fase2 }}" = "true" ]; then python3 tools/rn_fase2.py foto; elif [ "${{ inputs.home }}" = "true" ]; then HOME_COMPLETA=${{ inputs.completa && '1' || '0' }} python3 tools/rn_home.py foto; elif [ "${{ inputs.novita || github.ref_name == 'rn-novita' }}" = "true" ]; then python3 tools/rn_news.py foto; elif [ "${{ inputs.scansione || github.ref_name == 'rn-scan' }}" = "true" ]; then python3 tools/rn_scan.py foto; else python3 tools/rn_shots.py foto "$(cat tools/rn_shots.txt)" && python3 tools/rn_gestures.py foto; python3 tools/rn_mazzo.py foto; fi
+          script: if [ "${{ inputs.fase12 }}" = "true" ]; then adb uninstall app.digimon.settracker; adb install -r prima.apk && python3 tools/rn_fase12.py foto prima; P=$?; adb install -r prova.apk && python3 tools/rn_fase12.py foto dopo; D=$?; echo "prima $P, dopo $D"; [ $D -eq 0 ]; elif ! adb install -r prova.apk; then false; elif [ "${{ inputs.fase11 }}" = "true" ]; then python3 tools/rn_griglia.py foto; G=$?; D=0; if [ "${{ inputs.griglia_sola }}" != "true" ]; then python3 tools/rn_home_diag.py foto; D=$?; fi; echo "griglia $G, home $D"; [ $G -eq 0 ] && [ $D -eq 0 ]; elif [ "${{ inputs.confronto }}" = "true" ]; then python3 tools/rn_confronto.py foto; elif [ "${{ inputs.fase1 }}" = "true" ]; then python3 tools/rn_fase1.py foto; elif [ "${{ inputs.fase2 }}" = "true" ]; then python3 tools/rn_fase2.py foto; elif [ "${{ inputs.home }}" = "true" ]; then HOME_COMPLETA=${{ inputs.completa && '1' || '0' }} python3 tools/rn_home.py foto; elif [ "${{ inputs.novita || github.ref_name == 'rn-novita' }}" = "true" ]; then python3 tools/rn_news.py foto; elif [ "${{ inputs.scansione || github.ref_name == 'rn-scan' }}" = "true" ]; then python3 tools/rn_scan.py foto; else python3 tools/rn_shots.py foto "$(cat tools/rn_shots.txt)" && python3 tools/rn_gestures.py foto; python3 tools/rn_mazzo.py foto; fi
       - name: Foto nel ramo rn-shots
         if: always()
         run: |

@@ -166,3 +166,12 @@ export function thresholdHits<T extends AlertItem>(items: T[]): T[] {
     .filter((x) => !x.owned && x.price != null && isFinite(x.price) && x.price <= x.limit)
     .sort((a, b) => r(a) - r(b) || a.price! - b.price! || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
+
+// Copertine dei prodotti (13 dicembre 2026, Fase 1.2): la misura di "Usciti di recente" in Home (RecentCover) vale anche
+// per la griglia della pagina Prodotti. cw = larghezza utile della Home (finestra − 28); due copertine e un po' della
+// terza (2,1), spazio 12, formato carta 65:91. Su una finestra di 412 dp: 177 × 248.
+export const COVER_GAP = 12;
+export function coverSize(cw: number) {
+  const w = Math.max(1, Math.floor((cw - COVER_GAP) / 2.1));
+  return { w, h: Math.round((w * 91) / 65) };
+}

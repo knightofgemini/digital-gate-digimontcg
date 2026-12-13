@@ -68,7 +68,15 @@ export function useTheme(): Theme {
 // ---- Gettoni del sistema grafico (28 novembre 2026, ritocco grafico scelto dall'utente: Home e Prodotti "Galleria",
 // il resto "Carta protagonista", niente angoli smussati). Valori unici da usare al posto dei numeri sparsi nei file.
 // Testo: 11 etichette · 13 dettagli · 15 testo · 17 nomi · 20 sezioni · 24 titoli di pagina · 34 In evidenza
-export const FS = { xs: 11, sm: 13, md: 15, lg: 17, xl: 20, page: 24, sec: 24, hero: 34 };
+export const FS = { xs: 11, sm: 13, md: 15, lg: 17, xl: 20, page: 24, sec: 20, hero: 34 };
+// Stili di testo comuni (13 dicembre 2026, Fase 1.2): titoli di pagina Chakra Petch 24, sezioni e pannelli 20;
+// effetti, spiegazioni e risposte IBM Plex Sans 15 / interlinea 22, dettagli 13. In evidenza resta a parte (FS.hero).
+export const TYPE = {
+  page: { fontSize: FS.page, lineHeight: 29 },
+  sec: { fontSize: FS.sec, lineHeight: 25 },
+  body: { fontSize: FS.md, lineHeight: 22 },
+  detail: { fontSize: FS.sm, lineHeight: 19 },
+};
 // Spaziature (margine pagina 16, tra sezioni 32)
 export const SP = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48 };
 // Arrotondamenti: capsule e etichette · pulsanti e campi · immagini · fogli dal basso

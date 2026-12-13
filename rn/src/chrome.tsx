@@ -1,15 +1,14 @@
 // Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e il pulsante ⋯,
-// foglio "Altro" (Prossime uscite, Immagini offline, Informazioni, tema), barra di navigazione in basso.
+// foglio "Altro" (Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
+// Le prossime uscite si vedono solo in Home ("All'orizzonte"), dal 13 dicembre 2026 (Fase 1.2).
 import { ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, Keyboard, Platform, Pressable, View } from "react-native";
-import { Sheet } from "./Sheet";
+import { Sheet, SheetScrollView } from "./Sheet";
 import { router, usePathname, useGlobalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Text, DISPLAY } from "./Text";
-import { UPCOMING } from "./data";
 import { decksTodo } from "./decks";
-import { openSoon } from "./nav";
 import { collStats, useStore } from "./store";
 import { R, FS, setThemePref, useTheme } from "./theme";
 import { Icon } from "./ui";
@@ -81,27 +80,28 @@ export function MoreSheet() {
     router.navigate(href);
   };
   const Row = ({ icon, label, onPress, right }: { icon: ReactNode; label: string; onPress: () => void; right?: ReactNode }) => (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingVertical: 6, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
       {icon}
       <Text style={{ color: t.ink, fontSize: 16, fontWeight: "600", flex: 1 }}>{label}</Text>
       {right}
     </Pressable>
   );
   return (
-    <Sheet visible={open} onClose={() => setOpen(false)} maxH={0.82} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom, boxShadow: "0 -10px 40px rgba(0,0,0,.25)" }}>
+    <Sheet visible={open} onClose={() => setOpen(false)} maxH={0.82} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, boxShadow: "0 -10px 40px rgba(0,0,0,.25)" }}>
+      {/* scorre se le voci non ci stanno (testo grande del telefono) */}
+      <SheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
+        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
         <Row
-          icon={<Icon name="soon" color={t.ink2} size={20} />}
-          label="Prossime uscite"
-          onPress={() => (setOpen(false), openSoon())}
-          right={
-            UPCOMING.length ? (
-              <View style={{ backgroundColor: t.cyanSoft, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 }}>
-                <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.5 }}>{UPCOMING.length}</Text>
-              </View>
-            ) : null
+          icon={
+            <Svg width={20} height={20} viewBox="0 0 24 24">
+              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke={t.ink2} strokeWidth={2} strokeLinecap="round" fill="none" />
+              <Circle cx={16} cy={7} r={2.2} stroke={t.ink2} strokeWidth={2} fill="none" />
+              <Circle cx={10} cy={17} r={2.2} stroke={t.ink2} strokeWidth={2} fill="none" />
+            </Svg>
           }
+          label="Personalizzazione"
+          onPress={() => go("/personalizzazione")}
         />
         <Row
           icon={<Icon name="offline" color={t.ink2} size={20} />}
@@ -158,6 +158,7 @@ export function MoreSheet() {
             <View style={{ height: "100%", width: `${Math.min(100, (uniq / allV) * 100)}%`, backgroundColor: t.accent }} />
           </View>
         </View>
+      </SheetScrollView>
     </Sheet>
   );
 }
@@ -190,7 +191,7 @@ export function AppBar({ children, title, overlay, solid, back }: { children?: R
             <Text style={{ color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
           </Pressable>
         )}
-        <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: prossime uscite, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: personalizzazione, immagini offline, regole, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill={clear ? ink : t.ink2}>
             <Circle cx={5} cy={12} r={1.8} />
             <Circle cx={12} cy={12} r={1.8} />

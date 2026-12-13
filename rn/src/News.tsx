@@ -3,6 +3,9 @@
 // nuove e corrette (dataupd.ts → diffData) con miniatura, colori, codice, stelle e nome; per le corrette anche cosa è
 // cambiato. Compare appena le carte sono scaricate e già in uso (nessun riavvio): tocco su una carta = la sua scheda,
 // sul prodotto = la pagina del prodotto. Se l'app si chiude prima di vederlo, compare alla prossima apertura.
+// 13 dicembre 2026 (Fase 1.2): chiudendo la scheda di una carta aperta da qui il riepilogo torna com'era (già letto,
+// nessun avviso nuovo); i prodotti non ancora usciti non hanno etichetta "In arrivo" né collegamento (le prossime uscite
+// sono solo in Home), le loro carte si aprono come le altre.
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
@@ -12,7 +15,7 @@ import { DISPLAY, Text } from "./Text";
 import { FitText } from "./fit";
 import { ColorBand } from "./ui";
 import { R, FS, useTheme } from "./theme";
-import { BYKEY, Card, MONTHS, SETBY, thumbUrl } from "./data";
+import { BYKEY, Card, MONTHS, SETBY, soonSet, thumbUrl } from "./data";
 import { News, NewsCard, NewsGroup, newsSeen, startupNews } from "./dataupd";
 import { openCard, openSet } from "./nav";
 import { NEWS_HOOK, autoOn, bootNow } from "./offline";
@@ -21,6 +24,13 @@ import { whenIntroDone } from "./Intro";
 const MAXROWS = 60; // per prodotto (es. dopo una correzione di molte carte): le altre si contano soltanto
 
 let host: ((n: News) => void) | null = null;
+// riepilogo da rimettere aperto quando si chiude la scheda di una carta aperta da qui (resumeNews, da carta/[k].tsx)
+let back: { n: News; reopen: (n: News) => void } | null = null;
+export function resumeNews() {
+  const b = back;
+  back = null;
+  if (b) setTimeout(() => b.reopen(b.n), 120);
+}
 let queued: News | null = null;
 
 // avvisi in fila (12 novembre 2026, richiesta dell'utente: l'avviso "Nuova versione disponibile" copriva il riquadro):
@@ -193,6 +203,8 @@ export function NewsHost() {
   };
   // si chiude il riquadro e si apre la pagina (le carte sono già in uso)
   const goGroup = (g: NewsGroup) => {
+    if (soonSet(SETBY[g.id])) return;
+    back = null;
     close();
     setTimeout(() => SETBY[g.id] && openSet(g.id), 260);
   };
@@ -200,9 +212,19 @@ export function NewsHost() {
     const c = BYKEY[x.k];
     if (!c) return goGroup(g);
     close();
+    // alla chiusura della scheda il riepilogo torna aperto, già segnato come letto
+    back = {
+      n,
+      reopen: (m) => {
+        setShowing(true);
+        openNow(m);
+      },
+    };
     setTimeout(() => openCard(c, live(g)), 260);
   };
-  const one = n.groups.length === 1 ? n.groups[0] : null;
+  // prodotto ancora in arrivo: niente pagina (si vede solo in Home)
+  const fut = (g: NewsGroup) => soonSet(SETBY[g.id]);
+  const one = n.groups.length === 1 && !soonSet(SETBY[n.groups[0].id]) ? n.groups[0] : null;
   const btn = { flex: 1, minHeight: 50, borderRadius: R.btn, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 } as const;
 
   return (
@@ -219,20 +241,15 @@ export function NewsHost() {
         {n.groups.map((g) => (
           <View key={g.id} style={{ borderWidth: 1, borderColor: t.line, borderRadius: R.img, overflow: "hidden", backgroundColor: t.bg }}>
             {/* intestazione del prodotto: tocco = pagina del prodotto */}
-            <Pressable onPress={() => goGroup(g)} accessibilityLabel={"Apri " + g.code + " " + g.name} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: t.surface2 }}>
+            <Pressable onPress={() => goGroup(g)} disabled={fut(g)} accessibilityLabel={fut(g) ? g.code + " " + g.name : "Apri " + g.code + " " + g.name} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: t.surface2 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>{g.code}</Text>
-                  {g.soon ? (
-                    <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: t.cyanSoft }}>
-                      <Text style={{ color: t.cyan, fontSize: 11.2, fontWeight: "700" }}>SPOILER · IN ARRIVO</Text>
-                    </View>
-                  ) : null}
                 </View>
                 <FitText text={g.name} size={14.4} lines={1} style={{ color: t.ink, fontWeight: "600" }} />
                 <Text style={{ color: t.ink2, fontSize: 12.5, marginTop: 1 }}>{[g.n ? plural(g.n, "nuova", "nuove") : "", g.c ? plural(g.c, "corretta", "corrette") : "", g.i ? plural(g.i, "immagine", "immagini") : ""].filter(Boolean).join(" · ")}</Text>
               </View>
-              <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 14.4 }}>Apri ›</Text>
+              {fut(g) ? null : <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 14.4 }}>Apri ›</Text>}
             </Pressable>
             {g.cards.slice(0, MAXROWS).map((x, i) => {
               const c = BYKEY[x.k];
@@ -268,8 +285,8 @@ export function NewsHost() {
               );
             })}
             {g.cards.length > MAXROWS ? (
-              <Pressable onPress={() => goGroup(g)} style={{ paddingVertical: 12, alignItems: "center", borderTopWidth: 1, borderColor: t.line }}>
-                <Text style={{ color: t.cyan, fontWeight: "600" }}>{"… e altre " + (g.cards.length - MAXROWS) + " nel prodotto"}</Text>
+              <Pressable onPress={() => goGroup(g)} disabled={fut(g)} style={{ paddingVertical: 12, alignItems: "center", borderTopWidth: 1, borderColor: t.line }}>
+                <Text style={{ color: fut(g) ? t.ink2 : t.cyan, fontWeight: "600" }}>{"… e altre " + (g.cards.length - MAXROWS) + (fut(g) ? "" : " nel prodotto")}</Text>
               </Pressable>
             ) : null}
           </View>

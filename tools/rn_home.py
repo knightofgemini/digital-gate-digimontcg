@@ -271,7 +271,7 @@ if r:
         shot("h20_spoiler_%d" % i)
 for k in ("animator_duration_scale", "transition_animation_scale", "window_animation_scale"):
     adb("shell", "settings", "put", "global", k, "0")
-# 1a) Prodotti → In arrivo, pagina intera (dal collegamento "Calendario" di All'orizzonte)
+# 1a) calendario delle uscite, pagina intera (dal 13 dicembre 2026 "Calendario completo" lo apre dentro All’orizzonte, in Home)
 home()
 for _ in range(5):
     if tap("^Calendario", wait=3, ymax=0.9):

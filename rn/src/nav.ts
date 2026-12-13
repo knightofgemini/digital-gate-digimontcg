@@ -1,24 +1,28 @@
 // Aperture di pagine usate da più schermate.
 import { router } from "expo-router";
-import { BYKEY, Card, onData, spoilerSet } from "./data";
+import { BYKEY, Card, SETBY, onData, soonSet } from "./data";
+import { hzOpen } from "./horizon";
 
 // elenco da cui è stata aperta la scheda carta: con il dito a destra/sinistra si passa alla precedente/successiva
 export let NAVLIST: Card[] = [];
 // carte nuove arrivate ad app aperta: l'elenco punta alle carte aggiornate (quelle tolte dal catalogo restano com'erano)
 onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 
-// Prodotto in arrivo: pagina degli spoiler se ci sono carte svelate, altrimenti la sola scheda
-export function openUpcoming(code: string, from?: string) {
-  const sp = spoilerSet(code);
-  router.push({ pathname: "/prodotto/[id]", params: from ? { id: sp ? sp.id : "up-" + code, from } : { id: sp ? sp.id : "up-" + code } });
-}
-// Prossime uscite: scheda "In arrivo" della pagina Prodotti
-export function openSoon() {
+// Prossime uscite (13 dicembre 2026, Fase 1.2): si vedono solo in Home, nella sezione "All'orizzonte". Queste aperture
+// tornano alla Home (chiudendo le pagine sopra) e aprono lì il calendario, con i prodotti indicati già scelti.
+// Nessuna pagina a sé per i prodotti futuri, nemmeno quella con le carte spoiler.
+export function openHorizon(codes?: string | string[]) {
+  hzOpen(codes == null ? [] : Array.isArray(codes) ? codes : [codes]);
   if (router.canDismiss()) router.dismissAll();
-  router.navigate({ pathname: "/prodotti", params: { seg: "soon" } });
+  router.navigate("/");
 }
+export const openUpcoming = (code: string) => openHorizon(code);
+export const openSoon = () => openHorizon();
 // from "home": aperto dalla Home ("← Home"); miss: solo le carte che mancano (set da completare della Home)
+// un prodotto ancora in arrivo (con le sole carte spoiler) non ha pagina: si apre "All'orizzonte" della Home
 export function openSet(id: string, from?: string, miss?: boolean) {
+  const s = SETBY[id];
+  if (soonSet(s)) return openHorizon(s.code);
   const params: Record<string, string> = { id };
   if (from) params.from = from;
   if (miss) params.miss = "1";

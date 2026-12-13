@@ -11,12 +11,13 @@ import { CmMark, CtMark } from "../../shops";
 import { Chevron } from "../../BottomBar";
 import { favToast } from "../../toast";
 import { Image } from "expo-image";
-import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
+import { resumeNews } from "../../News";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
-import { Chip, Rich, RichInline, iconClass, kwJoin, kwNoRem } from "../../rich";
+import { Chip, Rich, iconClass, kwJoin, kwNoRem } from "../../rich";
 import { FavSheet } from "../../FavSheet";
 import { Heart, ListsIcon, QtyControl } from "../../items";
 import { favSet, isFav, owned, useStore } from "../../store";
@@ -111,9 +112,10 @@ export default function Carta() {
       onIndex={setCur}
     />
   );
-  // versione scelta con i pulsanti (non dall'editor del mazzo): uscendo si va al suo prodotto, come nell'app attuale
-  const exitTo = !deck && vers[cur] ? hostSet(vers[cur]) : "";
-  return <CardPage c={c} setC={(a) => setVers((v) => ({ ...v, [cur]: a }))} width={width} deck={deck} strip={strip} fade={fade} sv={sv} fan={fanCtl} exitTo={exitTo} />;
+  // 13 dicembre 2026 (Fase 1.2): chiudendo si torna sempre alla pagina da cui si è aperta la scheda, qualunque versione
+  // sia scelta (prima una versione di un altro prodotto apriva quel prodotto). Ritoccare la versione già attiva non cambia
+  // niente (prima poteva passare alla stessa stampa elencata in un altro prodotto, con un altro titolo)
+  return <CardPage c={c} setC={(a) => a.k !== c.k && setVers((v) => ({ ...v, [cur]: a }))} width={width} deck={deck} strip={strip} fade={fade} sv={sv} fan={fanCtl} />;
 }
 
 // Fila delle carte "a ventaglio": la carta al centro è dritta e grande, le vicine spuntano ai lati più piccole,
@@ -240,28 +242,19 @@ const CLOSE_AT = 0.3;
 const CLOSE_V = 1.1;
 const CLOSE_MIN = 80;
 
-function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: Card; setC: (c: Card) => void; width: number; deck?: string; strip: ReactNode; fade: any; sv: { current: any }; fan: { current: any }; exitTo: string }) {
+function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; setC: (c: Card) => void; width: number; deck?: string; strip: ReactNode; fade: any; sv: { current: any }; fan: { current: any } }) {
   const t = useTheme();
-  const nav = useNavigation();
   const { height: winH } = useWindowDimensions();
-  // chiusura: se si è scelta una versione di un altro prodotto si apre la pagina di quel prodotto (se non è già quella
-  // sotto la scheda), altrimenti si torna indietro
-  const exitRef = useRef(exitTo);
-  exitRef.current = exitTo;
+  // chiusura (X, tasto indietro, scheda tirata giù): sempre alla pagina di partenza, con posizione, filtri e ricerca come
+  // erano (la scheda è aperta sopra di lei); senza pagina sotto (collegamento diretto) Ricerca carte. Aperta dal riepilogo
+  // "Carte nuove", il riepilogo torna aperto
   const closing = useRef(false);
   const close = () => {
     if (closing.current) return;
     closing.current = true;
-    const to = exitRef.current;
-    if (to && SETBY[to]) {
-      const st: any = nav.getState();
-      const prev = st && st.routes ? st.routes[st.index - 1] : null;
-      if (!(prev && /^prodotto/.test(prev.name) && prev.params && prev.params.id === to)) {
-        router.replace({ pathname: "/prodotto/[id]", params: { id: to } });
-        return;
-      }
-    }
-    router.canGoBack() ? router.back() : router.replace("/carte");
+    if (router.canGoBack()) router.back();
+    else router.replace("/carte");
+    resumeNews();
   };
   const closeRef = useRef(close);
   closeRef.current = close;
@@ -424,18 +417,21 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
     </Animated.View>
     <SafeAreaView style={{ flex: 1, backgroundColor: "transparent" }} edges={["top"]}>
       {/* intestazione (.chead): chiusura, nome del prodotto con "Carta N di M", cuore e liste */}
+      {/* titolo centrato rispetto allo schermo (Fase 1.2): occupa lo spazio fra due margini uguali, larghi quanto i pulsanti
+          a destra, e non prende i tocchi; X, cuore e liste restano sopra e raggiungibili */}
       <View onLayout={(e) => setHeadB(Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height))} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 14, paddingRight: 8, paddingTop: 10, paddingBottom: 10 }}>
+        <View pointerEvents="none" style={{ position: "absolute", left: HEAD_SIDE, right: HEAD_SIDE, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 18, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {hs ? hs.name : ""}
+          </Text>
+          {hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 15 }}>{"Carta " + num + " di " + hs.n}</Text> : null}
+        </View>
         <Pressable onPress={close} accessibilityLabel="Chiudi" style={headBtn(t)}>
           <Svg width={20} height={20} viewBox="0 0 24 24">
             <Path d="M6 6l12 12M18 6L6 18" stroke={t.ink} strokeWidth={2} strokeLinecap="round" />
           </Svg>
         </Pressable>
-        <View style={{ flex: 1, minWidth: 0, alignItems: "center" }}>
-          <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 18 }} numberOfLines={1}>
-            {hs ? hs.name : ""}
-          </Text>
-          {hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 15 }}>{"Carta " + num + " di " + hs.n}</Text> : null}
-        </View>
+        <View style={{ flex: 1 }} />
         <View style={{ flexDirection: "row", gap: 6 }}>
           <FavBig c={c} />
           <Pressable onPress={() => setFavFor(c)} accessibilityLabel="Liste e avviso di prezzo" style={headBtn(t)}>
@@ -474,7 +470,9 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
         <View style={{ paddingHorizontal: 14 }}>
           {/* nome, codice, rarità e versione */}
           <View style={{ alignItems: "center", marginBottom: 12 }}>
-            <FitText text={c.name + (isAce(c) ? "" : "")} size={25.6} minSize={16} display ace={isAce(c)} boxStyle={{ alignSelf: "stretch" }} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", textAlign: "center" }} />
+            {/* nome sempre intero (Fase 1.2): si rimpicciolisce un po' e poi va a capo, senza puntini, qualunque sia la scelta
+                dei nomi nella griglia */}
+            <FitText text={c.name} size={FS.page} minSize={18} lines={3} wrap display ace={isAce(c)} boxStyle={{ alignSelf: "stretch" }} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", textAlign: "center" }} />
             <HeadLine c={c} rr={rr} tail={vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""} />
             {isAce(c) && <Text style={{ color: t.ink2, fontSize: 11.8, marginTop: 6, textAlign: "center" }}>* ACE è il simbolo stampato accanto al nome delle carte Digimon ACE: non fa parte del nome della carta.</Text>}
           </View>
@@ -542,9 +540,9 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
 
           {/* digievoluzioni */}
           {evo.length > 0 || ex.alt.length > 0 || ex.spec.length > 0 ? (
-            <View style={{ gap: 8, marginBottom: 12 }}>
+            <View style={{ gap: 16, marginBottom: 16 }}>
               {evo.length > 0 && <Evo key={c.k + "e1"} title="Digievoluzione" text={evo.join(" • ")} />}
-              {ex.alt.length > 0 && <Evo key={c.k + "e2"} title="Altra Digievoluzione" text={ex.alt.join(" • ")} one />}
+              {ex.alt.length > 0 && <Evo key={c.k + "e2"} title="Altra Digievoluzione" text={ex.alt.join(" • ")} />}
               {ex.spec.length > 0 && <Evo key={c.k + "e3"} title="Digievoluzione speciale" text={ex.spec.join(" • ")} />}
             </View>
           ) : null}
@@ -561,7 +559,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
 
           {/* prezzi affiancati: il valore apre il negozio, il resto apre/chiude i dettagli */}
           {(cmCovered(c) || ctCovered(c)) && (
-            <View style={{ marginTop: 4, marginBottom: 12 }}>
+            <View style={{ marginBottom: 16 }}>
               <Text style={H3(t)}>Prezzi</Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 {cmCovered(c) && <PriceBox shop="cm" name="Cardmarket" val={cv} tag={cmOf(c) && cmOf(c)![1] == null && cmOf(c)![0] != null ? "Trend" : "Minimo"} url={cmUrl(c)} low={low === "cm"} open={cmOpen} toggle={() => setCmOpen(!cmOpen)} />}
@@ -588,7 +586,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan, exitTo }: { c: C
 
           {/* pre errata */}
           {hasErrata(c) && (
-            <View style={{ marginTop: 26 }}>
+            <View style={{ marginBottom: 16 }}>
               <Text style={H3(t)}>Pre errata</Text>
               <Text style={{ color: t.ink2, fontSize: 13, marginBottom: 8 }}>Versione stampata prima dell'errata ufficiale</Text>
               <Image source={preUrl(c)} style={{ width: "60%", aspectRatio: 0.716, borderRadius: 10 }} contentFit="contain" cachePolicy="disk" />
@@ -745,6 +743,8 @@ function countryName(cc?: string) {
 }
 
 const RARCOL: Record<string, string> = { C: "#9aa4b6", U: "#3fbf75", R: "#4c8dff", SR: "#b06bff", SEC: "#f2b230", UR: "#ff5470", P: "#2fc6c0" };
+// spazio lasciato ai lati del titolo dell'intestazione: margine destro 8 + due pulsanti da 44 + 6 fra loro
+const HEAD_SIDE = 8 + 44 * 2 + 6;
 const headBtn = (t: any) => ({ width: 44, height: 44, borderRadius: R.btn, borderWidth: 1, borderColor: "transparent", alignItems: "center" as const, justifyContent: "center" as const });
 // titoletto delle sezioni (.fx h3)
 const H3 = (t: any) => ({ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600" as const, fontSize: 12, letterSpacing: 1, textTransform: "uppercase" as const, marginBottom: 6 });
@@ -783,29 +783,14 @@ function DataCell({ label, value }: { label: string; value: string }) {
   );
 }
 
-// digievoluzione (.stat.wide.evo): etichetta e righe con le icone.
-// one = "Altra Digievoluzione" (.l.fit.one del sito): si rimpicciolisce per stare su una riga (min 8 px), altrimenti va a capo
-function Evo({ title, text, one }: { title: string; text: string; one?: boolean }) {
+// digievoluzione (.stat.wide.evo): etichetta e righe con le icone. 13 dicembre 2026 (Fase 1.2): anche "Altra
+// Digievoluzione" va a capo con le condizioni lunghe, alla grandezza normale (prima si rimpiccioliva fino a 8)
+function Evo({ title, text }: { title: string; text: string }) {
   const t = useTheme();
-  const [avail, setAvail] = useState(0);
-  const [nat, setNat] = useState(0);
-  const fs = one && avail && nat > avail + 0.5 ? Math.max(8, Math.floor(((15 * avail) / nat) * 2) / 2) : 15;
-  const st = { color: t.ink, fontFamily: DISPLAY, fontWeight: "600" as const, fontSize: fs, lineHeight: fs * 1.5 };
   return (
-    <View style={{ paddingVertical: 4 }}>
+    <View>
       <Text style={H3(t)}>{title}</Text>
-      <View onLayout={one ? (e) => setAvail(e.nativeEvent.layout.width) : undefined}>
-        {one && (
-          <View style={{ position: "absolute", left: 0, top: 0, width: 4000, opacity: 0, flexDirection: "row" }} pointerEvents="none">
-            <View onLayout={(e) => setNat(e.nativeEvent.layout.width)}>
-              <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 15, lineHeight: 22.5 }}>
-                <RichInline text={text} fs={15} />
-              </Text>
-            </View>
-          </View>
-        )}
-        <Rich text={text} style={st} />
-      </View>
+      <Rich text={text} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 15, lineHeight: 22.5 }} />
     </View>
   );
 }

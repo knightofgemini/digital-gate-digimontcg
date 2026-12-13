@@ -535,6 +535,33 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   launcher; (4) nella griglia la descrizione per Android è quella dell'intera carta (nome, dati, codice, pulsanti): i
   testi semplici della cella non sono voci a sé, il nome sì (ha la sua etichetta). Diagnosi della Home in
   `docs/fase1-1-diagnosi-home.md` (nessuna modifica alla Home).
+- **Fase 1.2 della rifinitura (13 dicembre 2026, ramo `fase1-2-rifiniture`, istruzioni dell'utente
+  `Digital-Gate-istruzioni-Claude.md`)**: (1) **solo griglia** delle carte: tolti `ViewToggle`, `ListRow`, il pulsante
+  «Aa ▾» e `useView`/`setView`; `dgm-view` e `dg-dkview` restano nel telefono ma non si leggono (chi aveva l'elenco vede
+  la griglia). Misure comuni in `items.tsx` (`GRID_SIDE` 16, `GRID_GAP` 12, `GRID_ROW` 20, `gridTileW`), anche nel
+  dettaglio prodotto e nella ricerca del mazzo (che ora usa i nomi della griglia: visibilità calcolata dalle posizioni
+  delle righe a scorrimento fermo). (2) **⋯ > Personalizzazione** (`src/app/personalizzazione.tsx`, `NameModeOptions` in
+  `GridNames.tsx`): per ora solo «Nomi delle carte», stessa preferenza `dg-grid-names-v1`. Il menu Altro scorre
+  (`SheetScrollView`) per il testo grande. (3) **Prossime uscite solo in Home**: tolti la scheda «In arrivo» di Prodotti,
+  la voce del menu, la pagina `up-CODICE` e la pagina dei prodotti futuri (anche con spoiler: `openSet` e la pagina
+  prodotto mandano ad «All'orizzonte»). Stato della sezione in `src/horizon.ts` (`hzOpen`/`hzToggle`/`hzClose`, `req` =
+  richiesta di scorrere); `openHorizon` in `nav.ts`; in `home.tsx` «Calendario completo» espande la sezione sul posto
+  (`HorizonCalendar`, `CalRow`, `CalInfo`: uscita per regione, pre-release, carte svelate), la Home scorre fino al
+  prodotto (`HZ_SCROLL`, `CELL_Y` da `CellRendererComponent` in `(tabs)/index.tsx`), Indietro richiude restando sulla
+  sezione. Vecchi collegamenti (`/prodotti?seg=soon`, `/prodotto/up-X`, prodotto futuro) riscritti da
+  `src/app/+native-intent.tsx` (`hzRedirect`) in `/?hz=…`. Nella pagina prodotto niente date future (`ProdBox`), in
+  «Carte nuove» niente etichetta «SPOILER · IN ARRIVO» né collegamento al prodotto futuro. Copertine: `coverSize` in
+  `homeLogic.ts` (412 dp → 177 × 248) per «Usciti di recente» e per la griglia Prodotti (coppia centrata). (4) **Chiusura
+  della scheda carta**: tolto `exitTo`/`hostSet` alla chiusura, sempre indietro alla pagina di partenza (o Ricerca carte);
+  ritoccare la versione attiva non cambia nulla; aperta da «Carte nuove» il riepilogo torna aperto (`resumeNews`).
+  (5) **Testo**: 4 dp sopra una frase che segue una riga di sole capsule con una keyword (`capsGap` in
+  `src/richLogic.ts`, applicato in `Rich` fra righe, mai con la spiegazione aperta); `TYPE` in `theme.ts` (pagina 24,
+  sezioni 20 = `FS.sec`, testo 15/22, dettagli 13); titolo della scheda carta centrato sullo schermo (`HEAD_SIDE`), nome
+  sempre intero (fino a 3 righe), «Altra Digievoluzione» va a capo, 16 dp fra le sezioni. Prove: `node
+  --experimental-strip-types --test scripts/fase12.test.mjs`; emulatore `prova-emulatore.yml` con `fase12`
+  (`tools/rn_fase12.py`: compila anche l'app di `base_fase12`, foto `prima_*`, poi installa sopra la 1.2 senza cancellare i
+  dati, foto `dopo_*` e controlli). La lint di Expo non è configurata nel progetto: si prova con una configurazione
+  temporanea (`eslint-config-expo`), senza aggiungerla.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
