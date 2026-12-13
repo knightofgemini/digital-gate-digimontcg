@@ -5,11 +5,14 @@
 # Home e il tema chiaro. Misure con dumpsys gfxinfo: sull'emulatore senza scheda grafica servono solo a confrontare prima e
 # dopo fra loro, non a dire se il telefono è fluido (vedi le note "Home leggera" in CLAUDE.md).
 # Solo emulatore (cancella i dati dell'app con pm clear). Esito: 0 completa; 1 controlli non superati; 2 interrotta.
-# Uso: python3 tools/rn_immersiva.py OUT prima|dopo
+# Uso: python3 tools/rn_immersiva.py OUT prima|dopo [parti]   parti = preset,home,griglia,ridotto,stretto (vuoto = tutte)
+# L'emulatore senza scheda grafica a volte si chiude dopo molti gesti e registrazioni: le parti più importanti per
+# prime (personalizzazioni), le altre si possono lanciare a parte.
 import json, os, re, subprocess, sys, time
 
 OUT = sys.argv[1]
 V = sys.argv[2] if len(sys.argv) > 2 else "dopo"
+PARTI = set(p for p in (sys.argv[3] if len(sys.argv) > 3 else "").split(",") if p) or {"preset", "home", "griglia", "ridotto", "stretto"}
 PKG = "app.digimon.settracker"
 os.makedirs(OUT, exist_ok=True)
 LOG = open(os.path.join(OUT, V + "_esito.txt"), "w")
@@ -234,108 +237,117 @@ try:
     shot("home_3s")
 
     hero_y = dp(220)
-    # carosello: 20 s (almeno due passaggi automatici da 7 s), poi un giro completo fino al ritorno alla prima scheda
-    r = record("carosello", 20)
-    measure("home_ferma_banner", lambda: time.sleep(10))
-    pull_rec(r, "carosello")
-    r = record("giro_completo", 50, "2000000")
-    time.sleep(51)
-    pull_rec(r, "giro_completo")
-
-    # dito sul banner: scheda dopo, scheda prima, poi trascinamento verticale partendo dal banner
-    r = record("gesti_banner", 16)
-    measure("banner_laterale", lambda: (swipe(int(W * 0.85), hero_y, int(W * 0.15), hero_y, 300), time.sleep(1.5), swipe(int(W * 0.15), hero_y, int(W * 0.85), hero_y, 300), time.sleep(1.5)))
-    measure("verticale_dal_banner", lambda: (swipe(W // 2, hero_y + dp(120), W // 2, hero_y - dp(120), 400), time.sleep(1.2), swipe(W // 2, hero_y - dp(60), W // 2, hero_y + dp(260), 400), time.sleep(1.2)))
-    measure("diagonale", lambda: (swipe(int(W * 0.7), hero_y + dp(60), int(W * 0.3), hero_y - dp(40), 350), time.sleep(1.5)))
-    pull_rec(r, "gesti_banner")
-
-    # scorrimento della pagina (registrazione breve) e foto della pagina scorsa
-    r = record("scorrimento", 14)
-    measure("scorrimento_giu", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.28), 450) or time.sleep(1.1) for _ in range(3)])
-    shot("home_scorsa")
-    measure("home_ferma_fuori_vista", lambda: time.sleep(6))
-    measure("scorrimento_su", lambda: [swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.8), 450) or time.sleep(1.1) for _ in range(4)])
-    pull_rec(r, "scorrimento")
-    shot("home_ritorno_in_cima")
-
-    # sottofondo: tasto Home per 10 s, poi di nuovo l'app (il carosello non deve essere andato avanti)
-    shot("prima_del_sottofondo")
-    adb("shell", "input", "keyevent", "3")
-    time.sleep(10)
-    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(0.8)
-    shot("ritorno_dal_sottofondo")
-
-    # griglia con nomi lunghi e prezzi (BT14: nomi lunghi, prezzi Cardmarket e CardTrader)
-    open_url("prodotto/bt14", 7)
-    swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.35), 500)
-    time.sleep(3.5)
-    shot("griglia")
-    r = record("griglia_nomi", 10)
-    time.sleep(10.5)
-    pull_rec(r, "griglia_nomi")
-    measure("griglia_scorrimento", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.3), 450) or time.sleep(1.0) for _ in range(4)])
-    shot("griglia_scorsa")
-
-    if V == "dopo":
-        open_url("", 5)
-        for label, name in (("Galleria", "galleria"), ("Compatta", "compatta"), ("Immersiva", "immersiva")):
-            set_preset(label)
-            time.sleep(2.5)
-            shot("preset_" + name)
-            swipe(W // 2, int(H * 0.7), W // 2, int(H * 0.35), 450)
-            time.sleep(1.5)
-            shot("preset_" + name + "_sotto")
-            swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.85), 450)
-            time.sleep(1.2)
-        r = record("galleria_gesti", 12)
-        set_preset("Galleria")
-        swipe(int(W * 0.85), dp(260), int(W * 0.15), dp(260), 300)
-        time.sleep(2)
-        shot("preset_galleria_seconda")
-        pull_rec(r, "galleria_gesti")
-        set_preset("Immersiva")
-        # campanella e tema chiaro: animazioni spente per leggere la pagina
-        anim(False)
-        time.sleep(1)
-        b = finds("^Novità")
-        check("campanella in Home", bool(b))
-        if b:
-            tap_at(*mid(b[0]), 2.5)
-            shot("campanella")
-            adb("shell", "input", "keyevent", "4")
-            time.sleep(1.5)
-        if tap("^Altro: ", 2) and tap("^Tema chiaro$", 2.5):
-            anim(True)
+    if "preset" in PARTI:
+        if V == "dopo":
+            open_url("", 5)
+            for label, name in (("Galleria", "galleria"), ("Compatta", "compatta"), ("Immersiva", "immersiva")):
+                set_preset(label)
+                time.sleep(2.5)
+                shot("preset_" + name)
+                swipe(W // 2, int(H * 0.7), W // 2, int(H * 0.35), 450)
+                time.sleep(1.5)
+                shot("preset_" + name + "_sotto")
+                swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.85), 450)
+                time.sleep(1.2)
+            r = record("galleria_gesti", 12)
+            set_preset("Galleria")
+            swipe(int(W * 0.85), dp(260), int(W * 0.15), dp(260), 300)
             time.sleep(2)
-            shot("immersiva_tema_chiaro")
+            shot("preset_galleria_seconda")
+            pull_rec(r, "galleria_gesti")
+            set_preset("Immersiva")
+            # campanella e tema chiaro: animazioni spente per leggere la pagina
             anim(False)
-            if tap("^Altro: ", 2):
-                tap("^Tema scuro$", 2)
-        anim(True)
+            time.sleep(1)
+            b = finds("^Novità")
+            check("campanella in Home", bool(b))
+            if b:
+                tap_at(*mid(b[0]), 2.5)
+                shot("campanella")
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(1.5)
+            # l'altro tema (l'emulatore parte dal tema del sistema), poi si torna a quello di prima
+            if tap("^Altro: ", 2) and tap("^Tema (chiaro|scuro)$", 2.5):
+                anim(True)
+                time.sleep(2)
+                shot("immersiva_altro_tema")
+                anim(False)
+                if tap("^Altro: ", 2):
+                    tap("^Tema (chiaro|scuro)$", 2)
+            anim(True)
+
+    if "home" in PARTI:
+        open_url("", 5)
+        # carosello: 20 s (almeno due passaggi automatici da 7 s), poi un giro completo fino al ritorno alla prima scheda
+        r = record("carosello", 20)
+        measure("home_ferma_banner", lambda: time.sleep(10))
+        pull_rec(r, "carosello")
+        r = record("giro_completo", 50, "2000000")
+        time.sleep(51)
+        pull_rec(r, "giro_completo")
+
+        # dito sul banner: scheda dopo, scheda prima, poi trascinamento verticale partendo dal banner
+        r = record("gesti_banner", 16)
+        measure("banner_laterale", lambda: (swipe(int(W * 0.85), hero_y, int(W * 0.15), hero_y, 300), time.sleep(1.5), swipe(int(W * 0.15), hero_y, int(W * 0.85), hero_y, 300), time.sleep(1.5)))
+        measure("verticale_dal_banner", lambda: (swipe(W // 2, hero_y + dp(120), W // 2, hero_y - dp(120), 400), time.sleep(1.2), swipe(W // 2, hero_y - dp(60), W // 2, hero_y + dp(260), 400), time.sleep(1.2)))
+        measure("diagonale", lambda: (swipe(int(W * 0.7), hero_y + dp(60), int(W * 0.3), hero_y - dp(40), 350), time.sleep(1.5)))
+        pull_rec(r, "gesti_banner")
+
+        # scorrimento della pagina (registrazione breve) e foto della pagina scorsa
+        r = record("scorrimento", 14)
+        measure("scorrimento_giu", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.28), 450) or time.sleep(1.1) for _ in range(3)])
+        shot("home_scorsa")
+        measure("home_ferma_fuori_vista", lambda: time.sleep(6))
+        measure("scorrimento_su", lambda: [swipe(W // 2, int(H * 0.3), W // 2, int(H * 0.8), 450) or time.sleep(1.1) for _ in range(4)])
+        pull_rec(r, "scorrimento")
+        shot("home_ritorno_in_cima")
+
+        # sottofondo: tasto Home per 10 s, poi di nuovo l'app (il carosello non deve essere andato avanti)
+        shot("prima_del_sottofondo")
+        adb("shell", "input", "keyevent", "3")
+        time.sleep(10)
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(0.8)
+        shot("ritorno_dal_sottofondo")
+
+    if "griglia" in PARTI:
+        # griglia con nomi lunghi e prezzi (BT14: nomi lunghi, prezzi Cardmarket e CardTrader)
+        open_url("prodotto/bt14", 7)
+        swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.25), 500)
+        time.sleep(1)
+        swipe(W // 2, int(H * 0.6), W // 2, int(H * 0.4), 400)
+        time.sleep(3.5)
+        shot("griglia")
+        r = record("griglia_nomi", 10)
+        time.sleep(10.5)
+        pull_rec(r, "griglia_nomi")
+        measure("griglia_scorrimento", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.3), 450) or time.sleep(1.0) for _ in range(4)])
+        shot("griglia_scorsa")
 
     # movimento ridotto (animazioni del telefono spente): banner fermo, nomi su due righe
-    anim(False)
-    open_url("", 5)
-    time.sleep(3)
-    shot("home_movimento_ridotto")
-    open_url("prodotto/bt14", 7)
-    swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.35), 500)
-    time.sleep(2)
-    shot("griglia_movimento_ridotto")
-    anim(True)
+    if "ridotto" in PARTI:
+        anim(False)
+        open_url("", 5)
+        time.sleep(3)
+        shot("home_movimento_ridotto")
+        open_url("prodotto/bt14", 7)
+        swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.25), 500)
+        time.sleep(2)
+        shot("griglia_movimento_ridotto")
+        anim(True)
 
     # schermo stretto (360 dp di larghezza)
-    adb("shell", "wm", "density", str(int(W / 360 * 160)))
-    time.sleep(3)
-    launch(10)
-    shot("home_stretto")
-    open_url("prodotto/bt14", 7)
-    swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.35), 500)
-    time.sleep(2)
-    shot("griglia_stretta")
-    adb("shell", "wm", "density", "reset")
-    time.sleep(2)
+    if "stretto" in PARTI:
+        adb("shell", "wm", "density", str(int(W / 360 * 160)))
+        time.sleep(3)
+        launch(10)
+        shot("home_stretto")
+        open_url("prodotto/bt14", 7)
+        swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.25), 500)
+        time.sleep(2)
+        shot("griglia_stretta")
+        adb("shell", "wm", "density", "reset")
+        time.sleep(2)
     ESITO = 1 if FAILS else 0
 except Gone as e:
     log("INTERROTTA:", e)

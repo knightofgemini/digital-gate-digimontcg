@@ -32,7 +32,7 @@ const CARD_FADE = "linear-gradient(to bottom, rgba(11,17,32,0) 30%, rgba(11,17,3
 type Spoil = ReturnType<typeof spoilers>[number];
 
 // immagine della scheda: taglio dell'editor (In evidenza), poi illustrazione dentro l'APK, poi banner, poi ripiego
-function Art({ h, w, height, load }: { h: HeroData; w: number; height: number; load: boolean }) {
+function Art({ h, w, height, load, top }: { h: HeroData; w: number; height: number; load: boolean; top: number }) {
   useHomeArt();
   const sw = useWindowDimensions().width;
   if (!load) return null;
@@ -48,7 +48,12 @@ function Art({ h, w, height, load }: { h: HeroData; w: number; height: number; l
   if (art) return <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />;
   const b = bannerUrl(h.code);
   if (b) return <Image source={b} style={FILL} contentFit="cover" contentPosition={{ left: "42%", top: "27%" }} cachePolicy="disk" transition={120} />;
-  return <HeroFallback code={h.code} />;
+  // ripiego (confezione, logo o codice) sotto la barra in alto, non dietro logo e campanella
+  return (
+    <View style={[FILL, { top }]}>
+      <HeroFallback code={h.code} />
+    </View>
+  );
 }
 
 const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }: { h: HeroData; k: number; load: boolean; x: Animated.Value; scrollY: Animated.Value; L: HeroLayout; reduce: boolean; topPad: number }) {
@@ -75,7 +80,7 @@ const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }:
       style={{ width: L.slideW, height: L.height, borderRadius: L.radius, overflow: "hidden", backgroundColor: HERO.bg, justifyContent: "flex-end" }}
     >
       <Animated.View style={[FILL, motion ? { transform: motion } : null]}>
-        <Art h={h} w={L.slideW} height={L.height} load={load} />
+        <Art h={h} w={L.slideW} height={L.height} load={load} top={L.behind ? topPad + 60 : 0} />
       </Animated.View>
       {L.behind ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: topPad + 96, backgroundImage: TOP_SCRIM }} /> : null}
       <View pointerEvents="none" style={[FILL, { backgroundImage: card ? CARD_FADE : heroFade(t.bg) }]} />
@@ -127,6 +132,9 @@ function Glow({ color, top, reduce }: { color: string; top: number; reduce: bool
   );
 }
 
+// luce di sfondo più tenue nel tema chiaro (sul fondo chiaro il colore si vede molto di più)
+const glowOf = (accent: string, dark: boolean) => rgba(accent, dark ? 0.26 : 0.12);
+
 export function HomeHero({ sp, L, scrollY, barPad, topInset }: { sp: Spoil[]; L: HeroLayout; scrollY: Animated.Value; barPad: number; topInset: number }) {
   const t = useTheme();
   const list = useMemo(() => heroData(sp), [sp]);
@@ -143,7 +151,7 @@ export function HomeHero({ sp, L, scrollY, barPad, topInset }: { sp: Spoil[]; L:
   const segW = card ? L.slideW : L.slideW - 40;
   return (
     <View style={{ marginHorizontal: -14, paddingTop: top }}>
-      <Glow color={tint.glow} top={top + L.height - 24} reduce={reduce} />
+      <Glow color={glowOf(tint.accent, t.dark)} top={top + L.height - 24} reduce={reduce} />
       <HeroPager
         n={list.length}
         slideW={L.slideW}

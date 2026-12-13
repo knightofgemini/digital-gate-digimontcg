@@ -33,7 +33,8 @@ on:
       base_fase12: { description: "Con fase12: ramo o commit dell'app «prima»", type: string, default: "fase1-1-griglia" }
       parti_fase12: { description: "Con fase12: parti da provare (agg,menu,effetti,copertine,uscite,link,chiusura; vuoto = tutte)", type: string, default: "" }
       immersiva: { description: "Redesign immersivo (Fasi 1.1 e 2): foto e misure prima/dopo (tools/rn_immersiva.py)", type: boolean, default: false }
-      base_immersiva: { description: "Con immersiva: ramo o commit dell'app «prima»", type: string, default: "fase1-2-rifiniture" }
+      base_immersiva: { description: "Con immersiva: ramo o commit dell'app «prima» (vuoto = solo l'app del ramo)", type: string, default: "fase1-2-rifiniture" }
+      parti_immersiva: { description: "Con immersiva: parti (preset,home,griglia,ridotto,stretto; vuoto = tutte)", type: string, default: "" }
       confronto: { description: "Confronto breve Fase 1 / Fase 2 (tools/rn_confronto.py: profilo fittizio, gesti, registri dell'ospite)", type: boolean, default: false }
 permissions:
   contents: write
@@ -118,7 +119,7 @@ jobs:
           rm -rf rn/src && git checkout HEAD -- rn/src
       # redesign immersivo: stessa compilazione con il codice dell'app di partenza (solo rn/src cambia)
       - name: APK «prima» (redesign immersivo)
-        if: ${{ inputs.immersiva }}
+        if: ${{ inputs.immersiva && inputs.base_immersiva != '' }}
         run: |
           set -o pipefail
           git fetch -q --depth=1 origin "${{ inputs.base_immersiva }}"
@@ -163,7 +164,7 @@ jobs:
           # con "fase2" più memoria all'emulatore (12 dicembre 2026: con 2,5 GB andava in swap e si bloccava scorrendo la Home piena)
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-save ${{ (inputs.fase2 || inputs.immersiva) && '-memory 4096' || '' }}
           disable-animations: true
-          script: if [ "${{ inputs.immersiva }}" = "true" ]; then adb uninstall app.digimon.settracker; adb install -r prova.apk && python3 tools/rn_immersiva.py foto dopo; D=$?; adb uninstall app.digimon.settracker; adb install -r prima.apk && python3 tools/rn_immersiva.py foto prima; P=$?; echo "dopo $D, prima $P"; [ $D -eq 0 ]; elif [ "${{ inputs.fase12 }}" = "true" ]; then adb uninstall app.digimon.settracker; adb install -r prima.apk && python3 tools/rn_fase12.py foto prima "${{ inputs.parti_fase12 }}"; P=$?; adb install -r prova.apk && python3 tools/rn_fase12.py foto dopo "${{ inputs.parti_fase12 }}"; D=$?; echo "prima $P, dopo $D"; [ $D -eq 0 ]; elif ! adb install -r prova.apk; then false; elif [ "${{ inputs.fase11 }}" = "true" ]; then python3 tools/rn_griglia.py foto; G=$?; D=0; if [ "${{ inputs.griglia_sola }}" != "true" ]; then python3 tools/rn_home_diag.py foto; D=$?; fi; echo "griglia $G, home $D"; [ $G -eq 0 ] && [ $D -eq 0 ]; elif [ "${{ inputs.confronto }}" = "true" ]; then python3 tools/rn_confronto.py foto; elif [ "${{ inputs.fase1 }}" = "true" ]; then python3 tools/rn_fase1.py foto; elif [ "${{ inputs.fase2 }}" = "true" ]; then python3 tools/rn_fase2.py foto; elif [ "${{ inputs.home }}" = "true" ]; then HOME_COMPLETA=${{ inputs.completa && '1' || '0' }} python3 tools/rn_home.py foto; elif [ "${{ inputs.novita || github.ref_name == 'rn-novita' }}" = "true" ]; then python3 tools/rn_news.py foto; elif [ "${{ inputs.scansione || github.ref_name == 'rn-scan' }}" = "true" ]; then python3 tools/rn_scan.py foto; else python3 tools/rn_shots.py foto "$(cat tools/rn_shots.txt)" && python3 tools/rn_gestures.py foto; python3 tools/rn_mazzo.py foto; fi
+          script: if [ "${{ inputs.immersiva }}" = "true" ]; then adb uninstall app.digimon.settracker; adb install -r prova.apk && python3 tools/rn_immersiva.py foto dopo "${{ inputs.parti_immersiva }}"; D=$?; P=-; if [ -f prima.apk ]; then adb uninstall app.digimon.settracker; adb install -r prima.apk && python3 tools/rn_immersiva.py foto prima "${{ inputs.parti_immersiva }}"; P=$?; fi; echo "dopo $D, prima $P"; [ $D -eq 0 ]; elif [ "${{ inputs.fase12 }}" = "true" ]; then adb uninstall app.digimon.settracker; adb install -r prima.apk && python3 tools/rn_fase12.py foto prima "${{ inputs.parti_fase12 }}"; P=$?; adb install -r prova.apk && python3 tools/rn_fase12.py foto dopo "${{ inputs.parti_fase12 }}"; D=$?; echo "prima $P, dopo $D"; [ $D -eq 0 ]; elif ! adb install -r prova.apk; then false; elif [ "${{ inputs.fase11 }}" = "true" ]; then python3 tools/rn_griglia.py foto; G=$?; D=0; if [ "${{ inputs.griglia_sola }}" != "true" ]; then python3 tools/rn_home_diag.py foto; D=$?; fi; echo "griglia $G, home $D"; [ $G -eq 0 ] && [ $D -eq 0 ]; elif [ "${{ inputs.confronto }}" = "true" ]; then python3 tools/rn_confronto.py foto; elif [ "${{ inputs.fase1 }}" = "true" ]; then python3 tools/rn_fase1.py foto; elif [ "${{ inputs.fase2 }}" = "true" ]; then python3 tools/rn_fase2.py foto; elif [ "${{ inputs.home }}" = "true" ]; then HOME_COMPLETA=${{ inputs.completa && '1' || '0' }} python3 tools/rn_home.py foto; elif [ "${{ inputs.novita || github.ref_name == 'rn-novita' }}" = "true" ]; then python3 tools/rn_news.py foto; elif [ "${{ inputs.scansione || github.ref_name == 'rn-scan' }}" = "true" ]; then python3 tools/rn_scan.py foto; else python3 tools/rn_shots.py foto "$(cat tools/rn_shots.txt)" && python3 tools/rn_gestures.py foto; python3 tools/rn_mazzo.py foto; fi
       - name: Foto nel ramo rn-shots
         if: always()
         run: |
