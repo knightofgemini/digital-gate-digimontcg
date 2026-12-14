@@ -45,23 +45,16 @@ NAMES={ # prefix -> set name
  "ST22":"Amethyst Mandala Advanced Deck Set","ST23":"Beatbreak","ST24":"Data Squad",
  "ST25":"Digimon Alysion · Rubeusdramon","ST26":"Digimon Alysion · Yukinamon",
  "LM01-05":"Special Limited Set","LM03":"Limited Card Set 2024","LM04":"Torridvice","LM06":"Billion Bullet","LM07":"Another Knight","LM08":"Final Crest","LM09":"Distancia Cero","AD1":"Digimon Generation","RB1":"Resurgence Booster","P":"Promotional Cards"}
-UPCOMING=[ # prodotti in arrivo; escono da soli dalla lista quando esce il prodotto (tools/release.py)
- {"code":"ST25","name":"Digimon Alysion · Rubeusdramon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
- {"code":"ST26","name":"Digimon Alysion · Yukinamon","kind":"Starter Deck","from":"2026-12-04","to":"2026-12-04","prec":"day","note":"In negozio dal 4 dicembre 2026 (sito ufficiale)."},
- {"code":"BT27","name":"Ignition of X","kind":"Booster","from":"2026-12-11","to":"2026-12-11","prec":"day","note":"Pre-release dal 4 dicembre, in negozio dall'11 dicembre 2026 (sito ufficiale)."},
- {"code":"EX14","name":"Malevolent VII","kind":"Extra Booster","from":"2027-01-01","to":"2027-01-31","prec":"month","note":"Gennaio 2027, annunciato sul sito ufficiale."},
- {"code":"PB25","name":"Digimon Story Time Stranger Set","kind":"Premium Bandai","from":"2027-02-01","to":"2027-02-28","prec":"month","note":"Febbraio 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB26","name":"Tamer's Selection Box Ver.X Antibody","kind":"Premium Bandai","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"BT28","name":"Abyss of X","kind":"Booster","from":"2027-03-01","to":"2027-03-31","prec":"month","note":"Marzo 2027 secondo un resoconto della community; non ancora confermato in modo ufficiale."},
- {"code":"PB27","name":"Premium Battle Set Ver. Royal Knights","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB28","name":"Premium Battle Set Ver. Seven Great Demon Lords","kind":"Premium Bandai","from":"2027-06-01","to":"2027-06-30","prec":"month","note":"Giugno 2027 (Premium Bandai, sito ufficiale)."},
- {"code":"PB24","name":"Tamer's Evolution Card Set: Nexus of Digimon","kind":"Premium Bandai","prec":"none","note":"Annunciato, data non ancora comunicata."}]
+# prodotti in arrivo (tools/upcoming.json): escono da soli dalla lista quando esce il prodotto (tools/release.py);
+# quelli nuovi annunciati sul sito ufficiale li aggiunge tools/new_products.py (ogni lunedì, set-assets.yml)
+UPCOMING=json.load(open(SP+"../tools/upcoming.json",encoding="utf-8"))
 __import__("sys").path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 import release as REL
 PRODS=REL.products(); OGGI=REL.today()
 OUT={u["code"]:REL.release_day(u,PRODS) for u in UPCOMING if REL.is_out(u,PRODS,OGGI)}   # usciti: codice -> giorno di uscita
 for u in UPCOMING:
     if u["code"] in OUT: NAMES.setdefault(u["code"],u["name"])   # prodotto uscito: entra nel catalogo con le sue carte
+    elif re.match(r"(BT|EX|ST)\d+$",u["code"]) and REL.release_day(u,PRODS): NAMES.setdefault(u["code"],u["name"])   # in arrivo con una data: i suoi spoiler entrano da soli
 def gtype(p):
     if p.startswith("BT"): return "BT"
     if p.startswith("EX"): return "EX"
@@ -155,6 +148,8 @@ DATES={"BT1":"2021-02-12","BT2":"2021-02-12","BT3":"2021-03-12","BT4":"2021-06-1
  "ST14":"2023-03-24","ST15":"2023-10-13","ST16":"2023-10-13","ST17":"2024-03-08","ST18":"2024-09-13","ST19":"2024-09-13",
  "ST20":"2025-04-18","ST21":"2025-04-18","ST22":"2025-12-05","ST23":"2026-05-15","ST24":"2026-05-15","ST25":"2026-12-04","ST26":"2026-12-04",
  "RB1":"2023-09-29","AD1":"2026-03-27","LM01-05":"2024-12-13","LM06":"2025-10-01","LM07":"2026-03-01","LM08":"2026-08-04","LM09":"2026-11-02","P":"0000-00-00"}
+for u in UPCOMING:   # in arrivo senza data scritta qui: giorno di uscita annunciato (solo il mese = ultimo giorno)
+    if u["code"] in NAMES and REL.release_day(u,PRODS): DATES.setdefault(u["code"],REL.release_day(u,PRODS))
 for x in sets: x["date"]=x.get("date") or DATES.get(x["code"],"0000-00-00")
 for x in sets:   # prodotto uscito prima della data che avevamo (es. solo il mese): vale il giorno di uscita
     if x["code"] in OUT and OUT[x["code"]]<x["date"]: x["date"]=OUT[x["code"]]
