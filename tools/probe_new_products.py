@@ -8,7 +8,7 @@ an = root / "analysis"; an.mkdir(exist_ok=True)
 idx = an / "index.json"
 idx.write_bytes(urllib.request.urlopen("https://raw.githubusercontent.com/knightofgemini/digital-gate-digimontcg/set-assets/index.json", timeout=30).read())
 old = json.load(open(root / "src" / "products.json"))
-subprocess.run([sys.executable, str(root / "tools" / "fetch_products.py")], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, str(root / "tools" / "fetch_products.py"), "--unisci"], check=True, stdout=subprocess.DEVNULL)
 new = json.load(open(root / "src" / "products.json"))
 diff = [k for k in sorted(set(old) | set(new)) if old.get(k) != new.get(k)]
 print("prodotti con dettagli cambiati:", len(diff), " ".join(diff))

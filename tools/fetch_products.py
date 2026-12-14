@@ -2,7 +2,9 @@
 """Caratteristiche dei prodotti dal sito ufficiale Bandai (data di uscita, prezzo, tipi di carte, rarità, contenuto).
 Parte dall'indice del ramo "set-assets" (index.json: codice prodotto, codici dell'app, pagina ufficiale) e salva
 src/products.json, con una voce per ogni codice set dell'app. Correzioni a mano in tools/product_fixes.json.
-Uso: python3 tools/fetch_products.py [cartella con le pagine già scaricate CODICE.html]"""
+Uso: python3 tools/fetch_products.py [cartella con le pagine già scaricate CODICE.html] [--unisci]
+--unisci (controllo settimanale, set-assets.yml): tiene i dati di prima che la pagina non mostra più (dopo l'uscita
+Bandai toglie a volte la data o il contenuto) e i prodotti che l'indice non elenca; aggiunge e aggiorna il resto."""
 import html, json, os, pathlib, re, sys, urllib.parse, urllib.request
 root = pathlib.Path(__file__).resolve().parent.parent
 INDEX = "https://raw.githubusercontent.com/knightofgemini/digital-gate-digimontcg/set-assets/index.json"
@@ -159,6 +161,12 @@ def main():
         if app.startswith("_"): continue
         out.setdefault(app, {}).update(fx)
         for k in [k for k, v in out[app].items() if v is None]: del out[app][k]
+    if "--unisci" in sys.argv:
+        try: old = json.load(open(root / "src" / "products.json", encoding="utf-8"))
+        except Exception: old = {}
+        for app, v in old.items():
+            cur = out.setdefault(app, {})
+            for k, val in v.items(): cur.setdefault(k, val)
     txt = "{\n" + ",\n".join(json.dumps(k, ensure_ascii=False) + ":" + json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in out.items()) + "\n}\n"
     (root / "src" / "products.json").write_text(txt, encoding="utf-8")
     if os.environ.get("GITHUB_ACTIONS"):
