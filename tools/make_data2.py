@@ -34,7 +34,7 @@ NAMES={ # prefix -> set name
  "BT10":"Xros Encounter","BT11":"Dimensional Phase","BT12":"Across Time","BT13":"Versus Royal Knights","BT14":"Blast Ace",
  "BT15":"Exceed Apocalypse","BT16":"Beginning Observer","BT17":"Secret Crisis","BT18":"Special Booster Ver.2.0",
  "BT19":"Special Booster Ver.2.0 / 2.5","BT20":"Special Booster Ver.2.5","BT21":"World Convergence","BT22":"Cyber Eden",
- "BT23":"Hackers' Slumber","BT24":"Time Stranger","BT25":"Dual Revolution","BT26":"Timeless Bonds","BT27":"Ignition of X",
+ "BT23":"Hackers' Slumber","BT24":"Time Stranger","BT25":"Dual Revolution","BT26":"Timeless Bonds","BT27":"Ignition of X","BT28":"Abyss of X",
  "EX1":"Classic Collection","EX2":"Digital Hazard","EX3":"Draconic Roar","EX4":"Alternative Being","EX5":"Animal Colosseum",
  "EX6":"Infernal Ascension","EX7":"Digimon Liberator","EX8":"Chain of Liberation","EX9":"Versus Monsters","EX10":"Sinister Order",
  "EX11":"Dawn of Liberator","EX12":"Digital World Shambala","EX13":"Chivalrous XIII","EX14":"Malevolent VII",
@@ -146,7 +146,7 @@ DATES={"BT1":"2021-02-12","BT2":"2021-02-12","BT3":"2021-03-12","BT4":"2021-06-1
  "BT7":"2022-03-04","BT8":"2022-05-13","BT9":"2022-07-29","BT10":"2022-10-14","BT11":"2023-02-17","BT12":"2023-04-28",
  "BT13":"2023-07-21","BT14":"2023-11-17","BT15":"2024-02-16","BT16":"2024-05-24","BT17":"2024-08-09","BT18":"2024-11-01",
  "BT19":"2024-11-01","BT20":"2025-02-01","BT21":"2025-04-25","BT22":"2025-07-25","BT23":"2025-10-24","BT24":"2026-01-23",
- "BT25":"2026-05-22","BT26":"2026-09-04","BT27":"2026-12-11",
+ "BT25":"2026-05-22","BT26":"2026-09-04","BT27":"2026-12-11","BT28":"2027-03-31",   # BT28: noto solo il mese (marzo 2027, resoconto della community), aggiunto il 14 dicembre 2026 su richiesta dell'utente
  "EX1":"2021-12-10","EX2":"2022-06-24","EX3":"2022-11-11","EX4":"2023-06-23","EX5":"2024-01-19","EX6":"2024-06-28",
  "EX7":"2024-09-13","EX8":"2025-01-01","EX9":"2025-06-26","EX10":"2025-09-19","EX11":"2026-02-14","EX12":"2026-07-04","EX13":"2026-10-02","EX14":"2027-01-31",   # EX14: noto solo il mese (gennaio 2027), ultimo giorno così resta "in arrivo" tutto il mese
 
