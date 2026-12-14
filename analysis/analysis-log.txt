@@ -1,0 +1,11 @@
+## Date aggiornate dal sito ufficiale
+- **EX14 Malevolent VII**: In negozio dal 22 gennaio 2027 (sito ufficiale). (prima: Gennaio 2027, annunciato sul sito ufficiale.)
+## Banner aggiunti (immagine ufficiale, fascia con la data tolta)
+- EX14
+prodotti con dettagli cambiati: 3 EX14 ST25 ST26
+  EX14 prima: null 
+    ora: {"rel": [["", "2027-01-22"]], "price": ["USD", "4.99"], "types": "81 types", "rar": [["Common", 22], ["Uncommon", 20], ["Rare", 18], ["Super Rare", 12], ["Ultimate Rare", 3], ["Secret Rare", 2], ["Special Card", 4]], "cont": ["1 Booster Pack contains 12 cards.", "1 Box contains 24 Booster Packs."], 
+  ST25 prima: {"rel": [["", "2026-12-04"]], "price": ["USD", "19.99"], "types": "17 types", "rar": [["Common", 5], ["Uncommon", 4], ["Rare", 4], ["Super Rare", 3], ["Promo Card", 1]], "cont": ["Pre-Constructed Deck x1 (54 cards)", "Playsheets x2", "Index Cards x4", "『DIGIMON ALYSION』 Redemption Code x 1", "Booste 
+    ora: {"pre": "2026-12-04", "price": ["USD", "19.99"], "types": "17 types", "rar": [["Common", 5], ["Uncommon", 4], ["Rare", 4], ["Super Rare", 3], ["Promo Card", 1]], "k": "ST25", "url": "https://world.digimoncard.com/products/deck/st-25/", "pk": "https://world.digimoncard.com/images/products/deck/st-25/
+  ST26 prima: {"rel": [["", "2026-12-04"]], "price": ["USD", "19.99"], "types": "17 types", "rar": [["Common", 5], ["Uncommon", 4], ["Rare", 4], ["Super Rare", 3], ["Promo Card", 1]], "cont": ["Pre-Constructed Deck x1 (54 cards)", "Playsheets x2", "Index Cards x4", "『DIGIMON ALYSION』 Redemption Code x 1", "Booste 
+    ora: {"pre": "2026-12-04", "price": ["USD", "19.99"], "types": "17 types", "rar": [["Common", 5], ["Uncommon", 4], ["Rare", 4], ["Super Rare", 3], ["Promo Card", 1]], "k": "ST26", "url": "https://world.digimoncard.com/products/deck/st-26/", "pk": "https://world.digimoncard.com/images/products/deck/st-26/
