@@ -619,6 +619,15 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   (`tools/rn_immersiva.py`: APK «prima» da `base_immersiva` e APK del ramo sullo stesso emulatore, profilo vuoto, file
   `prima_*`/`dopo_*`); APK «Digital Gate Test» per il telefono `.github/workflows/apk-test-immersiva.yml` (solo sul ramo,
   solo allegato dell'esecuzione).
+- **Prossime uscite di nuovo in Prodotti (14 dicembre 2026, ramo `prodotti-arrivo`, richieste dell'utente: "metti i
+  prodotti in arrivo dentro alla sezione prodotti", poi "in ordine di ipotetica uscita, non creare altre sotto sezioni.
+  Basta il badge in arrivo")**: in `(tabs)/prodotti.tsx` le voci di `upSorted()` (con il prodotto spoiler se c'è, se no
+  una voce `up-CODICE`) stanno **dentro i gruppi di sempre**: per tipo in cima al loro tipo, per anno nel loro anno, in
+  ordine di data prevista dal più lontano (stesso verso dei prodotti usciti); senza data (PB24) in cima al gruppo, mai
+  un gruppo a parte. Copertina come gli altri con l'etichetta azzurra **IN ARRIVO**, data annunciata (`upWhen`), conto
+  alla rovescia (`upBadge`) e carte svelate; tocco → `openUpcoming(code, "sets")` (Prodotti acceso in basso).
+  `openSet` di un prodotto futuro apre la sua pagina (non più la Home); `hzRedirect` manda `/prodotti?seg=soon` a
+  `/prodotti` e lascia com'erano i collegamenti ai prodotti. "All'orizzonte" della Home non cambia.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
