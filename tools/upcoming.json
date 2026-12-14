@@ -1,0 +1,12 @@
+[
+ {"code": "ST25", "name": "Digimon Alysion · Rubeusdramon", "kind": "Starter Deck", "from": "2026-12-04", "to": "2026-12-04", "prec": "day", "note": "In negozio dal 4 dicembre 2026 (sito ufficiale)."},
+ {"code": "ST26", "name": "Digimon Alysion · Yukinamon", "kind": "Starter Deck", "from": "2026-12-04", "to": "2026-12-04", "prec": "day", "note": "In negozio dal 4 dicembre 2026 (sito ufficiale)."},
+ {"code": "BT27", "name": "Ignition of X", "kind": "Booster", "from": "2026-12-11", "to": "2026-12-11", "prec": "day", "note": "Pre-release dal 4 dicembre, in negozio dall'11 dicembre 2026 (sito ufficiale)."},
+ {"code": "EX14", "name": "Malevolent VII", "kind": "Extra Booster", "from": "2027-01-01", "to": "2027-01-31", "prec": "month", "note": "Gennaio 2027, annunciato sul sito ufficiale."},
+ {"code": "PB25", "name": "Digimon Story Time Stranger Set", "kind": "Premium Bandai", "from": "2027-02-01", "to": "2027-02-28", "prec": "month", "note": "Febbraio 2027 (Premium Bandai, sito ufficiale)."},
+ {"code": "PB26", "name": "Tamer's Selection Box Ver.X Antibody", "kind": "Premium Bandai", "from": "2027-03-01", "to": "2027-03-31", "prec": "month", "note": "Marzo 2027 (Premium Bandai, sito ufficiale)."},
+ {"code": "BT28", "name": "Abyss of X", "kind": "Booster", "from": "2027-03-01", "to": "2027-03-31", "prec": "month", "note": "Marzo 2027 secondo un resoconto della community; non ancora confermato in modo ufficiale."},
+ {"code": "PB27", "name": "Premium Battle Set Ver. Royal Knights", "kind": "Premium Bandai", "from": "2027-06-01", "to": "2027-06-30", "prec": "month", "note": "Giugno 2027 (Premium Bandai, sito ufficiale)."},
+ {"code": "PB28", "name": "Premium Battle Set Ver. Seven Great Demon Lords", "kind": "Premium Bandai", "from": "2027-06-01", "to": "2027-06-30", "prec": "month", "note": "Giugno 2027 (Premium Bandai, sito ufficiale)."},
+ {"code": "PB24", "name": "Tamer's Evolution Card Set: Nexus of Digimon", "kind": "Premium Bandai", "prec": "none", "note": "Annunciato, data non ancora comunicata."}
+]
