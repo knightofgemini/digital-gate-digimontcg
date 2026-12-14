@@ -146,5 +146,32 @@
  },
  "BT21": {
   "url": "L/digimon_world_convergence_imgset.webp"
+ },
+ "BT28": {
+  "url": "W/pack/ver28/bnr.jpg",
+  "crop": [
+   0,
+   0,
+   1,
+   0.8
+  ]
+ },
+ "EX14": {
+  "url": "W/pack/ex-14/bnr.jpg",
+  "crop": [
+   0,
+   0,
+   1,
+   0.8
+  ]
+ },
+ "ST27": {
+  "url": "W/deck/st-27/bnr.jpg",
+  "crop": [
+   0,
+   0,
+   1,
+   0.8
+  ]
  }
 }
