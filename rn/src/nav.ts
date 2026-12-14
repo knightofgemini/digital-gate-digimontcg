@@ -10,9 +10,10 @@ onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 
 // Prossime uscite (13 dicembre 2026, Fase 1.2, scelte dell'utente): nessun calendario né elenco; ogni prodotto in
 // arrivo ha la sua pagina (le carte spoiler, oppure solo la scheda "up-CODICE"), aperta solo toccando il prodotto in Home.
-export function openUpcoming(code: string) {
+// from: "home" (Home) o "sets" (pagina Prodotti, sezione "In arrivo", dal 14 dicembre 2026)
+export function openUpcoming(code: string, from = "home") {
   const sp = spoilerSet(code);
-  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code, from: "home" } });
+  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code, from } });
 }
 // da fuori della Home (vecchia scheda "In arrivo", prodotto futuro aperto da un'altra pagina): Home, sezione All'orizzonte
 export function openHorizon() {
@@ -22,10 +23,10 @@ export function openHorizon() {
 }
 export const openSoon = () => openHorizon();
 // from "home": aperto dalla Home ("← Home"); miss: solo le carte che mancano (set da completare della Home)
-// un prodotto ancora in arrivo si apre solo dalla Home: da qui si torna ad "All'orizzonte"
+// un prodotto ancora in arrivo apre la sua pagina (14 dicembre 2026: le prossime uscite sono anche in Prodotti)
 export function openSet(id: string, from?: string, miss?: boolean) {
   const s = SETBY[id];
-  if (soonSet(s)) return openHorizon();
+  if (soonSet(s)) return openUpcoming(s.code, from || "sets");
   const params: Record<string, string> = { id };
   if (from) params.from = from;
   if (miss) params.miss = "1";

@@ -82,15 +82,13 @@ test("All'orizzonte: richiesta di mostrare la sezione", () => {
   assert.equal(hzReq(), r0 + 2);
 });
 
-test("vecchi collegamenti alle uscite: Home, All'orizzonte", () => {
+test("vecchi collegamenti alle uscite: pagina Prodotti (dal 14 dicembre 2026 con la sezione In arrivo)", () => {
   const soon = (id) => (id === "ex14" ? "EX14" : null);
-  assert.equal(hzRedirect("digitalgate://prodotti?seg=soon", soon), "/?hz=1");
-  assert.equal(hzRedirect("/prodotti?seg=soon", soon), "/?hz=1");
-  // le pagine dei prodotti in arrivo si aprono solo dalla Home: i vecchi collegamenti portano ad All'orizzonte
-  assert.equal(hzRedirect("digitalgatetest://prodotto/up-PB25", soon), "/?hz=1");
-  assert.equal(hzRedirect("digitalgate://prodotto/ex14", soon), "/?hz=1");
-  assert.equal(hzRedirect("digitalgate://prodotto/ex14?q=ex14", soon), "/?hz=1");
-  // gli altri restano com'erano
+  assert.equal(hzRedirect("digitalgate://prodotti?seg=soon", soon), "/prodotti");
+  assert.equal(hzRedirect("/prodotti?seg=soon", soon), "/prodotti");
+  // le pagine dei prodotti in arrivo si aprono anche da Prodotti: i collegamenti restano com'erano
+  assert.equal(hzRedirect("digitalgatetest://prodotto/up-PB25", soon), null);
+  assert.equal(hzRedirect("digitalgate://prodotto/ex14", soon), null);
   assert.equal(hzRedirect("digitalgate://prodotto/bt27", soon), null);
   assert.equal(hzRedirect("digitalgate://prodotti?tipo=AL", soon), null);
   assert.equal(hzRedirect("digitalgate://prodotti?seg=sets", soon), null);

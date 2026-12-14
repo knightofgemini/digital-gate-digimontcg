@@ -25,12 +25,10 @@ export function hzRedirect(path: string, soonCode: (id: string) => string | null
   const m = path.replace(/^[a-z][a-z0-9+.-]*:\/\/\/?/i, "/").replace(/^\/*/, "/");
   const [p, qs = ""] = m.split("?");
   const q = new URLSearchParamsLite(qs);
-  if (/^\/(\(tabs\)\/)?prodotti\/?$/.test(p) && q.get("seg") === "soon") return "/?hz=1";
-  const pm = p.match(/^\/prodotto\/([^/]+)\/?$/);
-  if (pm) {
-    const id = decodeURIComponent(pm[1]);
-    if (/^up-/.test(id) || soonCode(id)) return "/?hz=1";
-  }
+  // 14 dicembre 2026 (richiesta dell'utente): le prossime uscite sono di nuovo nella pagina Prodotti (sezione "In arrivo")
+  // e le loro pagine si aprono anche da lì: la vecchia scheda porta a Prodotti, le pagine dei prodotti restano com'erano
+  void soonCode;
+  if (/^\/(\(tabs\)\/)?prodotti\/?$/.test(p) && q.get("seg") === "soon") return "/prodotti";
   return null;
 }
 // lettura minima dei parametri (URLSearchParams non c'è in tutte le versioni di Hermes)

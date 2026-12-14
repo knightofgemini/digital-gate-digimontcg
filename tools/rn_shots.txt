@@ -1,1 +1,2 @@
-ex3|EX3-024,bt27|BT27-008,ex3|EX3-034
+pagina:prodotti
+pagina:prodotti?tipo=BT@%0.28;0.42
