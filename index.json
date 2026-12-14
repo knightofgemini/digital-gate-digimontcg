@@ -1,5 +1,34 @@
 [
  {
+  "codice": "BT28",
+  "codici_app": [
+   "BT28"
+  ],
+  "nome": "ABYSS OF X [BT-28]",
+  "uscita": "March 12, 2027",
+  "tipo": "Booster",
+  "pagina": "https://world.digimoncard.com/products/pack/ver28/",
+  "sito": "world",
+  "file": {
+   "banner": {
+    "file": "BT28/banner.jpg",
+    "url": "https://world.digimoncard.com/images/products/pack/ver28/bnr.jpg",
+    "fonte": "world",
+    "w": 800,
+    "h": 600,
+    "kb": 301
+   },
+   "confezione": {
+    "file": "BT28/confezione.png",
+    "url": "https://world.digimoncard.com/images/products/pack/ver28/img_pkg.png",
+    "fonte": "world",
+    "w": 240,
+    "h": 405,
+    "kb": 61
+   }
+  }
+ },
+ {
   "codice": "BT27",
   "codici_app": [
    "BT27"
@@ -1723,6 +1752,35 @@
     "w": 1000,
     "h": 333,
     "kb": 43
+   }
+  }
+ },
+ {
+  "codice": "ST27",
+  "codici_app": [
+   "ST27"
+  ],
+  "nome": "Diaboromon [ST-27]",
+  "uscita": "March 5, 2027",
+  "tipo": "Starter / Advanced Deck",
+  "pagina": "https://world.digimoncard.com/products/deck/st-27/",
+  "sito": "world",
+  "file": {
+   "banner": {
+    "file": "ST27/banner.jpg",
+    "url": "https://world.digimoncard.com/images/products/deck/st-27/bnr.jpg",
+    "fonte": "world",
+    "w": 800,
+    "h": 600,
+    "kb": 276
+   },
+   "confezione": {
+    "file": "ST27/confezione.png",
+    "url": "https://world.digimoncard.com/images/products/deck/st-27/img_pkg.png",
+    "fonte": "world",
+    "w": 240,
+    "h": 396,
+    "kb": 54
    }
   }
  },
