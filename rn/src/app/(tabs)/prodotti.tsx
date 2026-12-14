@@ -1,7 +1,8 @@
 // Prodotti (come renderSets/segProd dell'app attuale sul telefono): i prodotti usciti in griglia con l'illustrazione, per
 // tipo o in ordine cronologico per anno (pulsanti in alto, scelta salvata in "dg-pord"). Ricerca in basso con i tipi.
 // 13 dicembre 2026 (Fase 1.2): tolta la scheda "In arrivo". 14 dicembre 2026 (richiesta dell'utente): le prossime uscite
-// tornano qui come primo gruppo "In arrivo", con le stesse copertine, dal più vicino; toccandole si apre la loro pagina.
+// tornano qui, dentro i gruppi di sempre (tipo o anno) nell'ordine della data di uscita prevista, riconoscibili solo
+// dall'etichetta IN ARRIVO (scelta dell'utente: niente gruppo a parte); toccandole si apre la loro pagina.
 // Copertine grandi come "Usciti di recente" della Home (coverSize in homeLogic.ts), coppia centrata con 12 dp in mezzo.
 import { memo, useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -129,7 +130,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
 });
 
 // righe dell'elenco: titolo di un gruppo oppure due riquadri affiancati
-type Row = { k: string; title?: string; top?: number; sets?: CardSet[]; ups?: Soon[] };
+type Row = { k: string; title?: string; top?: number; sets?: CardSet[] };
 // prodotto in arrivo: la voce del calendario, il prodotto con le carte svelate (se c'è) e quante sono
 type Soon = { u: Upcoming; s: CardSet; rev: number };
 
@@ -153,11 +154,12 @@ export default function Prodotti() {
   };
 
   const dv = useData(); // carte e prodotti nuovi arrivati ad app aperta
-  const { groups, hits, soon } = useMemo(() => {
+  const { groups, hits, soon, ups } = useMemo(() => {
     const nq = normQ(q);
     const hits: Record<string, number> = {};
-    // In arrivo: tutte le voci del calendario, dalla più vicina (come All'orizzonte della Home), con gli stessi filtri
+    // in arrivo: tutte le voci del calendario, con gli stessi filtri dei prodotti usciti
     const soon: Soon[] = [];
+    const ups: Record<string, Soon> = {};
     upSorted().forEach((u) => {
       const sp = spoilerSet(u.code);
       const ty = sp ? sp.type : typeOf(u.code);
@@ -172,7 +174,11 @@ export default function Prodotti() {
         hits[s.id] = n;
       }
       soon.push({ u, s, rev });
+      ups[s.id] = { u, s, rev };
     });
+    // data per l'ordine: quella prevista per i prodotti in arrivo (senza data: in cima, come i più lontani)
+    const dk = (s: CardSet) => (ups[s.id] ? (ups[s.id].u.prec === "none" ? "9999" : ups[s.id].u.from || "9999") : s.date || "");
+    const byDate = (a: CardSet, b: CardSet) => (dk(a) < dk(b) ? 1 : dk(a) > dk(b) ? -1 : 0) || numOf(b.code) - numOf(a.code);
     const list = SETS.filter((x) => {
       if (soonSet(x)) return false;
       if (type !== "ALL" && x.type !== type) return false;
@@ -183,20 +189,28 @@ export default function Prodotti() {
       return n > 0;
     });
     let groups: [string, CardSet[]][] = [];
+    const all = soon.map((x) => x.s).concat(list);
     if (pord === "date") {
-      const cl = list
-        .filter((s) => s.date && s.date.charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB")))
-        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) || numOf(b.code) - numOf(a.code));
-      cl.forEach((s) => {
-        const y = s.date.slice(0, 4);
+      const cl = all
+        .filter((s) => dk(s) && dk(s).charAt(0) !== "0" && (type !== "ALL" || (s.type !== "ST" && s.type !== "PB")))
+        .sort(byDate);
+      // senza data annunciata: in cima al primo anno (nessun gruppo in più)
+      const nd = cl.filter((s) => dk(s) === "9999");
+      cl.filter((s) => dk(s) !== "9999").forEach((s) => {
+        const y = dk(s).slice(0, 4);
         if (!groups.length || groups[groups.length - 1][0] !== y) groups.push([y, []]);
         groups[groups.length - 1][1].push(s);
       });
+      if (nd.length) {
+        if (!groups.length) groups.push([String(new Date().getFullYear() + 1), []]);
+        groups[0][1].unshift(...nd);
+      }
     } else
       groups = Object.keys(TYPES)
-        .map((k) => [TYPES[k], list.filter((s) => s.type === k)] as [string, CardSet[]])
+        // prodotti in arrivo in cima al loro tipo, dal più lontano al più vicino, poi quelli usciti (già dal più recente)
+        .map((k) => [TYPES[k], soon.map((x) => x.s).filter((s) => s.type === k).sort(byDate).concat(list.filter((s) => s.type === k))] as [string, CardSet[]])
         .filter((g) => g[1].length);
-    return { groups, hits, soon };
+    return { groups, hits, soon, ups };
   }, [q, type, pord, dv]);
 
   // larghezza dei riquadri dalla finestra: niente prima passata vuota per misurare (comparivano prima i soli titoli)
@@ -208,29 +222,26 @@ export default function Prodotti() {
   // tutti i ~100 riquadri insieme e la pagina si bloccava per un attimo)
   const rows = useMemo(() => {
     const r: Row[] = [];
-    if (soon.length) {
-      r.push({ k: "hsoon", title: "In arrivo · " + soon.length, top: 6 });
-      for (let j = 0; j < soon.length; j += 2) r.push({ k: "up" + soon[j].u.code, ups: soon.slice(j, j + 2) });
-    }
     groups.forEach(([label, items], i) => {
-      r.push({ k: "h" + label, title: label + " · " + items.length, top: i || soon.length ? 8 : 6 });
+      r.push({ k: "h" + label, title: label + " · " + items.length, top: i ? 8 : 6 });
       for (let j = 0; j < items.length; j += 2) r.push({ k: items[j].id, sets: items.slice(j, j + 2) });
     });
     return r;
-  }, [groups, soon]);
+  }, [groups]);
   const stats = setStats();
-  const nSets = groups.reduce((m, g) => m + g[1].length, 0);
+  const nSets = groups.reduce((m, g) => m + g[1].filter((s) => !ups[s.id]).length, 0);
+  const nSoon = groups.reduce((m, g) => m + g[1].filter((s) => ups[s.id]).length, 0);
   const head = (
     <>
       {/* testata: numero dei prodotti e ordine (prima c'era anche la scelta Rilasciati / In arrivo) */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2, marginBottom: 4 }}>
-        <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString("it-IT") + (nSets === 1 ? " prodotto" : " prodotti") + (soon.length ? " · " + soon.length + " in arrivo" : "")}</Text>
+        <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString("it-IT") + (nSets === 1 ? " prodotto" : " prodotti") + (nSoon ? " · " + nSoon + " in arrivo" : "")}</Text>
         <View style={{ flexDirection: "row", gap: 6 }}>
           <OrdBtn kind="date" on={pord === "date"} onPress={() => pickOrd("date")} />
           <OrdBtn kind="type" on={pord === "type"} onPress={() => pickOrd("type")} />
         </View>
       </View>
-      {!groups.length && !soon.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun set corrisponde ai filtri.</Text> : null}
+      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun set corrisponde ai filtri.</Text> : null}
     </>
   );
 
@@ -243,17 +254,12 @@ export default function Prodotti() {
         renderItem={({ item: r }) =>
           r.title ? (
             <GroupTitle top={r.top}>{r.title}</GroupTitle>
-          ) : r.ups ? (
-            <View style={{ flexDirection: "row", gap: COVER_GAP, marginBottom: COVER_GAP, width: tileW * 2 + COVER_GAP }}>
-              {r.ups.map((x) => (
-                <ProdTile key={x.s.id} s={x.s} up={x.u} rev={x.rev} hit={hits[x.s.id]} q={q} w={tileW} H={tileH} h={0} n={0} />
-              ))}
-            </View>
           ) : (
             <View style={{ flexDirection: "row", gap: COVER_GAP, marginBottom: COVER_GAP, width: tileW * 2 + COVER_GAP }}>
               {r.sets!.map((s) => {
                 const st = stats[s.id] || { n: 0, h: 0 };
-                return <ProdTile key={s.id} s={s} hit={hits[s.id]} q={q} w={tileW} H={tileH} h={st.h} n={st.n} />;
+                const x = ups[s.id];
+                return <ProdTile key={s.id} s={s} up={x && x.u} rev={x ? x.rev : 0} hit={hits[s.id]} q={q} w={tileW} H={tileH} h={x ? 0 : st.h} n={x ? 0 : st.n} />;
               })}
             </View>
           )

@@ -1,1 +1,1 @@
-pagina:prodotti,pagina:prodotti?tipo=BT@%0.28;0.42
+pagina:prodotti
