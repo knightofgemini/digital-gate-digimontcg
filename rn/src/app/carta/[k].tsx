@@ -13,7 +13,7 @@ import { favToast } from "../../toast";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, useData } from "../../data";
+import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
 import { resumeNews } from "../../News";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
@@ -459,7 +459,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   vx.current[a.k] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width };
                   if (a.k === c.k) centerVer(false);
                 }} onPress={() => setC(a)} accessibilityState={{ selected: on }} style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 52, paddingVertical: on ? 4 : 5, paddingLeft: on ? 4 : 5, paddingRight: on ? 11 : 12, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? t.accent : t.line, backgroundColor: t.surface }}>
-                  <Image source={thumbUrl(a)} style={{ width: 29, height: 40, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="contain" cachePolicy="disk" />
+                  <Image source={cardSrc(a, 29)} placeholder={thumbUrl(a)} style={{ width: 29, height: 40, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="contain" cachePolicy="disk" />
                   <View>
                     <VerName a={a} fs={14.1} style={{ color: t.ink, fontWeight: "700", fontSize: 14.1, lineHeight: 17 }} />
                     <Text style={{ color: t.ink2, fontSize: 12.2, lineHeight: 15 }}>{bv == null ? "N/D" : eurT(bv)}</Text>

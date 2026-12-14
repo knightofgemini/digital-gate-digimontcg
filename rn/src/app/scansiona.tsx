@@ -12,7 +12,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { PULL_S, usePull } from "../pull";
-import { Card, SETBY, fullUrl, hostSet, isAce, thumbUrl, verLabel } from "../data";
+import { Card, SETBY, fullUrl, hostSet, isAce, thumbUrl, cardSrc, verLabel } from "../data";
 import { ConfirmBox } from "../deckui";
 import { FitText } from "../fit";
 import { QtyControl } from "../items";
@@ -476,7 +476,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
               const c0 = scVers(cd)[0];
               return (
                 <Pressable key={cd} onPress={() => setCi(i)} style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 6, borderRadius: 10, borderWidth: 1, borderColor: i === ci ? t.accent : t.line, backgroundColor: t.surface }}>
-                  <Image source={thumbUrl(c0)} style={{ width: 34, aspectRatio: 63 / 88, borderRadius: 4 }} cachePolicy="disk" />
+                  <Image source={cardSrc(c0, 34)} placeholder={thumbUrl(c0)} style={{ width: 34, aspectRatio: 63 / 88, borderRadius: 4 }} cachePolicy="disk" />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text numberOfLines={1} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 14.4 }}>
                       {c0.name}
@@ -506,7 +506,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
               style={{ width: 74 }}
             >
               <View>
-                <Image source={thumbUrl(a)} style={{ width: 74, aspectRatio: 63 / 88, borderRadius: 6 }} cachePolicy="disk" />
+                <Image source={cardSrc(a, 74)} placeholder={thumbUrl(a)} style={{ width: 74, aspectRatio: 63 / 88, borderRadius: 6 }} cachePolicy="disk" />
                 {on ? <View pointerEvents="none" style={{ position: "absolute", left: -4, top: -4, right: -4, bottom: -4, borderWidth: 2, borderColor: t.accent, borderRadius: 10 }} /> : null}
               </View>
               <Text numberOfLines={1} style={{ marginTop: 5, textAlign: "center", color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.5 }}>
@@ -608,7 +608,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
           <View key={it.t + "-" + i}>
             {!!head && <SchHead title={head} top={first ? 8 : 16} />}
             <Pressable onPress={() => open(it)} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 8, marginBottom: 8, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-              <Image source={thumbUrl(a)} style={{ width: 46, aspectRatio: 63 / 88, borderRadius: 4 }} cachePolicy="disk" />
+              <Image source={cardSrc(a, 46)} placeholder={thumbUrl(a)} style={{ width: 46, aspectRatio: 63 / 88, borderRadius: 4 }} cachePolicy="disk" />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <FitText text={a.name} size={15.7} lines={1} display ace={isAce(a)} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700" }} />
                 <Text numberOfLines={1} style={{ marginTop: 2, color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 12.2 }}>

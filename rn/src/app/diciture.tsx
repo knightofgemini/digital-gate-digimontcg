@@ -15,7 +15,7 @@ import { Screen, useBarState } from "../chrome";
 import { Btn } from "../visual";
 import { toast } from "../toast";
 import { openCard } from "../nav";
-import { Card, RARITY, SETBY, SETS, cardsOfSet, hostSet, markText, thumbUrl, useData, verName } from "../data";
+import { Card, RARITY, SETBY, SETS, cardsOfSet, hostSet, markText, thumbUrl, cardSrc, useData, verName } from "../data";
 import { DIC_DEFAULTS, DicRule, DicState, dicState, isPlainLabel, labelRarity, labelRule, onDic } from "../diciture";
 import { editDic, fetchDic, hasKey } from "../ghArt";
 
@@ -359,7 +359,7 @@ function VerRow({ v, label, rule, open, onToggle, save }: { v: V; label: string;
   return (
     <View style={{ borderBottomWidth: 1, borderColor: t.line }}>
       <Pressable onPress={onToggle} style={{ flexDirection: "row", gap: 10, paddingVertical: 10, alignItems: "center" }}>
-        <Image source={thumbUrl(e)} style={{ width: 44, height: 62, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={e.k} />
+        <Image source={cardSrc(e, 44)} placeholder={thumbUrl(e)} placeholderContentFit="cover" style={{ width: 44, height: 62, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={e.k} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 13 }}>
             {e.code + e.suf}
