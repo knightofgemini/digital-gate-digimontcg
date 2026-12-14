@@ -1172,6 +1172,137 @@
    "notes": "▹BOOSTER ABYSS OF X [BT-28]",
    "_post": 8647,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-001",
+   "cardNumber": "EX14-001",
+   "name": {
+    "english": "Nyaromon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Red",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/TWIN/TERMINAL",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] You may play 1 card with the [TERMINAL] trait from your hand with the cost reduced by 2.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8651,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-009",
+   "cardNumber": "EX14-009",
+   "name": {
+    "english": "Agumon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Vaccine",
+   "type": "Dinosaur/TWIN/TERMINAL",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Among them, add 1 [TERMINAL] or [NEXT] trait card to the hand and place 1 such card face down under any of your [TERMINAL] trait Tamers. Return the rest to the bottom of the deck.",
+   "digivolveEffect": "[Your Turn] This Digimon gets +2000 DP.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.2 w/[TERMINAL] trait: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8652,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-010",
+   "cardNumber": "EX14-010",
+   "name": {
+    "english": "GeoGreymon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Vaccine",
+   "type": "Dinosaur/TWIN/TERMINAL",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Raid＞ \n[When Digivolving] You may play 1 Tamer card with the [TERMINAL] trait from your hand without paying the cost. This effect can't play cards with the same name as any of your Tamers.",
+   "digivolveEffect": "＜Raid＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[TERMINAL] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8653,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-011",
+   "cardNumber": "EX14-011",
+   "name": {
+    "english": "RizeGreymon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Vaccine",
+   "type": "Cyborg/TWIN/TERMINAL",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] 1 of your Digimon gets +3000 DP until your opponent's turn ends. Then, by trashing the bottom face-down card from under any of your Tamers, delete 1 of your opponent's Digimon with as much DP as this Digimon or less.\n[All Turns] [Once Per Turn] When this Digimon would leave the battle area, by trashing the bottom face-down card from under any of your Tamers, it doesn't leave.",
+   "digivolveEffect": "[All Turns] This [TERMINAL] trait Digimon gains ＜Guard＞.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[TERMINAL] trait: Cost 3",
+   "assembly": "[Assembly -2] Lv.4 or lower card w/[Agumon]/[Greymon] in name or w/[TERMINAL] trait",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8654,
+   "_src": "telegram"
   }
  ]
 }
