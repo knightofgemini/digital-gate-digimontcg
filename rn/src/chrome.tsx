@@ -1,20 +1,21 @@
 // Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e il pulsante ⋯,
-// foglio "Altro" (Prossime uscite, Immagini offline, Informazioni, tema), barra di navigazione in basso.
+// foglio "Altro" (Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
+// Le prossime uscite si vedono solo in Home ("All'orizzonte"), dal 13 dicembre 2026 (Fase 1.2).
 import { ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, Keyboard, Platform, Pressable, View } from "react-native";
-import { Sheet } from "./Sheet";
+import { Sheet, SheetScrollView } from "./Sheet";
 import { router, usePathname, useGlobalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Text, DISPLAY } from "./Text";
-import { CARDS, UPCOMING } from "./data";
 import { decksTodo } from "./decks";
-import { openSoon } from "./nav";
-import { owned, useStore } from "./store";
+import { collStats, useStore } from "./store";
 import { R, FS, setThemePref, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { RUN, useOffline } from "./offline";
 import { hasKey, onKey } from "./ghArt";
+import { hasUnseenNews, openLastNews, useNewsBusy } from "./News";
+import { toast } from "./toast";
 
 export const TABH = 64; // altezza della barra in basso (senza il bordo inferiore del telefono)
 
@@ -67,40 +68,42 @@ export function MoreSheet() {
   useEffect(() => onKey(() => keyTick((n) => n + 1)), []);
   const offRun = RUN;
   // contato solo con il menu aperto; in chiusura resta l'ultimo valore mentre il foglio scende
-  const uq = useRef(0);
+  // 13 dicembre 2026 (correzione della Fase 1): versioni possedute su tutte le versioni del catalogo (collStats)
+  const uq = useRef({ v: 0, t: 1 });
   if (open) {
-    let n = 0;
-    CARDS.forEach((c) => owned(c) && n++);
-    uq.current = n;
+    const c = collStats();
+    uq.current = { v: c.versions, t: Math.max(1, c.versionsTotal) };
   }
-  const uniq = uq.current;
+  const uniq = uq.current.v,
+    allV = uq.current.t;
   // navigate: se la pagina è già aperta ci si torna invece di aprirne una seconda copia
   const go = (href: any) => {
     setOpen(false);
     router.navigate(href);
   };
   const Row = ({ icon, label, onPress, right }: { icon: ReactNode; label: string; onPress: () => void; right?: ReactNode }) => (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingVertical: 6, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
       {icon}
       <Text style={{ color: t.ink, fontSize: 16, fontWeight: "600", flex: 1 }}>{label}</Text>
       {right}
     </Pressable>
   );
   return (
-    <Sheet visible={open} onClose={() => setOpen(false)} maxH={0.82} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom, boxShadow: "0 -10px 40px rgba(0,0,0,.25)" }}>
+    <Sheet visible={open} onClose={() => setOpen(false)} maxH={0.82} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, boxShadow: "0 -10px 40px rgba(0,0,0,.25)" }}>
+      {/* scorre se le voci non ci stanno (testo grande del telefono) */}
+      <SheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
+        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
         <Row
-          icon={<Icon name="soon" color={t.ink2} size={20} />}
-          label="Prossime uscite"
-          onPress={() => (setOpen(false), openSoon())}
-          right={
-            UPCOMING.length ? (
-              <View style={{ backgroundColor: t.cyanSoft, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 }}>
-                <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.5 }}>{UPCOMING.length}</Text>
-              </View>
-            ) : null
+          icon={
+            <Svg width={20} height={20} viewBox="0 0 24 24">
+              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke={t.ink2} strokeWidth={2} strokeLinecap="round" fill="none" />
+              <Circle cx={16} cy={7} r={2.2} stroke={t.ink2} strokeWidth={2} fill="none" />
+              <Circle cx={10} cy={17} r={2.2} stroke={t.ink2} strokeWidth={2} fill="none" />
+            </Svg>
           }
+          label="Personalizzazione"
+          onPress={() => go("/personalizzazione")}
         />
         <Row
           icon={<Icon name="offline" color={t.ink2} size={20} />}
@@ -151,12 +154,13 @@ export function MoreSheet() {
         <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</Text>
         <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderColor: t.line }}>
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6, marginBottom: 8 }}>
-            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "600" }}>{uniq}</Text> / {CARDS.length} carte
+            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "600" }}>{uniq.toLocaleString("it-IT")}</Text> / {allV.toLocaleString("it-IT")} versioni
           </Text>
           <View style={{ height: 4, backgroundColor: t.surface2, borderRadius: 2, overflow: "hidden" }}>
-            <View style={{ height: "100%", width: `${(uniq / CARDS.length) * 100}%`, backgroundColor: t.accent }} />
+            <View style={{ height: "100%", width: `${Math.min(100, (uniq / allV) * 100)}%`, backgroundColor: t.accent }} />
           </View>
         </View>
+      </SheetScrollView>
     </Sheet>
   );
 }
@@ -165,12 +169,37 @@ export function MoreSheet() {
 // Una sola intestazione (28 novembre 2026, ritocco grafico): nelle pagine c'è il titolo della pagina nella barra in alto,
 // il marchio Digital Gate solo in Home. overlay = Home: barra trasparente sopra l'illustrazione di In evidenza, piena
 // (solid) quando l'illustrazione è uscita dallo schermo.
-export function AppBar({ children, title, overlay, solid, back }: { children?: ReactNode; title?: string; overlay?: boolean; solid?: boolean; back?: () => void }) {
+// Campanella delle novità (Fase 2 del redesign immersivo, solo in Home): riapre l'ultimo riepilogo "Carte nuove"; pallino
+// arancione se c'è un riepilogo non ancora visto
+function Bell({ color }: { color: string }) {
+  const t = useTheme();
+  useNewsBusy(); // ridisegna quando il riepilogo si apre o si chiude (visto)
+  const unseen = hasUnseenNews();
+  return (
+    <Pressable
+      onPress={() => {
+        if (!openLastNews()) toast("Nessuna novità per ora: le carte nuove compaiono qui appena arrivano.");
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={unseen ? "Novità: ci sono carte nuove da vedere" : "Novità: ultime carte arrivate"}
+      style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+    >
+      <Svg width={21} height={21} viewBox="0 0 24 24">
+        <Path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.5a2.2 2.2 0 0 0 4 0" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+      {unseen ? <View style={{ position: "absolute", top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: t.accent, borderWidth: 1.5, borderColor: t.bg }} /> : null}
+    </Pressable>
+  );
+}
+
+// immersive (Fase 2 del redesign immersivo, Home): la pagina arriva fino al bordo alto dietro la barra di stato, la barra
+// in alto lascia lo spazio della barra di stato (e del foro della fotocamera) sopra logo e comandi
+export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 }: { children?: ReactNode; title?: string; overlay?: boolean; solid?: boolean; back?: () => void; bell?: boolean; inset?: number }) {
   const t = useTheme();
   const clear = overlay && !solid;
   const ink = clear ? "#f4f7fd" : t.ink;
   return (
-    <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingVertical: 6 }}>
+    <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingTop: 6 + inset, paddingBottom: 6 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 48 }}>
         {back ? (
           <Pressable onPress={back} accessibilityLabel="Indietro" style={{ width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" }}>
@@ -189,7 +218,8 @@ export function AppBar({ children, title, overlay, solid, back }: { children?: R
             <Text style={{ color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
           </Pressable>
         )}
-        <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: prossime uscite, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        {bell ? <Bell color={clear ? ink : t.ink2} /> : null}
+        <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: personalizzazione, immagini offline, regole, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill={clear ? ink : t.ink2}>
             <Circle cx={5} cy={12} r={1.8} />
             <Circle cx={12} cy={12} r={1.8} />
@@ -248,17 +278,21 @@ export function useBarState(): BarState {
 }
 const NOBAR_STATE: BarState = { pad: 0, onScroll: () => {}, y: new Animated.Value(0), setH: () => {} };
 export const useBar = () => useContext(BarCtx) || NOBAR_STATE;
-export function Screen({ children, bar, bs, title, overlay, solid, back }: { children: ReactNode; bar?: ReactNode; bs?: BarState; title?: string; overlay?: boolean; solid?: boolean; back?: () => void }) {
+export function Screen({ children, bar, bs, title, overlay, solid, back, immersive, bell }: { children: ReactNode; bar?: ReactNode; bs?: BarState; title?: string; overlay?: boolean; solid?: boolean; back?: () => void; immersive?: boolean; bell?: boolean }) {
   const t = useTheme();
   const own = useBarState();
   const st = bs || own;
+  const ins = useSafeAreaInsets();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={immersive ? [] : ["top"]}>
       <View style={{ flex: 1, overflow: "hidden" }}>
         <BarCtx.Provider value={st}>{children}</BarCtx.Provider>
         <Animated.View onLayout={(e) => st.setH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, left: 0, right: 0, transform: [{ translateY: st.y }] }}>
-          <AppBar title={title} overlay={overlay} solid={solid} back={back}>{bar}</AppBar>
+          <AppBar title={title} overlay={overlay} solid={solid} back={back} bell={bell} inset={immersive ? ins.top : 0}>{bar}</AppBar>
         </Animated.View>
+        {/* Home immersiva scorsa in basso: la barra in alto si nasconde, ma ora e batteria restano su fondo pieno (il testo
+            della pagina non passa sotto di loro) */}
+        {immersive && solid ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: ins.top, backgroundColor: t.bg }} /> : null}
       </View>
     </SafeAreaView>
   );
@@ -355,7 +389,8 @@ export function goSearch() {
 
 function curTab(path: string, from?: string): TabId | null {
   if (path === "/") return "home";
-  if (path.startsWith("/prodott")) return from === "coll" ? "coll" : "sets";
+  // pagina di un prodotto aperta dalla Collezione o dalla Home (anche i prodotti in arrivo, che si aprono solo da lì)
+  if (path.startsWith("/prodott")) return from === "coll" ? "coll" : from === "home" ? "home" : "sets";
   if (path.startsWith("/carte")) return "cards";
   if (path.startsWith("/collezione")) return "coll";
   if (path.startsWith("/mazz")) return "deck";

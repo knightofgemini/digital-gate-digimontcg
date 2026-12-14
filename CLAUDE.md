@@ -467,6 +467,150 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   pulsanti e campi dai gettoni `R`.
   **Contatore delle copie senza contenitore** (28 novembre 2026, richiesta dell'utente): `QtyControl` in `items.tsx` (usato
   anche dal mazzo con `DeckQty`) è solo − numero + affiancati, senza il riquadro arrotondato intorno.
+- **Emulatore e Home piena: limite noto (12-13 dicembre 2026, Fasi 1-2 della rifinitura, ramo `fase2-home`)**: con un
+  profilo pieno (mazzi, set iniziati, preferite con avviso) l'emulatore di `prova-emulatore.yml` (Android 14, pixel_6,
+  `swiftshader_indirect`, senza scheda grafica) si blocca scorrendo la Home: `input swipe` non torna, `wm size` fallisce,
+  il registro Android si ferma senza errori dell'app e il processo `qemu-system-x86` resta acceso al massimo del
+  processore oppure si chiude da solo (porta 5554 rifiutata). Memoria del computer libera; con `-memory 4096` uguale.
+  **Succede anche con la Home della Fase 1** a parità di profilo (profilo dell'utente importato con Backup → Unisci:
+  prova 158 Fase 1, prova 157 Fase 2); sul telefono dell'utente la stessa Home (APK «Digital Gate Test», 13 dicembre)
+  scorre senza problemi e tutti i controlli sono riusciti. **Decisione dell'utente**: è un limite dell'emulatore, non
+  della Home; niente modifiche grafiche né ottimizzazioni per aggirarlo. Per le fasi successive: sull'emulatore solo
+  profilo vuoto o pagine diverse dalla Home piena; lo scorrimento della Home piena si verifica sul telefono con un APK
+  separato (`.github/workflows/apk-test-fase2.yml`, solo sul ramo: pacchetto `app.digimon.settracker.fase2`, nome
+  «Digital Gate Test», collegamenti `digitalgatetest://`, build 0, solo allegato dell'esecuzione, nessuna release).
+  Le prove devono fallire quando l'emulatore smette di rispondere: `tools/rn_confronto.py` esce con 2 (interrotta) o 1
+  (controlli non superati) e registra dal computer ospite stato del processo e memoria (`host_stato.txt`) e il registro
+  Android continuo (`logcat.txt`); `tools/rn_fase2.py` ha limiti di tempo su adb. Il primo mazzo si controlla per
+  posizione (la prima scheda a sinistra della fila). Le foto 1080×7200 (schermo alto) vanno in un'esecuzione separata.
+- **Disponibilità del mazzo (13 dicembre 2026, Fase 3 della rifinitura, ramo `fase3-disponibilita`)**: nelle Statistiche del
+  mazzo (`Stats` in `rn/src/app/mazzo/[id].tsx`) "Dalla tua collezione" mostra due risultati sullo stesso totale (tutte
+  le copie del mazzo, Digi-Egg comprese, scritto sotto): **Per giocare** (per ogni numero di carta il minimo fra copie
+  richieste e copie possedute di tutte le stampe di quel numero) e **Versioni scelte** (stampa per stampa). Calcolo in
+  `rn/src/deckAvail.ts` (senza import; chiavi risolte con `BYKEY`, stampe di un numero da `BYCODE`, ogni chiave una volta
+  sola, mai codici ricavati tagliando le chiavi); chiavi che il catalogo non conosce = "Da verificare" (restano nel totale,
+  fuori dai conteggi, e niente frase "hai tutto"); mazzo vuoto = invito ad aggiungere carte. Non cambia mazzi, collezione
+  o wishlist e non dipende dalla validità del mazzo. Prove: `node --experimental-strip-types --test
+  scripts/deck-avail.test.mjs` (esempi Omnimon BT5-086 RB1/PB21 del brief, BT1-084 che non copre BT5-086, uova, `#2`,
+  Pre-release, chiavi sconosciute, e confronto su 2000 casi casuali con la funzione `disponibilita` del prototipo).
+- **Lista degli acquisti (13 dicembre 2026, Fase 4 della rifinitura, ramo `fase4-acquisti`)**: pagina `rn/src/app/lista/[id].tsx`
+  (aperta dal pulsante "Lista degli acquisti" nelle Statistiche del mazzo, nessuna scheda in più in basso), due
+  alternative che non si sommano: **Per giocare** (numeri di carta con le copie ancora necessarie, la stampa la sceglie
+  l'utente, nessun prezzo) e **Versioni scelte** (stampa, codice, copie mancanti, prezzo più basso tra Cardmarket e
+  CardTrader con `bestVal` convertito in centesimi una volta per copia e poi moltiplicato, collegamenti ai negozi, date
+  dei prezzi, "N/D" se manca la quotazione, "Subtotale stimato" + copie senza quotazione, "Stima non disponibile" se non
+  c'è nessun prezzo, messaggio di completamento se non manca niente, stima "senza spedizioni"). Carte "da verificare" a
+  parte, fuori da lista e stima. **Copia lista** = testo con nome del mazzo, modalità, codici e quantità (`listText`).
+  Calcoli in `rn/src/deckAvail.ts` (`buyExact`, `euroCents`, `centsText`, `listText`), prove in
+  `scripts/deck-avail.test.mjs` (2 copie da 1,15 € + 1 senza prezzo = 2,30 € con 1 copia senza quotazione, nessun prezzo,
+  zero esplicito, due stampe dello stesso numero, testo copiato). Nessuna modifica a wishlist, collezione o mazzo, nessun
+  prezzo nuovo raccolto.
+- **Conteggi della collezione (13 dicembre 2026, correzione della Fase 1 della rifinitura, ramo `fase4-acquisti`)**:
+  prima Home, Collezione e menu Altro contavano solo le carte Regular possedute (`CARDS`), quindi chi aveva solo
+  Alternative Art vedeva 0. Ora un solo calcolo, `rn/src/collCount.ts` (`collectionCounts`, senza import) con la cache
+  `collStats()` in `store.ts` (svuotata a ogni cambiamento): **copie** = somma delle quantità salvate (varianti e
+  doppioni compresi, anche chiavi non più nel catalogo); **versioni** = chiavi di `BYKEY` possedute su tutte le chiavi
+  del catalogo (Regular, Alternative Art, SP, ristampe, Pre-release; la stessa stampa in più prodotti ha la stessa
+  chiave e conta una volta: nel catalogo di dicembre 6663 versioni, 2129 voci alternative elencate, 2055 diverse);
+  **codici** = numeri di carta posseduti, qualunque stampa; **doppioni** = versioni con più di una copia. Home: numero
+  delle copie ("carte in collezione"); Collezione: Versioni diverse, Copie totali, Codici diversi, Con doppioni,
+  Prodotti completi (il quinto riquadro resta a metà larghezza); Altro: "N / M versioni" con la barra. L'avanzamento
+  dei singoli prodotti (`setStats`) non cambia. Prove: `node --experimental-strip-types --test
+  scripts/coll-count.test.mjs` (profilo PB14: solo ST10-05_P1 e ST10-12_P1 = 2 copie, 2 versioni, 2 codici).
+- **Nomi nella griglia (13 dicembre 2026, Fase 1.1 della rifinitura, ramo `fase1-1-griglia`, patch dell'utente
+  `DigitalGate-1.1.patch` applicata così com'è su `4340658`)**: pulsante **Aa ▾** accanto a elenco/immagini (solo in
+  griglia, non nell'editor dei mazzi) con tre modi salvati nel telefono (`dg-grid-names-v1`, `gridNamePref.ts`):
+  **Compatta** (una riga; dopo 2 s scorre a 24 dp/s solo il nome più lungo della colonna, 1,5 s ferma alla fine, poi
+  dissolvenza e da capo), **Estesa** (due righe ferme, il `FitText` della Fase 1), **Essenziale** (una riga con i
+  puntini). `GridNames.tsx` (`useGridNames`, `GridName`, `NameModeButton`), logica senza grafica in `gridNameLogic.ts`
+  (prove `scripts/grid-names.test.mjs`): un coordinatore per elenco ferma i nomi durante lo scorrimento, fuori vista,
+  lasciando la pagina o con l'app in secondo piano; con movimento ridotto, lettore di schermo o testo oltre il 120%
+  Compatta diventa due righe ferme. Ricerca, Collezione, Preferite, Wishlist (`CardList`) e dettaglio prodotto.
+  **Prove su emulatore** (`prova-emulatore.yml` → `fase11`, `tools/rn_griglia.py`; `griglia_sola` salta la diagnosi
+  della Home `tools/rn_home_diag.py`): (1) le animazioni dell'emulatore spente valgono "movimento ridotto" e Compatta
+  resta ferma: per vederla muovere si accendono `animator_duration_scale` e simili prima di aprire l'app; (2) **con
+  nomi o banner in movimento uiautomator non legge la pagina** (risposta vuota): letture solo ad animazioni spente,
+  il movimento si misura da foto e registrazioni (`screenrecord`); (3) all'accensione l'emulatore può mostrare
+  "Pixel Launcher isn't responding" sopra tutto: `settings put global hide_error_dialogs 1` e `am force-stop` del
+  launcher; (4) nella griglia la descrizione per Android è quella dell'intera carta (nome, dati, codice, pulsanti): i
+  testi semplici della cella non sono voci a sé, il nome sì (ha la sua etichetta). Diagnosi della Home in
+  `docs/fase1-1-diagnosi-home.md` (nessuna modifica alla Home).
+- **Fase 1.2 della rifinitura (13 dicembre 2026, ramo `fase1-2-rifiniture`, istruzioni dell'utente
+  `Digital-Gate-istruzioni-Claude.md`)**: (1) **solo griglia** delle carte: tolti `ViewToggle`, `ListRow`, il pulsante
+  «Aa ▾» e `useView`/`setView`; `dgm-view` e `dg-dkview` restano nel telefono ma non si leggono (chi aveva l'elenco vede
+  la griglia). Misure comuni in `items.tsx` (`GRID_SIDE` 16, `GRID_GAP` 12, `GRID_ROW` 20, `gridTileW`), anche nel
+  dettaglio prodotto e nella ricerca del mazzo (che ora usa i nomi della griglia: visibilità calcolata dalle posizioni
+  delle righe a scorrimento fermo). (2) **⋯ > Personalizzazione** (`src/app/personalizzazione.tsx`, `NameModeOptions` in
+  `GridNames.tsx`): per ora solo «Nomi delle carte», stessa preferenza `dg-grid-names-v1`. Il menu Altro scorre
+  (`SheetScrollView`) per il testo grande. (3) **Prossime uscite solo in Home**: tolti la scheda «In arrivo» di Prodotti,
+  la voce del menu, la pagina `up-CODICE` e la pagina dei prodotti futuri (anche con spoiler: `openSet` e la pagina
+  prodotto mandano ad «All'orizzonte»). Stato della sezione in `src/horizon.ts` (`hzOpen`/`hzToggle`/`hzClose`, `req` =
+  richiesta di scorrere, `hzReq`). **Nessun calendario né elenco delle uscite** (scelte dell'utente, 13 dicembre 2026: "non
+  voglio che il calendario delle uscite esista più" e poi "le singole pagine ci siano ancora, ma ci si possa arrivare solo
+  cliccando il prodotto in home"): «All'orizzonte» ha una scheda per prodotto (niente più gruppi dello stesso giorno) e
+  ogni scheda, come In evidenza e il collegamento di Ultimi spoiler, apre la pagina del prodotto (`openUpcoming` in
+  `nav.ts`: pagina degli spoiler o scheda `up-CODICE`, con «In arrivo · data» e tutte le date annunciate). Da fuori
+  della Home (`openSet` di un prodotto futuro, vecchi collegamenti) si torna alla Home su «All'orizzonte» (`openHorizon`,
+  `HZ_SCROLL`, `CELL_Y` da `CellRendererComponent` in `(tabs)/index.tsx`). Vecchi collegamenti (`/prodotti?seg=soon`, `/prodotto/up-X`, prodotto futuro) riscritti da
+  `src/app/+native-intent.tsx` (`hzRedirect`) in `/?hz=1`. Nella pagina di un prodotto già uscito niente date future (`ProdBox`), in
+  «Carte nuove» niente etichetta «SPOILER · IN ARRIVO» né collegamento al prodotto futuro. Copertine: `coverSize` in
+  `homeLogic.ts` (412 dp → 177 × 248) per «Usciti di recente» e per la griglia Prodotti (coppia centrata). (4) **Chiusura
+  della scheda carta**: tolto `exitTo`/`hostSet` alla chiusura, sempre indietro alla pagina di partenza (o Ricerca carte);
+  ritoccare la versione attiva non cambia nulla; aperta da «Carte nuove» il riepilogo torna aperto (`resumeNews`).
+  (5) **Testo**: 4 dp sopra una frase che segue una riga di sole capsule con una keyword (`capsGap` in
+  `src/richLogic.ts`, applicato in `Rich` fra righe, mai con la spiegazione aperta); `TYPE` in `theme.ts` (pagina 24,
+  sezioni 20 = `FS.sec`, testo 15/22, dettagli 13); titolo della scheda carta centrato sullo schermo (`HEAD_SIDE`), nome
+  sempre intero (fino a 3 righe), «Altra Digievoluzione» va a capo, 16 dp fra le sezioni. Prove: `node
+  --experimental-strip-types --test scripts/fase12.test.mjs`; emulatore `prova-emulatore.yml` con `fase12`
+  (`tools/rn_fase12.py`: compila anche l'app di `base_fase12`, foto `prima_*`, poi installa sopra la 1.2 senza cancellare i
+  dati, foto `dopo_*` e controlli). La lint di Expo non è configurata nel progetto: si prova con una configurazione
+  temporanea (`eslint-config-expo`), senza aggiungerla.
+- **Redesign immersivo, Fasi 1.1 e 2 (13 dicembre 2026, brief dell'utente `Digital-Gate-Immersive-Claude.md` con il
+  riferimento `Digital-Gate-Immersive.png`, rami `fase1-1-nomi-fluidita` e `fase2-immersiva`, partiti da
+  `fase1-2-rifiniture`; da non unire senza l'ok dell'utente)**. Resoconto, prove e ritorno indietro in
+  `docs/redesign-immersivo.md`.
+  **Fase 1.1** (nomi e fluidità, ramo `fase1-1-nomi-fluidita`): (1) griglia: contatore e prezzi in un blocco in fondo alla
+  cella e prezzi alti quanto quelli della carta accanto (`PriceLines` con `peer`, righe vuote `PLine ghost`), così nomi
+  su due righe, dati che vanno a capo o prezzi mancanti non spostano i contatori; il nome scorre solo se supera lo spazio
+  di almeno 1 dp (`NAME_MIN_OVERFLOW` in `gridNameLogic.ts`). (2) **Carosello In evidenza** = `rn/src/HeroPager.tsx`
+  (logica in `heroPagerLogic.ts`, prove `scripts/hero-pager.test.mjs`): fila spostata con `translateX` e avanzamento
+  degli indicatori segmentati (`Segments`) con animazioni del telefono (`useNativeDriver`), 7 s per scheda
+  (`HERO_DWELL`), passaggio 600 ms (`HERO_TRANSITION`), copia della prima scheda in fondo alla fila (ultima → prima va
+  avanti di una scheda e torna a 0 senza movimento visibile, niente più riavvolgimento), dito con `PanResponder` (preso
+  solo se il gesto è più orizzontale che verticale, elastico ai bordi, assestamento 320 ms, al massimo una scheda per
+  gesto) e permanenza che riparte da capo sulla scheda raggiunta; pausa con Home non in primo piano, app in sottofondo o
+  schermo bloccato (`AppState`, mancava), carosello fuori vista (`heroScroll(y, altezza)`, soglia ricavata dall'altezza)
+  e "Riduci movimento"; immagini caricate solo per la scheda in vista e le due vicine (`nearSlides`). Stato React
+  cambiato solo al cambio di scheda. Tolti da `Carousel` di `home.tsx` lo scorrimento automatico e la capsula a passi.
+  **Fase 2** (Home immersiva, ramo `fase2-immersiva`): `Screen` con `immersive` (niente margine di sicurezza in alto:
+  la Home arriva dietro la barra di stato; `AppBar` con `inset` = spazio della barra di stato e del foro della
+  fotocamera) e `bell` (campanella: riapre l'ultimo riepilogo "Carte nuove" anche già visto, `openLastNews`/`savedNews`,
+  pallino se non visto, altrimenti avviso "Nessuna novità per ora"). Barra di stato chiara sopra l'illustrazione, del tema
+  con la barra piena o fuori dalla Home (`setStatusBarStyle` alla messa a fuoco). In evidenza = `rn/src/homeHero.tsx`
+  (`HomeHero`): illustrazione (taglio dell'editor → `HERO_ART` → banner) un po' ingrandita con parallasse (scorrimento
+  della pagina con `Animated.event` nativo in `(tabs)/index.tsx`, e passaggio fra schede), spenta con "Riduci movimento";
+  con la Home scorsa (barra piena) una fascia del colore di fondo dietro ora e batteria (`Screen` immersive + `solid`);
+  sfumatura scura in alto per ora, batteria e logo; in basso etichetta NUOVI SPOILER / IN ARRIVO, categoria · codice nel
+  colore della scheda, titolo in corsivo marcato, riga dei dettagli (`meta` di `heroData`), pulsante "Esplora set"
+  ("Esplora prodotto" fuori da BT/EX) e indicatori. **Colore per scheda**: `rn/src/heroPalette.json` precalcolato da
+  `tools/hero_palette.py` (illustrazione dell'editor nel ramo `home-art`, poi keyvisual o banner di `set-assets`; colore
+  dominante schiarito fino al contrasto 5:1 sul fondo scuro) con le scelte a mano di `tools/hero_palette_fix.json`
+  (BT24 Time Stranger viola, BT14 Blast Ace ambra, dal brief: il calcolo dava arancione e blu); senza voce il colore più
+  frequente delle carte del prodotto (`heroTint`, memorizzato, svuotato con `onData`), poi l'arancione. Cambiano con la
+  scheda pulsante (testo scuro o bianco secondo il contrasto, `inkOn`) e indicatore attivo; la barra in basso resta
+  arancione. **Niente luce colorata sotto il banner** (tolta dopo la prima prova, richiesta dell'utente). Sotto il banner **contatori** "Carte in
+  collezione" (copie, varianti comprese, `collStats`) e "Mazzi" in due riquadri con freccia (→ Collezione, → Mazzi), poi
+  **Ultime uscite** (`Recent`/`RecentCover`: le **copertine verticali di prima** con le stesse misure, `coverSize`, e
+  l'avanzamento; cambia solo il titolo, "Tutte →" verso Prodotti. Richiesta dell'utente dopo la prima prova: scartati i
+  banner 16:9) e le sezioni di prima (`homeSections`: `recent` subito dopo `collection`). Prossime uscite solo in Home
+  come prima. **Personalizzazioni** (⋯ > Personalizzazione > Home, `dg-home-preset-v1`, `homePreset.ts`, `heroLayout`
+  e `releaseCard` in `homeLogic.ts`, prove in `home-logic.test.mjs`): **Immersiva** (predefinita, tutta larghezza,
+  alta circa 2/3 dello schermo, 480-660 dp, titolo 38), **Galleria** (schede arrotondate larghe schermo − 48 dp con la
+  successiva che si intravede, sotto la barra in alto che resta piena, indicatori sotto le schede), **Compatta** (tutta larghezza, 300-380 dp, titolo 28). "Nomi delle carte" resta com'era. Prove: test con
+  `node --experimental-strip-types --test scripts/*.test.mjs`; emulatore `prova-emulatore.yml` con `immersiva`
+  (`tools/rn_immersiva.py`: APK «prima» da `base_immersiva` e APK del ramo sullo stesso emulatore, profilo vuoto, file
+  `prima_*`/`dopo_*`); APK «Digital Gate Test» per il telefono `.github/workflows/apk-test-immersiva.yml` (solo sul ramo,
+  solo allegato dell'esecuzione).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

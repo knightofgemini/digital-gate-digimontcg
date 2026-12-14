@@ -4,13 +4,14 @@
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text, TextInput } from "../../Text";
-import { router, useFocusEffect } from "expo-router";
-import { CARDS, Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance } from "../../data";
+import { useFocusEffect } from "expo-router";
+import { Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance, soonSet } from "../../data";
+import { openSet } from "../../nav";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, allVers, cardMatches } from "../../filters";
-import { CardList, CountRow, Heart, ViewToggle } from "../../items";
+import { CardList, CountRow, Heart } from "../../items";
 import { bestVal, cmVal, ctVal, eurN, eurT, usePrices } from "../../prices";
-import { S, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../../store";
+import { S, collStats, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../../store";
 import { FS, R, useTheme } from "../../theme";
 import { Logo } from "../../ui";
 import { Screen, TABNAV, goTab } from "../../chrome";
@@ -167,14 +168,13 @@ export default function Collezione() {
       </>
     );
     count = (
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 4, marginBottom: 8 }}>
-        <Pressable onPress={() => setSortOpen(true)} accessibilityLabel="Ordina" style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 24, marginTop: 4, marginBottom: 8 }}>
+        <Pressable onPress={() => setSortOpen(true)} accessibilityLabel="Ordina" hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
           <Text style={{ color: t.ink2, fontSize: FS.sm }}>{list.length.toLocaleString("it-IT") + (list.length === 1 ? " carta" : " carte") + " · "}</Text>
           <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.6 }} numberOfLines={1}>
             {FSORTS.find((x) => x[0] === sort)![1]} ▾
           </Text>
         </Pressable>
-        <ViewToggle />
       </View>
     );
     empty = wish ? (scope.length ? "Nessuna carta della wishlist corrisponde ai filtri." : "Hai già tutte le tue preferite. Complimenti!") : L0 && !scope.length ? "Questa lista è vuota: apri una carta, tocca il cuore e scegli “Liste e avviso”." : "Nessuna preferita corrisponde ai filtri.";
@@ -224,33 +224,30 @@ export default function Collezione() {
 // ---- Tutte: riepilogo (.cstats) e avanzamento per prodotto (.csets)
 function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: boolean) => void }) {
   const t = useTheme();
-  let uniq = 0,
-    tot = 0,
-    dup = 0;
-  CARDS.forEach((c) => owned(c) && uniq++);
-  Object.keys(S.qty).forEach((k) => {
-    tot += S.qty[k];
-    if (S.qty[k] > 1) dup++;
-  });
+  // 13 dicembre 2026 (correzione della Fase 1): conteggi da collStats (store.ts), gli stessi di Home e menu Altro
+  const cc = collStats();
   const stats = setStats();
-  const started = SETS.filter((x) => stats[x.id] && stats[x.id].n && stats[x.id].h).sort((a, b) => {
+  // prodotti già usciti (Fase 1.2: i prodotti in arrivo, con le sole carte spoiler, si vedono solo in Home)
+  const started = SETS.filter((x) => !soonSet(x) && stats[x.id] && stats[x.id].n && stats[x.id].h).sort((a, b) => {
     const A = stats[a.id],
       B = stats[b.id];
     return B.h / B.n - A.h / A.n || (a.date < b.date ? 1 : -1);
   });
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
-  const tiles: [string, number, string, string][] = [
-    ["Carte diverse", uniq, "/ " + CARDS.length, "Una voce per ogni carta"],
-    ["Copie totali", tot, "", "Tutte le quantità, illustrazioni comprese"],
-    ["Con doppioni", dup, "", "Carte o illustrazioni con più di una copia"],
-    ["Prodotti completi", done, "/ " + started.length, "Sui prodotti che hai iniziato"],
+  const f = (n: number) => n.toLocaleString("it-IT");
+  const tiles: [string, string, string, string][] = [
+    ["Versioni diverse", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa una volta: Alternative Art, SP, ristampe e Pre-release comprese"],
+    ["Copie totali", f(cc.copies), "", "Tutte le copie, varianti e doppioni compresi"],
+    ["Codici diversi", f(cc.codes), "/ " + f(cc.codesTotal), "Numeri di carta, qualunque stampa"],
+    ["Con doppioni", f(cc.dup), "", "Versioni con più di una copia"],
+    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti che hai iniziato"],
   ];
   const lim = 4;
   return (
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
         {tiles.map(([l, v, sub, note]) => (
-          <View key={l} style={{ width: "48.6%", flexGrow: 1, borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
+          <View key={l} style={{ width: "48.6%", borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
             <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{l}</Text>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>
               {v}
@@ -269,7 +266,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
               const pc = Math.floor((st.h / st.n) * 100);
               const full = st.h === st.n;
               return (
-                <Pressable key={x.id} onPress={() => router.push({ pathname: "/prodotto/[id]", params: { id: x.id, from: "coll" } })} style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: t.line}}>
+                <Pressable key={x.id} onPress={() => openSet(x.id, "coll")} style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: t.line}}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
                     <View style={{ width: 84, height: 32, justifyContent: "center" }}>
                       <Logo code={x.code} />

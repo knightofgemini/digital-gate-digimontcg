@@ -1,24 +1,31 @@
 // Aperture di pagine usate da più schermate.
 import { router } from "expo-router";
-import { BYKEY, Card, onData, spoilerSet } from "./data";
+import { BYKEY, Card, SETBY, onData, soonSet, spoilerSet } from "./data";
+import { hzOpen } from "./horizon";
 
 // elenco da cui è stata aperta la scheda carta: con il dito a destra/sinistra si passa alla precedente/successiva
 export let NAVLIST: Card[] = [];
 // carte nuove arrivate ad app aperta: l'elenco punta alle carte aggiornate (quelle tolte dal catalogo restano com'erano)
 onData(() => (NAVLIST = NAVLIST.map((c) => BYKEY[c.k] || c)));
 
-// Prodotto in arrivo: pagina degli spoiler se ci sono carte svelate, altrimenti la sola scheda
-export function openUpcoming(code: string, from?: string) {
+// Prossime uscite (13 dicembre 2026, Fase 1.2, scelte dell'utente): nessun calendario né elenco; ogni prodotto in
+// arrivo ha la sua pagina (le carte spoiler, oppure solo la scheda "up-CODICE"), aperta solo toccando il prodotto in Home.
+export function openUpcoming(code: string) {
   const sp = spoilerSet(code);
-  router.push({ pathname: "/prodotto/[id]", params: from ? { id: sp ? sp.id : "up-" + code, from } : { id: sp ? sp.id : "up-" + code } });
+  router.push({ pathname: "/prodotto/[id]", params: { id: sp ? sp.id : "up-" + code, from: "home" } });
 }
-// Prossime uscite: scheda "In arrivo" della pagina Prodotti
-export function openSoon() {
+// da fuori della Home (vecchia scheda "In arrivo", prodotto futuro aperto da un'altra pagina): Home, sezione All'orizzonte
+export function openHorizon() {
+  hzOpen();
   if (router.canDismiss()) router.dismissAll();
-  router.navigate({ pathname: "/prodotti", params: { seg: "soon" } });
+  router.navigate("/");
 }
+export const openSoon = () => openHorizon();
 // from "home": aperto dalla Home ("← Home"); miss: solo le carte che mancano (set da completare della Home)
+// un prodotto ancora in arrivo si apre solo dalla Home: da qui si torna ad "All'orizzonte"
 export function openSet(id: string, from?: string, miss?: boolean) {
+  const s = SETBY[id];
+  if (soonSet(s)) return openHorizon();
   const params: Record<string, string> = { id };
   if (from) params.from = from;
   if (miss) params.miss = "1";

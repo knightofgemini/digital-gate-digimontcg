@@ -137,3 +137,66 @@ export function cutLayout(r: CutRect, W: number, H: number, bw: number) {
   const s = bw / ((r.x1 - r.x0) * W);
   return { width: W * s, height: H * s, left: -r.x0 * W * s, top: -r.y0 * H * s };
 }
+
+// ---- Home che riprende il lavoro dell'utente (12 dicembre 2026, Fase 2 della rifinitura)
+// Ordine delle sezioni: In evidenza e La tua collezione restano in cima; subito sotto, se ci sono, mazzi (dal più
+// recente), set da completare e soglie raggiunte; poi spoiler, uscite recenti e prodotti in arrivo; in fondo gli inviti
+// a cominciare ("Inizia la collezione", "Il tuo primo mazzo") solo quando mancano carte o mazzi.
+// Ogni sezione compare una volta sola; quelle vuote non compaiono.
+export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
+export type HomeState = { decks: number; cards: number; goals: number; alerts: number };
+// 13 dicembre 2026 (Fase 2 del redesign immersivo, brief dell'utente): "Ultime uscite" subito sotto i contatori, poi
+// le sezioni secondo lo stato come prima (mazzi → set → soglie), poi spoiler e arrivi, inviti in fondo.
+export function homeSections(s: HomeState): HomeSection[] {
+  const out: HomeSection[] = ["hero", "collection", "recent"];
+  if (s.decks > 0) out.push("deck");
+  if (s.cards > 0 && s.goals > 0) out.push("goal");
+  if (s.alerts > 0) out.push("alerts");
+  out.push("spoilers", "horizon");
+  if (s.cards === 0) out.push("goal");
+  if (s.decks === 0) out.push("deck");
+  return out;
+}
+
+// Soglie raggiunte: preferite non possedute con un avviso di prezzo e una quotazione nota minore o uguale alla soglia.
+// Una quotazione sola non dice che il prezzo è sceso: si confronta solo con la soglia salvata.
+// Ordine: la più sotto la propria soglia (prezzo/soglia più basso), a parità la più economica, poi per chiave.
+export type AlertItem = { key: string; limit: number; price: number | null; owned: boolean };
+export function thresholdHits<T extends AlertItem>(items: T[]): T[] {
+  const r = (x: T) => (x.limit > 0 ? x.price! / x.limit : x.price! > 0 ? Infinity : 0);
+  return items
+    .filter((x) => !x.owned && x.price != null && isFinite(x.price) && x.price <= x.limit)
+    .sort((a, b) => r(a) - r(b) || a.price! - b.price! || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+}
+
+// Copertine dei prodotti (13 dicembre 2026, Fase 1.2): la misura di "Usciti di recente" in Home (RecentCover) vale anche
+// per la griglia della pagina Prodotti. cw = larghezza utile della Home (finestra − 28); due copertine e un po' della
+// terza (2,1), spazio 12, formato carta 65:91. Su una finestra di 412 dp: 177 × 248.
+export const COVER_GAP = 12;
+export function coverSize(cw: number) {
+  const w = Math.max(1, Math.floor((cw - COVER_GAP) / 2.1));
+  return { w, h: Math.round((w * 91) / 65) };
+}
+
+// ---- Personalizzazioni della Home (Fase 2 del redesign immersivo, 13 dicembre 2026)
+// immersive: illustrazione a tutta larghezza fino al bordo alto, dietro la barra di stato (come il PNG di riferimento);
+// gallery: le espansioni come schede affiancate, la successiva si intravede a destra;
+// compact: banner basso, contatori e contenuti subito in vista.
+export type HomePreset = "immersive" | "gallery" | "compact";
+export const HOME_PRESETS: HomePreset[] = ["immersive", "gallery", "compact"];
+export const readPreset = (v: string | null): HomePreset => (v === "gallery" || v === "compact" ? v : "immersive");
+
+export type HeroLayout = { preset: HomePreset; slideW: number; pageW: number; lead: number; height: number; radius: number; behind: boolean; title: number };
+// sw, sh = larghezza e altezza della finestra in dp
+export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayout {
+  const clamp = (v: number, a: number, b: number) => Math.round(Math.max(a, Math.min(b, v)));
+  if (preset === "gallery") {
+    const lead = 16,
+      gap = 12,
+      peek = 20;
+    const slideW = Math.max(200, Math.round(sw - lead - gap - peek));
+    return { preset, slideW, pageW: slideW + gap, lead, height: clamp(slideW * 1.2, 300, Math.max(300, sh * 0.62)), radius: 20, behind: false, title: 30 };
+  }
+  if (preset === "compact") return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.4, 300, 380), radius: 0, behind: true, title: 28 };
+  return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.66, 480, 660), radius: 0, behind: true, title: 38 };
+}

@@ -1,6 +1,7 @@
-// Prodotti (come renderSets/segProd/renderSoonDesk dell'app attuale sul telefono): schede "Rilasciati" / "In arrivo";
-// i rilasciati in griglia con l'illustrazione, per tipo o in ordine cronologico per anno (pulsanti accanto alle schede,
-// scelta salvata in "dg-pord"); gli "In arrivo" come cronologia per mese dalla più vicina. Ricerca in basso con i tipi.
+// Prodotti (come renderSets/segProd dell'app attuale sul telefono): i prodotti usciti in griglia con l'illustrazione, per
+// tipo o in ordine cronologico per anno (pulsanti in alto, scelta salvata in "dg-pord"). Ricerca in basso con i tipi.
+// 13 dicembre 2026 (Fase 1.2): niente più scheda "In arrivo": le prossime uscite si vedono solo in Home ("All'orizzonte").
+// Copertine grandi come "Usciti di recente" della Home (coverSize in homeLogic.ts), coppia centrata con 12 dp in mezzo.
 import { memo, useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -10,38 +11,18 @@ import { useLocalSearchParams, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { DISPLAY, Text } from "../../Text";
-import { CardSet, bannerUrl, PRODUCTS, SETBY, SETS, TYPES, UPCOMING, Upcoming, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, spoilerSet, upBadge, upSorted, upWhen, useData } from "../../data";
-import { SetArt, SquareArt } from "../../home";
+import { CardSet, bannerUrl, SETS, TYPES, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, useData } from "../../data";
+import { SetArt } from "../../home";
+import { COVER_GAP, coverSize } from "../../homeLogic";
 import { setStats, useStore } from "../../store";
-import { openUpcoming } from "../../nav";
-import { FS, R, useTheme } from "../../theme";
+import { openSoon } from "../../nav";
+import { FS, R, TYPE, useTheme } from "../../theme";
 import { Screen, useBarState } from "../../chrome";
-import { Badge, ProdVisual, ProgLine } from "../../visual";
 import { BOTTOM_PAD, BottomBar, Chip } from "../../BottomBar";
 
 const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", "Altri"]];
-const spoilerN = (s: CardSet) => cardsOfSet(s.id).filter((c) => !c.suf).length;
 let PORD: "type" | "date" = "type";
 AsyncStorage.getItem("dg-pord").then((v) => v === "date" && (PORD = "date")).catch(() => {});
-
-function Seg({ active, onPick }: { active: string; onPick: (v: string) => void }) {
-  const t = useTheme();
-  return (
-    <View style={{ flex: 1, flexDirection: "row", padding: 3, borderRadius: 12, backgroundColor: t.surface2 }}>
-      {[
-        ["sets", "Rilasciati"],
-        ["soon", "In arrivo · " + UPCOMING.length],
-      ].map(([k, label]) => {
-        const on = active === k;
-        return (
-          <Pressable key={k} onPress={() => onPick(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 42, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, backgroundColor: on ? t.surface : "transparent", boxShadow: on ? "0 1px 3px rgba(15,26,46,.15)" : undefined }}>
-            <Text style={{ color: on ? t.ink : t.ink2, fontWeight: on ? "700" : "500", fontSize: 14.4, lineHeight: 20 }}>{label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 function OrdBtn({ on, kind, onPress }: { on: boolean; kind: "date" | "type"; onPress: () => void }) {
   const t = useTheme();
@@ -73,7 +54,7 @@ function GroupTitle({ children, top = 18 }: { children: string; top?: number }) 
   const t = useTheme();
   const [name, num] = children.split(" · ");
   return (
-    <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.sec, lineHeight: 29, marginTop: top + 10, marginBottom: 12 }}>
+    <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, marginTop: top + 10, marginBottom: 12 }}>
       {name}
       {num ? <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: FS.md }}>{"  " + num}</Text> : null}
     </Text>
@@ -84,10 +65,9 @@ function GroupTitle({ children, top = 18 }: { children: string; top?: number }) 
 // 28 novembre 2026 (direzione "Galleria" scelta dall'utente): copertina verticale con le scritte sopra l'immagine, con
 // gli stessi tagli "Set da completare" dell'editor (SetArt: taglio cover → copertina dell'APK → banner centrato);
 // l'avanzamento compare solo se del prodotto hai già qualche carta
-const ProdTile = memo(function ProdTile({ s, hit, q, w, h, n }: { s: CardSet; hit?: number; q: string; w: number; h: number; n: number }) {
+const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n }: { s: CardSet; hit?: number; q: string; w: number; H: number; h: number; n: number }) {
   const t = useTheme();
   const isNew = !!s.date && daysTo(s.date) >= -60 && daysTo(s.date) <= 0;
-  const H = Math.round(w * 1.4);
   useHomeArt();
   const ac = s.art != null ? s.art : s.code; // prodotti Pre-release: immagine del loro Starter Deck
   const cover = !!(artFor(ac, "cover") || COVERS[ac]);
@@ -150,78 +130,23 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, h, n }: { s: CardSet; hi
 // righe dell'elenco: titolo di un gruppo oppure due riquadri affiancati
 type Row = { k: string; title?: string; top?: number; sets?: CardSet[] };
 
-// voce della cronologia delle uscite (11 novembre 2026, scelta dell'utente: righe con le misure e le scritte della Home,
-// dentro la linea del tempo per mese di sempre): immagine quadrata (tagli "All'orizzonte" dell'editor), codice e tipo,
-// nome, data (arancione se il giorno è esatto, azzurra se si sa solo il mese) e conto alla rovescia, carte svelate
-function SoonRow({ u, last }: { u: Upcoming; last?: boolean }) {
-  const t = useTheme();
-  const sps = spoilerSet(u.code);
-  const can = !!(PRODUCTS[u.code] || sps);
-  const day = u.prec === "day";
-  return (
-    <Pressable disabled={!can} onPress={() => openUpcoming(u.code)} style={{ flexDirection: "row", gap: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <View style={{ width: 84, height: 84, borderRadius: 12, overflow: "hidden" }}>
-        <SquareArt code={u.code} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0, justifyContent: "center" }}>
-        <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 0.6 }} numberOfLines={1}>
-          {u.code} · {u.kind}
-        </Text>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 15, lineHeight: 19, marginTop: 2 }} numberOfLines={2}>
-          {u.name}
-        </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 5 }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: day ? t.accent : t.cyan }} />
-          <Text style={{ color: day ? t.accent : t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12 }}>{u.prec === "none" ? "Da definire" : upWhen(u)}</Text>
-          <Text style={{ color: t.ink2, fontSize: 11.5 }}>· {upBadge(u)}</Text>
-        </View>
-        {sps ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "600", marginTop: 3 }}>{spoilerN(sps)} carte svelate</Text> : null}
-      </View>
-    </Pressable>
-  );
-}
-function SoonList() {
-  const t = useTheme();
-  const groups: { k: string; label: string; items: Upcoming[] }[] = [];
-  const byKey: Record<string, (typeof groups)[0]> = {};
-  upSorted().forEach((u) => {
-    const k = u.prec === "none" ? "tbd" : u.from.slice(0, 7);
-    if (!byKey[k]) groups.push((byKey[k] = { k, label: k === "tbd" ? "Senza data" : monthLabel(u.from), items: [] }));
-    byKey[k].items.push(u);
-  });
-  return (
-    <>
-      <Text style={{ color: t.ink2, fontSize: 13.6, marginBottom: 12 }}>Dalla più vicina. Le date possono riferirsi all'uscita giapponese: quella inglese può arrivare più tardi.</Text>
-      {groups.map((g) => (
-        <View key={g.k} style={{ paddingLeft: 18, borderLeftWidth: 2, borderLeftColor: t.line, marginLeft: 5, paddingBottom: 14 }}>
-          <View style={{ position: "absolute", left: -7, top: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: t.cyan, boxShadow: `0 0 0 4px ${t.bg}` }} />
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8, marginBottom: 2, paddingTop: 2 }}>{g.label}</Text>
-          {g.items.map((u, i) => (
-            <SoonRow key={u.code} u={u} last={i === g.items.length - 1} />
-          ))}
-        </View>
-      ))}
-    </>
-  );
-}
-
 export default function Prodotti() {
   const t = useTheme();
   const bar = useBarState();
   useStore();
   const params = useLocalSearchParams<{ seg?: string; tipo?: string }>();
-  const [seg, setSeg] = useState(params.seg === "soon" ? "soon" : "sets");
   const [pord, setPord] = useState(PORD);
   const [q, setQ] = useState("");
   const [type, setType] = useState(params.tipo || "ALL");
   const [px, setPx] = useState(false);
+  // vecchia scheda "In arrivo" (/prodotti?seg=soon) aperta dall'app: si va alla Home, "All'orizzonte"
+  // (i collegamenti da fuori sono già riscritti da +native-intent.tsx)
   useEffect(() => {
-    if (params.seg) setSeg(params.seg === "soon" ? "soon" : "sets");
+    if (params.seg === "soon") {
+      router.setParams({ seg: undefined } as any);
+      openSoon();
+    }
   }, [params.seg]);
-  const pickSeg = (v: string) => {
-    setSeg(v);
-    router.setParams({ seg: v });
-  };
   const pickOrd = (v: "type" | "date") => {
     PORD = v;
     setPord(v);
@@ -260,31 +185,32 @@ export default function Prodotti() {
 
   // larghezza dei riquadri dalla finestra: niente prima passata vuota per misurare (comparivano prima i soli titoli)
   const { width: winW } = useWindowDimensions();
-  const tileW = Math.floor((winW - 28 - 12) / 2);
+  const { w: tileW, h: tileH } = coverSize(winW - 28);
+  // coppia centrata: titoli e testata allineati al bordo sinistro della prima copertina
+  const side = Math.max(14, Math.floor((winW - (tileW * 2 + COVER_GAP)) / 2));
   // elenco a righe che si costruiscono man mano che si scorre: all'apertura solo quelle in vista (prima si costruivano
   // tutti i ~100 riquadri insieme e la pagina si bloccava per un attimo)
   const rows = useMemo(() => {
     const r: Row[] = [];
-    if (seg !== "sets") return r;
     groups.forEach(([label, items], i) => {
       r.push({ k: "h" + label, title: label + " · " + items.length, top: i ? 8 : 6 });
       for (let j = 0; j < items.length; j += 2) r.push({ k: items[j].id, sets: items.slice(j, j + 2) });
     });
     return r;
-  }, [groups, seg]);
+  }, [groups]);
   const stats = setStats();
+  const nSets = groups.reduce((m, g) => m + g[1].length, 0);
   const head = (
     <>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2, marginBottom: 12 }}>
-        <Seg active={seg} onPick={pickSeg} />
-        {seg === "sets" ? (
-          <View style={{ flexDirection: "row", gap: 6 }}>
-            <OrdBtn kind="date" on={pord === "date"} onPress={() => pickOrd("date")} />
-            <OrdBtn kind="type" on={pord === "type"} onPress={() => pickOrd("type")} />
-          </View>
-        ) : null}
+      {/* testata: numero dei prodotti e ordine (prima c'era anche la scelta Rilasciati / In arrivo) */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2, marginBottom: 4 }}>
+        <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString("it-IT") + (nSets === 1 ? " prodotto" : " prodotti")}</Text>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          <OrdBtn kind="date" on={pord === "date"} onPress={() => pickOrd("date")} />
+          <OrdBtn kind="type" on={pord === "type"} onPress={() => pickOrd("type")} />
+        </View>
       </View>
-      {seg === "soon" ? <SoonList /> : !groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun set corrisponde ai filtri.</Text> : null}
+      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun set corrisponde ai filtri.</Text> : null}
     </>
   );
 
@@ -298,10 +224,10 @@ export default function Prodotti() {
           r.title ? (
             <GroupTitle top={r.top}>{r.title}</GroupTitle>
           ) : (
-            <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
+            <View style={{ flexDirection: "row", gap: COVER_GAP, marginBottom: COVER_GAP, width: tileW * 2 + COVER_GAP }}>
               {r.sets!.map((s) => {
                 const st = stats[s.id] || { n: 0, h: 0 };
-                return <ProdTile key={s.id} s={s} hit={hits[s.id]} q={q} w={tileW} h={st.h} n={st.n} />;
+                return <ProdTile key={s.id} s={s} hit={hits[s.id]} q={q} w={tileW} H={tileH} h={st.h} n={st.n} />;
               })}
             </View>
           )
@@ -314,17 +240,15 @@ export default function Prodotti() {
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: seg === "sets" ? BOTTOM_PAD + (px ? 46 : 0) : 28 }}
+        contentContainerStyle={{ paddingHorizontal: side, paddingTop: 4 + bar.pad, paddingBottom: BOTTOM_PAD + (px ? 46 : 0) }}
       />
-      {seg === "sets" ? (
-        <BottomBar
-          q={q}
-          setQ={setQ}
-          placeholder="Cerca per set, codice o Digimon…"
-          x={{ open: px, onPress: () => setPx(!px) }}
-          below={px ? CHIPS.map(([k, label]) => <Chip key={k} label={label} on={type === k} onPress={() => setType(k)} shadow />) : undefined}
-        />
-      ) : null}
+      <BottomBar
+        q={q}
+        setQ={setQ}
+        placeholder="Cerca per set, codice o Digimon…"
+        x={{ open: px, onPress: () => setPx(!px) }}
+        below={px ? CHIPS.map(([k, label]) => <Chip key={k} label={label} on={type === k} onPress={() => setType(k)} shadow />) : undefined}
+      />
     </Screen>
   );
 }

@@ -1,9 +1,12 @@
 // Dati dell'utente salvati nel dispositivo, con le stesse chiavi e lo stesso formato dell'app attuale:
 // "dgm-qty" copie per versione {chiave: n}; "dg-fav" preferite {f: {chiave: quando}, l: [{id, n: nome, k: {chiave: quando}}], a: {chiave: soglia €}};
-// "dgm-decks" mazzi; "dgm-view" vista elenco/griglia. Così il backup dell'app attuale si importa così com'è.
+// "dgm-decks" mazzi. Così il backup dell'app attuale si importa così com'è.
+// "dgm-view" (vista elenco/griglia) e "dg-dkview" (vista della ricerca nel mazzo) restano nel telefono ma non si leggono più:
+// dal 13 dicembre 2026 (Fase 1.2) c'è solo la griglia, anche per chi aveva scelto l'elenco.
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BYKEY, Card, SETS, cardsOfSet, onData } from "./data";
+import { type CollCounts, collectionCounts } from "./collCount";
 
 export type FavList = { id: string; n: string; k: Record<string, number> };
 export type Fav = { f: Record<string, number>; l: FavList[]; a: Record<string, number> };
@@ -13,7 +16,6 @@ export const S = {
   qty: {} as Record<string, number>,
   fav: { f: {}, l: [], a: {} } as Fav,
   decks: [] as Deck[],
-  view: "grid" as "list" | "grid",
 };
 // se la lettura dei dati salvati fallisce non si salva nulla, così i dati nel telefono non vengono sovrascritti con quelli vuoti
 let LOAD_FAILED = false;
@@ -37,6 +39,7 @@ const subs = new Set<(n: number) => void>();
 function changed() {
   ver++;
   STATS = null;
+  COLL = null;
   subs.forEach((f) => f(ver));
 }
 // carte nuove arrivate ad app aperta: statistiche dei prodotti da rifare e schermate da ridisegnare
@@ -53,19 +56,6 @@ export function useStore() {
   return ver;
 }
 
-// solo la vista elenco/griglia (gli elenchi non si ridisegnano a ogni copia aggiunta)
-export function useView() {
-  const [v, set] = useState(S.view);
-  useEffect(() => {
-    const f = () => set(S.view);
-    subs.add(f);
-    f();
-    return () => {
-      subs.delete(f);
-    };
-  }, []);
-  return v;
-}
 
 function parse(s: string | null, d: any) {
   try {
@@ -77,15 +67,13 @@ function parse(s: string | null, d: any) {
 }
 export async function loadStore() {
   try {
-    const r = await AsyncStorage.multiGet(["dgm-qty", "dg-fav", "dgm-decks", "dgm-view"]);
+    const r = await AsyncStorage.multiGet(["dgm-qty", "dg-fav", "dgm-decks"]);
     const m: Record<string, string | null> = {};
     r.forEach(([k, v]) => (m[k] = v));
     S.qty = okNum(parse(m["dgm-qty"], {}));
     S.fav = okFav(parse(m["dg-fav"], {}));
     const dk = parse(m["dgm-decks"], []);
     S.decks = Array.isArray(dk) ? dk.filter(okDeck) : [];
-    // come nell'app attuale: griglia finché l'utente non sceglie l'elenco
-    S.view = m["dgm-view"] === "list" ? "list" : "grid";
     LOAD_FAILED = false;
   } catch (e) {
     LOAD_FAILED = true;
@@ -98,11 +86,6 @@ export const saveDecks = () => {
   if (!LOAD_FAILED) AsyncStorage.setItem("dgm-decks", JSON.stringify(S.decks)).catch(() => {});
   changed();
 };
-export function setView(v: "list" | "grid") {
-  S.view = v;
-  AsyncStorage.setItem("dgm-view", v).catch(() => {});
-  changed();
-}
 
 // ---- copie possedute
 export const owned = (c: Card) => S.qty[c.k] || 0;
@@ -182,6 +165,13 @@ export function setStats() {
     });
   }
   return STATS;
+}
+
+// ---- conteggi globali della collezione (copie, versioni, codici): stesso calcolo per Home, Collezione e menu Altro
+let COLL: CollCounts | null = null;
+export function collStats(): CollCounts {
+  if (!COLL) COLL = collectionCounts(S.qty, BYKEY);
+  return COLL;
 }
 
 // ---- backup: stesso contenuto delle chiavi dell'app attuale

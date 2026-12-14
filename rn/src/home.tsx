@@ -3,44 +3,43 @@
 // collezione" sotto), Ultimi spoiler, Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
 // Ultimi spoiler: sezione a sé (SpoilerRow, scelta dell'utente tra due proposte; scartate le miniature nel banner).
 // Stili solo di questa pagina: i componenti condivisi (Banner, SecHead, Progress…) restano come sono.
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
-import { CARDS, Card, CardSet, PRODUCTS, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
-import { openCard, openDeck, openSet, openSoon, openUpcoming } from "./nav";
-import { FS, R, useTheme } from "./theme";
+import { BYKEY, Card, CardSet, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
+import { openCard, openDeck, openSet, openUpcoming } from "./nav";
+import { hzReq, hzSubscribe } from "./horizon";
+import { FS, R, TYPE, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
 import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
-import { Deck, S, owned, setStats } from "./store";
+import { Deck, S, collStats, owned, setStats } from "./store";
+import { bestVal, cmVal, ctVal, eurN, usePrices } from "./prices";
+import { CmMark, CtMark } from "./shops";
+import { rarLine } from "./items";
 import { deckCover, deckState, deckStats, newDeck } from "./decks";
 import { DBadge } from "./deckui";
-import { Focus, dateParts, focusPos, goals, groupName, heroSlides, upRows } from "./homeLogic";
+import { Focus, coverSize, dateParts, focusPos, goals, groupName, heroSlides, thresholdHits } from "./homeLogic";
 import FOCUS from "./bannerFocus.json";
-import { COVERS, HERO_ART, HORIZON_ART, heroSrc } from "./covers";
+import { COVERS, HORIZON_ART } from "./covers";
 import { whenIntroDone } from "./Intro";
+import { heroVisible } from "./heroPagerLogic";
 import { type Art, CutImg, LogoLay, artFor, logoArt, useHomeArt } from "./homeArt";
 
 // punto da inquadrare scelto a mano per ogni banner (vedi focusPos in homeLogic.ts)
 const focusOf = (code: string) => (FOCUS as Record<string, Focus | string>)[code] as Focus | undefined;
 
-const FILL = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
+export const FILL = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
 // banner in evidenza: stessi colori nei due temi (illustrazione che sfuma nel blu notte, testo chiaro)
-const HERO = { bg: "#0b1120", ink: "#e8edf7", title: "#f4f7fd", soft: "#a3b1cb", eyebrow: "#63d5ee", btn: "#ff7a3d", btnInk: "#1a0b03", glass: "rgba(11,17,32,.86)", edge: "rgba(232,237,247,.17)" };
+export const HERO = { bg: "#0b1120", ink: "#e8edf7", title: "#f4f7fd", soft: "#a3b1cb", eyebrow: "#63d5ee", btn: "#ff7a3d", btnInk: "#1a0b03", glass: "rgba(11,17,32,.86)", edge: "rgba(232,237,247,.17)" };
 const SEC_TOP = 32;
 const GAP = 12;
 // tipi di prodotto del banner scorrevole, in quest'ordine (uno per tipo)
 const HERO_TYPES = ["BT", "EX", "ST", "LM", "PB"];
-// In evidenza scorre da solo come un carosello (16 novembre 2026, richiesta dell'utente): una scheda ogni 5 secondi
-const HERO_AUTO = 5000;
-// puntino che si riempie (scheda in vista con il passaggio automatico): un po' più lungo degli altri, per vedere la barra
-const DOT_RUN = 28;
-const DOT_H = 9;
-// passo del riempimento della capsula (ms): 4 aggiornamenti al secondo invece di uno a ogni fotogramma
-const CAPS_STEP = 250;
+// In evidenza scorre da solo (16 novembre 2026); dal 13 dicembre 2026 (Fase 1.1 del redesign immersivo) con HeroPager:
+// 7 s per scheda, passaggio di circa 600 ms, indicatori segmentati animati dal telefono (vedi HeroPager.tsx)
 // vero un po' dopo la fine dell'intro: la Home intanto non fa lavori che si possono rimandare (capsula di In evidenza,
 // sezioni sotto lo schermo), così la sfumatura finale dell'intro resta fluida (17 novembre 2026, segnalato dall'utente)
 export function useAfterIntro(delay: number) {
@@ -59,10 +58,11 @@ export function useAfterIntro(delay: number) {
   return ok;
 }
 
-// In evidenza in vista (la Home lo dice scorrendo, heroScroll): fuori vista la capsula si ferma
+// In evidenza in vista (la Home lo dice scorrendo, heroScroll): fuori vista il carosello si ferma. Soglia ricavata
+// dall'altezza del banner (prima fissa a 320 dp)
 const HERO_VIS = { v: true, subs: new Set<(v: boolean) => void>() };
-export function heroScroll(y: number) {
-  const v = y < 320;
+export function heroScroll(y: number, h = HERO_H) {
+  const v = heroVisible(y, h);
   if (v === HERO_VIS.v) return;
   HERO_VIS.v = v;
   HERO_VIS.subs.forEach((f) => f(v));
@@ -74,7 +74,7 @@ const rgba = (hex: string, a: number) => {
   return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
 };
 const FADES = new Map<string, string>();
-function heroFade(bg: string) {
+export function heroFade(bg: string) {
   let f = FADES.get(bg);
   if (!f) {
     f = "linear-gradient(to bottom, " + [
@@ -91,12 +91,12 @@ function heroFade(bg: string) {
 }
 
 // logo dell'espansione scelto nell'editor (Taglia) sopra un riquadro tagliato: logo caricato a mano, poi quello ufficiale
-function CutLogo({ code, a }: { code: string; a: Art }) {
+export function CutLogo({ code, a }: { code: string; a: Art }) {
   const u = a.logo ? logoArt(code) || logoUrl(code) : null;
   return u && a.logo ? <LogoLay uri={u} p={a.logo.p} s={a.logo.s} /> : null;
 }
 
-function Arrow({ color, size = 17 }: { color: string; size?: number }) {
+export function Arrow({ color, size = 17 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d={ICO_ARROW} stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -113,11 +113,11 @@ function ChevronRight({ color, size = 16 }: { color: string; size?: number }) {
 
 // titoletto di sezione (come SecHead, lettere un po' più strette come nel mockup): con il testo ingrandito il titolo va a capo
 // e il collegamento resta in vista (con SecHead finiva fuori dallo schermo)
-function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
+export function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: SEC_TOP, marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.sec, lineHeight: 29, letterSpacing: -0.3 }}>
+      <Text accessibilityRole="header" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, letterSpacing: -0.3 }}>
         {title}
       </Text>
       {link ? (
@@ -131,91 +131,17 @@ function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: (
 
 // fila scorrevole: schede larghe w una accanto all'altra, si fermano sempre all'inizio di una scheda; la scheda dopo
 // si vede appena sul bordo, così si capisce che si può scorrere. Le schede di una fila hanno tutte la stessa altezza.
-// dots: puntini sotto la fila con la scheda in vista; onIndex: scheda in primo piano (la prima a sinistra);
-// auto: millisecondi dopo cui passa da sola alla scheda dopo (dall'ultima torna alla prima). Si ferma mentre il dito è
-// sulla fila, quando si cambia scheda a mano riparte da capo, e non gira con la pagina non in vista o con
-// "Riduci movimento" attivo nel telefono. Con auto il puntino della scheda in vista si riempie piano piano come una
-// barra: quando è pieno si passa alla scheda dopo (16 novembre 2026, richiesta dell'utente)
-function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; auto?: number; gap?: number; edge?: number }) {
+// dots: puntini sotto la fila con la scheda in vista; onIndex: scheda in primo piano (la prima a sinistra).
+// Lo scorrimento automatico (auto) è passato a HeroPager il 13 dicembre 2026 (Fase 1.1 del redesign immersivo).
+export function Carousel({ w, children, dots, onIndex, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; gap?: number; edge?: number }) {
   const t = useTheme();
   const [i, setI] = useState(0);
   const n = children.length;
-  const ref = useRef<any>(null); // ScrollView (il tipo di RN 0.88 non accetta useRef<ScrollView>)
   const cur = useRef(0);
-  const geo = useRef({ w, n, gap });
-  geo.current = { w, n, gap };
-  const [seen, setSeen] = useState(true);
-  const [still, setStill] = useState(false);
-  // riempimento della capsula a piccoli passi (CAPS_STEP), non più con un'animazione continua: con In evidenza a tutta
-  // larghezza (28 novembre 2026) ridisegnare lo schermo a ogni fotogramma appesantiva la Home (segnalato dall'utente).
-  // Si ferma quando In evidenza esce dallo schermo o si cambia pagina e riprende da dove era; quando la capsula è piena
-  // si passa alla scheda dopo. Storia: 16 novembre animazione con ritaglio, poi scatti di 0,4 s, 17 novembre
-  // animazione continua fatta dal telefono, 28 novembre di nuovo a passi.
-  const fill = useRef(new Animated.Value(0)).current;
-  // riempimento come spostamento della striscia: 0 = tutta fuori a sinistra, 1 = capsula piena
-  const fillX = useRef(fill.interpolate({ inputRange: [0, 1], outputRange: [-DOT_RUN, 0] })).current;
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pos = useRef(0); // punto raggiunto (0-1)
-  const autoAt = useRef(0); // momento dell'ultimo passaggio automatico (il suo fine scorrimento non riparte da capo)
-  const [inView, setInView] = useState(HERO_VIS.v);
-  const running = !!auto && n > 1 && seen && !still;
-  const ready = useAfterIntro(600);
-  const active = running && inView && ready;
-  const activeRef = useRef(active);
-  activeRef.current = active;
-  const stop = () => {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-  };
-  const go = (from: number) => {
-    stop();
-    pos.current = from;
-    fill.setValue(from);
-    if (!activeRef.current || !auto) return;
-    const inc = CAPS_STEP / auto;
-    timer.current = setInterval(() => {
-      const v = pos.current + inc;
-      if (v < 0.999) {
-        pos.current = v;
-        fill.setValue(v);
-        return;
-      }
-      stop();
-      const g = geo.current;
-      const k = (cur.current + 1) % g.n;
-      autoAt.current = Date.now();
-      ref.current?.scrollTo({ x: k * (g.w + g.gap), animated: true });
-      go(0);
-    }, CAPS_STEP);
-  };
-  useFocusEffect(
-    useCallback(() => {
-      pos.current = 0;
-      setSeen(true);
-      return () => setSeen(false);
-    }, [])
-  );
-  useEffect(() => {
-    if (!auto) return;
-    HERO_VIS.subs.add(setInView);
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setStill);
-    return () => {
-      HERO_VIS.subs.delete(setInView);
-      sub.remove();
-    };
-  }, [auto]);
-  // in vista: parte o riprende da dove era; fuori vista o pagina lasciata: si ferma lì
-  useEffect(() => {
-    if (active) go(pos.current);
-    else stop();
-    return stop;
-  }, [active, auto]);
-  const track = dots || onIndex || auto;
+  const track = dots || onIndex;
   return (
     <View>
       <ScrollView
-        ref={ref}
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToInterval={w + gap}
@@ -236,30 +162,14 @@ function Carousel({ w, children, dots, onIndex, auto, gap = GAP, edge = 14 }: { 
               }
             : undefined
         }
-        // col dito sopra la capsula si svuota e resta ferma; lasciata la fila riparte da capo
-        onScrollBeginDrag={auto ? () => (stop(), (pos.current = 0), fill.setValue(0)) : undefined}
-        onScrollEndDrag={auto ? () => go(0) : undefined}
-        // dopo il passaggio automatico la capsula è già ripartita: niente salto
-        onMomentumScrollEnd={auto ? () => Date.now() - autoAt.current > 900 && go(0) : undefined}
         scrollEventThrottle={32}
       >
         {children}
       </ScrollView>
       {dots && n > 1 ? (
-        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: DOT_H }} accessibilityLabel={"Scheda " + (i + 1) + " di " + n}>
+        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: 6 }} accessibilityLabel={"Scheda " + (i + 1) + " di " + n}>
           {children.map((_, k) => (
-            k === i && running ? (
-              // capsula con il contorno arancione, che si riempie da sinistra (16 novembre 2026, richiesta dell'utente)
-              // 30 novembre 2026 (segnalato dall'utente): il riempimento è una striscia che entra da sinistra dentro la forma della
-              // capsula (ritaglio arrotondato), e il contorno è disegnato sopra: niente fessura in basso e niente pezzo che
-              // esce dalla capsula all'inizio (prima la striscia era schiacciata con scaleX e i suoi bordi tondi si deformavano)
-              <View key={k} style={{ width: DOT_RUN, height: DOT_H, borderRadius: DOT_H / 2, overflow: "hidden" }}>
-                <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: DOT_RUN, backgroundColor: t.accent, transform: [{ translateX: fillX }] }} />
-                <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: DOT_H / 2, borderWidth: 1.5, borderColor: t.accent }} />
-              </View>
-            ) : (
-              <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
-            )
+            <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
           ))}
         </View>
       ) : null}
@@ -298,9 +208,10 @@ const upStatus = (u: Upcoming) => {
   const b = upBadge(u);
   return /^\d/.test(b) ? "tra " + b : b;
 };
-type HeroData = { key: string; code: string; name: string; badge: string; eyebrow: string; dp: ReturnType<typeof dateParts>; when: string; cta: string; go: () => void; spoil?: boolean };
+// kind = categoria del prodotto ("Booster"…), meta = riga sotto il titolo (Fase 2 del redesign immersivo)
+export type HeroData = { key: string; code: string; name: string; badge: string; eyebrow: string; dp: ReturnType<typeof dateParts>; when: string; cta: string; go: () => void; spoil?: boolean; kind: string; meta: string };
 
-function heroData(sp: Spoil[]): HeroData[] {
+export function heroData(sp: Spoil[]): HeroData[] {
   const ups = upSorted();
   const cardsOf = (code: string) => {
     const s = spoilerSet(code);
@@ -325,8 +236,10 @@ function heroData(sp: Spoil[]): HeroData[] {
         eyebrow: [s.code, TYPES[s.type], "Uscito"].join(" · "),
         dp: dateParts({ from: s.date, prec: "day" }),
         when: upWhen({ code: s.code, name: s.name, from: s.date, prec: "day" }),
-        cta: exp ? "Scopri il set" : "Scopri il prodotto",
+        cta: exp ? "Esplora set" : "Esplora prodotto",
         go: () => openSet(s.id, "home"),
+        kind: TYPES[s.type] || s.type,
+        meta: "Uscito il " + upWhen({ code: s.code, name: s.name, from: s.date, prec: "day" }).replace(/^./, (c) => c.toLowerCase()),
       };
     }
     const u = ups.find((x) => x.code === sl.code)!;
@@ -339,17 +252,19 @@ function heroData(sp: Spoil[]): HeroData[] {
       eyebrow: [u.code, u.kind, upStatus(u)].filter(Boolean).join(" · "),
       dp: dateParts(u),
       when: upWhen(u),
-      cta: "Vedi le " + n + (n === 1 ? " carta svelata" : " carte svelate"),
-      // pagina del prodotto con le carte svelate
-      go: () => openUpcoming(u.code, "home"),
+      cta: typeOf(u.code) === "BT" || typeOf(u.code) === "EX" ? "Esplora set" : "Esplora prodotto",
+      // pagina del prodotto con le carte svelate (si apre solo dalla Home)
+      go: () => openUpcoming(u.code),
       // etichetta arancione per il set con gli spoiler più recenti
       spoil: sl.kind === "spoiler",
+      kind: TYPES[typeOf(u.code)] || u.kind || "",
+      meta: [n ? n + (n === 1 ? " carta svelata" : " carte svelate") : "", upStatus(u), upWhen(u)].filter(Boolean).join(" · "),
     };
   });
 }
 
 // senza illustrazione: il ripiego del progetto (confezione, logo o codice su sfondo sfumato)
-function HeroFallback({ code }: { code: string }) {
+export function HeroFallback({ code }: { code: string }) {
   const pk = packUrl(code);
   const lg = !pk ? logoUrl(code) : null;
   return (
@@ -370,86 +285,46 @@ function HeroFallback({ code }: { code: string }) {
 
 // altezza di In evidenza a tutta larghezza (28 novembre 2026, direzione "Galleria" scelta dall'utente)
 export const HERO_H = 420;
-function HeroSlide({ h, w }: { h: HeroData; w: number }) {
-  useHomeArt();
-  const t = useTheme();
-  const sw = useWindowDimensions().width;
-  const cut = artFor(h.code, "hero", sw);
-  const art = HERO_ART[h.code];
-  const b = bannerUrl(h.code);
-  const label = h.spoil ? "Nuovi spoiler" : h.badge === "IN ARRIVO" ? "In arrivo" : "Uscito di recente";
-  // "Uscito di recente · PB23 · Premium Bandai" (senza ripetere "Uscito" alla fine)
-  const eyebrow = h.eyebrow.replace(/ · Uscito$/, "");
-  return (
-    <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.badge.toLowerCase() + ": " + h.code + " " + h.name + ", " + h.when + ". " + h.cta} style={{ width: w, height: HERO_H, overflow: "hidden", backgroundColor: HERO.bg, justifyContent: "flex-end" }}>
-      {/* taglio scelto nell'editor dell'app (homeArt.tsx), poi l'illustrazione dentro l'APK (covers.ts), poi il banner */}
-      {cut ? (
-        <CutImg a={cut} size={{ w, h: HERO_H }} />
-      ) : art ? (
-        <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />
-      ) : b ? (
-        <Image source={b} style={FILL} contentFit="cover" contentPosition={{ left: "42%", top: "27%" }} cachePolicy="disk" transition={120} />
-      ) : (
-        <HeroFallback code={h.code} />
-      )}
-      {/* sfumature: in alto scura per leggere il marchio della barra, in basso verso lo sfondo della pagina (l'illustrazione
-          entra nella pagina senza bordo) */}
-      {/* 30 novembre 2026 (segnalato dall'utente: dopo le immagini, la sfumatura appesantiva lo scorrimento): disegnata dalla
-          vista stessa (backgroundImage) invece che da un disegno SVG grande quanto il riquadro, stessi colori e punti */}
-      <View pointerEvents="none" style={[FILL, { backgroundImage: heroFade(t.bg) }]} />
-      {cut ? <CutLogo code={h.code} a={cut} /> : null}
-      <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
-        <Text style={{ color: h.spoil ? t.accent : t.ink2, fontSize: FS.sm, lineHeight: 18, fontWeight: "500", marginBottom: 2 }} numberOfLines={1}>
-          {label + " · " + eyebrow}
-        </Text>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.hero, lineHeight: 38, letterSpacing: -0.6, marginBottom: 14 }} numberOfLines={2}>
-          {h.name}
-        </Text>
-        <Pressable onPress={h.go} accessibilityRole="button" accessibilityLabel={h.cta + ": " + h.name} style={{ alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 18, borderRadius: R.btn, backgroundColor: t.accent }}>
-          <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 14.5 }}>{h.cta}</Text>
-          <Arrow color={t.accentInk} />
-        </Pressable>
-      </View>
-    </Pressable>
-  );
+// In evidenza in vista (heroScroll): fuori vista il carosello si ferma
+export function useHeroInView() {
+  const [v, set] = useState(HERO_VIS.v);
+  useEffect(() => {
+    HERO_VIS.subs.add(set);
+    set(HERO_VIS.v);
+    return () => {
+      HERO_VIS.subs.delete(set);
+    };
+  }, []);
+  return v;
 }
 
-export function HeroCarousel({ sp }: { cw?: number; sp: Spoil[] }) {
-  const list = heroData(sp);
-  const sw = useWindowDimensions().width;
-  if (!list.length) return null;
-  return (
-    <Carousel w={sw} gap={0} edge={0} dots auto={HERO_AUTO}>
-      {list.map((h) => (
-        <HeroSlide key={h.key} h={h} w={sw} />
-      ))}
-    </Carousel>
-  );
-}
+// carosello In evidenza: HomeHero in homeHero.tsx (Fase 2 del redesign immersivo)
 
-// ---- accesso alla collezione: "carte diverse" come nel riepilogo della Collezione e nel menu Altro
-// (una voce per ogni carta posseduta, le copie non contano)
+// ---- contatori sotto il banner: copie possedute (varianti e doppioni compresi, collStats come Collezione e menu Altro) e
+// mazzi. 13 dicembre 2026 (Fase 2 del redesign immersivo): due riquadri affiancati con la freccia, ognuno porta alla
+// sua scheda (carte → Collezione, mazzi → Mazzi, anche con zero mazzi)
 export function CollectionRow() {
   const t = useTheme();
-  let n = 0;
-  CARDS.forEach((c) => owned(c) && n++);
-  const word = n === 1 ? "carta" : "carte";
+  const n = collStats().copies;
   const nd = S.decks.length;
-  const Num = ({ v, l }: { v: number; l: string }) => (
-    <View>
-      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>{v.toLocaleString("it-IT")}</Text>
-      <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 14 }}>{l}</Text>
-    </View>
-  );
-  // 28 novembre 2026 (direzione "Galleria"): numeri grandi al posto della riga nel riquadro; tocco = Collezione
-  return (
-    <Pressable onPress={() => goTab("coll")} accessibilityRole="button" accessibilityLabel={"La tua collezione: " + n + " " + word + ", " + nd + (nd === 1 ? " mazzo" : " mazzi")} style={{ marginTop: 20, flexDirection: "row", alignItems: "flex-end", gap: 28 }}>
-      <Num v={n} l={word + " in collezione"} />
-      <Num v={nd} l={nd === 1 ? "mazzo" : "mazzi"} />
-      <View style={{ flex: 1, alignItems: "flex-end", paddingBottom: 2 }}>
-        <Text style={{ color: t.cyan, fontWeight: "600", fontSize: 13.6 }}>Collezione →</Text>
+  const Tile = ({ v, l, hint, go }: { v: number; l: string; hint: string; go: () => void }) => (
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString("it-IT") + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 76, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12, paddingLeft: 14, paddingRight: 10, borderRadius: R.img, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 26, lineHeight: 30, fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
+          {v.toLocaleString("it-IT")}
+        </Text>
+        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }} numberOfLines={2}>
+          {l}
+        </Text>
       </View>
+      <ChevronRight color={t.ink2} size={18} />
     </Pressable>
+  );
+  return (
+    <View style={{ marginTop: 18, flexDirection: "row", gap: 12 }}>
+      <Tile v={n} l="Carte in collezione" hint="Apre la Collezione" go={() => goTab("coll")} />
+      <Tile v={nd} l="Mazzi" hint="Apre i Mazzi" go={() => goTab("deck")} />
+    </View>
   );
 }
 
@@ -466,7 +341,7 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   const u = (list[k] || list[0]).u;
   return (
     <>
-      <Sec title="Ultimi spoiler" link={u.code + " →"} onLink={() => openUpcoming(u.code, "home")} />
+      <Sec title="Ultimi spoiler" link={u.code + " →"} onLink={() => openUpcoming(u.code)} />
       <Carousel w={W} onIndex={setK}>
         {list.map((x) => {
           const mk = markText(x.c);
@@ -490,18 +365,20 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   );
 }
 
-// ---- usciti di recente: recentSets (stessa scelta e stesso ordine di prima), a scorrimento
+// ---- "Ultime uscite": recentSets (stessa scelta e stesso ordine di prima), a scorrimento. 13 dicembre 2026 (redesign
+// immersivo, richiesta dell'utente dopo la prima prova): copertine verticali con le misure di prima (coverSize), solo il
+// titolo è "Ultime uscite" come nel brief; scartati i banner 16:9.
 export function Recent({ cw }: { cw: number }) {
   const stats = setStats();
   const list = recentSets(10);
   if (!list.length) return null;
   // copertina (11 novembre 2026, scelta dell'utente tra copertina, quadrato e locandina): formato carta come "Set da
   // completare" (stessi tagli dell'editor), larga come le schede di All'orizzonte, scritte uguali alle altre file
-  const w = Math.floor((cw - GAP) / 2.1);
-  const h = Math.round((w * 91) / 65);
+  // misura condivisa con la griglia della pagina Prodotti (coverSize in homeLogic.ts)
+  const { w, h } = coverSize(cw);
   return (
     <>
-      <Sec title="Usciti di recente" link="Tutti →" onLink={() => goTab("sets")} />
+      <Sec title="Ultime uscite" link="Tutte →" onLink={() => goTab("sets")} />
       <Carousel w={w}>
         {list.map((x) => (
           <RecentCover key={x.id} x={x} st={stats[x.id]} w={w} h={h} />
@@ -541,7 +418,7 @@ function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number 
 }
 
 // etichetta in vetro sopra le immagini (come quelle di In evidenza)
-function GlassTag({ text, color }: { text: string; color: string }) {
+export function GlassTag({ text, color }: { text: string; color: string }) {
   return (
     <View style={{ position: "absolute", top: 8, left: 8, borderRadius: 6, borderWidth: 1, borderColor: HERO.edge, backgroundColor: HERO.glass, paddingVertical: 3, paddingHorizontal: 6 }}>
       <Text style={{ color, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.5, lineHeight: 13, letterSpacing: 1.2 }}>{text}</Text>
@@ -564,15 +441,19 @@ export function SquareArt({ code }: { code: string }) {
   return <ProdImg code={code} prefer="banner" pos={focusPos(focusOf(code), 1, { left: "50%", top: "35%" })} />;
 }
 
-// ---- All'orizzonte: una scheda per data; i prodotti dello stesso giorno (data esatta, stesso tipo, stesse uscite
-// per regione) stanno nella stessa scheda, che apre il calendario dove ognuno ha la sua voce
-const relKey = (u: { code: string }) => {
-  const p = PRODUCTS[u.code];
-  return JSON.stringify((p && p.rel) || []);
-};
+// ---- All'orizzonte: una scheda per prodotto (13 dicembre 2026, scelta dell'utente: toccando il prodotto si apre la sua
+// pagina, e ci si arriva solo da qui; prima i prodotti dello stesso giorno stavano in una scheda sola)
+// richieste di mostrare la sezione (horizon.ts): la Home ci scorre
+export function useHorizon() {
+  return useSyncExternalStore(hzSubscribe, hzReq, hzReq);
+}
+// Home: scorre fino alla posizione indicata (y dentro la sezione), registrata da (tabs)/index.tsx
+export const HZ_SCROLL: { to: ((y: number) => void) | null } = { to: null };
+// ultima richiesta di "mostra la sezione" già servita (hzReq)
+let HZ_DONE = 0;
 
 export function Horizon({ cw }: { cw: number }) {
-  const rows = upRows(upSorted(), 20, relKey);
+  const rows = upSorted().slice(0, 20).map((u) => [u]);
   if (!rows.length) return null;
   return <HorizonLine cw={cw} rows={rows} />;
 }
@@ -581,11 +462,11 @@ export function Horizon({ cw }: { cw: number }) {
 type HzInfo = { u: Upcoming; dp: ReturnType<typeof dateParts>; name: string; codes: string; badge: string; day: boolean; go: () => void; label: string };
 function hz(r: Upcoming[]): HzInfo {
   const u = r[0];
-  const one = r.length === 1;
   const dp = dateParts(u);
   const name = groupName(r.map((x) => x.name));
   const codes = r.map((x) => x.code).join(" + ");
-  const go = () => (one && (PRODUCTS[u.code] || spoilerSet(u.code)) ? openUpcoming(u.code, "home") : openSoon());
+  // pagina del prodotto (le carte svelate, oppure solo la scheda se non ce ne sono ancora)
+  const go = () => openUpcoming(u.code);
   return { u, dp, name, codes, badge: upBadge(u), day: u.prec === "day", go, label: (dp ? dp.label : "Data da definire") + ": " + codes + ", " + name };
 }
 // immagine del prodotto: illustrazione (banner) o confezione, nell'ordine chiesto; poi logo; poi il codice
@@ -618,13 +499,25 @@ function ProdImg({ code, prefer, fit = "cover", pos }: { code: string; prefer: "
 }
 // in alto una linea con un punto per ogni data (arancione: giorno esatto, azzurro: solo il mese), sotto l'immagine
 // quadrata del prodotto (illustrazione, altrimenti confezione, logo o codice), codici, nome e conto alla rovescia
+// 13 dicembre 2026 (Fase 1.2, scelte dell'utente): niente calendario né elenco delle uscite; ogni scheda apre la pagina
+// del suo prodotto. Una richiesta di mostrare la sezione (vecchi collegamenti) fa scorrere la Home fin qui.
 function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const t = useTheme();
   useHomeArt();
-  const w = Math.floor((cw - GAP) / 2.1);
+  const req = useHorizon();
+  const w = coverSize(cw).w;
+  useEffect(() => {
+    if (req <= HZ_DONE) return;
+    const tm = setTimeout(() => {
+      if (req <= HZ_DONE || !HZ_SCROLL.to) return;
+      HZ_DONE = req;
+      HZ_SCROLL.to(0);
+    }, 80);
+    return () => clearTimeout(tm);
+  }, [req]);
   return (
-    <>
-      <Sec title="All’orizzonte" link="Calendario →" onLink={openSoon} />
+    <View collapsable={false}>
+      <Sec title="All’orizzonte" />
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
@@ -636,7 +529,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
                   <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.bg, backgroundColor: i.day ? t.accent : t.cyan }} />
                   <View style={{ paddingHorizontal: 5, borderRadius: 4, backgroundColor: t.bg }}>
                     <Text style={{ color: i.day ? t.accent : t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 0.6 }} numberOfLines={1}>
-                      {i.dp ? (i.u.prec === "day" ? i.dp.big + " " + i.dp.small : i.dp.big + " " + i.dp.small) : "DA DEFINIRE"}
+                      {i.dp ? i.dp.big + " " + i.dp.small : "DA DEFINIRE"}
                     </Text>
                   </View>
                 </View>
@@ -666,7 +559,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
           );
         })}
       </Carousel>
-    </>
+    </View>
   );
 }
 
@@ -846,6 +739,70 @@ export function DeckModule({ cw }: { cw: number }) {
           .slice(0, 10)
           .map((d) => <DeckCard key={d.id} d={d} w={w} />)
           .concat(<NewDeckCard key="nuovo" w={w} />)}
+      </Carousel>
+    </>
+  );
+}
+
+// ---- "Soglia raggiunta" (12 dicembre 2026, Fase 2): preferite che non hai con un avviso di prezzo e la quotazione più
+// bassa (Cardmarket o CardTrader) minore o uguale alla soglia salvata. Nessun "prezzo sceso": una quotazione sola non
+// lo dimostra. Tocco = scheda della stampa. Senza voci la sezione non compare.
+export type Hit = { key: string; limit: number; price: number | null; owned: boolean; c: Card };
+export function alertHits(): Hit[] {
+  const out: Hit[] = [];
+  for (const k of Object.keys(S.fav.a)) {
+    const c = BYKEY[k];
+    if (!c || !S.fav.f[k]) continue;
+    out.push({ key: k, limit: S.fav.a[k], price: bestVal(c), owned: owned(c) > 0, c });
+  }
+  return thresholdHits(out);
+}
+function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
+  const t = useTheme();
+  const c = h.c;
+  const cm = cmVal(c),
+    ct = ctVal(c);
+  const shop = cm != null && cm === h.price ? "cm" : ct != null && ct === h.price ? "ct" : null;
+  return (
+    <Pressable
+      onPress={() => openCard(c, list)}
+      accessibilityRole="button"
+      accessibilityLabel={"Soglia raggiunta: " + c.name + ", " + c.code + ". Quotazione " + eurN(h.price!) + " euro, soglia " + eurN(h.limit) + " euro. Apre la scheda"}
+      style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}
+    >
+      <Image source={thumbUrl(c)} style={{ width: 46, height: 64, borderRadius: 5, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }} numberOfLines={2}>
+          {c.name}
+        </Text>
+        <Text style={{ color: t.ink2, fontSize: 12, lineHeight: 16, marginTop: 1 }} numberOfLines={1}>
+          {rarLine(c)}
+        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8, rowGap: 2, marginTop: 6 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {shop === "cm" ? <CmMark size={14} /> : shop === "ct" ? <CtMark size={14} /> : null}
+            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, fontVariant: ["tabular-nums"] }}>{eurN(h.price!) + " €"}</Text>
+          </View>
+          <Text style={{ color: t.ink2, fontSize: 12, fontVariant: ["tabular-nums"] }}>{"soglia " + eurN(h.limit) + " €"}</Text>
+        </View>
+      </View>
+      <Arrow color={t.accent} size={18} />
+    </Pressable>
+  );
+}
+export function AlertModule({ cw }: { cw: number }) {
+  usePrices(); // ridisegna quando arrivano prezzi nuovi
+  const hits = alertHits();
+  if (!hits.length) return null;
+  const list = hits.map((h) => h.c);
+  const w = hits.length > 1 ? cw - 30 : cw;
+  return (
+    <>
+      <Sec title="Soglia raggiunta" />
+      <Carousel w={w}>
+        {hits.slice(0, 12).map((h) => (
+          <AlertCard key={h.key} h={h} w={w} list={list} />
+        ))}
       </Carousel>
     </>
   );

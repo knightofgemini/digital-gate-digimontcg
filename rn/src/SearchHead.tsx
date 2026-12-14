@@ -5,11 +5,10 @@ import { router } from "expo-router";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActiveChips } from "./FilterSheet";
 import { Filters, fl } from "./filters";
-import { ViewToggle } from "./items";
 import { useTheme } from "./theme";
 import { PageTitle, common } from "./ui";
 
-// intestazione con ricerca, Filtri, Cerca in, numero di carte e vista (usata anche dalla collezione)
+// intestazione con ricerca, Filtri, Cerca in, numero di carte (usata anche dalla collezione)
 export function SearchHead({ title, q, setQ, f, setF, openF, n, children }: { title: string; q: string; setQ: (s: string) => void; f: Filters; setF: (f: Filters) => void; openF: () => void; n: number; children?: React.ReactNode }) {
   const t = useTheme();
   const s = common(t);
@@ -41,7 +40,6 @@ export function SearchHead({ title, q, setQ, f, setF, openF, n, children }: { ti
           </Pressable>
         ))}
         <Text style={[s.muted, { fontSize: 13, marginLeft: "auto" }]}>{n + (n === 1 ? " carta" : " carte")}</Text>
-        <ViewToggle />
       </View>
       <ActiveChips f={f} setF={setF} />
     </View>

@@ -2,20 +2,25 @@
 // tipo · codice e nome, "La tua collezione" (solo arrivando dalla Collezione), dettagli del prodotto e rarità
 // richiudibili (chiusi arrivando dalla Collezione), poi le carte per sezioni (Regular, Alternative Art, Ristampe…).
 // Ricerca, fotocamera e Filtri nella barra in basso; mentre si cerca l'intestazione si nasconde.
-// "up-CODICE" = prodotto in arrivo senza carte: solo la scheda.
+// "up-CODICE" = prodotto in arrivo senza carte: solo la scheda. 13 dicembre 2026 (Fase 1.2, scelta dell'utente): le
+// pagine dei prodotti in arrivo restano, ma ci si arriva solo toccando il prodotto in Home (All'orizzonte, In evidenza,
+// Ultimi spoiler); non c'è più nessuna pagina che le elenca tutte. Nei prodotti già usciti niente date future (es. una
+// regione in cui deve ancora uscire).
 import { ReactNode, useMemo, useState } from "react";
 import { Linking, Pressable, SectionList, View, useWindowDimensions } from "react-native";
 import { DISPLAY, Text } from "../../Text";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen } from "../../data";
+import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen } from "../../data";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, cardMatches, qmHolder } from "../../filters";
-import { CountRow, GridTile, ListRow } from "../../items";
+import { CountRow, GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, gridTileW } from "../../items";
+import { useGridNames } from "../../GridNames";
+import { productRowKey } from "../../gridNameLogic";
 import { usePrices } from "../../prices";
-import { S, owned, setStats, useStore } from "../../store";
-import { FS, R, useTheme } from "../../theme";
+import { owned, setStats, useStore } from "../../store";
+import { FS, R, TYPE, useTheme } from "../../theme";
 import { Screen, useBarState } from "../../chrome";
 import { ProdVisual, Progress } from "../../visual";
 import { artFor, logoArt } from "../../homeArt";
@@ -41,9 +46,10 @@ export default function Prodotto() {
   // una carta segnata come posseduta esce subito dall'elenco (come nella Wishlist)
   const [miss, setMiss] = useState(miss0 === "1");
   usePrices();
-  const grid = S.view === "grid";
-  const cols = grid ? 2 : 1;
-  const tw = Math.floor((width - 28 - 6) / 2);
+  // sempre in griglia a due colonne (Fase 1.2), con le misure comuni delle griglie di carte
+  const { names, events } = useGridNames(true, bar.onScroll);
+  const cols = 2;
+  const tw = gridTileW(width);
   const up = id.startsWith("up-") ? UPCOMING.find((u) => u.code === id.slice(3)) : undefined;
   const set = SETBY[id];
   const code = set ? set.code : up ? up.code : "";
@@ -172,7 +178,7 @@ export default function Prodotto() {
       <SectionList
         key={s.id}
         sections={sections}
-        keyExtractor={(row) => row[0].k}
+        keyExtractor={productRowKey}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -188,25 +194,19 @@ export default function Prodotto() {
             )}
           </View>
         }
-        onScroll={bar.onScroll} scrollEventThrottle={16}
-        contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: BOTTOM_PAD + (nf || miss ? 42 : 0) }}
+        {...events} scrollEventThrottle={16}
+        contentContainerStyle={{ paddingHorizontal: GRID_SIDE, paddingTop: 4 + bar.pad, paddingBottom: BOTTOM_PAD + (nf || miss ? 42 : 0) }}
         initialNumToRender={6}
         renderSectionHeader={({ section }) =>
           section.title ? <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "500", fontSize: 11.8, letterSpacing: 1.2, textTransform: "uppercase", marginTop: 18, marginBottom: 8 }}>{section.title}</Text> : null
         }
-        renderItem={({ item }) =>
-          grid ? (
-            <View style={{ flexDirection: "row", gap: 6, marginBottom: 6 }}>
-              {item.map((c) => (
-                <GridTile key={c.k} c={c} list={flat} width={tw} />
-              ))}
-            </View>
-          ) : (
-            <View style={{ marginBottom: 6 }}>
-              <ListRow c={item[0]} list={flat} />
-            </View>
-          )
-        }
+        renderItem={({ item }) => (
+          <View style={{ flexDirection: "row", gap: GRID_GAP, marginBottom: GRID_ROW }}>
+            {item.map((c, j) => (
+              <GridTile names={names} key={c.k} c={c} peer={item[j ^ 1]} list={flat} width={tw} />
+            ))}
+          </View>
+        )}
       />
       {all.length ? (
         <BottomBar
@@ -237,7 +237,7 @@ function Details({ title, open: o0, children }: { title: string; open: boolean; 
   return (
     <View style={{ marginBottom: 6, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
       <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg }}>{title}</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, flexShrink: 1 }}>{title}</Text>
         <Svg width={18} height={18} viewBox="0 0 24 24" style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
           <Path d="M5 9l7 7 7-7" stroke={t.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </Svg>
@@ -255,7 +255,12 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
   const rows: [string, ReactNode][] = [],
     wide: [string, ReactNode][] = [];
   if (kind) rows.push(["Tipo", kind]);
-  const rel = p.rel && p.rel.length ? p.rel : fallback ? [["", fallback] as [string, string]] : [];
+  // prodotto già uscito: solo le date passate (una regione in cui deve ancora uscire non si mostra, Fase 1.2); per un
+  // prodotto in arrivo (pagina aperta dalla Home) tutte le date annunciate
+  const soon = !!UPCOMING.find((u) => u.code === code) || soonSet(SETBY[Object.keys(SETBY).find((k) => SETBY[k].code === code) || ""]);
+  const past = (d: string) => soon || daysTo(d.length === 7 ? d + "-01" : d) <= 0;
+  const rel0 = p.rel && p.rel.length ? p.rel.filter((x) => past(x[1])) : [];
+  const rel = rel0.length ? rel0 : fallback && past(fallback) ? [["", fallback] as [string, string]] : [];
   if (rel.length === 1 && !rel[0][0]) rows.push(["Uscita", itDate(rel[0][1])]);
   else if (rel.length)
     rows.push([
@@ -267,7 +272,7 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
         </View>
       )),
     ]);
-  if (p.pre) rows.push(["Pre-release", itDate(p.pre)]);
+  if (p.pre && past(p.pre)) rows.push(["Pre-release", itDate(p.pre)]);
   if (p.price) {
     const booster = (p.cont || []).some((x) => /^1 Booster Pack contains/i.test(x));
     const pr = p.price;

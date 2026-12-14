@@ -198,6 +198,18 @@ export function startupNews(): News | null {
     return null;
   }
 }
+// ultimo riepilogo salvato dei dati in uso, anche se già visto (campanella della Home, Fase 2 del redesign immersivo)
+export function savedNews(): News | null {
+  if (!NATIVE) return null;
+  try {
+    const f = new File(Paths.document, NAMES.n);
+    if (!f.exists) return null;
+    const n: News = JSON.parse(f.textSync());
+    return n && n.h === CURVER.h && n.groups && n.groups.length ? n : null;
+  } catch (e) {
+    return null;
+  }
+}
 export function newsSeen(n: News) {
   if (!NATIVE || n.h === "img") return;
   n.seen = Date.now();

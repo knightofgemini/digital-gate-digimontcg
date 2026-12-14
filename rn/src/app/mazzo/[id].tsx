@@ -2,7 +2,6 @@
 // curva che porta al livello, stato (valido / bozza / problemi), il mazzo in pile per livello con "+ Aggiungi",
 // barra "Cerca e aggiungi carte…" che apre il foglio di ricerca, e la vista Statistiche.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Animated, BackHandler, Easing, Keyboard, Linking, PanResponder, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Sheet, SheetScrollView } from "../../Sheet";
 import { DISPLAY, Text, TextInput } from "../../Text";
@@ -16,18 +15,20 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, useData, verLabel } from "../../data";
+import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
 import { banEffective, banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
 import { openCard } from "../../nav";
-import { owned, saveDecks, useStore } from "../../store";
+import { S, saveDecks, useStore } from "../../store";
+import { deckAvailability } from "../../deckAvail";
 import { FS, R, useTheme } from "../../theme";
 import { toast } from "../../toast";
 import { ColorBand, common } from "../../ui";
 import { Screen, setTabHidden, useKbH, useKbd, useBarState } from "../../chrome";
-import { GridTile, ListRow, ViewToggle } from "../../items";
+import { GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, gridTileW } from "../../items";
+import { useGridNames } from "../../GridNames";
 
 
 export default function Mazzo() {
@@ -457,9 +458,8 @@ function Pile({ c, q, on, isNew, onPress, onLayout }: { c: Card; q: number; on: 
 
 // foglio di ricerca dal basso (.dksheet dell'app attuale): a metà schermo (la maniglia lo allarga o lo riduce), sopra resta
 // visibile il mazzo; campo di ricerca, Filtri e "Fine", etichette dei filtri attivi, risultati con le copie nel mazzo
-// (vista elenco/griglia separata, "dg-dkview"). La carta appena aggiunta si vede nella sua pila sopra il foglio.
-let DKVIEW: "list" | "grid" = "list";
-AsyncStorage.getItem("dg-dkview").then((v) => v === "grid" && (DKVIEW = "grid")).catch(() => {});
+// sempre in griglia a due colonne (Fase 1.2: tolta la vista a elenco e la sua preferenza "dg-dkview", che non si legge più),
+// con i nomi scelti in ⋯ > Personalizzazione. La carta appena aggiunta si vede nella sua pila sopra il foglio.
 // spazio del mazzo da lasciare libero sopra il foglio con la tastiera aperta: il gruppo portato in cima (64) con la sua
 // intestazione e una fila intera di pile
 const DK_SHOW = 228;
@@ -478,7 +478,6 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
   const [fOpen, setFOpen] = useState(!!openF);
   const [shown, setShown] = useState(40);
   const [full, setFull] = useState(false);
-  const [vw, setVw] = useState(DKVIEW);
   // altezza del foglio che segue il dito (come dkDrag dell'app attuale): trascinando maniglia, intestazione, etichette dei
   // filtri (o l'elenco già in cima, solo verso il basso) cambia altezza tra metà e alto; sotto la metà scende.
   // Al rilascio va alla posizione più vicina tenendo conto della velocità: alto, metà o chiuso.
@@ -613,24 +612,44 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
       : l;
   }, [q, f, dv]);
   const nf = fltCount(f);
-  const pickVw = (v: "list" | "grid") => {
-    DKVIEW = v;
-    setVw(v);
-    AsyncStorage.setItem("dg-dkview", v).catch(() => {});
+  const tw = gridTileW(width);
+  // nomi della griglia come negli altri elenchi; un ScrollView non dice quali carte si vedono: si calcola dalle posizioni
+  // delle righe a scorrimento fermo (almeno il 40% della riga dentro lo spazio visibile)
+  const noScroll = useCallback(() => {}, []);
+  const { names } = useGridNames(true, noScroll);
+  const rowPos = useRef<Record<string, { y: number; h: number; cards: Card[] }>>({});
+  const view = useRef({ off: PULL_S, h: 0 });
+  const seen = useCallback(() => {
+    const { off, h } = view.current;
+    if (!h) return;
+    const items = Object.values(rowPos.current)
+      .filter((r) => r.h > 0 && Math.min(r.y + r.h, off + h) - Math.max(r.y, off) >= r.h * 0.4)
+      .map((r) => ({ item: r.cards }));
+    names.motion.onViewableItemsChanged({ viewableItems: items });
+  }, [names]);
+  const scrollStop = (e: any) => {
+    view.current.off = e.nativeEvent.contentOffset.y;
+    names.motion.scrolling(false);
+    seen();
   };
-  const tw = Math.floor((width - 28 - 6) / 2);
   const qty = (c: Card) => (
     <View style={{ alignItems: "flex-end", gap: 4 }}>
-      <DeckQty d={d} c={c} fill={vw === "grid"} onChange={(a, b) => b > a && onAdded(c)} />
+      <DeckQty d={d} c={c} fill onChange={(a, b) => b > a && onAdded(c)} />
       <BanBadge c={c} d={d} />
     </View>
   );
   const rows: Card[][] = [];
   const sl = list.slice(0, shown);
-  for (let i = 0; i < sl.length; i += vw === "grid" ? 2 : 1) rows.push(sl.slice(i, i + (vw === "grid" ? 2 : 1)));
+  for (let i = 0; i < sl.length; i += 2) rows.push(sl.slice(i, i + 2));
+  useEffect(() => {
+    // righe che non ci sono più (nuova ricerca)
+    const ks = new Set(rows.map((r) => r[0].k));
+    Object.keys(rowPos.current).forEach((k) => !ks.has(k) && delete rowPos.current[k]);
+    seen();
+  }, [list, shown]);
   return (
     <Animated.View style={{ position: "absolute", left: 0, right: 0, bottom: kb, height: hp.interpolate({ inputRange: [0, half, tall], outputRange: [half, half, tall], extrapolate: "clamp" }), transform: [{ translateY: hp.interpolate({ inputRange: [0, half, tall], outputRange: [half + 40, 0, 0], extrapolate: "clamp" }) }] }}>
-      <Animated.View style={{ flex: 1, transform: [{ translateY: pull.d }], backgroundColor: t.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: t.line, boxShadow: "0 -14px 36px rgba(0,0,0,.35)", paddingHorizontal: 14 }}>
+      <Animated.View style={{ flex: 1, transform: [{ translateY: pull.d }], backgroundColor: t.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: t.line, boxShadow: "0 -14px 36px rgba(0,0,0,.35)", paddingHorizontal: GRID_SIDE }}>
       <View {...gripPan.panHandlers}>
       <Pressable onPress={() => snap(full ? "half" : "full")} accessibilityLabel="Ingrandisci o riduci la ricerca" style={{ height: 26, alignItems: "center", justifyContent: "center" }}>
         <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.line }} />
@@ -662,43 +681,50 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
         {...pull.scroll}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        onLayout={(e: any) => {
+          pull.scroll.onLayout(e);
+          view.current.h = e.nativeEvent.layout.height;
+          seen();
+        }}
+        onScrollBeginDrag={(e: any) => {
+          pull.scroll.onScrollBeginDrag(e);
+          names.motion.scrolling(true);
+        }}
+        onMomentumScrollBegin={() => names.motion.scrolling(true)}
         onMomentumScrollEnd={(e: any) => {
+          scrollStop(e);
           const { contentOffset: o, contentSize: cs, layoutMeasurement: lm } = e.nativeEvent;
           if (list.length > shown && o.y + lm.height > cs.height - 900) setShown((n) => Math.min(list.length, n + 40));
         }}
         onScrollEndDrag={(e: any) => {
           pull.scroll.onScrollEndDrag(e);
+          scrollStop(e);
           const { contentOffset: o, contentSize: cs, layoutMeasurement: lm } = e.nativeEvent;
           if (list.length > shown && o.y + lm.height > cs.height - 900) setShown((n) => Math.min(list.length, n + 40));
         }}
         style={{ flex: 1, transform: [{ translateY: pull.neg }] }} contentContainerStyle={[pull.pad, { paddingTop: PULL_S + DK_GAP + DK_FADE, paddingBottom: 16 + ins.bottom }]}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.2, letterSpacing: 1.35, textTransform: "uppercase" }}>{!filt ? "Cerca una carta" : list.length + (list.length === 1 ? " carta trovata" : " carte trovate")}</Text>
-          {filt ? <ViewToggle value={vw} onChange={pickVw} /> : null}
         </View>
         {!filt ? (
-          <>
-            <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Scrivi un nome, un codice o una parola dell'effetto, oppure utilizza i filtri.</Text>
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: 10 }}>
-              <ViewToggle value={vw} onChange={pickVw} />
-            </View>
-          </>
+          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Scrivi un nome, un codice o una parola dell'effetto, oppure utilizza i filtri.</Text>
         ) : !list.length ? (
           <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta corrisponde alla ricerca.</Text>
         ) : (
-          rows.map((r) =>
-            vw === "grid" ? (
-              <View key={r[0].k} style={{ flexDirection: "row", gap: 6, marginBottom: 6 }}>
-                {r.map((c) => (
-                  <GridTile key={c.k} c={c} list={list} width={tw} deck={d.id} qty={qty(c)} />
-                ))}
-              </View>
-            ) : (
-              <View key={r[0].k} style={{ marginBottom: 6 }}>
-                <ListRow c={r[0]} list={list} noPrice deck={d.id} right={qty(r[0])} />
-              </View>
-            )
-          )
+          rows.map((r) => (
+            <View
+              key={r[0].k}
+              onLayout={(e) => {
+                rowPos.current[r[0].k] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height, cards: r };
+                seen();
+              }}
+              style={{ flexDirection: "row", gap: GRID_GAP, marginBottom: GRID_ROW }}
+            >
+              {r.map((c) => (
+                <GridTile key={c.k} names={names} c={c} list={list} width={tw} deck={d.id} qty={qty(c)} />
+              ))}
+            </View>
+          ))
         )}
         {list.length > shown ? (
           <Pressable onPress={() => setShown(shown + 40)} style={{ paddingTop: 14, paddingBottom: 18, alignItems: "center" }}>
@@ -728,8 +754,6 @@ function Stats({ d }: { d: any }) {
   const t = useTheme();
   const s = common(t);
   const comp: Record<string, number> = { Digimon: 0, Tamer: 0, Option: 0, "Digi-Egg": 0 };
-  let need = 0,
-    have = 0;
   deckGroups(d).forEach(([, cs]) =>
     cs.forEach((c) => {
       const n = d.cards[c.k];
@@ -737,10 +761,18 @@ function Stats({ d }: { d: any }) {
       else if (/^Digimon/.test(c.ct)) comp.Digimon += n;
       else if (c.ct === "Tamer") comp.Tamer += n;
       else comp.Option += n;
-      need += n;
-      have += Math.min(n, owned(c));
     })
   );
+  // 13 dicembre 2026 (Fase 3 della rifinitura): due risultati separati sullo stesso totale (deckAvail.ts).
+  // "Per giocare" somma tutte le stampe dello stesso numero; "Versioni scelte" conta solo le stampe del mazzo.
+  // Si ricalcola a ogni disegno (copie, mazzo e catalogo nuovo ridisegnano la pagina); non tocca né mazzo né collezione.
+  const av = deckAvailability(
+    d.cards,
+    (k) => (BYKEY[k] ? BYKEY[k].code : null),
+    (code) => (BYCODE[code] || []).map((c) => c.k),
+    (k) => S.qty[k] || 0
+  );
+  const eggs = comp["Digi-Egg"];
   const cols = deckColors(d);
   const totc = cols.reduce((m, x) => m + x[1], 0) || 1;
   return (
@@ -772,14 +804,50 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
-      {need > 0 && (
-        <Panel title="Dalla tua collezione">
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6 }}>{have + " / " + need}</Text>
-          <Text style={{ color: t.ink2, fontSize: 13.4, marginTop: 2, marginBottom: 8 }}>{have === need ? "Hai già tutte le copie del mazzo." : (need - have === 1 ? "Ti manca 1 copia" : "Ti mancano " + (need - have) + " copie") + " (contando la versione scelta nel mazzo)."}</Text>
-          <Progress h={have} n={need} />
-        </Panel>
-      )}
+      <Panel title="Dalla tua collezione">
+        {av.required === 0 ? (
+          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Il mazzo è vuoto: aggiungi delle carte per vedere quante ne hai già nella collezione.</Text>
+        ) : (
+          <View style={{ gap: 14 }}>
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Conta tutte le stampe dello stesso numero di carta." />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Conta solo le stampe scelte nel mazzo." />
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }}>
+              {"Su " + av.required + (av.required === 1 ? " copia del mazzo" : " copie del mazzo") + (eggs || av.unknown ? ", comprese " + [eggs ? eggs + " Digi-Egg" : "", av.unknown ? av.unknown + " da verificare" : ""].filter(Boolean).join(" e ") : "") + (eggs ? "" : " (nessuna Digi-Egg)") + ". "}
+              {av.unknown
+                ? ""
+                : av.playable === av.required
+                  ? "Hai tutte le copie per giocarlo" + (av.exact < av.required ? "; nelle versioni scelte " + (av.required - av.exact === 1 ? "ne manca 1." : "ne mancano " + (av.required - av.exact) + ".") : ", anche nelle versioni scelte.")
+                  : "Per giocare ti " + (av.required - av.playable === 1 ? "manca 1 copia." : "mancano " + (av.required - av.playable) + " copie.")}
+            </Text>
+            {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
+            <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
+            {av.unknown ? (
+              <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
+                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
+                  {"Il catalogo non riconosce " + (av.unresolved.length === 1 ? "questa carta: " : "queste carte: ") + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + ". Restano nel totale e non sono contate come possedute."}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        )}
+      </Panel>
       <BanNote top={8} />
+    </View>
+  );
+}
+
+// riga della disponibilità: etichetta, "h / n", barra e spiegazione
+function AvailRow({ label, h, n, color, note }: { label: string; h: number; n: number; color: string; note: string }) {
+  const t = useTheme();
+  return (
+    <View accessible accessibilityLabel={label + ": " + h + " su " + n + ". " + note}>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+        <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }}>{label}</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6, fontVariant: ["tabular-nums"] }}>{h + " / " + n}</Text>
+      </View>
+      <Progress h={h} n={n} color={color} style={{ marginTop: 6 }} />
+      <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 4 }}>{note}</Text>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 # Prova su emulatore della nuova Home (6 novembre 2026): foto nei due temi, con e senza collezione e mazzi, senza rete
 # (immagini mancanti), larghezze 320/360/390/430 dp e testo ingrandito, file scorrevoli e collegamenti principali (banner,
-# Mancanti, banner in evidenza, Calendario, mazzo). Foto in OUT con il prefisso "h"; "h9x_intera_*" = pagina intera
+# Mancanti, banner in evidenza, All'orizzonte, mazzo). Foto in OUT con il prefisso "h"; "h9x_intera_*" = pagina intera
 # (schermo virtuale alto 5600 px).
 # Uso: python3 tools/rn_home.py OUT  (adb già collegato all'emulatore, APK appena installato)
 # Di solito prova rapida (7 novembre 2026, per accorciare i tempi): solo tema scuro con collezione e mazzo, pagina
@@ -271,13 +271,14 @@ if r:
         shot("h20_spoiler_%d" % i)
 for k in ("animator_duration_scale", "transition_animation_scale", "window_animation_scale"):
     adb("shell", "settings", "put", "global", k, "0")
-# 1a) Prodotti → In arrivo, pagina intera (dal collegamento "Calendario" di All'orizzonte)
+# 1a) pagina del primo prodotto di All'orizzonte, intera (dal 13 dicembre 2026 non c'è più il calendario delle uscite:
+# ogni scheda della fila apre la pagina del suo prodotto)
 home()
 for _ in range(5):
-    if tap("^Calendario", wait=3, ymax=0.9):
+    if tap("^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|Data da definire)", wait=3, ymax=0.9):
         break
     swipe(0.35)
-full("h18_inarrivo_intera")
+full("h18_prodotto_in_arrivo_intera")
 home()
 # 1b) "In evidenza" sui pieghevoli aperti (10 novembre 2026, segnalato dall'utente: pulsante tagliato): 600 dp, Galaxy Z
 # Fold (circa 690 dp) e Pixel Fold (circa 840 dp, schermo più largo che alto)
@@ -318,10 +319,10 @@ for _ in range(4):
     swipe(0.35)
 home()
 for _ in range(4):
-    if tap("^Calendario", wait=3, ymax=0.85):
+    if tap("^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|Data da definire)", wait=3, ymax=0.85):
         break
     swipe(0.35)
-shot("h13_calendario")
+shot("h13_prodotto_in_arrivo")
 home()
 for _ in range(5):
     if tap("^Riprendi il mazzo ", wait=3, ymax=0.9):
