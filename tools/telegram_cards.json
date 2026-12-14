@@ -1303,6 +1303,34 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8654,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-066",
+   "cardNumber": "EX14-066",
+   "name": {
+    "english": "Tsurugi Tatsuno"
+   },
+   "cardType": "Tamer",
+   "color": "Red",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TWIN/TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] [On Play] You may place the top card of your deck face down under this Tamer. Then, if your opponent has a Digimon, gain 1 memory.\n[Your Turn] When effects trash cards from under this Tamer, by suspending it, 1 of your [TERMINAL] trait Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8655,
+   "_src": "telegram"
   }
  ]
 }
