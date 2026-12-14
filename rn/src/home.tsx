@@ -579,7 +579,7 @@ export function SetArt({ code, w, h, r = 9 }: { code: string; w: number; h: numb
       {cut ? (
         <>
           <CutImg a={cut} size={{ w, h }} />
-          <CutLogo code={code} a={cut} />
+          {code === "BT25" ? null : <CutLogo code={code} a={cut} />}
         </>
       ) : cv ? (
         <Image source={cv} style={FILL} contentFit="cover" contentPosition={{ left: "50%", top: "50%" }} transition={120} />
