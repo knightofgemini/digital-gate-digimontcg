@@ -640,6 +640,14 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   alla rovescia (`upBadge`) e carte svelate; tocco → `openUpcoming(code, "sets")` (Prodotti acceso in basso).
   `openSet` di un prodotto futuro apre la sua pagina (non più la Home); `hzRedirect` manda `/prodotti?seg=soon` a
   `/prodotti` e lascia com'erano i collegamenti ai prodotti. "All'orizzonte" della Home non cambia.
+- **Immagini delle carte nitide (14 dicembre 2026, ramo `carte-nitide`, segnalato dall'utente: carte di "Ultimi spoiler"
+  sfocate)**: le miniature `img/t` sono larghe 120 px e in Ultimi spoiler (132 dp, circa 400 px veri) venivano
+  ingrandite. `cardSrc(c, larghezza in dp)` in `data.ts` sceglie la miniatura solo se basta (`needsFull`: pixel veri
+  oltre 132 = 120 × 1,1) e altrimenti l'immagine grande (`img/f`, 480 px), sempre con la miniatura come `placeholder`
+  (si vede mentre arriva e resta se manca la rete). Usata in Ultimi spoiler, copertina e righe di Riprendi il mazzo,
+  "Carte nuove", pile e scelte del mazzo, scansione, lista degli acquisti, Diciture, versioni della scheda carta e
+  `CardCell`. La griglia (`GridTile`) e la scheda carta usavano già l'immagine grande. **Per ogni immagine di carta
+  nuova usare `cardSrc` con la sua larghezza, non `thumbUrl`.**
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
