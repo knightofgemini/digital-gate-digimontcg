@@ -1331,6 +1331,137 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8655,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-005",
+   "cardNumber": "EX14-005",
+   "name": {
+    "english": "Pagumon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Wrath",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[On Deletion] If your opponent has 10 or more cards in their trash, you may play 1 play cost 4 or lower [Evil] or [Wrath] trait card from your trash without paying the cost.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8661,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-040",
+   "cardNumber": "EX14-040",
+   "name": {
+    "english": "DemiDevimon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Evil/Wrath",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Add 1 card with [Creepymon] in its text or the [Evil], [Fallen Angel] or [Wrath] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top card of both players' decks.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8662,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-042",
+   "cardNumber": "EX14-042",
+   "name": {
+    "english": "Vilemon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Virus",
+   "type": "Evil/Wrath",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "[When Moving] [On Play] [When Digivolving] If your opponent's trash has 10 or fewer cards, trash the top 2 cards of both players' decks.\n[All Turns] While your opponent's trash has 10 or more cards, this Digimon gains ＜Guard＞. (When any of your other Digimon would leave the battle area by your opponent's effects, by deleting this Digimon, they don't leave.).",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top card of both players' decks.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8663,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-047",
+   "cardNumber": "EX14-047",
+   "name": {
+    "english": "SkullSatamon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Undead/Wrath",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] [When Attacking] [Once Per Turn] Delete 1 of your opponent's level 4 or lower Digimon. If this effect didn't delete, trash the top 2 cards of both players' decks.\n[All Turns] [Once Per Turn] When your opponent's deck is trashed from, you may play 1 play cost 4 or lower [Evil] or [Wrath] trait Digimon card from your trash without paying the cost.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When your opponent's deck is trashed from, this Digimon with [Creepymon] in its name may unsuspend.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "rule": "[Rule] Trait: Has [Fallen Angel] Type.",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8664,
+   "_src": "telegram"
   }
  ]
 }
