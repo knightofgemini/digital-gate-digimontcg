@@ -648,6 +648,23 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   "Carte nuove", pile e scelte del mazzo, scansione, lista degli acquisti, Diciture, versioni della scheda carta e
   `CardCell`. La griglia (`GridTile`) e la scheda carta usavano già l'immagine grande. **Per ogni immagine di carta
   nuova usare `cardSrc` con la sua larghezza, non `thumbUrl`.**
+- **Fase 3: Home e Prodotti (16 dicembre 2026, ramo `fase3-home-prodotti`, scelte dell'utente su tele di Claude Design;
+  da pubblicare solo dopo l'ok)**: Home **Compatta + Galleria** (preset predefinito `compact`, chiave `dg-home-preset-v2`):
+  contatori carte/mazzi a capsule compatte, Riprendi il mazzo a ventaglio di 3 carte con barre a blocchi (10 + 5 uova) e
+  piccola scheda tratteggiata "Nuovo mazzo", Set da completare a copertine con anello %, Soglia raggiunta a carte intere
+  con pastiglia del prezzo, All'orizzonte "banner sulla linea" (linea delle date sopra banner 16:9 larghi); tutte le file
+  scorrono libere (niente scatti), In evidenza resta a pagine. **Modifica Home** (`src/app/modifica-home.tsx`, da
+  Personalizzazione o tenendo premuto un titolo di sezione): maniglia ⋮⋮ per trascinare, occhio per nascondere, "Ordine
+  automatico" (si spegne trascinando), ripristino; In evidenza sempre in cima; `homeOrder.ts` (`dg-home-order-v1`),
+  `readOrder`/`orderedSections`/`moveSection` in `homeLogic.ts`. **Prodotti** "Scheda tecnica" (immagine, riga nel colore
+  del set `heroTint`, codice · mese, nome, avanzamento "h / n carte"). **Pagina del prodotto** "Banner largo": scheda
+  sopra il banner con tipo, codice, nome corsivo, linea della collezione e "Vedi le N mancanti →", tre numeri grandi,
+  "Uscita e prezzo" richiudibile con la confezione, rarità dalla più rara in file fisse (Rare/Uncommon/Common insieme in
+  fondo), piè di pagina; griglia delle carte invariata. **Tutte / Possedute** (`OwnToggle` in `items.tsx`, a destra del
+  numero di carte, nel prodotto e in Ricerca carte; con Possedute le carte senza copie sono grigie, `GridTile own`).
+  **Ordina per** nei Filtri (`cardSort.ts`, prove `scripts/card-sort.test.mjs`): Più recenti, Numero, Possedute prima,
+  Mancanti prima e il verso; in Ricerca carte si parte dalle più recenti, nel prodotto dal numero (dentro le sezioni).
+  APK di prova `.github/workflows/apk-test-fase3.yml` (solo sul ramo). Collezione lasciata com'è (scelta dell'utente).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

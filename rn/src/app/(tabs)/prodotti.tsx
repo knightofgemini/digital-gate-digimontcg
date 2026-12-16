@@ -15,6 +15,7 @@ import Svg, { Path, Rect } from "react-native-svg";
 import { DISPLAY, Text } from "../../Text";
 import { CardSet, Upcoming, bannerUrl, SETS, TYPES, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, spoilerSet, typeOf, upBadge, upSorted, upWhen, useData } from "../../data";
 import { SetArt } from "../../home";
+import { heroTint } from "../../heroPalette";
 import { COVER_GAP, coverSize } from "../../homeLogic";
 import { setStats, useStore } from "../../store";
 import { openUpcoming } from "../../nav";
@@ -68,6 +69,8 @@ function GroupTitle({ children, top = 18 }: { children: string; top?: number }) 
 // gli stessi tagli "Set da completare" dell'editor (SetArt: taglio cover → copertina dell'APK → banner centrato);
 // l'avanzamento compare solo se del prodotto hai già qualche carta
 // up: prodotto in arrivo (gruppo "In arrivo"): etichetta IN ARRIVO, data annunciata, conto alla rovescia e carte svelate
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Scheda tecnica"): riquadro con l'immagine in alto, una riga nel colore
+// del set, sotto codice · mese nel colore del set, nome (due righe) e avanzamento con "h / n carte"
 const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: { s: CardSet; hit?: number; q: string; w: number; H: number; h: number; n: number; up?: Upcoming; rev?: number }) {
   const t = useTheme();
   const isNew = !up && !!s.date && daysTo(s.date) >= -60 && daysTo(s.date) <= 0;
@@ -76,52 +79,55 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
   const cover = !!(artFor(ac, "cover") || COVERS[ac]);
   const ban = cover ? null : bannerUrl(ac);
   const done = n > 0 && h === n;
+  const col = heroTint(s.code).accent;
+  const IH = Math.round(w * 0.86);
+  const when = up ? upWhen(up) : s.date && s.date.charAt(0) !== "0" ? monthLabel(s.date) : "";
   return (
-    <Pressable onPress={() => (up ? openUpcoming(up.code, "sets") : router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } }))} accessibilityLabel={s.code + " " + s.name + (up ? ", in arrivo: " + upWhen(up) + (rev ? ", " + rev + (rev === 1 ? " carta svelata" : " carte svelate") : "") : h ? ", " + h + " su " + n + " carte" : "")} style={{ width: w, height: H, borderRadius: R.chip, overflow: "hidden", backgroundColor: t.surface2 }}>
-      {cover ? (
-        <SetArt code={ac || s.code} w={w} h={H} r={0} />
-      ) : ban ? (
-        // senza copertina tagliata a mano: il banner intero (scritte mai tagliate) su un fondo fatto dallo stesso banner sfocato;
-        // con un taglio "Set da completare" fatto nell'editor diventa una copertina a tutta altezza
-        <>
-          <Image source={ban} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={24} cachePolicy="disk" />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(11,17,32,.35)" }]} />
-          <Image source={ban} style={{ position: "absolute", left: 0, right: 0, top: Math.round(H * 0.14), height: Math.round((w * 9) / 16) }} contentFit="contain" cachePolicy="disk" transition={120} />
-        </>
-      ) : (
-        <SetArt code={ac || s.code} w={w} h={H} r={0} />
-      )}
-      {/* sfumatura in basso dietro le scritte, disegnata dalla vista (come la barra di ricerca, 13 dicembre 2026) */}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%", backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,0) 0%, rgba(11,17,32,.78) 55%, rgba(11,17,32,.95) 100%)" }} />
-      {isNew ? (
-        <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
-          <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>NUOVO</Text>
-        </View>
-      ) : up ? (
-        <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
-          <Text style={{ color: "#7dd3fc", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>IN ARRIVO</Text>
-        </View>
-      ) : null}
-      <View style={{ position: "absolute", left: 12, right: 12, bottom: 11, gap: 1 }}>
-        <Text style={{ color: "#c9d3e6", fontSize: FS.xs, lineHeight: 14, fontWeight: "500" }} numberOfLines={1}>
-          {s.code}
-          {up ? " · " + upWhen(up) : s.date && s.date.charAt(0) !== "0" ? " · " + monthLabel(s.date) : ""}
+    <Pressable onPress={() => (up ? openUpcoming(up.code, "sets") : router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } }))} accessibilityLabel={s.code + " " + s.name + (up ? ", in arrivo: " + upWhen(up) + (rev ? ", " + rev + (rev === 1 ? " carta svelata" : " carte svelate") : "") : h ? ", " + h + " su " + n + " carte" : "")} style={{ width: w, borderRadius: R.img, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+      <View style={{ width: w, height: IH, backgroundColor: t.surface2, overflow: "hidden" }}>
+        {cover ? (
+          <SetArt code={ac || s.code} w={w} h={IH} r={0} />
+        ) : ban ? (
+          // senza copertina tagliata a mano: il banner intero (scritte mai tagliate) su un fondo fatto dallo stesso banner sfocato
+          <>
+            <Image source={ban} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={24} cachePolicy="disk" />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(11,17,32,.35)" }]} />
+            <Image source={ban} style={{ position: "absolute", left: 0, right: 0, top: Math.round((IH - (w * 9) / 16) / 2), height: Math.round((w * 9) / 16) }} contentFit="contain" cachePolicy="disk" transition={120} />
+          </>
+        ) : (
+          <SetArt code={ac || s.code} w={w} h={IH} r={0} />
+        )}
+        {isNew ? (
+          <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
+            <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>NUOVO</Text>
+          </View>
+        ) : up ? (
+          <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
+            <Text style={{ color: "#7dd3fc", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>IN ARRIVO</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ height: 3, backgroundColor: col }} />
+      <View style={{ paddingHorizontal: 10, paddingTop: 9, paddingBottom: 10 }}>
+        <Text style={{ color: col, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 1.1 }} numberOfLines={1}>
+          {(s.code + (when ? " · " + when : "")).toUpperCase()}
         </Text>
-        <Text style={{ color: "#f4f7fd", fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg, lineHeight: 21 }} numberOfLines={2}>
+        <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 19, minHeight: 38, marginTop: 3 }} numberOfLines={2}>
           {s.name}
         </Text>
+        {hit ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "600" }}>{hit + (hit === 1 ? " carta trovata" : " carte trovate")}</Text> : null}
         {up ? (
-          <Text style={{ color: up.prec === "day" ? "#ffb48a" : "#7dd3fc", fontSize: 12.5, fontWeight: "600", marginTop: 2 }} numberOfLines={1}>
+          <Text style={{ color: up.prec === "day" ? t.accent : t.cyan, fontSize: 12, fontWeight: "600", marginTop: 6 }} numberOfLines={1}>
             {upBadge(up) + (rev ? " · " + rev + (rev === 1 ? " svelata" : " svelate") : "")}
           </Text>
-        ) : null}
-        {hit ? <Text style={{ color: "#ffb48a", fontSize: 12.5, fontWeight: "600" }}>{hit + (hit === 1 ? " carta trovata" : " carte trovate")}</Text> : null}
-        {h > 0 ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 }}>
-            <View style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: "rgba(255,255,255,.22)", overflow: "hidden" }}>
-              <View style={{ width: `${(h / n) * 100}%`, height: "100%", backgroundColor: done ? "#4ade80" : "#f4f7fd" }} />
+        ) : n > 0 ? (
+          <View style={{ marginTop: 7 }}>
+            <View style={{ height: 3, borderRadius: 2, backgroundColor: t.line, overflow: "hidden" }}>
+              <View style={{ width: `${(h / n) * 100}%`, height: "100%", backgroundColor: done ? t.ok : col }} />
             </View>
-            <Text style={{ color: done ? "#4ade80" : "#c9d3e6", fontSize: FS.xs, fontVariant: ["tabular-nums"] }}>{h}/{n}</Text>
+            <Text style={{ color: done ? t.ok : t.ink2, fontSize: 11.5, marginTop: 4, fontVariant: ["tabular-nums"] }}>
+              {h} / {n} carte
+            </Text>
           </View>
         ) : null}
       </View>

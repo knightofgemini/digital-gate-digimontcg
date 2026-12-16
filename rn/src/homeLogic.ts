@@ -184,7 +184,8 @@ export function coverSize(cw: number) {
 // compact: banner basso, contatori e contenuti subito in vista.
 export type HomePreset = "immersive" | "gallery" | "compact";
 export const HOME_PRESETS: HomePreset[] = ["immersive", "gallery", "compact"];
-export const readPreset = (v: string | null): HomePreset => (v === "gallery" || v === "compact" ? v : "immersive");
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Compatta + Galleria"): la predefinita è Compatta
+export const readPreset = (v: string | null): HomePreset => (v === "gallery" || v === "immersive" ? v : "compact");
 
 export type HeroLayout = { preset: HomePreset; slideW: number; pageW: number; lead: number; height: number; radius: number; behind: boolean; title: number };
 // sw, sh = larghezza e altezza della finestra in dp
@@ -199,4 +200,38 @@ export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayo
   }
   if (preset === "compact") return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.4, 300, 380), radius: 0, behind: true, title: 28 };
   return { preset, slideW: sw, pageW: sw, lead: 0, height: clamp(sh * 0.66, 480, 660), radius: 0, behind: true, title: 38 };
+}
+
+// ---- Modifica Home (16 dicembre 2026, Fase 3, richiesta dell'utente): sezioni riordinabili trascinandole e nascondibili.
+// In evidenza resta sempre in cima. Con "ordine automatico" vale homeSections (sezioni secondo lo stato); appena l'utente
+// sposta una sezione vale il suo ordine. Le sezioni nascoste non compaiono in nessuno dei due casi; una sezione senza
+// contenuto (es. Soglia raggiunta senza avvisi) non disegna niente ma tiene il suo posto.
+export type EditSection = Exclude<HomeSection, "hero">;
+export const EDIT_SECTIONS: EditSection[] = ["collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"];
+export type HomeOrder = { auto: boolean; order: EditSection[]; hidden: EditSection[] };
+export const DEFAULT_ORDER: HomeOrder = { auto: true, order: EDIT_SECTIONS.slice(), hidden: [] };
+// letto dal telefono: valori sconosciuti scartati, sezioni mancanti aggiunte in fondo, ognuna una volta sola
+export function readOrder(v: string | null): HomeOrder {
+  try {
+    const j = v ? JSON.parse(v) : null;
+    if (!j || typeof j !== "object") return { ...DEFAULT_ORDER, order: EDIT_SECTIONS.slice() };
+    const ok = (x: any): x is EditSection => EDIT_SECTIONS.indexOf(x) >= 0;
+    const order: EditSection[] = [];
+    (Array.isArray(j.order) ? j.order : []).forEach((x: any) => ok(x) && order.indexOf(x) < 0 && order.push(x));
+    EDIT_SECTIONS.forEach((x) => order.indexOf(x) < 0 && order.push(x));
+    const hidden = (Array.isArray(j.hidden) ? j.hidden : []).filter((x: any, i: number, a: any[]) => ok(x) && a.indexOf(x) === i);
+    return { auto: j.auto !== false, order, hidden };
+  } catch {
+    return { ...DEFAULT_ORDER, order: EDIT_SECTIONS.slice() };
+  }
+}
+export function orderedSections(o: HomeOrder, s: HomeState): HomeSection[] {
+  const base: HomeSection[] = o.auto ? homeSections(s) : ["hero", ...o.order];
+  return base.filter((x) => x === "hero" || o.hidden.indexOf(x as EditSection) < 0);
+}
+// sposta la sezione in posizione k (0 = subito sotto In evidenza)
+export function moveSection(order: EditSection[], id: EditSection, k: number): EditSection[] {
+  const a = order.filter((x) => x !== id);
+  a.splice(Math.max(0, Math.min(a.length, k)), 0, id);
+  return a;
 }

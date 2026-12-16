@@ -15,19 +15,24 @@ import Svg, { Path } from "react-native-svg";
 import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen } from "../../data";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, cardMatches, qmHolder } from "../../filters";
-import { CountRow, GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, gridTileW } from "../../items";
+import { CountRow, GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, OwnToggle, gridTileW } from "../../items";
+import { CardSortT, sortCards } from "../../cardSort";
+import { heroTint } from "../../heroPalette";
 import { useGridNames } from "../../GridNames";
 import { productRowKey } from "../../gridNameLogic";
 import { usePrices } from "../../prices";
 import { owned, setStats, useStore } from "../../store";
 import { FS, R, TYPE, useTheme } from "../../theme";
 import { Screen, useBarState } from "../../chrome";
-import { ProdVisual, Progress } from "../../visual";
+import { ProdVisual } from "../../visual";
 import { artFor, logoArt } from "../../homeArt";
 import { BOTTOM_PAD, BottomBar, FltChip } from "../../BottomBar";
 
 const REGIONS: Record<string, string> = { Europe: "Europa", "North America": "Nord America", "Latin America": "America Latina", Oceania: "Oceania", "United States": "Stati Uniti", "Other regions": "Altre regioni" };
 const UNITS: Record<string, string> = { pack: "a busta", deck: "a mazzo", box: "a box" };
+const SORT0: CardSortT = { k: "num", d: 1 };
+const dateOf = (id: string) => (SETBY[id] ? SETBY[id].date : "");
+const qtyOf = (k: string) => owned({ k } as any);
 const spoilerN = (id: string) => cardsOfSet(id).filter((c) => !c.suf).length;
 
 // "Tutte le espansioni" nei Filtri: Ricerca carte con la stessa ricerca e gli stessi filtri (Filtri resta aperto)
@@ -45,6 +50,9 @@ export default function Prodotto() {
   // solo le carte che mancano ("Un set da completare" della Home): etichetta "Mancanti" con ✕ tra i filtri attivi;
   // una carta segnata come posseduta esce subito dall'elenco (come nella Wishlist)
   const [miss, setMiss] = useState(miss0 === "1");
+  // "Tutte / Possedute" e "Ordina per" (Fase 3): si parte sempre da Tutte e dall'ordine per numero
+  const [own, setOwn] = useState(false);
+  const [sort, setSort] = useState<CardSortT>(SORT0);
   usePrices();
   // sempre in griglia a due colonne (Fase 1.2), con le misure comuni delle griglie di carte
   const { names, events } = useGridNames(true, bar.onScroll);
@@ -73,7 +81,9 @@ export default function Prodotto() {
         .map((c, j) => ({ c, j, r: relevance(c, nq) }))
         .sort((a, b) => a.r - b.r || a.j - b.j)
         .map((o) => o.c);
-    const groups: [string, Card[]][] = setGroups(set.id, l, !nq);
+    let groups: [string, Card[]][] = setGroups(set.id, l, !nq);
+    // ordine scelto nei Filtri, dentro ogni sezione (con l'ordine di partenza restano numero o rilevanza)
+    if (sort.k !== SORT0.k || sort.d !== SORT0.d) groups = groups.map(([ti, g]) => [ti, sortCards(g, sort, dateOf, qtyOf)] as [string, Card[]]);
     const flat: Card[] = [];
     const sections = groups
       .filter(([, g]) => g.length)
@@ -84,7 +94,7 @@ export default function Prodotto() {
         return { title: title ? title + " (" + g.length + ")" : "", data: rows };
       });
     return { sections, flat, n: l.length };
-  }, [set, cols, q, f, miss, miss ? sv : 0]);
+  }, [set, cols, q, f, miss, sort, miss || sort.k === "own" || sort.k === "miss" ? sv : 0]);
 
   if (!set && !up)
     return (
@@ -126,32 +136,46 @@ export default function Prodotto() {
   const stt = setStats()[s.id];
   const ac = s.art || s.code; // prodotti Pre-release: immagine del loro Starter Deck
   const pa = PRODUCTS[ac];
+  // 16 dicembre 2026 (Fase 3, scelta dell'utente "Banner largo"): banner in alto, scheda che lo sormonta con tipo, codice,
+  // nome e linea della collezione nel colore del set ("Vedi le N mancanti"), tre numeri grandi, "Uscita e prezzo"
+  // richiudibile con la confezione, rarità dalla più rara, piè di pagina con i dati ufficiali
+  const col = heroTint(s.code).accent;
+  const hasVis = !!(BANNERS[ac] || (pa && (pa.lg || pa.pk)) || artFor(ac, "prod") || logoArt(ac));
   const head = q ? null : (
     <View>
-      {BANNERS[ac] || (pa && (pa.lg || pa.pk)) || artFor(ac, "prod") || logoArt(ac) ? (
+      {hasVis ? (
         <View style={{ borderRadius: R.img, overflow: "hidden", marginTop: 8 }}>
           <ProdVisual code={ac} />
         </View>
       ) : null}
-      <View style={{ marginTop: 12, marginBottom: 12, gap: 12 }}>
-        <View>
-          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{(s.type === "AL" ? "" : TYPES[s.type] + " · ") + s.code}</Text>
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 33, marginTop: 2 }}>{s.name}</Text>
-          {hasDate && !p ? <Text style={{ color: t.ink2, fontSize: 13.6 }}>Uscita: {monthLabel(s.date)}</Text> : null}
+      <View style={{ marginTop: hasVis ? -30 : 10, marginHorizontal: hasVis ? 10 : 0, padding: 14, borderRadius: R.img, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, boxShadow: "0 10px 24px rgba(0,0,0,.3)" } as any}>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          {s.type !== "AL" ? <Tag text={TYPES[s.type]} color={col} /> : null}
+          <Tag text={s.code} color={t.ink2} />
         </View>
-        {fromColl && stt && stt.n ? (
-          <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 12 }}>
-            <Text style={{ color: t.ink2, fontSize: FS.sm }}>La tua collezione</Text>
-            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 25.6, fontVariant: ["tabular-nums"] }}>
-              {stt.h} <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 14.4 }}>/ {stt.n}</Text>
-            </Text>
-            <Progress h={stt.h} n={stt.n} height={6} style={{ marginTop: 6, marginBottom: 4 }} />
-            <Text style={{ color: t.ink2, fontSize: 12.5 }}>Carte e illustrazioni possedute in questo prodotto</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontStyle: "italic", fontSize: 24, lineHeight: 29, marginTop: 8 }}>{s.name}</Text>
+        {stt && stt.n ? (
+          <View style={{ marginTop: 10 }}>
+            <View style={{ height: 5, borderRadius: 3, backgroundColor: t.line, overflow: "hidden" }}>
+              <View style={{ width: `${(stt.h / stt.n) * 100}%`, height: "100%", backgroundColor: stt.h === stt.n ? t.ok : col }} />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 7, gap: 8 }}>
+              <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"], flexShrink: 1 }}>
+                <Text style={{ color: t.ink, fontWeight: "700" }}>{stt.h}</Text> / {stt.n} carte · {Math.floor((stt.h / stt.n) * 100)}%
+              </Text>
+              {stt.h < stt.n && !miss ? (
+                <Pressable onPress={() => setMiss(true)} hitSlop={8} accessibilityRole="button">
+                  <Text style={{ color: col, fontWeight: "600", fontSize: FS.sm }}>Vedi le {stt.n - stt.h} mancanti →</Text>
+                </Pressable>
+              ) : stt.h === stt.n ? (
+                <Text style={{ color: t.ok, fontWeight: "600", fontSize: FS.sm }}>Completo</Text>
+              ) : null}
+            </View>
           </View>
         ) : null}
       </View>
       {soonSet(s) ? (
-        <View style={{ gap: 4, marginTop: 4, marginBottom: 14, paddingVertical: 4, paddingLeft: 14, borderLeftWidth: 3, borderColor: t.accent }}>
+        <View style={{ gap: 4, marginTop: 16, marginBottom: 6, paddingVertical: 4, paddingLeft: 14, borderLeftWidth: 3, borderColor: t.accent }}>
           <Text style={{ color: t.accent, fontWeight: "700", fontSize: 14.4 }}>In arrivo · {(() => {
             const su = UPCOMING.find((x) => x.code === s.code);
             return su ? upWhen(su) : monthLabel(s.date);
@@ -165,11 +189,7 @@ export default function Prodotto() {
           </Text>
         </View>
       ) : null}
-      {p ? (
-        <Details title="Dettagli del prodotto e rarità" open={!fromColl && !miss}>
-          <ProdBox code={s.code} type={s.type} kind={s.type === "AL" ? "" : TYPES[s.type]} fallback={hasDate ? s.date.slice(0, 7) : null} inDetails />
-        </Details>
-      ) : null}
+      {p ? <ProdInfo code={s.code} type={s.type} fallback={hasDate ? s.date.slice(0, 7) : null} col={col} /> : hasDate ? <Text style={{ color: t.ink2, fontSize: 13.6, marginTop: 12 }}>Uscita: {monthLabel(s.date)}</Text> : null}
     </View>
   );
 
@@ -190,7 +210,7 @@ export default function Prodotto() {
             ) : !n ? (
               <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</Text>
             ) : (
-              <CountRow n={n} />
+              <CountRow n={n} right={<OwnToggle on={own} set={setOwn} />} />
             )}
           </View>
         }
@@ -203,7 +223,7 @@ export default function Prodotto() {
         renderItem={({ item }) => (
           <View style={{ flexDirection: "row", gap: GRID_GAP, marginBottom: GRID_ROW }}>
             {item.map((c, j) => (
-              <GridTile names={names} key={c.k} c={c} peer={item[j ^ 1]} list={flat} width={tw} />
+              <GridTile names={names} key={c.k} c={c} peer={item[j ^ 1]} list={flat} width={tw} own={own} />
             ))}
           </View>
         )}
@@ -219,13 +239,13 @@ export default function Prodotto() {
             nf || miss ? (
               <>
                 {miss ? <FltChip label="Mancanti" onPress={() => setMiss(false)} /> : null}
-                <ActiveChips f={f} setF={setF} lockExp onReset={() => setMiss(false)} />
+                <ActiveChips f={f} setF={setF} lockExp onReset={() => (setMiss(false), setSort(SORT0))} />
               </>
             ) : undefined
           }
         />
       ) : null}
-      <FilterSheet visible={fOpen} f={f} setF={setF} onClose={() => setFOpen(false)} count={n} lockExp expCur={s.id} onExp={(v) => (v ? router.setParams({ id: v }) : allCards(q, f))} />
+      <FilterSheet visible={fOpen} f={f} setF={setF} onClose={() => setFOpen(false)} count={n} lockExp expCur={s.id} onExp={(v) => (v ? router.setParams({ id: v }) : allCards(q, f))} sort={sort} setSort={setSort} sortDef={SORT0} />
     </Screen>
   );
 }
@@ -339,6 +359,127 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
         <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
           <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
         </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// etichetta della scheda (tipo e codice)
+function Tag({ text, color }: { text: string; color: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ borderRadius: R.chip, borderWidth: 1, borderColor: t.line, paddingVertical: 3, paddingHorizontal: 8 }}>
+      <Text style={{ color, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11, letterSpacing: 1 }}>{text.toUpperCase()}</Text>
+    </View>
+  );
+}
+
+// rarità in file fisse, dalla più rara (scelta dell'utente): Rare, Uncommon e Common sempre insieme nell'ultima fila,
+// le altre due per fila sopra (es. [Special Card, Secret Rare], [Ultimate Rare, Super Rare], [Rare, Uncommon, Common])
+function rarRows(rar: [string, number | string][]): [string, number | string][][] {
+  const LOW = ["Rare", "Uncommon", "Common"];
+  const rev = rar.slice().reverse();
+  const low = rev.filter((x) => LOW.indexOf(x[0]) >= 0);
+  const high = rev.filter((x) => LOW.indexOf(x[0]) < 0);
+  const rows: [string, number | string][][] = [];
+  for (let i = 0; i < high.length; i += 2) rows.push(high.slice(i, i + 2));
+  if (low.length) rows.push(low);
+  return rows;
+}
+
+// dati del prodotto sotto la scheda (Fase 3): numeri grandi, "Uscita e prezzo" richiudibile, rarità, piè di pagina
+function ProdInfo({ code, type, fallback, col }: { code: string; type: string; fallback: string | null; col: string }) {
+  const t = useTheme();
+  const p = PRODUCTS[code];
+  if (!p) return null;
+  const big: [string, string][] = [];
+  const other: string[] = [];
+  if (p.types) {
+    const tm = p.types.match(/^([\d+]+) types?(?: in total)? ?(\+ ?\d+)?(?: types?)?$/);
+    if (tm) big.push([tm[1] + (tm[2] ? tm[2].replace(" ", "") : ""), "carte diverse"]);
+  }
+  (p.cont || []).forEach((x) => {
+    let m = x.match(/^1 Booster Pack contains (\d+) cards/i);
+    if (m) return big.push([m[1], "carte per busta"]);
+    if ((m = x.match(/^1 Box contains (\d+) Booster Packs/i))) return big.push([m[1], "buste per box"]);
+    if ((m = x.match(/^Pre-Constructed Deck x1 \((\d+) cards\)/i))) return big.push([m[1], "carte nel mazzo"]);
+    other.push(x);
+  });
+  // date come nella scheda di prima: per un prodotto già uscito solo quelle passate
+  const soon = !!UPCOMING.find((u) => u.code === code);
+  const past = (d: string) => soon || daysTo(d.length === 7 ? d + "-01" : d) <= 0;
+  const rel0 = p.rel && p.rel.length ? p.rel.filter((x) => past(x[1])) : [];
+  const rel = rel0.length ? rel0 : fallback && past(fallback) ? [["", fallback] as [string, string]] : [];
+  const rows: [string, ReactNode][] = [];
+  if (rel.length === 1 && !rel[0][0]) rows.push(["Uscita", itDate(rel[0][1])]);
+  else if (rel.length)
+    rows.push([
+      "Uscita",
+      rel.map((x, i) => (
+        <View key={i} style={{ marginTop: i ? 3 : 0 }}>
+          <Text style={{ color: t.ink, fontSize: 13.8 }}>{itDate(x[1])}</Text>
+          {x[0] ? <Text style={{ color: t.ink2, fontSize: 12.5 }}>{x[0].split("/").map((r) => REGIONS[r] || r).join(", ")}</Text> : null}
+        </View>
+      )),
+    ]);
+  if (p.pre && past(p.pre)) rows.push(["Pre-release", itDate(p.pre)]);
+  if (p.price) {
+    const booster = (p.cont || []).some((x) => /^1 Booster Pack contains/i.test(x));
+    const pr = p.price;
+    const u = pr[2] ? UNITS[pr[2]] : type === "ST" ? UNITS.deck : booster ? UNITS.pack : "";
+    rows.push(["Prezzo", pr[1].replace(".", ",") + (pr[0] === "USD" ? " $" : " ¥") + (u ? " " + u : "")]);
+  }
+  if (other.length) rows.push(["Contenuto", other.map((x, i) => <Text key={i} style={{ color: t.ink, fontSize: 13.8, marginTop: i ? 3 : 0 }}>{x}</Text>)]);
+  const pk = packUrl(code);
+  return (
+    <View style={{ marginTop: 16 }}>
+      {big.length ? (
+        <View style={{ flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 12, marginBottom: 6 }}>
+          {big.slice(0, 3).map(([v, lab], i) => (
+            <View key={lab} style={{ flex: 1, paddingLeft: i ? 12 : 0, borderLeftWidth: i ? 1 : 0, borderColor: t.line }}>
+              <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 26, lineHeight: 30, fontVariant: ["tabular-nums"] }}>{v}</Text>
+              <Text style={{ color: t.ink2, fontSize: 12.5 }}>{lab}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {rows.length || pk ? (
+        <Details title="Uscita e prezzo" open={false}>
+          <View style={{ flexDirection: "row", gap: 12, alignItems: "center", paddingBottom: 12 }}>
+            {pk ? <Image source={pk} style={{ width: 80, height: 150 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={"Confezione di " + code} /> : null}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              {rows.map(([k, v], i) => (
+                <View key={k} style={{ flexDirection: "row", gap: 6, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderColor: t.line, alignItems: "baseline" }}>
+                  <Text style={{ width: 84, color: t.ink2, fontSize: FS.sm }}>{k}</Text>
+                  <View style={{ flex: 1, minWidth: 0 }}>{typeof v === "string" ? <Text style={{ color: t.ink, fontSize: FS.md }}>{v}</Text> : v}</View>
+                </View>
+              ))}
+            </View>
+          </View>
+        </Details>
+      ) : null}
+      {p.rar && p.rar.length ? (
+        <View style={{ marginTop: 12, gap: 6 }}>
+          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 2 }}>Rarità</Text>
+          {rarRows(p.rar as any).map((row, i) => (
+            <View key={i} style={{ flexDirection: "row", gap: 6 }}>
+              {row.map((x) => (
+                <View key={x[0]} style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, paddingVertical: 7, paddingHorizontal: 10, borderRadius: R.chip, backgroundColor: t.surface2 }}>
+                  <Text style={{ color: t.ink, fontSize: 12.5, flexShrink: 1 }} numberOfLines={1}>{x[0]}</Text>
+                  <Text style={{ color: i === 0 ? col : t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 13 }}>{String(x[1])}</Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 12 }}>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Dati ufficiali Bandai · prezzo consigliato USA" : "Dati ufficiali Bandai"}</Text>
+        {p.url ? (
+          <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
+            <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

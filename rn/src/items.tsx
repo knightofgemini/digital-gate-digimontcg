@@ -302,11 +302,16 @@ export function PriceLines({ c, peer }: { c: Card; peer?: Card }) {
 // 13 dicembre 2026 (Fase 1.1 del redesign immersivo): contatore e prezzi stanno in un blocco spinto in fondo alla cella
 // (le due celle di una riga hanno la stessa altezza) e il blocco dei prezzi è alto quanto quello della carta accanto
 // (peer): nomi su due righe, dati che vanno a capo o prezzi mancanti non spostano più i contatori tra carte vicine.
-export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names, peer }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void; peer?: Card }) {
+// own (16 dicembre 2026, Fase 3, "Tutte / Possedute"): le carte senza copie diventano grigie e sbiadite
+export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names, peer, own }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void; peer?: Card; own?: boolean }) {
   const t = useTheme();
   return (
     <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ width, gap: 5 }}>
-      <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 5 / 7, borderRadius: R.btn, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
+      {own ? (
+        <OwnImage c={c} />
+      ) : (
+        <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 5 / 7, borderRadius: R.btn, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
+      )}
       <ColorBand colors={c.colors} height={4} />
       <GridName names={names} id={c.k} text={c.name} width={width} ace={isAce(c)} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
@@ -324,12 +329,44 @@ export const GridTile = memo(function GridTile({ c, list, width, extra, qty, dec
   );
 });
 
-// numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
-export function CountRow({ n, top = 14 }: { n: number; top?: number }) {
+// immagine della griglia in modalità "Possedute": grigia e sbiadita se non ne hai copie, a colori con "×N" se ne hai
+function OwnImage({ c }: { c: Card }) {
+  const t = useTheme();
+  useStore();
+  const n = owned(c);
+  return (
+    <View style={{ width: "100%", aspectRatio: 5 / 7 }}>
+      <Image source={fullUrl(c)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={[{ width: "100%", height: "100%", borderRadius: R.btn, backgroundColor: t.surface2 }, n ? null : ({ opacity: 0.38, filter: [{ grayscale: 1 }] } as any)]} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
+      {n ? (
+        <View style={{ position: "absolute", top: 6, right: 6, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 2, paddingHorizontal: 7 }}>
+          <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 12 }}>×{n}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// "Tutte / Possedute" (16 dicembre 2026, Fase 3): stesso aspetto della scelta "Per anno | Per tipo", a destra
+export function OwnToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
   const t = useTheme();
   return (
-    <View style={{ minHeight: 24, justifyContent: "center", marginTop: top, marginBottom: 8 }}>
+    <View style={{ flexDirection: "row", borderWidth: 1, borderColor: t.line, borderRadius: 10, overflow: "hidden" }}>
+      {([[false, "Tutte"], [true, "Possedute"]] as [boolean, string][]).map(([v, lab]) => (
+        <Pressable key={lab} onPress={() => set(v)} accessibilityRole="button" accessibilityState={{ selected: on === v }} style={{ paddingVertical: 8, paddingHorizontal: 12, backgroundColor: on === v ? t.surface : "transparent" }}>
+          <Text style={{ color: on === v ? t.ink : t.ink2, fontSize: 13, fontWeight: "600" }}>{lab}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
+export function CountRow({ n, top = 14, right }: { n: number; top?: number; right?: ReactNode }) {
+  const t = useTheme();
+  return (
+    <View style={{ minHeight: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: top, marginBottom: 8 }}>
       <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + (n === 1 ? " carta" : " carte")}</Text>
+      {right}
     </View>
   );
 }
@@ -341,7 +378,7 @@ export const GRID_ROW = 20;
 export const gridTileW = (width: number) => Math.floor((width - GRID_SIDE * 2 - GRID_GAP) / 2);
 const SepG = () => <View style={{ height: GRID_ROW }} />;
 // elenco di carte già filtrato, sempre in griglia a due colonne
-export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }: { list: Card[]; header?: React.ReactElement; empty?: string; extra?: (c: Card) => ReactNode; padBottom?: number }) {
+export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD, own }: { list: Card[]; header?: React.ReactElement; empty?: string; extra?: (c: Card) => ReactNode; padBottom?: number; own?: boolean }) {
   const t = useTheme();
   // contatori, cuori e prezzi delle carte si aggiornano da soli (ogni tocco su + non ridisegna tutte le carte)
   const { width } = useWindowDimensions();
@@ -349,7 +386,7 @@ export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD }:
   const { names, events } = useGridNames(true, bar.onScroll);
   const tw = gridTileW(width);
   // carta accanto nella stessa riga (colonne a coppie: 0-1, 2-3…) per allineare contatori e prezzi
-  const renderItem = useCallback(({ item, index }: { item: Card; index: number }) => <GridTile names={names} c={item} peer={list[index ^ 1]} list={list} width={tw} extra={extra && extra(item)} />, [list, tw, extra, names]);
+  const renderItem = useCallback(({ item, index }: { item: Card; index: number }) => <GridTile names={names} c={item} peer={list[index ^ 1]} list={list} width={tw} extra={extra && extra(item)} own={own} />, [list, tw, extra, names, own]);
   return (
     <FlatList
       data={list}

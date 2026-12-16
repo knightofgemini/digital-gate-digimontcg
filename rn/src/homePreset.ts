@@ -5,11 +5,12 @@ import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type HomePreset, readPreset } from "./homeLogic";
 
-const KEY = "dg-home-preset-v1";
+// v2 dal 16 dicembre 2026 (Fase 3): tutti ripartono dalla Compatta scelta dall'utente
+const KEY = "dg-home-preset-v2";
 const subs = new Set<() => void>();
 let current: HomePreset | undefined;
 let loading = false;
-const snapshot = () => current ?? "immersive";
+const snapshot = () => current ?? "compact";
 
 function subscribe(f: () => void) {
   subs.add(f);

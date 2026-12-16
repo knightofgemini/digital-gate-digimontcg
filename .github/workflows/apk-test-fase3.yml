@@ -1,16 +1,16 @@
-name: APK di prova redesign immersivo (Digital Gate Test)
-# 13 dicembre 2026 (redesign immersivo, Fasi 1.1 e 2): APK di prova da provare sul telefono (scorrimento della Home piena,
-# gesti sul carosello, personalizzazioni; ricostruito con Prodotti acceso nelle pagine dei prodotti aperte dalla Home).
-# Stesso pacchetto della prova della Fase 2: si installa sopra «Digital Gate Test» (stessa chiave), non sull'app vera.
-# Vive solo sul ramo fase2-immersiva e parte solo quando cambia questo file. NON pubblica niente: nessuna release, nessun
+name: APK di prova Fase 3 Home e Prodotti (Digital Gate Test)
+# 16 dicembre 2026 (Fase 3: Home Compatta + Galleria, Modifica Home, Prodotti "Scheda tecnica", pagina del prodotto
+# "Banner largo", Tutte/Possedute, Ordina per): APK di prova da provare sul telefono. Stesso pacchetto delle prove di prima:
+# si installa sopra «Digital Gate Test» (stessa chiave), non sull'app vera.
+# Vive solo sul ramo fase3-home-prodotti e parte solo quando cambia questo file. NON pubblica niente: nessuna release, nessun
 # sito, nessun invio su altri rami. L'APK resta solo come allegato scaricabile di questa esecuzione (7 giorni).
 # Variante separata dall'app vera: nome "Digital Gate Test", pacchetto app.digimon.settracker.fase2 (si installa
 # accanto all'app principale e non vede i suoi dati), collegamenti digitalgatetest:// (non apre quelli dell'app vera),
 # build 0 (nessun avviso di aggiornamento), solo arm64-v8a, release. app.json è cambiato solo dentro questa esecuzione.
 on:
   push:
-    branches: [fase2-immersiva]
-    paths: [".github/workflows/apk-test-immersiva.yml"]
+    branches: [fase3-home-prodotti]
+    paths: [".github/workflows/apk-test-fase3.yml"]
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
             j.expo.name = process.env.LABEL;
             j.expo.scheme = "digitalgatetest";
             j.expo.android.package = process.env.PKG;
-            j.expo.android.versionCode = 2; j.expo.version = "2.0.0-immersiva";
+            j.expo.android.versionCode = 2; j.expo.version = "2.0.0-fase3";
             j.expo.extra = Object.assign({}, j.expo.extra, { build: 0 });
             fs.writeFileSync("app.json", JSON.stringify(j, null, 2));
             console.log(j.expo.name, j.expo.scheme, j.expo.android.package, j.expo.version, j.expo.extra);'

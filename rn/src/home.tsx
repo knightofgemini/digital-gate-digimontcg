@@ -6,7 +6,8 @@
 import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
-import Svg, { Path } from "react-native-svg";
+import { router } from "expo-router";
+import Svg, { Circle, Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { BYKEY, Card, CardSet, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, cardSrc, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openUpcoming } from "./nav";
@@ -27,6 +28,7 @@ import { COVERS, HORIZON_ART } from "./covers";
 import { whenIntroDone } from "./Intro";
 import { heroVisible } from "./heroPagerLogic";
 import { type Art, CutImg, LogoLay, artFor, logoArt, useHomeArt } from "./homeArt";
+import { heroTint } from "./heroPalette";
 
 // punto da inquadrare scelto a mano per ogni banner (vedi focusPos in homeLogic.ts)
 const focusOf = (code: string) => (FOCUS as Record<string, Focus | string>)[code] as Focus | undefined;
@@ -113,11 +115,12 @@ function ChevronRight({ color, size = 16 }: { color: string; size?: number }) {
 
 // titoletto di sezione (come SecHead, lettere un po' più strette come nel mockup): con il testo ingrandito il titolo va a capo
 // e il collegamento resta in vista (con SecHead finiva fuori dallo schermo)
+// 16 dicembre 2026 (Fase 3): tenendo premuto il titolo si apre Modifica Home
 export function Sec({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: SEC_TOP, marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, letterSpacing: -0.3 }}>
+      <Text accessibilityRole="header" onLongPress={() => router.push("/modifica-home")} accessibilityHint="Tieni premuto per modificare la Home" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, letterSpacing: -0.3 }}>
         {title}
       </Text>
       {link ? (
@@ -129,8 +132,9 @@ export function Sec({ title, link, onLink }: { title: string; link?: string; onL
   );
 }
 
-// fila scorrevole: schede larghe w una accanto all'altra, si fermano sempre all'inizio di una scheda; la scheda dopo
-// si vede appena sul bordo, così si capisce che si può scorrere. Le schede di una fila hanno tutte la stessa altezza.
+// fila scorrevole: schede larghe w una accanto all'altra; la scheda dopo si vede appena sul bordo, così si capisce che si
+// può scorrere. 16 dicembre 2026 (Fase 3, richiesta dell'utente): scorrimento libero e fluido, a inerzia, senza più
+// fermarsi a scatti all'inizio di ogni scheda. Le schede di una fila hanno tutte la stessa altezza.
 // dots: puntini sotto la fila con la scheda in vista; onIndex: scheda in primo piano (la prima a sinistra).
 // Lo scorrimento automatico (auto) è passato a HeroPager il 13 dicembre 2026 (Fase 1.1 del redesign immersivo).
 export function Carousel({ w, children, dots, onIndex, gap = GAP, edge = 14 }: { w: number; children: ReactNode[]; dots?: boolean; onIndex?: (i: number) => void; gap?: number; edge?: number }) {
@@ -144,10 +148,7 @@ export function Carousel({ w, children, dots, onIndex, gap = GAP, edge = 14 }: {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        snapToInterval={w + gap}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        disableIntervalMomentum
+        decelerationRate="normal"
         nestedScrollEnabled
         style={{ marginHorizontal: -edge }}
         contentContainerStyle={{ paddingHorizontal: edge, gap }}
@@ -307,23 +308,39 @@ export function CollectionRow() {
   const t = useTheme();
   const n = collStats().copies;
   const nd = S.decks.length;
-  const Tile = ({ v, l, hint, go }: { v: number; l: string; hint: string; go: () => void }) => (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString("it-IT") + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 76, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12, paddingLeft: 14, paddingRight: 10, borderRadius: R.img, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 26, lineHeight: 30, fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
-          {v.toLocaleString("it-IT")}
-        </Text>
-        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }} numberOfLines={2}>
-          {l}
-        </Text>
-      </View>
-      <ChevronRight color={t.ink2} size={18} />
+  // 16 dicembre 2026 (Fase 3, scelta dell'utente "Compatta + Galleria"): due capsule basse affiancate al posto dei riquadri
+  const Pill = ({ v, l, hint, go }: { v: number; l: string; hint: string; go: () => void }) => (
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString("it-IT") + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
+      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+        {v.toLocaleString("it-IT")}
+      </Text>
+      <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }} numberOfLines={1}>
+        {l}
+      </Text>
+      <ChevronRight color={t.ink2} size={16} />
     </Pressable>
   );
   return (
-    <View style={{ marginTop: 18, flexDirection: "row", gap: 12 }}>
-      <Tile v={n} l="Carte in collezione" hint="Apre la Collezione" go={() => goTab("coll")} />
-      <Tile v={nd} l="Mazzi" hint="Apre i Mazzi" go={() => goTab("deck")} />
+    <View style={{ marginTop: 14, flexDirection: "row", gap: 8 }}>
+      <Pill v={n} l={n === 1 ? "carta" : "carte"} hint="Apre la Collezione" go={() => goTab("coll")} />
+      <Pill v={nd} l={nd === 1 ? "mazzo" : "mazzi"} hint="Apre i Mazzi" go={() => goTab("deck")} />
+    </View>
+  );
+}
+
+// anello di avanzamento con la percentuale al centro (Set da completare, stile Galleria)
+function Ring({ h, n, color, size = 40 }: { h: number; n: number; color: string; size?: number }) {
+  const sw = 3,
+    r = (size - sw * 2) / 2,
+    C = 2 * Math.PI * r;
+  const pc = n ? Math.floor((h / n) * 100) : 0;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: "rgba(11,17,32,.62)", alignItems: "center", justifyContent: "center" }}>
+      <Svg width={size} height={size} style={{ position: "absolute" }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.18)" strokeWidth={sw} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={sw} fill="none" strokeLinecap="round" strokeDasharray={[Math.max(2, (C * h) / Math.max(1, n)), C]} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      </Svg>
+      <Text style={{ color: "#f4f7fd", fontFamily: DISPLAY, fontWeight: "700", fontSize: 11 }}>{pc}%</Text>
     </View>
   );
 }
@@ -418,10 +435,10 @@ function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number 
 }
 
 // etichetta in vetro sopra le immagini (come quelle di In evidenza)
-export function GlassTag({ text, color }: { text: string; color: string }) {
+export function GlassTag({ text, color, inline }: { text: string; color: string; inline?: boolean }) {
   return (
-    <View style={{ position: "absolute", top: 8, left: 8, borderRadius: 6, borderWidth: 1, borderColor: HERO.edge, backgroundColor: HERO.glass, paddingVertical: 3, paddingHorizontal: 6 }}>
-      <Text style={{ color, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.5, lineHeight: 13, letterSpacing: 1.2 }}>{text}</Text>
+    <View style={{ ...(inline ? { flexShrink: 1 } : { position: "absolute", top: 8, left: 8 }), borderRadius: 6, borderWidth: 1, borderColor: HERO.edge, backgroundColor: HERO.glass, paddingVertical: 3, paddingHorizontal: 6 }}>
+      <Text style={{ color, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.5, lineHeight: 13, letterSpacing: 1.2 }} numberOfLines={1}>{text}</Text>
     </View>
   );
 }
@@ -505,7 +522,9 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const t = useTheme();
   useHomeArt();
   const req = useHorizon();
-  const w = coverSize(cw).w;
+  // 16 dicembre 2026 (Fase 3, scelta dell'utente): banner larghi 16:9 sotto la linea delle date (prima immagine quadrata)
+  const w = Math.round(cw * 0.78);
+  const bh = Math.round((w * 9) / 16);
   useEffect(() => {
     if (req <= HZ_DONE) return;
     const tm = setTimeout(() => {
@@ -521,9 +540,11 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
+          const sq = artFor(i.u.code, "square");
+          const pr = artFor(i.u.code, "prod");
           return (
             <Pressable key={i.u.code} onPress={i.go} accessibilityRole="button" accessibilityLabel={i.label} style={{ width: w }}>
-              <View style={{ height: 22, justifyContent: "center", marginBottom: 6 }}>
+              <View style={{ height: 22, justifyContent: "center", marginBottom: 8 }}>
                 <View style={{ position: "absolute", left: k === 0 ? 6 : -GAP, right: -GAP, height: 2, backgroundColor: t.line }} />
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.bg, backgroundColor: i.day ? t.accent : t.cyan }} />
@@ -534,27 +555,30 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
                   </View>
                 </View>
               </View>
-              <View style={{ width: w, height: w, borderRadius: 12, overflow: "hidden" }}>
-                {artFor(i.u.code, "square") ? (
-                  <>
-                    <CutImg a={artFor(i.u.code, "square")!} size={{ w, h: w }} />
-                    <CutLogo code={i.u.code} a={artFor(i.u.code, "square")!} />
-                  </>
+              <View style={{ width: w, height: bh, borderRadius: 12, overflow: "hidden", backgroundColor: "#1a2540" }}>
+                {pr ? (
+                  <CutImg a={pr} size={{ w, h: bh }} />
+                ) : sq ? (
+                  <CutImg a={sq} size={{ w, h: bh }} />
                 ) : HORIZON_ART[i.u.code] ? (
                   <Image source={HORIZON_ART[i.u.code]} style={FILL} contentFit="cover" transition={120} />
                 ) : (
-                  <ProdImg code={i.u.code} prefer="banner" pos={focusPos(focusOf(i.u.code), 1, { left: "50%", top: "35%" })} />
+                  <ProdImg code={i.u.code} prefer="banner" pos={focusPos(focusOf(i.u.code), w / bh, { left: "50%", top: "35%" })} />
                 )}
+                <View pointerEvents="none" style={[FILL, { backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,.1) 20%, rgba(11,17,32,.93) 80%)" } as any]} />
+                <View style={{ position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row", justifyContent: "space-between", gap: 6 }}>
+                  <GlassTag text={i.codes} color={HERO.ink} inline />
+                  <GlassTag text={i.badge.toUpperCase()} color={t.cyan} inline />
+                </View>
+                <View style={{ position: "absolute", left: 12, right: 12, bottom: 10 }}>
+                  <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 1 }} numberOfLines={1}>
+                    {(i.u.kind || TYPES[typeOf(i.u.code)] || "").toUpperCase()}
+                  </Text>
+                  <Text style={{ color: HERO.title, fontFamily: DISPLAY, fontWeight: "700", fontStyle: "italic", fontSize: 17, lineHeight: 20 }} numberOfLines={2}>
+                    {i.name}
+                  </Text>
+                </View>
               </View>
-              <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 0.6, marginTop: 7 }} numberOfLines={1}>
-                {i.codes}
-              </Text>
-              <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13, lineHeight: 17 }} numberOfLines={2}>
-                {i.name}
-              </Text>
-              <Text style={{ color: t.ink2, fontSize: 11.5, lineHeight: 16, marginTop: 2 }} numberOfLines={1}>
-                {i.badge}
-              </Text>
             </Pressable>
           );
         })}
@@ -621,34 +645,30 @@ function StartCollection() {
   );
 }
 
-function GoalCard({ g, st, w }: { g: CardSet; st: { n: number; h: number }; w: number }) {
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): copertine verticali come Ultime uscite, con l'anello della
+// percentuale; sotto nome (fino a due righe) e carte mancanti nel colore del set. Tocco = solo le carte mancanti.
+function GoalCard({ g, st, w, h }: { g: CardSet; st: { n: number; h: number }; w: number; h: number }) {
   const t = useTheme();
   const miss = st.n - st.h;
-  const missTxt = miss === 1 ? "Ti manca 1 carta" : "Ti mancano " + miss + " carte";
-  // pagina del prodotto con le sole carte mancanti
+  const missTxt = miss === 1 ? "manca 1" : "mancano " + miss;
+  const col = heroTint(g.code).accent;
   const go = () => openSet(g.id, "home", true);
   return (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={g.code + " " + g.name + ": " + st.h + " su " + st.n + ". " + missTxt} style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 13, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-      <View style={{ position: "absolute", left: -1, top: 18, bottom: 18, width: 3, borderRadius: 2, backgroundColor: t.cyan }} />
-      <SetArt code={g.code} w={65} h={91} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-          <View style={{ borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1, backgroundColor: t.cyanSoft }}>
-            <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, lineHeight: 15, letterSpacing: 0.6 }}>{g.code}</Text>
-          </View>
-          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.5, fontVariant: ["tabular-nums"] }}>
-            {st.h} / {st.n}
-          </Text>
-        </View>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20, marginTop: 1, marginBottom: 8 }} numberOfLines={2}>
-          {g.name}
-        </Text>
-        <Progress h={st.h} n={st.n} height={5} color={t.cyan} />
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 31, paddingTop: 9 }}>
-          <Text style={{ flex: 1, color: t.cyan, fontWeight: "600", fontSize: 12.8 }}>{missTxt}</Text>
-          <Arrow color={t.cyan} size={16} />
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={g.code + " " + g.name + ": " + st.h + " su " + st.n + ", " + missTxt} style={{ width: w }}>
+      <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
+        <SetArt code={g.code} w={w} h={h} />
+        <View pointerEvents="none" style={[FILL, { backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,0) 55%, rgba(11,17,32,.9) 100%)" } as any]} />
+        <GlassTag text={g.code} color={HERO.ink} />
+        <View style={{ position: "absolute", right: 8, bottom: 8 }}>
+          <Ring h={st.h} n={st.n} color={col} />
         </View>
       </View>
+      <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={2}>
+        {g.name}
+      </Text>
+      <Text style={{ color: t.ink2, fontSize: 12, lineHeight: 16, marginTop: 2, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+        {st.h} / {st.n} · <Text style={{ color: col, fontWeight: "600" }}>{missTxt}</Text>
+      </Text>
     </Pressable>
   );
 }
@@ -659,13 +679,13 @@ export function GoalModule({ cw }: { cw: number }) {
   const list = goals(SETS, stats, (s) => !soonSet(s)).slice(0, 12);
   // nessun set iniziato e incompleto: niente sezione (e niente titolo)
   if (!list.length) return null;
-  const w = list.length > 1 ? cw - 30 : cw;
+  const { w, h } = coverSize(cw);
   return (
     <>
       <Sec title="Set da completare" link="Collezione →" onLink={() => goTab("coll")} />
       <Carousel w={w}>
         {list.map((g) => (
-          <GoalCard key={g.id} g={g} st={stats[g.id]} w={w} />
+          <GoalCard key={g.id} g={g} st={stats[g.id]} w={w} h={h} />
         ))}
       </Carousel>
     </>
@@ -673,51 +693,94 @@ export function GoalModule({ cw }: { cw: number }) {
 }
 
 // ---- mazzi: dal più recente (il primo è quello di DeckResume), più "Nuovo mazzo" in fondo
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): tre carte del mazzo a ventaglio, stato, nome, cosa manca e
+// una barra a blocchi (10 blocchi da 5 carte per il mazzo, 5 per i Digi-Egg)
+const lvOf = (c: Card) => parseInt(String(c.lv || "").replace(/\D/g, ""), 10) || 0;
+function fanCards(d: Deck): Card[] {
+  const cv = deckCover(d);
+  const rest = Object.keys(d.cards)
+    .map((k) => BYKEY[k])
+    .filter((c): c is Card => !!c && (!cv || c.k !== cv.k))
+    .sort((a, b) => lvOf(b) * 10 + (d.cards[b.k] || 0) - (lvOf(a) * 10 + (d.cards[a.k] || 0)));
+  return (cv ? [cv] : []).concat(rest).slice(0, 3);
+}
 function DeckCard({ d, w }: { d: Deck; w: number }) {
   const t = useTheme();
   const s = deckStats(d);
   const [k, label] = deckState(s);
-  const cv = deckCover(d);
+  const fan = fanCards(d);
+  const mm = Math.max(0, 50 - s.main),
+    me = Math.max(0, 5 - s.egg);
+  const need = mm || me ? "Mancano " + [mm ? mm + (mm === 1 ? " carta" : " carte") : "", me ? me + " Digi-Egg" : ""].filter(Boolean).join(" e ") : "Mazzo al completo";
+  const H = 206;
+  const card = (c: Card | undefined, st: object, cw: number) => (
+    <View style={[{ position: "absolute", width: cw, height: Math.round(cw * 1.39), borderRadius: 6, overflow: "hidden", backgroundColor: t.surface2, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(0,0,0,.5)" } as any, st]}>
+      {c ? <Image source={cardSrc(c, cw)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} /> : <Icon name="deck" color={t.ink2} size={20} />}
+    </View>
+  );
   return (
-    <Pressable onPress={() => openDeck(d.id)} accessibilityRole="button" accessibilityLabel={"Riprendi il mazzo " + d.name + ": principale " + s.main + " su 50, Digi-Egg " + s.egg + " su 5, " + label} style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-      {/* copertina dritta (13 dicembre 2026, richiesta dell'utente: prima era inclinata di 7°) */}
-      <View style={{ width: 46, height: 64, marginLeft: 2, borderRadius: 5, boxShadow: `4px 2px 0 ${t.surface2}` }}>
-        <View style={{ flex: 1, borderRadius: 5, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: t.surface2 }}>
-          {cv ? <Image source={cardSrc(cv, 46)} placeholder={thumbUrl(cv)} placeholderContentFit="cover" style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={cv.k} /> : <Icon name="deck" color={t.ink2} size={20} />}
-        </View>
+    <Pressable onPress={() => openDeck(d.id)} accessibilityRole="button" accessibilityLabel={"Riprendi il mazzo " + d.name + ": principale " + s.main + " su 50, Digi-Egg " + s.egg + " su 5, " + label} style={{ width: w, height: H, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, overflow: "hidden" }}>
+      <View style={{ position: "absolute", left: 8, top: 22, width: 140, height: 140 }}>
+        {fan.length > 2 ? card(fan[2], { left: 0, top: 14, transform: [{ rotate: "-12deg" }] }, 72) : null}
+        {fan.length > 1 ? card(fan[1], { left: 52, top: 14, transform: [{ rotate: "10deg" }] }, 72) : null}
+        {card(fan[0], { left: 22, top: 0 }, 88)}
       </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        {/* nome lungo o testo ingrandito: l'etichetta dello stato va sotto e il nome va a capo (non tagliato) */}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 3, marginBottom: 3 }}>
-          <Text style={{ flexShrink: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }} numberOfLines={2}>
-            {d.name}
-          </Text>
-          <DBadge k={k} label={label} />
-        </View>
-        <Text style={{ color: t.ink2, fontSize: 11.8, lineHeight: 16, marginBottom: 8 }}>
-          {s.main}/50 carte · {s.egg}/5 Digi-Egg
+      <View style={{ position: "absolute", left: 158, right: 12, top: 14 }}>
+        <DBadge k={k} label={label} />
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontStyle: "italic", fontSize: 19, lineHeight: 23, marginTop: 8 }} numberOfLines={2}>
+          {d.name}
         </Text>
-        <Progress h={Math.min(s.main, 50)} n={50} height={5} color={t.accent} />
+        <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 4 }} numberOfLines={2}>
+          {need}
+        </Text>
       </View>
-      <Arrow color={t.accent} size={18} />
+      <View style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
+        <View style={{ flexDirection: "row", gap: 3 }}>
+          {Array.from({ length: 10 }, (_, b) => {
+            const f = Math.max(0, Math.min(1, (s.main - b * 5) / 5));
+            return (
+              <View key={b} style={{ flex: 1, height: 6, borderRadius: 2, overflow: "hidden", backgroundColor: t.line }}>
+                <View style={{ width: f * 100 + "%", height: "100%", backgroundColor: t.accent } as any} />
+              </View>
+            );
+          })}
+          <View style={{ width: 8 }} />
+          {Array.from({ length: 5 }, (_, b) => (
+            <View key={"e" + b} style={{ width: 9, height: 6, borderRadius: 2, backgroundColor: b < s.egg ? t.accent : t.line }} />
+          ))}
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6 }}>
+          <Text style={{ color: t.ink2, fontSize: 11.5, fontVariant: ["tabular-nums"] }}>Mazzo {s.main} / 50</Text>
+          <Text style={{ color: t.ink2, fontSize: 11.5, fontVariant: ["tabular-nums"] }}>Digi-Egg {s.egg} / 5</Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
 
 function NewDeckCard({ w, first }: { w: number; first?: boolean }) {
   const t = useTheme();
+  if (!first)
+    return (
+      <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Nuovo mazzo" style={{ width: 120, height: 206, alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
+        <Svg width={26} height={26} viewBox="0 0 24 24">
+          <Path d={ICO_PLUS} stroke={t.cyan} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+        </Svg>
+        <Text style={{ color: t.ink2, fontSize: 13 }}>Nuovo mazzo</Text>
+      </Pressable>
+    );
   return (
-    <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel={first ? "Crea il tuo primo mazzo" : "Nuovo mazzo"} style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderStyle: first ? "solid" : "dashed", borderColor: t.line, backgroundColor: t.surface }}>
+    <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Crea il tuo primo mazzo" style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
       <View style={{ width: 46, height: 64, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
         <Svg width={22} height={22} viewBox="0 0 24 24">
           <Path d={ICO_PLUS} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
         </Svg>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>{first ? "Il tuo primo mazzo" : "Nuovo mazzo"}</Text>
-        <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>{first ? "Regole e lista ban vengono controllate mentre lo componi." : "Parti da una carta o da un'idea"}</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>Il tuo primo mazzo</Text>
+        <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>Regole e lista ban vengono controllate mentre lo componi.</Text>
       </View>
-      {first ? <Arrow color={t.accent} size={18} /> : null}
+      <Arrow color={t.accent} size={18} />
     </Pressable>
   );
 }
@@ -731,7 +794,7 @@ export function DeckModule({ cw }: { cw: number }) {
         <NewDeckCard w={cw} first />
       </>
     );
-  const w = cw - 30;
+  const w = Math.min(cw - 30, 340);
   return (
     <>
       <Sec title="Riprendi il mazzo" link="I tuoi mazzi →" onLink={() => goTab("deck")} />
@@ -758,36 +821,37 @@ export function alertHits(): Hit[] {
   }
   return thresholdHits(out);
 }
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): la carta intera con negozio e prezzo sopra, sotto nome e soglia
 function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
   const t = useTheme();
   const c = h.c;
   const cm = cmVal(c),
     ct = ctVal(c);
   const shop = cm != null && cm === h.price ? "cm" : ct != null && ct === h.price ? "ct" : null;
+  const ih = Math.round(w / 0.716);
   return (
     <Pressable
       onPress={() => openCard(c, list)}
       accessibilityRole="button"
       accessibilityLabel={"Soglia raggiunta: " + c.name + ", " + c.code + ". Quotazione " + eurN(h.price!) + " euro, soglia " + eurN(h.limit) + " euro. Apre la scheda"}
-      style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}
+      style={{ width: w }}
     >
-      <Image source={cardSrc(c, 46)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: 46, height: 64, borderRadius: 5, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }} numberOfLines={2}>
-          {c.name}
-        </Text>
-        <Text style={{ color: t.ink2, fontSize: 12, lineHeight: 16, marginTop: 1 }} numberOfLines={1}>
-          {rarLine(c)}
-        </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8, rowGap: 2, marginTop: 6 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            {shop === "cm" ? <CmMark size={14} /> : shop === "ct" ? <CtMark size={14} /> : null}
-            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, fontVariant: ["tabular-nums"] }}>{eurN(h.price!) + " €"}</Text>
-          </View>
-          <Text style={{ color: t.ink2, fontSize: 12, fontVariant: ["tabular-nums"] }}>{"soglia " + eurN(h.limit) + " €"}</Text>
+      <View style={{ width: w, height: ih, borderRadius: 7, overflow: "hidden", backgroundColor: t.surface2 }}>
+        <Image source={cardSrc(c, w)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
+        <View style={{ position: "absolute", left: 6, right: 6, bottom: 6, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 8, backgroundColor: "rgba(11,17,32,.85)" }}>
+          {shop === "cm" ? <CmMark size={14} /> : shop === "ct" ? <CtMark size={14} /> : null}
+          <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+            {eurN(h.price!) + " €"}
+          </Text>
         </View>
       </View>
-      <Arrow color={t.accent} size={18} />
+      <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.sm, lineHeight: 18, marginTop: 8 }} numberOfLines={2}>
+        {c.name}
+      </Text>
+      <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+        {"soglia " + eurN(h.limit) + " € · "}
+        <Text style={{ color: t.ok }}>sotto</Text>
+      </Text>
     </Pressable>
   );
 }
@@ -796,7 +860,7 @@ export function AlertModule({ cw }: { cw: number }) {
   const hits = alertHits();
   if (!hits.length) return null;
   const list = hits.map((h) => h.c);
-  const w = hits.length > 1 ? cw - 30 : cw;
+  const w = 132;
   return (
     <>
       <Sec title="Soglia raggiunta" />
