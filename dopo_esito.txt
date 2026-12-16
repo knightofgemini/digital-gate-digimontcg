@@ -1,0 +1,10 @@
+variante dopo schermo 1080 x 2400 densità 2.625
+   non trovato: ^(Don.t allow|Allow|Non consentire|Consenti)$
+avvio a freddo (ms): 2044
+   foto dopo_home_inizio valida
+   foto dopo_home_3s valida
+OK personalizzazione Galleria scelta
+   foto dopo_preset_galleria valida
+   foto dopo_preset_galleria_sotto NON VALIDA (0 byte)
+INTERROTTA: foto preset_galleria_sotto non valida
+esito 2 controlli non superati: []
