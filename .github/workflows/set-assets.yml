@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # avvio della pubblicazione (build.yml) dopo i prodotti nuovi
 concurrency:
   group: set-assets
   cancel-in-progress: false
@@ -55,6 +56,47 @@ jobs:
             git -C br push origin set-assets 2>&1 | tail -5 | sed 's/^/::warning title=push::/'
             test "${PIPESTATUS[0]}" -eq 0
           fi
+      # Prodotti nuovi (14 dicembre 2026, scelta dell'utente: ogni settimana, pubblicazione da sola): dettagli dal sito
+      # ufficiale (src/products.json), prodotti annunciati e date in "In arrivo" (tools/upcoming.json), banner
+      # (tools/banners.json); poi pubblicazione del deposito (build.yml) e mail con l'elenco.
+      - name: Prodotti nuovi, date e dettagli
+        id: np
+        if: ${{ !inputs.prova }}
+        shell: bash
+        run: |
+          set -e
+          before=$(python3 -c "import json;print(sum(1 for v in json.load(open('src/products.json')).values() if v.get('rel')))")
+          python3 tools/fetch_products.py out --unisci > "$RUNNER_TEMP/products.log" || { echo "::warning::fetch_products non riuscito"; git checkout -- src/products.json; }
+          after=$(python3 -c "import json;print(sum(1 for v in json.load(open('src/products.json')).values() if v.get('rel')))")
+          echo "prodotti con data: prima $before, ora $after"
+          # sito irraggiungibile o pagine cambiate: meglio tenere i dettagli di prima
+          if [ "$after" -lt $(( before * 9 / 10 )) ]; then echo "::warning::troppe date perse ($before → $after): dettagli dei prodotti non aggiornati"; git checkout -- src/products.json; fi
+          python3 tools/new_products.py out/index.json --apply --report "$RUNNER_TEMP/prodotti.md" --out "$GITHUB_OUTPUT"
+      - name: Pubblica prodotti e date
+        if: ${{ !inputs.prova }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        shell: bash
+        run: |
+          set -e
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add src/products.json src/data.json tools/upcoming.json tools/banners.json
+          git diff --cached --quiet && { echo "niente da pubblicare"; exit 0; }
+          if [ -n "${{ steps.np.outputs.nuovi }}" ]; then m="Prodotti nuovi (${{ steps.np.outputs.nuovi }}) e dettagli dal sito ufficiale"; else m="Prodotti: date e dettagli dal sito ufficiale"; fi
+          git commit -qm "$m ($(date +%d/%m/%Y))"
+          for n in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep 10
+          done
+          gh workflow run build.yml --ref main
+      - name: Avviso via mail (prodotti)
+        if: ${{ !inputs.prova && steps.np.outputs.cambiato == '1' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        shell: bash
+        run: |
+          set -e
+          echo "" >> "$RUNNER_TEMP/prodotti.md"; echo "@${{ github.repository_owner }}" >> "$RUNNER_TEMP/prodotti.md"
+          url=$(gh issue create --repo "${{ github.repository }}" --title "Prodotti del $(date +%d/%m/%Y)" --body-file "$RUNNER_TEMP/prodotti.md")
+          gh issue close "$url" --repo "${{ github.repository }}"
       - name: Segnala il materiale aggiornato sul sito
         env: { GH_TOKEN: "${{ github.token }}" }
         shell: bash

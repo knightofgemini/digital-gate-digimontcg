@@ -8,7 +8,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
-import { BYKEY, Card, CardSet, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, typeOf, upBadge, upSorted, upWhen } from "./data";
+import { BYKEY, Card, CardSet, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, cardSrc, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openUpcoming } from "./nav";
 import { hzReq, hzSubscribe } from "./horizon";
 import { FS, R, TYPE, useTheme } from "./theme";
@@ -348,7 +348,7 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
           return (
             <Pressable key={x.c.k} onPress={() => openCard(x.c, cards)} accessibilityLabel={x.c.name + " " + x.c.code} style={{ width: W }}>
               <View style={{ width: W, height: Math.round(W / 0.716), borderRadius: 7, overflow: "hidden", backgroundColor: t.surface2 }}>
-                <Image source={thumbUrl(x.c)} style={FILL} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.c.k} />
+                <Image source={cardSrc(x.c, W)} placeholder={thumbUrl(x.c)} placeholderContentFit="cover" style={FILL} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.c.k} />
               </View>
               <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.sm, lineHeight: 18, marginTop: 8 }} numberOfLines={1}>
                 {x.c.name}
@@ -683,7 +683,7 @@ function DeckCard({ d, w }: { d: Deck; w: number }) {
       {/* copertina dritta (13 dicembre 2026, richiesta dell'utente: prima era inclinata di 7°) */}
       <View style={{ width: 46, height: 64, marginLeft: 2, borderRadius: 5, boxShadow: `4px 2px 0 ${t.surface2}` }}>
         <View style={{ flex: 1, borderRadius: 5, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: t.surface2 }}>
-          {cv ? <Image source={thumbUrl(cv)} style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={cv.k} /> : <Icon name="deck" color={t.ink2} size={20} />}
+          {cv ? <Image source={cardSrc(cv, 46)} placeholder={thumbUrl(cv)} placeholderContentFit="cover" style={FILL} contentFit="cover" cachePolicy="disk" recyclingKey={cv.k} /> : <Icon name="deck" color={t.ink2} size={20} />}
         </View>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -771,7 +771,7 @@ function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
       accessibilityLabel={"Soglia raggiunta: " + c.name + ", " + c.code + ". Quotazione " + eurN(h.price!) + " euro, soglia " + eurN(h.limit) + " euro. Apre la scheda"}
       style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}
     >
-      <Image source={thumbUrl(c)} style={{ width: 46, height: 64, borderRadius: 5, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
+      <Image source={cardSrc(c, 46)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: 46, height: 64, borderRadius: 5, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" recyclingKey={c.k} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }} numberOfLines={2}>
           {c.name}

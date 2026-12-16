@@ -5,7 +5,7 @@ import { DISPLAY, Text } from "./Text";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Rect, Circle } from "react-native-svg";
-import { Card, logoUrl, thumbUrl } from "./data";
+import { Card, cardSrc, logoUrl, thumbUrl } from "./data";
 import { FS, Theme, useTheme } from "./theme";
 
 // Icone del menu (stessi disegni di src/template.html, IC)
@@ -99,7 +99,7 @@ export function CardCell({ c, width, onPress }: { c: Card; width: number; onPres
   const t = useTheme();
   return (
     <Pressable style={{ width, padding: 4 }} onPress={onPress}>
-      <Image source={thumbUrl(c)} style={{ width: "100%", aspectRatio: 0.716, borderRadius: 6, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
+      <Image source={cardSrc(c, width - 8)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", aspectRatio: 0.716, borderRadius: 6, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={c.k} />
       <View style={{ marginTop: 4 }}>
         <ColorBand colors={c.colors} height={3} />
       </View>

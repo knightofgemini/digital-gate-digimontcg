@@ -1089,6 +1089,764 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8624,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-051",
+   "cardNumber": "EX14-051",
+   "name": {
+    "english": "Lucemon: Chaos Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Yellow",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Demon Lord/Pride/Seven Great Demon Lords",
+   "dp": "13000",
+   "playCost": "13",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "7",
+     "level": "4"
+    },
+    {
+     "color": "Yellow",
+     "cost": "7",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] By trashing 1 card in your hand, your opponent may delete 1 of their Digimon or Tamers. If this effect didn't delete, trash their top security card and ＜Recovery +1＞ .\n[All Turns] [Once Per Turn] When security stacks are removed from, you may delete 1 of your opponent's lowest level Digimon.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When your opponent's security stack is removed from, delete 1 of their Digimon with the lowest level.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Lucemon]: Cost 5",
+   "assembly": "[Assembly -5] 10000 DP or lower w/[Lucemon] in name",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8646,
+   "_src": "telegram"
+  },
+  {
+   "id": "BT28-039",
+   "cardNumber": "BT28-039",
+   "name": {
+    "english": "Magnamon (X Antibody)/Shining Gold Solar Storm"
+   },
+   "cardType": "Digimon/Option",
+   "color": "Yellow/Blue",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Vaccine",
+   "type": "Holy Warrior/X Antibody/Royal Knight",
+   "dp": "12000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "4",
+     "level": "5"
+    },
+    {
+     "color": "Blue",
+     "cost": "4",
+     "level": "5"
+    }
+   ],
+   "effect": "＜Security A. +1＞ \n＜Blocker＞ \n＜Armor Purge＞ \n[When Digivolving] [When Attacking] [Once Per Turn] By trashing 1 [X Antibody] or card with [Magnamon] in its name or the [Armor Form] trait from this Digimon's digivolution cards, you may activate 1 [Main] effect on this card's Option side.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Magnamon] in name: Cost 4\n[Digivolve] 10000 DP or higher w/[Armor Form] trait: Cost 4",
+   "rule": "[Rule] Trait: Has [Armor Form] Form and [Free] Attribute.",
+   "dualEffect": "[Arts Digivolve] ",
+   "optionCardColourRequirement": "Yellow",
+   "optionCardEffect": "＜Use Req. ([Armor Form] trait)＞ (Specified conditions meet color requirements.)\n[Main] For each of your opponent's Digimon, activate the effect below:\n・Until your opponent's turn ends, 1 of your Digimon gets +3000 DP and 1 of their Digimon gets -6000 DP.",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹BOOSTER ABYSS OF X [BT-28]",
+   "_post": 8647,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-001",
+   "cardNumber": "EX14-001",
+   "name": {
+    "english": "Nyaromon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Red",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/TWIN/TERMINAL",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] You may play 1 card with the [TERMINAL] trait from your hand with the cost reduced by 2.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8651,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-009",
+   "cardNumber": "EX14-009",
+   "name": {
+    "english": "Agumon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Vaccine",
+   "type": "Dinosaur/TWIN/TERMINAL",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Among them, add 1 [TERMINAL] or [NEXT] trait card to the hand and place 1 such card face down under any of your [TERMINAL] trait Tamers. Return the rest to the bottom of the deck.",
+   "digivolveEffect": "[Your Turn] This Digimon gets +2000 DP.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.2 w/[TERMINAL] trait: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8652,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-010",
+   "cardNumber": "EX14-010",
+   "name": {
+    "english": "GeoGreymon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Vaccine",
+   "type": "Dinosaur/TWIN/TERMINAL",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Raid＞ \n[When Digivolving] You may play 1 Tamer card with the [TERMINAL] trait from your hand without paying the cost. This effect can't play cards with the same name as any of your Tamers.",
+   "digivolveEffect": "＜Raid＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[TERMINAL] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8653,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-011",
+   "cardNumber": "EX14-011",
+   "name": {
+    "english": "RizeGreymon"
+   },
+   "cardType": "Digimon",
+   "color": "Red",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Vaccine",
+   "type": "Cyborg/TWIN/TERMINAL",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Red",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] 1 of your Digimon gets +3000 DP until your opponent's turn ends. Then, by trashing the bottom face-down card from under any of your Tamers, delete 1 of your opponent's Digimon with as much DP as this Digimon or less.\n[All Turns] [Once Per Turn] When this Digimon would leave the battle area, by trashing the bottom face-down card from under any of your Tamers, it doesn't leave.",
+   "digivolveEffect": "[All Turns] This [TERMINAL] trait Digimon gains ＜Guard＞.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[TERMINAL] trait: Cost 3",
+   "assembly": "[Assembly -2] Lv.4 or lower card w/[Agumon]/[Greymon] in name or w/[TERMINAL] trait",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8654,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-066",
+   "cardNumber": "EX14-066",
+   "name": {
+    "english": "Tsurugi Tatsuno"
+   },
+   "cardType": "Tamer",
+   "color": "Red",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TWIN/TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] [On Play] You may place the top card of your deck face down under this Tamer. Then, if your opponent has a Digimon, gain 1 memory.\n[Your Turn] When effects trash cards from under this Tamer, by suspending it, 1 of your [TERMINAL] trait Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8655,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-005",
+   "cardNumber": "EX14-005",
+   "name": {
+    "english": "Pagumon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Wrath",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[On Deletion] If your opponent has 10 or more cards in their trash, you may play 1 play cost 4 or lower [Evil] or [Wrath] trait card from your trash without paying the cost.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8661,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-040",
+   "cardNumber": "EX14-040",
+   "name": {
+    "english": "DemiDevimon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Evil/Wrath",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Add 1 card with [Creepymon] in its text or the [Evil], [Fallen Angel] or [Wrath] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top card of both players' decks.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8662,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-042",
+   "cardNumber": "EX14-042",
+   "name": {
+    "english": "Vilemon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Virus",
+   "type": "Evil/Wrath",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "[When Moving] [On Play] [When Digivolving] If your opponent's trash has 10 or fewer cards, trash the top 2 cards of both players' decks.\n[All Turns] While your opponent's trash has 10 or more cards, this Digimon gains ＜Guard＞. (When any of your other Digimon would leave the battle area by your opponent's effects, by deleting this Digimon, they don't leave.).",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top card of both players' decks.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8663,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-047",
+   "cardNumber": "EX14-047",
+   "name": {
+    "english": "SkullSatamon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Undead/Wrath",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] [When Attacking] [Once Per Turn] Delete 1 of your opponent's level 4 or lower Digimon. If this effect didn't delete, trash the top 2 cards of both players' decks.\n[All Turns] [Once Per Turn] When your opponent's deck is trashed from, you may play 1 play cost 4 or lower [Evil] or [Wrath] trait Digimon card from your trash without paying the cost.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When your opponent's deck is trashed from, this Digimon with [Creepymon] in its name may unsuspend.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "rule": "[Rule] Trait: Has [Fallen Angel] Type.",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8664,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-008",
+   "cardNumber": "EX14-008",
+   "name": {
+    "english": "Yaamon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Gluttony",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top card of your deck. Then, this Digimon gets +1000 DP for the turn for every 5 cards in your trash.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8667,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-037",
+   "cardNumber": "EX14-037",
+   "name": {
+    "english": "Impmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Evil/Gluttony",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Add 1 card with [Beelzemon] in its text or the [Evil], [Wizard] or [Gluttony] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top 2 cards of your deck.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8668,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-043",
+   "cardNumber": "EX14-043",
+   "name": {
+    "english": "Wizardmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Data",
+   "type": "Wizard/Gluttony",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Blocker＞ \n[When Moving] [When Digivolving] Trash the top 2 cards of your deck. Then, you may return 1 purple card with [Beelzemon] in its text or the [Evil], [Wizard] or [Gluttony] trait from your trash to the hand.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Trash the top 2 cards of your deck.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8669,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-070",
+   "cardNumber": "EX14-070",
+   "name": {
+    "english": "Ai & Mako"
+   },
+   "cardType": "Tamer",
+   "color": "Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "Gluttony",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "When this card is trashed from the deck, you may play it from your trash without paying the cost.\n[Start of Your Turn] If you have 2 or less memory, set it to 3.\n[End of Opponent's Turn] If your trash has 10 or more cards and you don't have a Digimon, by returning this Tamer to the bottom of the deck, you may play 1 [Impmon] from your trash without paying the cost.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8671,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-007",
+   "cardNumber": "EX14-007",
+   "name": {
+    "english": "Bukamon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Envy",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When effects play any of your opponent's Digimon, ＜Draw 1＞ and trash 1 card in your hand.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8672,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-014",
+   "cardNumber": "EX14-014",
+   "name": {
+    "english": "Gizamon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue/Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Sea Animal/Envy",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "1",
+     "level": "2"
+    },
+    {
+     "color": "Purple",
+     "cost": "1",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Add 1 card with [Leviamon] in its text or the [Mollusk], [Crustacean], [Aquabeast] or [Envy] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When effects play any of your opponent's Digimon, gain 1 memory.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Bukamon]: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8673,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-016",
+   "cardNumber": "EX14-016",
+   "name": {
+    "english": "Gesomon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue/Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Virus",
+   "type": "Mollusk/Envy",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "3",
+     "level": "3"
+    },
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "3"
+    }
+   ],
+   "effect": "[Security] At the end of the battle, play this card without paying the cost.\n[On Play] [When Digivolving] For each of your opponent's Digimon, trash any 1 digivolution card from their Digimon. Then, 1 of their Digimon with no digivolution cards can't suspend until their turn ends.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When effects play any of your opponent's Digimon, gain 1 memory.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[Sea Animal]/[Crustacean] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8674,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-018",
+   "cardNumber": "EX14-018",
+   "name": {
+    "english": "WaruSeadramon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue/Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Aquatic/Envy",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "4",
+     "level": "4"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] [When Attacking] [Once Per Turn] You may play 1 level 4 or lower Digimon card from your opponent's Digimon's digivolution cards or trash without paying the cost. This play doesn't activate [On Play] effects.\n[All Turns] [Once Per Turn] When effects play any of your opponent's Digimon, if they have as many total Digimon and Tamers as you or more, this Digimon may digivolve into a Digimon card with [Leviamon] in its name in the trash without paying the cost.",
+   "digivolveEffect": "[Your Turn] This Digimon with [Leviamon] in its name or the [Envy] trait gains ＜Execute＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[Mollusk]/[Envy] trait: Cost 3",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8675,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-058",
+   "cardNumber": "EX14-058",
+   "name": {
+    "english": "Leviamon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Blue",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon Lord/Envy/Seven Great Demon Lords",
+   "dp": "13000",
+   "playCost": "13",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "5",
+     "level": "5"
+    },
+    {
+     "color": "Blue",
+     "cost": "5",
+     "level": "5"
+    }
+   ],
+   "effect": "＜Security A. +1＞ \n＜Decode (Lv.5 or lower w/[Envy] trait)＞ \n[On Play] [When Digivolving] If your opponent has as many total Digimon and Tamers as you or more, delete all of their Digimon with the fewest digivolution cards. Then, delete 1 of their Digimon with the most digivolution cards.\n[All Turns] [Once Per Turn] When any of your opponent's Digimon are deleted, this Digimon gains ＜Rush＞ , ＜Piercing＞ and +3000 DP until your turn ends.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 w/[Aquabeast]/[Aquatic]/[Envy] trait: Cost 4",
+   "assembly": "[Assembly -5] 3 [Envy] trait cards w/different levels",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8676,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-077",
+   "cardNumber": "EX14-077",
+   "name": {
+    "english": "Ogudomon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Avatar/Pride/Envy/Wrath/Sloth/Greed/Gluttony/Lust",
+   "dp": "16000",
+   "playCost": "16",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "5",
+     "level": "6"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] [Once Per Turn] If there's black in your opponent's trash or this Digimon's digivolution cards, ＜De-Digivolve 4＞ 1 of their Digimon. If blue, trash all cards under 1 of their Digimon or Tamers. If yellow, 1 of their Digimon gets -12000 DP until their turn ends. If red, trash their top security card. If green, this Digimon may battle 1 of their Digimon. Then, you may delete 1 Digimon.\n[On Deletion] You may play or use 1 [Seven Great Demon Lords] trait card from your trash without paying the cost.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 or higher w/[Seven Great Demon Lords] trait: Cost 5",
+   "assembly": "[Assembly -7] 7 [Pride]/[Envy]/[Wrath]/[Sloth]/[Greed]/[Gluttony]/[Lust]/[Seven Great Demon Lords] trait cards w/different names",
+   "block": [
+    "06"
+   ],
+   "rarity": "SEC",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8677,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-053",
+   "cardNumber": "EX14-053",
+   "name": {
+    "english": "Creepymon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Red",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon Lord/Wrath/Seven Great Demon Lords",
+   "dp": "12000",
+   "playCost": "12",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "5"
+    },
+    {
+     "color": "Red",
+     "cost": "4",
+     "level": "5"
+    }
+   ],
+   "effect": "＜Raid＞ \n＜Piercing＞ \n＜Engage＞ \n[On Play] [When Digivolving] [When Attacking] Delete all of your opponent's lowest DP Digimon. If this effect didn't delete, trash their deck's top 2 cards.\n[Your Turn] While your opponent's trash has 10 or more cards, this Digimon gains ＜Security A. +1＞ and +5000 DP.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 w/[Fallen Angel]/[Wrath] trait: Cost 3",
+   "rule": "[Rule] Trait: Has [Fallen Angel] Type.",
+   "assembly": "[Assembly -5] 3 [Wrath] trait cards w/different levels",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8678,
+   "_src": "telegram"
   }
  ]
 }

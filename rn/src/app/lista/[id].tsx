@@ -12,7 +12,7 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { DISPLAY, Text } from "../../Text";
 import { Screen, useBarState } from "../../chrome";
-import { BYCODE, BYKEY, Card, thumbUrl, useData, verName } from "../../data";
+import { BYCODE, BYKEY, Card, thumbUrl, cardSrc, useData, verName } from "../../data";
 import { baseOf, deckById } from "../../decks";
 import { buyExact, centsText, deckAvailability, euroCents, listText } from "../../deckAvail";
 import { bestVal, cmDate, cmUrl, cmVal, ctDate, ctUrl, ctVal, usePrices } from "../../prices";
@@ -149,7 +149,7 @@ function Row({ c, title, sub, n, onPress, children }: { c?: Card | null; title: 
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={n + " copie di " + title + ", " + sub} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
-      <View style={{ width: 40, height: 56, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>{c ? <Image source={thumbUrl(c)} style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" /> : null}</View>
+      <View style={{ width: 40, height: 56, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>{c ? <Image source={cardSrc(c, 40)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" /> : null}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }} numberOfLines={2}>
           {title}

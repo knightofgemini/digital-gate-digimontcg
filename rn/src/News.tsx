@@ -15,7 +15,7 @@ import { DISPLAY, Text } from "./Text";
 import { FitText } from "./fit";
 import { ColorBand } from "./ui";
 import { R, FS, useTheme } from "./theme";
-import { BYKEY, Card, MONTHS, SETBY, soonSet, thumbUrl } from "./data";
+import { BYKEY, Card, MONTHS, SETBY, soonSet, thumbUrl, cardSrc } from "./data";
 import { News, NewsCard, NewsGroup, newsSeen, savedNews, startupNews } from "./dataupd";
 import { openCard, openSet } from "./nav";
 import { NEWS_HOOK, autoOn, bootNow } from "./offline";
@@ -268,7 +268,7 @@ export function NewsHost() {
               return (
                 <Pressable key={x.k} onPress={() => goCard(g, x)} accessibilityLabel={"Apri " + x.name} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line }}>
                   <View style={{ width: 44, gap: 3 }}>
-                    <Image source={c ? thumbUrl(c) : x.u} style={{ width: 44, height: 61, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.k} />
+                    <Image source={c ? cardSrc(c, 44) : x.u} placeholder={c ? thumbUrl(c) : undefined} placeholderContentFit="cover" style={{ width: 44, height: 61, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.k} />
                     <ColorBand colors={x.colors} height={3} />
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>

@@ -15,7 +15,7 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, useData, verLabel } from "../../data";
+import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, cardSrc, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
 import { banEffective, banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
@@ -441,7 +441,7 @@ function Pile({ c, q, on, isNew, onPress, onLayout }: { c: Card; q: number; on: 
     <Pressable onLayout={onLayout} onPress={onPress} accessibilityLabel={c.name + " " + c.code + ", " + q + (q === 1 ? " copia" : " copie")} accessibilityState={{ selected: on }} style={{ flexDirection: "row", borderRadius: 7, outlineWidth: on || isNew ? 2 : 0, outlineColor: t.accent, outlineOffset: 3, outlineStyle: "solid" } as any}>
       {Array.from({ length: n }).map((_, i) => (
         <View key={i} style={{ width: 74, height: 103, marginLeft: i ? -58 : 0, borderRadius: 6, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.cards[c.colors[0]] || t.surface2, boxShadow: "-5px 0 10px rgba(0,0,0,.3)" }}>
-          <Image source={thumbUrl(c)} style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" />
+          <Image source={cardSrc(c, 74)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" />
         </View>
       ))}
       <View style={{ position: "absolute", right: 4, bottom: 4, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: t.accent }}>
@@ -869,7 +869,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
   };
   const Item = ({ c, label, on, onPress }: { c: Card | null; label: string; on: boolean; onPress: () => void }) => (
     <Pressable onPress={onPress} style={{ width: 76, alignItems: "center" }}>
-      <View style={{ width: 70, height: 98, borderRadius: 6, borderWidth: on ? 3 : 0, borderColor: t.accent, overflow: "hidden", backgroundColor: t.surface2 }}>{c && <Image source={thumbUrl(c)} style={{ width: "100%", height: "100%" }} cachePolicy="disk" />}</View>
+      <View style={{ width: 70, height: 98, borderRadius: 6, borderWidth: on ? 3 : 0, borderColor: t.accent, overflow: "hidden", backgroundColor: t.surface2 }}>{c && <Image source={cardSrc(c, 70)} placeholder={thumbUrl(c)} style={{ width: "100%", height: "100%" }} cachePolicy="disk" />}</View>
       <Text style={{ color: t.ink2, fontSize: 11, marginTop: 3 }} numberOfLines={1}>
         {label}
       </Text>

@@ -5,6 +5,7 @@
 // build(); setData() li svuota e li riempie con i dati nuovi, poi avvisa le cache degli altri moduli (onData) e ridisegna
 // le schermate che usano useData() (da mettere tra le dipendenze di useMemo che leggono il catalogo).
 import { useSyncExternalStore } from "react";
+import { PixelRatio } from "react-native";
 import bundledData from "../data/data.json";
 import bundledProducts from "../data/products.json";
 import { shown } from "./imgstore";
@@ -213,6 +214,12 @@ export const NET = {
 // …e da mostrare: il file salvato nel dispositivo se c'è (imgstore)
 export const thumbUrl = (c: Card) => shown(NET.t(c));
 export const fullUrl = (c: Card) => shown(NET.f(c));
+// immagine giusta per la misura a schermo (14 dicembre 2026, segnalato dall'utente: carte di "Ultimi spoiler" sfocate).
+// Le miniature sono larghe 120 px: sopra quella misura in pixel veri si usa l'immagine grande (480 px), con la miniatura
+// come segnaposto mentre arriva (e come ripiego se manca, es. senza rete). w = larghezza a schermo in dp.
+export const THUMB_PX = 120;
+export const needsFull = (w: number) => w * PixelRatio.get() > THUMB_PX * 1.1;
+export const cardSrc = (c: Card, w: number) => (needsFull(w) ? fullUrl(c) : thumbUrl(c));
 export const logoUrl = (code: string) => {
   const u = NET.logo(code);
   return u && shown(u);
