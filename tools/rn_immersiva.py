@@ -328,6 +328,47 @@ try:
         measure("griglia_scorrimento", lambda: [swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.3), 450) or time.sleep(1.0) for _ in range(4)])
         shot("griglia_scorsa")
 
+    # Fase 3 (16 dicembre 2026): Home Compatta + Galleria, Modifica Home, Prodotti, pagina del prodotto, Tutte/Possedute,
+    # Ordina per. Animazioni spente: pagine ferme e scritte leggibili
+    if "fase3" in PARTI:
+        anim(False)
+        open_url("", 5)
+        shot("f3_home")
+        for k in range(1, 5):
+            swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.3), 500)
+            time.sleep(1.5)
+            shot("f3_home_%d" % k)
+        open_url("modifica-home", 5)
+        shot("f3_modifica")
+        open_url("prodotti", 6)
+        shot("f3_prodotti")
+        swipe(W // 2, int(H * 0.78), W // 2, int(H * 0.3), 500)
+        time.sleep(1.5)
+        shot("f3_prodotti_2")
+        for code in ("bt24", "st20", "bt14"):
+            open_url("prodotto/" + code, 7)
+            shot("f3_" + code)
+            swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.35), 500)
+            time.sleep(1.5)
+            shot("f3_" + code + "_2")
+        open_url("prodotto/bt24", 7)
+        swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.35), 500)
+        time.sleep(1.5)
+        check("uscita e prezzo", bool(tap("^Uscita e prezzo$", 2)))
+        shot("f3_bt24_uscita")
+        check("possedute nel prodotto", bool(tap("^Possedute$", 2)))
+        swipe(W // 2, int(H * 0.75), W // 2, int(H * 0.4), 500)
+        time.sleep(1.5)
+        shot("f3_bt24_possedute")
+        open_url("carte", 6)
+        check("possedute in carte", bool(tap("^Possedute$", 2)))
+        shot("f3_carte_possedute")
+        if tap("Filtri", 2.5):
+            swipe(W // 2, int(H * 0.8), W // 2, int(H * 0.5), 400)
+            time.sleep(1.2)
+            shot("f3_filtri")
+        anim(True)
+
     # movimento ridotto (animazioni del telefono spente): banner fermo, nomi su due righe
     if "ridotto" in PARTI:
         anim(False)
