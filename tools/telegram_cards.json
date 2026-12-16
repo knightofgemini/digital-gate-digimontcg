@@ -1847,6 +1847,34 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8678,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-072",
+   "cardNumber": "EX14-072",
+   "name": {
+    "english": "Sho Kahara"
+   },
+   "cardType": "Tamer",
+   "color": "Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] You may place the top card of your deck face down under any of your [TERMINAL] trait Tamers. Then, if your opponent has a Digimon, gain 1 memory.\n[All Turns] When your opponent's hand is trashed from or effects trash cards from under this Tamer, by suspending this Tamer, you may return 1 card with [Ravemon] in its text or the [Mysterious Bird] or [TERMINAL] trait from your trash to the hand.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8684,
+   "_src": "telegram"
   }
  ]
 }
