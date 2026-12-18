@@ -1978,6 +1978,31 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8688,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-067",
+   "cardNumber": "EX14-067",
+   "name": {
+    "english": "Yu Inui"
+   },
+   "cardType": "Tamer",
+   "color": "Blue",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TWIN/TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] [On Play] By placing 1 [TERMINAL] trait card from your hand face down under this Tamer, ＜Draw 1＞.\n[Your Turn] When effects trash cards from under this Tamer, by suspending it, 1 of your [TERMINAL] trait Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8690,
+   "_src": "telegram"
   }
  ]
 }
