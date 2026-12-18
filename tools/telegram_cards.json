@@ -1875,6 +1875,109 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8684,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-013",
+   "cardNumber": "EX14-013",
+   "name": {
+    "english": "Gaomon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Data",
+   "type": "Beast/TWIN/TERMINAL",
+   "dp": "2000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with the [TWIN] trait and 1 card with the [TERMINAL] trait among them to the hand. Return the rest to the bottom of the deck.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] If your hand has 7 or fewer cards, ＜Draw 1＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.2 w/[TERMINAL] trait: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8686,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-015",
+   "cardNumber": "EX14-015",
+   "name": {
+    "english": "Gaogamon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Data",
+   "type": "Beast/TWIN/TERMINAL",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Jamming＞ \n[When Attacking] [Once Per Turn] You may play 1 card with the [TERMINAL] trait from your hand with the cost reduced by 2.",
+   "digivolveEffect": "＜Jamming＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[TERMINAL] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8687,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-017",
+   "cardNumber": "EX14-017",
+   "name": {
+    "english": "MachGaogamon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Data",
+   "type": "Cyborg/TWIN/TERMINAL",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] Trash any 2 digivolution cards of 1 of your opponent's Digimon. Then, by trashing the bottom face-down card from under any of your Tamers, 1 of their Digimon with as many digivolution cards as this Digimon or fewer can't suspend until their turn ends.\n[All Turns] [Once Per Turn] When this Digimon would leave the battle area, by trashing the bottom face-down card from under any of your Tamers, it doesn't leave.",
+   "digivolveEffect": "[All Turns] This [TERMINAL] trait Digimon gains ＜Guard＞.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[TERMINAL] trait: Cost 3",
+   "assembly": "[Assembly -2] Lv.4 or lower card w/[Gaomon]/[Gaogamon] in name or w/[TERMINAL] trait",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8688,
+   "_src": "telegram"
   }
  ]
 }
