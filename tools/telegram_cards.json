@@ -2060,6 +2060,51 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8693,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-076",
+   "cardNumber": "EX14-076",
+   "name": {
+    "english": "ShineGreymon: Ruin Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow/Purple/Red",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Vaccine",
+   "type": "Light Dragon/DATA SQUAD",
+   "dp": "15000",
+   "playCost": "15",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Purple",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Red",
+     "cost": "5",
+     "level": "6"
+    }
+   ],
+   "effect": "＜Rush＞ \n＜Piercing＞ \n＜Execute＞ \n[On Play] [When Digivolving] 1 of your opponent's Digimon on the field gets -15000 DP until their turn ends.\n[On Deletion] You may hatch in your breeding area. Then, 1 of your Digimon in the breeding area may digivolve into a Digimon card with [Agumon] or [Greymon] in its name or the [DATA SQUAD] trait in the hand without paying the cost.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.6 w/[DATA SQUAD] trait: Cost 5",
+   "assembly": "[Assembly -6] [ShineGreymon] x [RizeGreymon] x [GeoGreymon] x [Agumon]",
+   "block": [
+    "06"
+   ],
+   "rarity": "SEC",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8694,
+   "_src": "telegram"
   }
  ]
 }
