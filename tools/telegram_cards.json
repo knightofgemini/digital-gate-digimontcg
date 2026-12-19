@@ -1847,6 +1847,264 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8678,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-072",
+   "cardNumber": "EX14-072",
+   "name": {
+    "english": "Sho Kahara"
+   },
+   "cardType": "Tamer",
+   "color": "Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] You may place the top card of your deck face down under any of your [TERMINAL] trait Tamers. Then, if your opponent has a Digimon, gain 1 memory.\n[All Turns] When your opponent's hand is trashed from or effects trash cards from under this Tamer, by suspending this Tamer, you may return 1 card with [Ravemon] in its text or the [Mysterious Bird] or [TERMINAL] trait from your trash to the hand.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8684,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-013",
+   "cardNumber": "EX14-013",
+   "name": {
+    "english": "Gaomon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Data",
+   "type": "Beast/TWIN/TERMINAL",
+   "dp": "2000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with the [TWIN] trait and 1 card with the [TERMINAL] trait among them to the hand. Return the rest to the bottom of the deck.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] If your hand has 7 or fewer cards, ＜Draw 1＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.2 w/[TERMINAL] trait: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8686,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-015",
+   "cardNumber": "EX14-015",
+   "name": {
+    "english": "Gaogamon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Data",
+   "type": "Beast/TWIN/TERMINAL",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Jamming＞ \n[When Attacking] [Once Per Turn] You may play 1 card with the [TERMINAL] trait from your hand with the cost reduced by 2.",
+   "digivolveEffect": "＜Jamming＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[TERMINAL] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8687,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-017",
+   "cardNumber": "EX14-017",
+   "name": {
+    "english": "MachGaogamon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Data",
+   "type": "Cyborg/TWIN/TERMINAL",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Blue",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] Trash any 2 digivolution cards of 1 of your opponent's Digimon. Then, by trashing the bottom face-down card from under any of your Tamers, 1 of their Digimon with as many digivolution cards as this Digimon or fewer can't suspend until their turn ends.\n[All Turns] [Once Per Turn] When this Digimon would leave the battle area, by trashing the bottom face-down card from under any of your Tamers, it doesn't leave.",
+   "digivolveEffect": "[All Turns] This [TERMINAL] trait Digimon gains ＜Guard＞.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[TERMINAL] trait: Cost 3",
+   "assembly": "[Assembly -2] Lv.4 or lower card w/[Gaomon]/[Gaogamon] in name or w/[TERMINAL] trait",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8688,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-067",
+   "cardNumber": "EX14-067",
+   "name": {
+    "english": "Yu Inui"
+   },
+   "cardType": "Tamer",
+   "color": "Blue",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TWIN/TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] [On Play] By placing 1 [TERMINAL] trait card from your hand face down under this Tamer, ＜Draw 1＞.\n[Your Turn] When effects trash cards from under this Tamer, by suspending it, 1 of your [TERMINAL] trait Digimon may digivolve into a [TERMINAL] trait Digimon card in the hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8690,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-069",
+   "cardNumber": "EX14-069",
+   "name": {
+    "english": "Ami Kitajima"
+   },
+   "cardType": "Tamer",
+   "color": "Yellow",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with the [TERMINAL] trait among them to the hand. Return the rest to the bottom of the deck.\n[Main] By returning this Tamer to the bottom of the deck, you may play 1 [TERMINAL] trait card from your hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8692,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-075",
+   "cardNumber": "EX14-075",
+   "name": {
+    "english": "Norn Mikihara"
+   },
+   "cardType": "Tamer",
+   "color": "White",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Turn] If you have 2 or less memory, set it to 3.\n[Your Turn] When any of your other [TERMINAL] trait Digimon or Tamers are played, by suspending this Tamer, you may play or use 1 [TERMINAL] trait Digimon card or Option card from your hand. Reduce this effect's cost by 1 for each color your [TERMINAL] trait Digimon and Tamers have.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "rule": "[Rule] Name: Also treated as [King Drasil_7D6].",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8693,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-076",
+   "cardNumber": "EX14-076",
+   "name": {
+    "english": "ShineGreymon: Ruin Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow/Purple/Red",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Vaccine",
+   "type": "Light Dragon/DATA SQUAD",
+   "dp": "15000",
+   "playCost": "15",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Purple",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Red",
+     "cost": "5",
+     "level": "6"
+    }
+   ],
+   "effect": "＜Rush＞ \n＜Piercing＞ \n＜Execute＞ \n[On Play] [When Digivolving] 1 of your opponent's Digimon on the field gets -15000 DP until their turn ends.\n[On Deletion] You may hatch in your breeding area. Then, 1 of your Digimon in the breeding area may digivolve into a Digimon card with [Agumon] or [Greymon] in its name or the [DATA SQUAD] trait in the hand without paying the cost.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.6 w/[DATA SQUAD] trait: Cost 5",
+   "assembly": "[Assembly -6] [ShineGreymon] x [RizeGreymon] x [GeoGreymon] x [Agumon]",
+   "block": [
+    "06"
+   ],
+   "rarity": "SEC",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8694,
+   "_src": "telegram"
   }
  ]
 }
