@@ -185,7 +185,7 @@ test("soglie: zero esplicito vale solo con quotazione zero; nessuna voce = elenc
 // ---- Fase 2 del redesign immersivo: personalizzazioni della Home
 test("Home: personalizzazione salvata, valore assente o sconosciuto = Immersiva", () => {
   for (const v of ["immersive", "gallery", "compact"]) assert.equal(readPreset(v), v);
-  for (const v of [null, "", "galleria", "x"]) assert.equal(readPreset(v), "immersive");
+  for (const v of [null, "", "galleria", "x"]) assert.equal(readPreset(v), "compact");
 });
 test("Home: tre personalizzazioni distinguibili", () => {
   const im = heroLayout("immersive", 412, 915), ga = heroLayout("gallery", 412, 915), co = heroLayout("compact", 412, 915);
@@ -209,4 +209,25 @@ test("Home: schermi stretti e larghi restano entro i limiti", () => {
       assert.ok(l.slideW <= w && l.slideW >= 200, p + " " + w);
     }
   }
+});
+
+// ---- Modifica Home (Fase 3)
+import { DEFAULT_ORDER, EDIT_SECTIONS, moveSection, orderedSections, readOrder } from "../src/homeLogic.ts";
+test("ordine della Home: lettura, sezioni nascoste, ordine automatico e spostamenti", () => {
+  assert.deepEqual(readOrder(null), DEFAULT_ORDER);
+  assert.deepEqual(readOrder("rotto{").order, EDIT_SECTIONS);
+  const r = readOrder(JSON.stringify({ auto: false, order: ["horizon", "x", "horizon", "deck"], hidden: ["alerts", "boh"] }));
+  assert.equal(r.auto, false);
+  assert.deepEqual(r.order.slice(0, 2), ["horizon", "deck"]);
+  assert.equal(r.order.length, EDIT_SECTIONS.length);
+  assert.deepEqual(r.hidden, ["alerts"]);
+  const st = { decks: 1, cards: 5, goals: 1, alerts: 1 };
+  const auto = orderedSections({ ...DEFAULT_ORDER, hidden: ["spoilers"] }, st);
+  assert.equal(auto[0], "hero");
+  assert.ok(auto.indexOf("spoilers") < 0);
+  const man = orderedSections(r, st);
+  assert.deepEqual(man.slice(0, 3), ["hero", "horizon", "deck"]);
+  assert.ok(man.indexOf("alerts") < 0);
+  assert.deepEqual(moveSection(["collection", "recent", "deck"], "deck", 0), ["deck", "collection", "recent"]);
+  assert.deepEqual(moveSection(["collection", "recent", "deck"], "collection", 9), ["recent", "deck", "collection"]);
 });

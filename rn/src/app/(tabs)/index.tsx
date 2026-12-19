@@ -27,7 +27,8 @@ import { hzOpen } from "../../horizon";
 import { S, collStats, setStats, useStore } from "../../store";
 import { SETS, soonSet } from "../../data";
 import { usePrices } from "../../prices";
-import { type HomeSection, goals, heroLayout, homeSections } from "../../homeLogic";
+import { type HomeSection, goals, heroLayout, orderedSections } from "../../homeLogic";
+import { useHomeOrder } from "../../homeOrder";
 
 type Section = HomeSection;
 
@@ -64,15 +65,17 @@ export default function Home() {
   // dopo la collezione mazzi, set da completare e soglie raggiunte, se ci sono; poi spoiler, uscite e prodotti in arrivo;
   // in fondo gli inviti a cominciare. Si ricalcola quando cambiano copie, mazzi o preferite (store) e i prezzi (pv)
   const pv = usePrices();
+  // 16 dicembre 2026 (Fase 3): ordine scelto dall'utente in Modifica Home, o automatico come prima; sezioni nascoste tolte
+  const ho = useHomeOrder();
   const order = useMemo(
     () =>
-      homeSections({
+      orderedSections(ho, {
         decks: S.decks.length,
         cards: collStats().copies,
         goals: goals(SETS, setStats(), (s) => !soonSet(s)).length,
         alerts: alertHits().length,
       }),
-    [store, pv]
+    [store, pv, ho]
   );
   // prima dell'intro solo le prime tre sezioni; le altre si aggiungono dopo (così l'intro finisce fluida)
   const data = later ? order : order.slice(0, 3);

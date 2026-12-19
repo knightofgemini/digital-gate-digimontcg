@@ -2,18 +2,28 @@
 // dei dati (dalle più recenti svelate); ricerca, fotocamera e Filtri nella barra in basso, filtri attivi come etichette.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { CARDS, normQ, relevance, useData } from "../../data";
+import { CARDS, SETBY, normQ, relevance, useData } from "../../data";
+import { CardSortT, sortCards } from "../../cardSort";
+import { owned, useStore } from "../../store";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
-import { CardList, CountRow } from "../../items";
+import { CardList, CountRow, OwnToggle } from "../../items";
 import { Screen, TABNAV } from "../../chrome";
 import { BOTTOM_PAD, BottomBar } from "../../BottomBar";
 import { View } from "react-native";
+
+const SORT0: CardSortT = { k: "recent", d: 1 };
+const dateOf = (id: string) => (SETBY[id] ? SETBY[id].date : "");
+const qtyOf = (k: string) => owned({ k } as any);
 
 export default function Carte() {
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filters>(EMPTY);
   const [open, setOpen] = useState(false);
+  // "Tutte / Possedute" e "Ordina per" (Fase 3): ogni volta si parte da Tutte e dalle più recenti
+  const [own, setOwn] = useState(false);
+  const [sort, setSort] = useState<CardSortT>(SORT0);
+  const sv = useStore();
   const nf = fltCount(f);
   // arrivando da "Tutte le espansioni" nei Filtri di un prodotto: stessa ricerca e stessi filtri, Filtri aperto
   const p = useLocalSearchParams<{ q?: string; flt?: string; fo?: string; t?: string; kb?: string }>();
@@ -48,27 +58,31 @@ export default function Carte() {
   const list = useMemo(() => {
     const nq = normQ(q);
     const l = srcCards(f, CARDS).filter((c) => cardMatches(c, nq, f));
+    // ordine scelto nei Filtri; con l'ordine di partenza e una ricerca le carte restano per rilevanza
+    const def = sort.k === SORT0.k && sort.d === SORT0.d;
+    if (!def) return sortCards(l, sort, dateOf, qtyOf);
     if (!nq || f.qm === "text") return l;
     return l
       .map((c, j) => ({ c, j, r: relevance(c, nq) }))
       .sort((a, b) => a.r - b.r || a.j - b.j)
       .map((o) => o.c);
-  }, [q, f, dv]);
+  }, [q, f, dv, sort, sort.k === "own" || sort.k === "miss" ? sv : 0]);
 
   return (
     <Screen title="Ricerca carte">
       <CardList
         list={list}
+        own={own}
         padBottom={BOTTOM_PAD + (nf ? 42 : 0)}
         header={
           <View style={{ paddingTop: 4 }}>
-            {list.length ? <CountRow n={list.length} top={8} /> : null}
+            {list.length ? <CountRow n={list.length} top={8} right={<OwnToggle on={own} set={setOwn} />} /> : null}
           </View>
         }
         empty={q || anyFlt(f) || f.qm ? "Nessuna carta corrisponde ai filtri." : ""}
       />
       <BottomBar q={q} setQ={setQ} placeholder={qmHolder(f.qm)} cam filter={{ n: nf, onPress: () => setOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} focus={kb} />
-      <FilterSheet visible={open} f={f} setF={setF} onClose={() => setOpen(false)} count={list.length} />
+      <FilterSheet visible={open} f={f} setF={setF} onClose={() => setOpen(false)} count={list.length} sort={sort} setSort={setSort} sortDef={SORT0} />
     </Screen>
   );
 }

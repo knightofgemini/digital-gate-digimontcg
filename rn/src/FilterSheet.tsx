@@ -16,6 +16,7 @@ import { DDN, EMPTY, Filters, Kind, MARKV, MULTI, ddFix, ddKinds, ddOptions, ddS
 import { useKbH } from "./chrome";
 import { R, FS, useTheme } from "./theme";
 import { Chevron, FltChip } from "./BottomBar";
+import { CardSortT, SORT_KEYS, SORT_NAMES } from "./cardSort";
 
 // segno ★ / ★★ / SP nelle tendine e nelle etichette (rarIcon)
 function RarLab({ v, size, color }: { v: string; size: number; color: string }) {
@@ -104,7 +105,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 
 // lockExp: pagina di un prodotto (l'espansione è il prodotto). Con onExp la tendina Espansione mostra il prodotto (expCur):
 // sceglierne un altro apre quel prodotto, "Tutte le espansioni" porta a Ricerca carte con gli stessi filtri
-export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockExp, expCur, onExp }: { visible: boolean; f: Filters; setF: (f: Filters) => void; onClose: () => void; count: number; lockExp?: boolean; expCur?: string; onExp?: (v: string) => void }) {
+export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockExp, expCur, onExp, sort, setSort, sortDef }: { visible: boolean; f: Filters; setF: (f: Filters) => void; onClose: () => void; count: number; lockExp?: boolean; expCur?: string; onExp?: (v: string) => void; sort?: CardSortT; setSort?: (s: CardSortT) => void; sortDef?: CardSortT }) {
   const f = onExp ? { ...f0, exp: expCur || "" } : f0;
   const setF = (n: Filters) => setF0(onExp ? { ...n, exp: f0.exp } : n);
   const t = useTheme();
@@ -164,7 +165,7 @@ export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockE
         </Pressable>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
           <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>Filtri</Text>
-          <Pressable onPress={() => setF({ ...EMPTY, exp: lockExp ? f.exp : "" })} hitSlop={6} style={{ minHeight: 40, justifyContent: "center" }}>
+          <Pressable onPress={() => (setF({ ...EMPTY, exp: lockExp ? f.exp : "" }), setSort && sortDef && setSort(sortDef))} hitSlop={6} style={{ minHeight: 40, justifyContent: "center" }}>
             <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15.2 }}>Azzera</Text>
           </Pressable>
         </View>
@@ -204,6 +205,7 @@ export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockE
               </Pressable>
             );
           })}
+          {sort && setSort ? <SortBox sort={sort} setSort={setSort} /> : null}
         </ScrollView>
         <Pressable onPress={onClose} style={{ marginTop: 14, height: 52, borderRadius: R.btn, backgroundColor: t.accent, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ color: t.accentInk, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>Mostra {count + (count === 1 ? " carta" : " carte")}</Text>
@@ -306,5 +308,31 @@ function DDPop({ kind, r, f, vw, vh, pick, onClose }: { kind: Kind; r: Rect; f: 
         <TextInput value={find} onChangeText={setFind} placeholder="Cerca un tipo, es. Dragonkin" placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="done" style={{ height: 48, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface2, color: t.ink, fontSize: 16 }} />
       ) : null}
     </Animated.View>
+  );
+}
+
+// "Ordina per" (16 dicembre 2026, Fase 3): quattro scelte e il verso, sotto le tendine
+function SortBox({ sort, setSort }: { sort: CardSortT; setSort: (s: CardSortT) => void }) {
+  const t = useTheme();
+  const pill = (on: boolean) => ({ minHeight: 40, paddingHorizontal: 12, borderRadius: R.chip, borderWidth: on ? 1.5 : 1, borderColor: on ? t.cyan : t.line, backgroundColor: on ? t.cyanSoft : t.surface, justifyContent: "center" as const });
+  const txt = (on: boolean) => ({ color: on ? t.cyan : t.ink, fontWeight: (on ? "700" : "500") as "700" | "500", fontSize: 13.8 });
+  return (
+    <View style={{ width: "100%", marginTop: 12 }}>
+      <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.9, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>Ordina per</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {SORT_KEYS.map((k) => (
+          <Pressable key={k} onPress={() => setSort({ ...sort, k })} accessibilityRole="button" accessibilityState={{ selected: sort.k === k }} style={pill(sort.k === k)}>
+            <Text style={txt(sort.k === k)}>{SORT_NAMES[k]}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
+        {([[1, sort.k === "recent" ? "Dal più nuovo" : "Crescente"], [-1, sort.k === "recent" ? "Dal più vecchio" : "Decrescente"]] as [1 | -1, string][]).map(([d, lab]) => (
+          <Pressable key={d} onPress={() => setSort({ ...sort, d })} accessibilityRole="button" accessibilityState={{ selected: sort.d === d }} style={[pill(sort.d === d), { flex: 1, alignItems: "center" }]}>
+            <Text style={txt(sort.d === d)}>{lab}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }

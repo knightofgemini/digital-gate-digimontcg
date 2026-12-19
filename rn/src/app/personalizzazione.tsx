@@ -3,6 +3,7 @@
 // carte" (Compatta / Estesa / Essenziale, preferenza "dg-grid-names-v1");
 // le prossime impostazioni si aggiungono come altre sezioni con lo stesso titolo e la stessa spaziatura.
 import { Pressable, ScrollView, View } from "react-native";
+import { router } from "expo-router";
 import { DISPLAY, Text } from "../Text";
 import { FS, R, useTheme } from "../theme";
 import { setHomePreset, useHomePreset } from "../homePreset";
@@ -79,6 +80,13 @@ export default function Personalizzazione() {
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Home</Text>
           <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginBottom: 10 }}>Come si vede il banner In evidenza in cima alla Home.</Text>
           <HomeOptions />
+          <Pressable onPress={() => router.push("/modifica-home")} accessibilityRole="button" style={{ marginTop: 8, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderColor: t.line }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: t.ink, fontSize: FS.md, fontWeight: "600" }}>Modifica le sezioni</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm }}>Ordine trascinandole, sezioni nascoste</Text>
+            </View>
+            <Text style={{ color: t.cyan, fontSize: 18 }}>›</Text>
+          </Pressable>
         </View>
         <View style={{ marginTop: 28, gap: 6 }}>
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Nomi delle carte</Text>
