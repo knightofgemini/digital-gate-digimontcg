@@ -2003,6 +2003,63 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8690,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-069",
+   "cardNumber": "EX14-069",
+   "name": {
+    "english": "Ami Kitajima"
+   },
+   "cardType": "Tamer",
+   "color": "Yellow",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with the [TERMINAL] trait among them to the hand. Return the rest to the bottom of the deck.\n[Main] By returning this Tamer to the bottom of the deck, you may play 1 [TERMINAL] trait card from your hand with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8692,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-075",
+   "cardNumber": "EX14-075",
+   "name": {
+    "english": "Norn Mikihara"
+   },
+   "cardType": "Tamer",
+   "color": "White",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "TERMINAL/NEXT",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Turn] If you have 2 or less memory, set it to 3.\n[Your Turn] When any of your other [TERMINAL] trait Digimon or Tamers are played, by suspending this Tamer, you may play or use 1 [TERMINAL] trait Digimon card or Option card from your hand. Reduce this effect's cost by 1 for each color your [TERMINAL] trait Digimon and Tamers have.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "rule": "[Rule] Name: Also treated as [King Drasil_7D6].",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8693,
+   "_src": "telegram"
   }
  ]
 }
