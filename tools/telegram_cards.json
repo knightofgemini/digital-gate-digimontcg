@@ -2105,6 +2105,119 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8694,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-059",
+   "cardNumber": "EX14-059",
+   "name": {
+    "english": "Lilithmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Green",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon Lord/Lust/Seven Great Demon Lords",
+   "dp": "12000",
+   "playCost": "12",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "5"
+    },
+    {
+     "color": "Green",
+     "cost": "4",
+     "level": "5"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [When Attacking] [Counter] (Once Per Turn) You may play 1 play cost 5 or lower [Mammal], [Wizard], [Dark Animal] or [Lust] trait card from your hand or trash without paying the cost.\n[All Turns] (Once Per Turn) When effects play any Digimon or Tamers, you may have 2 Digimon battle.\n[All Turns] (Once Per Turn) When other Digimon are deleted, trash your opponent's top security card.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 w/[Beastkin]/[Fallen Angel]/[Lust] trait: Cost 3",
+   "assembly": "[Assembly -5] 3 [Lust] trait cards w/different levels",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8696,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-044",
+   "cardNumber": "EX14-044",
+   "name": {
+    "english": "Witchmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Green",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Data",
+   "type": "Wizard/Lust",
+   "dp": "5000",
+   "playCost": "5",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "3"
+    },
+    {
+     "color": "Green",
+     "cost": "3",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Retaliation＞ \n[On Play] [On Deletion] Suspend 1 of your opponent's Digimon. Then, by trashing 1 card in your hand, 1 of their Digimon can't unsuspend in their next unsuspend phase.",
+   "digivolveEffect": "[All Turns] (Once Per Turn) When this Digimon with [Lilithmon] in its name or the [Fallen Angel] or [Lust] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[Mammal]/[Lust] trait: Cost 2",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8697,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-052",
+   "cardNumber": "EX14-052",
+   "name": {
+    "english": "LadyDevimon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Fallen Angel/Lust",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] [When Attacking] (Once Per Turn) By trashing 1 card in your hand, you may play 1 play cost 4 or lower [Mammal] or [Lust] trait card from your trash without paying the cost.\n[All Turns] (Once Per Turn) When any of your Digimon or Tamers are played, you may delete 1 of your opponent's level 4 or lower Digimon.",
+   "digivolveEffect": "[Opponent's Turn] (Once Per Turn) When other Digimon are deleted, you may play 1 level 4 or lower Digimon card with [Lilithmon] in its text or the [Lust] trait from your trash without paying the cost.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8698,
+   "_src": "telegram"
   }
  ]
 }
