@@ -2218,6 +2218,68 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8698,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-004",
+   "cardNumber": "EX14-004",
+   "name": {
+    "english": "Tokomon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Lust",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[All Turns] (Once Per Turn) When any of your other Digimon are deleted, ＜Draw 1＞ and trash 1 card in your hand.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8699,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-039",
+   "cardNumber": "EX14-039",
+   "name": {
+    "english": "Tsukaimon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Mammal/Lust",
+   "dp": "2000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with [Lilithmon] in its text and 1 card with the [Wizard], [Dark Animal], [Fallen Angel] or [Lust] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[All Turns] (Once Per Turn) When this Digimon with [Lilithmon] in its name or the [Fallen Angel] or [Lust] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8700,
+   "_src": "telegram"
   }
  ]
 }
