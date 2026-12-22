@@ -35,6 +35,18 @@ export const artState = () => ART;
 function take(o: any, save: boolean) {
   if (!valid(o) || (o.t || "") <= ART.t) return false;
   ART = o;
+  // SOLO PROVA: tagli finti con il logo acceso
+  {
+    const im = ART.immagini["BT25"], P = ART.tagli["BT25__prod"], H = ART.tagli["BT25__hero"];
+    for (const c of ["BT26", "BT27", "BT28", "EX13", "EX14", "ST25", "ST26", "LM09"]) {
+      ART.immagini[c] = { ...im, code: c }; ART.immagini[c + "@logo"] = { ...im, asset: "ST14LOGO" } as any;
+      ART.tagli[c + "__line"] = { ...P, logo: { p: "mc", s: 0.4 } };
+      ART.tagli[c + "__hero"] = { ...H, logo: { p: "mc", s: 0.4 } };
+      ART.tagli[c + "__cover"] = { ...ART.tagli["BT25__cover"] };
+      ART.tagli[c + "__tile"] = { ...ART.tagli["BT25__cover"], logo: undefined };
+    }
+    for (const k of Object.keys(ART.immagini)) if (k.endsWith("@logo") && ART.immagini["ST14@logo"]) ART.immagini[k] = ART.immagini["ST14@logo"];
+  }
   bump();
   // tagli nuovi arrivati ad app aperta: ritagli preparati subito, prima che si scorra fino a loro
   if (started && introOk) setTimeout(prewarm, 500);
