@@ -7,7 +7,7 @@ import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "re
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { BYKEY, Card, CardSet, SETS, SETBY, TYPES, Upcoming, bannerUrl, cardsOfSet, daysTo, logoUrl, markText, packUrl, recentSets, soonSet, spoilDate, spoilerSet, thumbUrl, cardSrc, typeOf, upBadge, upSorted, upWhen } from "./data";
 import { openCard, openDeck, openSet, openUpcoming } from "./nav";
