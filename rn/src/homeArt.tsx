@@ -86,9 +86,9 @@ export function useHomeArt() {
   return v;
 }
 
-// riquadri dell'editor: hero = In evidenza, cover = copertine verticali della Home, tile = griglia Prodotti, line = banner
+// riquadri dell'editor: hero = In evidenza, cover = Ultime uscite, goal = Set da completare (senza vale cover), tile = griglia Prodotti, line = banner
 // di All'orizzonte, prod = pagina del prodotto; square = vecchio riquadro quadrato (resta come riserva di line)
-export type ArtSec = "hero" | "cover" | "tile" | "line" | "square" | "prod";
+export type ArtSec = "hero" | "cover" | "goal" | "tile" | "line" | "square" | "prod";
 export type Logo = { p: string; s: number };
 export type Art = { uri: string; r: CutRect; w: number; h: number; logo?: Logo; sec?: string };
 // taglio per un prodotto e una sezione; In evidenza: prima quello proprio della larghezza del telefono, poi il comune

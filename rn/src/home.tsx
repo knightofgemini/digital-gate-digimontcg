@@ -591,12 +591,12 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
 
 // ---- set da completare: tutti quelli iniziati e incompleti, dal più vicino al completamento
 // ritaglio dell'illustrazione del prodotto; senza: confezione, logo o codice
-// sec "tile" = griglia della pagina Prodotti: il suo taglio dell'editor, altrimenti quello delle copertine
-export function SetArt({ code, w, h, r = 9, sec = "cover" }: { code: string; w: number; h: number; r?: number; sec?: "cover" | "tile" }) {
+// sec "tile" = griglia della pagina Prodotti, "goal" = Set da completare: il loro taglio dell'editor, altrimenti quello delle copertine
+export function SetArt({ code, w, h, r = 9, sec = "cover" }: { code: string; w: number; h: number; r?: number; sec?: "cover" | "goal" | "tile" }) {
   const t = useTheme();
   useHomeArt();
   // taglio scelto nell'editor dell'app (homeArt.tsx), poi la copertina verticale dentro l'APK (covers.ts), poi il banner
-  const cut = (sec === "tile" ? artFor(code, "tile") : null) || artFor(code, "cover");
+  const cut = (sec !== "cover" ? artFor(code, sec) : null) || artFor(code, "cover");
   const cv = !cut ? COVERS[code] : undefined;
   const b = !cut && !cv ? bannerUrl(code) : null;
   const pk = !cut && !cv && !b ? packUrl(code) : null;
@@ -659,7 +659,7 @@ function GoalCard({ g, st, w, h }: { g: CardSet; st: { n: number; h: number }; w
   return (
     <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={g.code + " " + g.name + ": " + st.h + " su " + st.n + ", " + missTxt} style={{ width: w }}>
       <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
-        <SetArt code={g.code} w={w} h={h} />
+        <SetArt code={g.code} w={w} h={h} sec="goal" />
         <View pointerEvents="none" style={[FILL, { backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,0) 55%, rgba(11,17,32,.9) 100%)" } as any]} />
         <GlassTag text={g.code} color={HERO.ink} />
         <View style={{ position: "absolute", right: 8, bottom: 8 }}>

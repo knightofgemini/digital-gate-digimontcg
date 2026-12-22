@@ -95,7 +95,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 26px; margin: 0; 
 /* copertine verticali: Ultime uscite e Set da completare */
 .covers { display: flex; gap: 14px; }
 .covers > div { width: calc(50% - 7px); max-width: 177px; }
-.cover { width: 100%; aspect-ratio: 65 / 91; border-radius: 9px; }
+.cover, .goal { width: 100%; aspect-ratio: 65 / 91; border-radius: 9px; }
 .cap2 { font-size: 12px; color: var(--ink2); margin-bottom: 6px; }
 .gtag { position: absolute; top: 8px; left: 8px; border: 1px solid rgba(232,237,247,.17); background: rgba(11,17,32,.86); border-radius: 6px; padding: 3px 6px;
   font-family: var(--display); font-weight: 600; font-size: 9.5px; line-height: 13px; letter-spacing: 1.2px; color: var(--ink); }
@@ -356,7 +356,8 @@ button.b:disabled { opacity: .45; cursor: default; }
   // Riquadri dell'app (stesse proporzioni di rn/src/home.tsx)
   const SECS = [
     { id: "hero", name: "In evidenza", ar: 0.98, rule: "Soggetto al centro e sollevato sopra il nome: la parte bassa sfuma nella pagina. La forma cambia con lo stile della Home e con il telefono: controlla le anteprime in fondo." },
-    { id: "cover", name: "Copertine della Home", ar: 65 / 91, rule: "Verticale, usata in Ultime uscite e Set da completare. Zoom medio, testa e busto, niente scritte tagliate" },
+    { id: "cover", name: "Ultime uscite", ar: 65 / 91, rule: "Copertina verticale. Zoom medio, testa e busto, niente scritte tagliate" },
+    { id: "goal", name: "Set da completare", ar: 65 / 91, rule: "Copertina verticale. Finché non la salvi vale quella di Ultime uscite" },
     { id: "tile", name: "Griglia Prodotti", ar: 1 / 0.86, rule: "Riquadro della pagina Prodotti, un po' più largo che alto" },
     { id: "line", name: "All'orizzonte", ar: 16 / 9, rule: "Banner largo sulla linea delle date: in basso ci sono tipo e nome" },
   ];
@@ -464,8 +465,8 @@ button.b:disabled { opacity: .45; cursor: default; }
     return f;
   }
   const div = (cls, txt) => { const d = document.createElement("div"); d.className = cls; if (txt != null) d.textContent = txt; return d; };
-  // anteprima com'è nell'app; extra = altre cornici con lo stesso taglio (Set da completare)
-  function overlay(sec, img, frame, extra) {
+  // anteprima com'è nell'app
+  function overlay(sec, img, frame) {
     const name = img.name || img.code;
     if (sec.id === "hero") {
       const art = div("art"); art.append(frame.querySelector("img")); frame.prepend(art);
@@ -476,11 +477,13 @@ button.b:disabled { opacity: .45; cursor: default; }
       return frame;
     }
     if (sec.id === "cover") {
-      const row = div("covers"), a = div(""), b = div(""), f2 = frameFor(sec, img);
-      f2.tabIndex = -1;
-      frame.append(div("gtag", "NUOVO")); f2.append(div("shade"), div("gtag", img.code), div("ring", "34%"));
-      a.append(div("cap2", "Ultime uscite"), frame); b.append(div("cap2", "Set da completare"), f2);
-      extra.push(f2); row.append(a, b);
+      const row = div("covers"), a = div("");
+      frame.append(div("gtag", "NUOVO")); a.append(frame); row.append(a);
+      return row;
+    }
+    if (sec.id === "goal") {
+      const row = div("covers"), a = div("");
+      frame.append(div("shade"), div("gtag", img.code), div("ring", "34%")); a.append(frame); row.append(a);
       return row;
     }
     if (sec.id === "tile") {
@@ -528,15 +531,15 @@ button.b:disabled { opacity: .45; cursor: default; }
       const okCut = (c) => c && c.asset === img.asset;
       // senza un taglio suo il riquadro parte da quello che l'app mostra al suo posto (griglia: copertina; All'orizzonte:
       // pagina del prodotto, poi il vecchio quadrato)
-      const from = okCut(saved) ? null : (sec.id === "tile" ? [CUTS[cur + "__cover"]] : sec.id === "line" ? [ban, CUTS[cur + "__square"]] : []).find(okCut);
+      const from = okCut(saved) ? null : (sec.id === "tile" || sec.id === "goal" ? [CUTS[cur + "__cover"]] : sec.id === "line" ? [ban, CUTS[cur + "__square"]] : []).find(okCut);
       state[sec.id] = okCut(saved) ? fromRect(img, sec.ar, saved) : from ? fromRect(img, sec.ar, fitFrac(img, from, sec.ar)) : ban ? { cx: ban.cx != null ? ban.cx : (ban.x0 + ban.x1) / 2, cy: ban.cy != null ? ban.cy : (ban.y0 + ban.y1) / 2, z: 1 } : { cx: 0.5, cy: 0.42, z: 1 };
       state[sec.id].dirty = false;
       // logo dell'espansione (tick "Mostra il logo", 22 dicembre 2026): ogni riquadro ha il suo, con uno dei 9 punti e la
       // grandezza (frazione della larghezza). In evidenza: uno solo per tutti i telefoni (si salva nel documento comune e
       // in quelli propri). In evidenza e All'orizzonte partono spenti: hanno già il nome scritto sopra
-      const lsrc = okCut(saved) ? saved : isHero ? PHONES.map((p) => CUTS[cur + "__hero@" + p.id]).find(okCut) : sec.id === "tile" ? from || ban : sec.id === "cover" ? ban : null;
+      const lsrc = okCut(saved) ? saved : isHero ? PHONES.map((p) => CUTS[cur + "__hero@" + p.id]).find(okCut) : sec.id === "tile" || sec.id === "goal" ? from || ban : sec.id === "cover" ? ban : null;
       const l0 = lsrc && lsrc.logo && lsrc.logo.p ? lsrc.logo : null;
-      const LDEF = { hero: ["mc", 0.4], cover: ["bc", 0.9], tile: ["bc", 0.6], line: ["mc", 0.4] }[sec.id];
+      const LDEF = { hero: ["mc", 0.4], cover: ["bc", 0.9], goal: ["bc", 0.9], tile: ["bc", 0.6], line: ["mc", 0.4] }[sec.id];
       const LG = { on: !!l0, p: l0 ? l0.p : LDEF[0], s: l0 ? +l0.s || 0.45 : LDEF[1], dirty: false };
       const lurl = logoOf(cur);
       const lays = []; // [livello del logo, cornice]
@@ -575,8 +578,7 @@ button.b:disabled { opacity: .45; cursor: default; }
       const frame = frameFor(sec, img);
       const holder = isHero ? document.createElement("div") : null;
       if (holder) holder.style.overflow = "hidden";
-      const extra = [];
-      const view0 = overlay(sec, img, frame, extra);
+      const view0 = overlay(sec, img, frame);
       // zone coperte da barra e scritte, alla grandezza della cornice
       const insOf = (f, pid) => {
         const W = f.clientWidth;
@@ -706,9 +708,9 @@ button.b:disabled { opacity: .45; cursor: default; }
       const touchL = () => { LG.dirty = true; sync(); };
       if (lurl) {
         // nell'app: copertina di Set da completare = logo sotto la sfumatura; altrove sopra
-        for (const f of [frame, ...extra]) {
+        for (const f of [frame]) {
           const l = logoLay(lurl, LG.p, LG.s, 300);
-          const next = sec.id === "cover" ? f.querySelector(".shade, .gtag") : f.querySelector(".bar0, .gtag");
+          const next = sec.id === "goal" ? f.querySelector(".shade") : f.querySelector(".bar0, .gtag");
           if (next) f.insertBefore(l, next); else f.append(l);
           lays.push([l, f]);
         }
@@ -746,7 +748,7 @@ button.b:disabled { opacity: .45; cursor: default; }
           meter.querySelectorAll("b[data-k]").forEach((el) => { el.textContent = Math.max(0, Math.round(v[el.dataset.k])) + " px"; });
           meter.querySelector(".m-note").textContent = "Pixel dell'immagine originale (" + img.w + " × " + img.h + "); si vede un riquadro di " + Math.round(r.x1 - r.x0) + " × " + Math.round(r.y1 - r.y0) + ". Un tocco sulle frecce = " + STEP_PX + " px.";
         }
-        for (const f of [frame, ...extra]) paintR(f, isHero ? rectFor(phone) : rectFor(null));
+        paintR(frame, isHero ? rectFor(phone) : rectFor(null));
         for (const [l, f, pid] of lays) { l.hidden = !LG.on; setLogo(l, LG.p, LG.s, f.clientWidth, insOf(f, pid)); }
         if (lurl) {
           tick.checked = LG.on; ltools.hidden = !LG.on;
@@ -922,7 +924,7 @@ button.b:disabled { opacity: .45; cursor: default; }
     const lg = (x) => (x && x.logo && logoOf(c) ? "con logo" : "senza logo");
     if (ok(d)) return [withLogo(cmpThumb(img, d, c, zTxt(zoomOf(img, d, ar)), lg(d)), c, d)];
     // riquadro senza taglio suo: quello che l'app mostra al suo posto
-    if (id === "tile" && ok(CUTS[c + "__cover"])) { const o = CUTS[c + "__cover"]; return [withLogo(cmpThumb(img, fitFrac(img, o, ar), c, "come la copertina", lg(o)), c, o)]; }
+    if ((id === "tile" || id === "goal") && ok(CUTS[c + "__cover"])) { const o = CUTS[c + "__cover"]; return [withLogo(cmpThumb(img, fitFrac(img, o, ar), c, "come Ultime uscite", lg(o)), c, o)]; }
     if (id === "line") {
       const bi = bimg(c), p = CUTS[c + "__prod"], q = CUTS[c + "__square"];
       if (p && bi && p.asset === bi.asset) return [cmpThumb(bi, fitFrac(bi, p, ar), c, "come la pagina", "senza logo")];
@@ -932,7 +934,8 @@ button.b:disabled { opacity: .45; cursor: default; }
   } });
   const CMP_TYPES = [
     ...PHONES.map(heroRow),
-    fixRow("cover", "Copertine della Home", 65 / 91),
+    fixRow("cover", "Ultime uscite", 65 / 91),
+    fixRow("goal", "Set da completare", 65 / 91),
     fixRow("tile", "Griglia Prodotti", 1 / 0.86),
     fixRow("line", "All'orizzonte", 16 / 9),
     { name: "Pagina del prodotto", ban: true, cells: (c, img, ok) => {

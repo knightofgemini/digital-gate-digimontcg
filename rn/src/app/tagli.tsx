@@ -20,7 +20,7 @@ import { checkKey, editArt, fetchFresh, getKey, onKey, saveKey, uploadImage } fr
 // (i tipi della WebView non vanno d'accordo con React 19: si usa come componente generico, come in scan/Engine.tsx)
 const WV: any = WebView;
 const NEW_TOKEN = "https://github.com/settings/personal-access-tokens/new";
-const SEC_NAME: Record<string, string> = { hero: "In evidenza", cover: "Copertine", tile: "Griglia Prodotti", line: "All'orizzonte", square: "All'orizzonte (quadrato)", prod: "Pagina del prodotto" };
+const SEC_NAME: Record<string, string> = { hero: "In evidenza", cover: "Ultime uscite", goal: "Set da completare", tile: "Griglia Prodotti", line: "All'orizzonte", square: "All'orizzonte (quadrato)", prod: "Pagina del prodotto" };
 
 function Top({ title, right }: { title: string; right?: ReactNode }) {
   const t = useTheme();
