@@ -78,24 +78,60 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 26px; margin: 0; 
 .hero .btn { height: 44px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 14px;
   display: flex; align-items: center; justify-content: center; }
 
-/* Set da completare: come GoalCard */
-.goal { display: flex; align-items: center; gap: 12px; padding: 13px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); max-width: 440px; position: relative; }
-.goal::before { content: ""; position: absolute; left: -1px; top: 18px; bottom: 18px; width: 3px; border-radius: 2px; background: var(--cyan); }
-.cover { width: 104px; aspect-ratio: 65 / 91; border-radius: 10px; flex: none; }
-.goal .txt { flex: 1; min-width: 0; }
-.tag { display: inline-block; border-radius: 4px; padding: 1px 5px; background: var(--cyan-soft); color: var(--cyan); font-family: var(--display); font-weight: 600; font-size: 11px; letter-spacing: .6px; }
-.goal .nm { font-family: var(--display); font-weight: 700; font-size: 16px; margin: 4px 0 8px; }
-.bar { height: 5px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
-.bar i { display: block; height: 100%; width: 34%; background: var(--cyan); }
-.goal .miss { color: var(--cyan); font-weight: 600; font-size: 12.8px; margin-top: 9px; }
+/* In evidenza com'è nella Home: immagine ingrandita dell'8% (parallasse), barra in alto, scritte in basso */
+.hero .art { position: absolute; inset: 0; transform: scale(1.08); pointer-events: none; }
+.hero .scrim { position: absolute; left: 0; right: 0; top: 0; height: 124px; pointer-events: none; background: linear-gradient(to bottom, rgba(5,8,15,.66) 0%, rgba(5,8,15,.42) 45%, rgba(5,8,15,0) 100%); }
+.hero .bar0 { position: absolute; left: 20px; right: 20px; top: 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  font-family: var(--display); font-weight: 700; font-size: 18px; color: #f4f7fd; }
+.hero .bar0 i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #f4f7fd; }
+.hero .over { justify-content: flex-end; padding: 0; }
+.hero .txt { padding: 0 20px 34px; }
+.hero.card .txt { padding: 0 18px 22px; }
+.hero .eb { font-size: 12.5px; line-height: 16px; letter-spacing: 1.6px; color: var(--accent); margin-bottom: 4px; }
+.hero .nm { font-style: italic; letter-spacing: -.4px; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hero .meta { font-size: 13.5px; line-height: 19px; color: var(--ink2); margin: 6px 0 14px; }
+.hero .btn { display: inline-flex; height: 46px; padding: 0 20px; }
 
-/* All'orizzonte: come HorizonLine */
-.hz { width: 190px; }
-.hz .when { font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .6px; color: var(--cyan); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+/* copertine verticali: Ultime uscite e Set da completare */
+.covers { display: flex; gap: 14px; }
+.covers > div { width: calc(50% - 7px); max-width: 177px; }
+.cover { width: 100%; aspect-ratio: 65 / 91; border-radius: 9px; }
+.cap2 { font-size: 12px; color: var(--ink2); margin-bottom: 6px; }
+.gtag { position: absolute; top: 8px; left: 8px; border: 1px solid rgba(232,237,247,.17); background: rgba(11,17,32,.86); border-radius: 6px; padding: 3px 6px;
+  font-family: var(--display); font-weight: 600; font-size: 9.5px; line-height: 13px; letter-spacing: 1.2px; color: var(--ink); }
+.gtag.r { left: auto; right: 8px; color: var(--cyan); }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(11,17,32,0) 55%, rgba(11,17,32,.9) 100%); }
+.ring { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--cyan); background: rgba(11,17,32,.82);
+  display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 11px; }
+
+/* griglia della pagina Prodotti ("Scheda tecnica") */
+.ptile { width: 184px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+.tile { width: 100%; aspect-ratio: 1 / 0.86; }
+.ptile .ln { height: 3px; background: var(--cyan); }
+.ptile .tx { padding: 9px 10px 10px; }
+.ptile .cd { font-family: var(--display); font-weight: 700; font-size: 10.5px; letter-spacing: 1.1px; color: var(--cyan); }
+.ptile .nm { font-weight: 600; font-size: 14px; line-height: 19px; margin-top: 3px; }
+
+/* All'orizzonte: banner 16:9 sulla linea delle date */
+.hz { width: 100%; max-width: 300px; }
+.hz .when { font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .6px; color: var(--cyan); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
 .hz .when::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); }
-.square { width: 190px; aspect-ratio: 1; border-radius: 12px; }
-.hz .cd { font-family: var(--display); font-weight: 600; font-size: 10.5px; letter-spacing: .6px; color: var(--cyan); margin-top: 7px; }
-.hz .nm { font-family: var(--display); font-weight: 600; font-size: 13px; }
+.hz .when::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+.line { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+.line .shade { background: linear-gradient(to bottom, rgba(11,17,32,.1) 20%, rgba(11,17,32,.93) 80%); }
+.line .tx { position: absolute; left: 12px; right: 12px; bottom: 10px; pointer-events: none; }
+.line .cd { font-family: var(--display); font-weight: 700; font-size: 10.5px; line-height: 14px; letter-spacing: 1px; color: var(--cyan); }
+.line .nm { font-family: var(--display); font-weight: 700; font-style: italic; font-size: 17px; line-height: 20px; color: #f4f7fd; }
+
+/* pagina del prodotto: la scheda copre il fondo del banner (30 dp su 213) */
+.pcard { position: relative; margin: -7.9% 2.6% 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); }
+.pcard .cd { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 1px; color: var(--cyan); }
+.pcard .nm { font-family: var(--display); font-weight: 700; font-style: italic; font-size: 20px; line-height: 25px; margin-top: 4px; }
+
+/* tick del logo */
+.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 600; cursor: pointer; }
+.tick input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--cyan); cursor: pointer; }
+.tick.off { color: var(--ink2); cursor: default; }
 
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .controls label { font-size: 13px; color: var(--ink2); }
@@ -157,7 +193,6 @@ button.b:disabled { opacity: .45; cursor: default; }
 
 /* Banner prodotti: riquadro 16:9 della pagina Prodotti e del dettaglio dell'edizione, con il logo sopra */
 .frame.ban { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; }
-.frame.ban.small { width: 48%; border-radius: 12px; }
 .frame .logo-lay, .cmp-box .logo-lay { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
 .frame .logo-lay img, .cmp-box .logo-lay img { position: static; transform: none; height: auto; max-width: none; }
 .posgrid { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 34px); gap: 4px; flex: none; }
@@ -203,8 +238,8 @@ button.b:disabled { opacity: .45; cursor: default; }
 <div class="wrap">
   <header>
     <div class="eyebrow">Digital Gate · Home</div>
-    <h1>Tagli della Home</h1>
-    <p class="lead">Scegli un prodotto, sposta l'immagine dentro ogni riquadro e regola lo zoom. Con "Salva" il taglio va sul tuo GitHub e arriva nell'app di tutti in pochi minuti.</p>
+    <h1>Tagli dei banner</h1>
+    <p class="lead">Scegli un prodotto, sposta l'immagine dentro ogni riquadro, regola lo zoom e scegli col tick dove mostrare il logo. Con "Salva" il taglio va sul tuo GitHub e arriva nell'app di tutti in pochi minuti.</p>
   </header>
 
   <div class="tabs" role="group" aria-label="Vista">
@@ -320,9 +355,10 @@ button.b:disabled { opacity: .45; cursor: default; }
 (() => {
   // Riquadri dell'app (stesse proporzioni di rn/src/home.tsx)
   const SECS = [
-    { id: "hero", name: "In evidenza", ar: 0.98, rule: "A tutta larghezza, alto 420: soggetto al centro e sollevato sopra il nome (la parte bassa sfuma nella pagina). Il riquadro cambia forma con la larghezza del telefono: controlla le anteprime in fondo." },
-    { id: "cover", name: "Set da completare", ar: 65 / 91, rule: "Zoom medio, testa e busto, niente scritte tagliate" },
-    { id: "square", name: "All'orizzonte", ar: 1, rule: "Riquadro quadrato della linea del tempo" },
+    { id: "hero", name: "In evidenza", ar: 0.98, rule: "Soggetto al centro e sollevato sopra il nome: la parte bassa sfuma nella pagina. La forma cambia con lo stile della Home e con il telefono: controlla le anteprime in fondo." },
+    { id: "cover", name: "Copertine della Home", ar: 65 / 91, rule: "Verticale, usata in Ultime uscite e Set da completare. Zoom medio, testa e busto, niente scritte tagliate" },
+    { id: "tile", name: "Griglia Prodotti", ar: 1 / 0.86, rule: "Riquadro della pagina Prodotti, un po' più largo che alto" },
+    { id: "line", name: "All'orizzonte", ar: 16 / 9, rule: "Banner largo sulla linea delle date: in basso ci sono tipo e nome" },
   ];
   const ZMAX = 3.5;
   let db = null, assets = null;
@@ -363,21 +399,29 @@ button.b:disabled { opacity: .45; cursor: default; }
     { id: "l", name: "Grande", dp: 448 },
     { id: "f", name: "Pieghevole aperto", dp: 600 },
   ];
-  const heroAr = (dp) => dp / 420;
+  const heroAr = (dp) => dp / 420; // forma con cui si salvano i tagli propri di un telefono (non cambia con lo stile)
   let phone = "m";
-  function shownRect(img, sec, st, ar) {
-    const ref = rectOf(img, sec.ar, st);
-    if (sec.id !== "hero" || !ar || Math.abs(ar - sec.ar) < 1e-3) return ref;
-    const cx = st.cx * img.w, cy = st.cy * img.h;
-    let h = ref.y1 - ref.y0, w = h * ar;
-    const lim = 2 * Math.min(cx, img.w - cx);
-    if (w > lim) { w = lim; h = w / ar; }
-    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  // misure vere del riquadro secondo lo stile della Home (heroLayout in homeLogic.ts); sh = altezza tipica del telefono
+  const PRESETS = [["compact", "Compatta"], ["gallery", "Galleria"], ["immersive", "Immersiva"]];
+  const PH_H = { s: 780, m: 891, l: 970, f: 840 };
+  let preset = "compact";
+  function heroDim(pid) {
+    const sw = PHONES.find((p) => p.id === pid).dp, sh = PH_H[pid], cl = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)));
+    if (preset === "gallery") { const w = Math.max(200, sw - 48); return { w, h: cl(w * 1.2, 300, Math.max(300, sh * 0.62)), title: 30, card: true }; }
+    if (preset === "compact") return { w: sw, h: cl(sh * 0.4, 300, 380), title: 28 };
+    return { w: sw, h: cl(sh * 0.66, 480, 660), title: 38 };
   }
-  function fromRect(img, ar, r) { // rettangolo salvato (frazioni) -> stato
+  // rettangolo in pixel adattato alla forma ar: stesso centro e stessa altezza (come fitRect nell'app)
+  function fitPx(img, r, ar) {
+    const d = fitFrac(img, { x0: r.x0 / img.w, y0: r.y0 / img.h, x1: r.x1 / img.w, y1: r.y1 / img.h }, ar);
+    return { x0: d.x0 * img.w, y0: d.y0 * img.h, x1: d.x1 * img.w, y1: d.y1 * img.h };
+  }
+  // zone coperte dalle scritte (dp) dove il logo non va: come LogoLay nell'app
+  const LINE_INS = { top: 30, bottom: 48, w: 299 };
+  function fromRect(img, ar, r) { // rettangolo salvato (frazioni) -> stato; conta l'altezza, come fitRect nell'app
     const x0 = r.x0 * img.w, x1 = r.x1 * img.w, y0 = r.y0 * img.h, y1 = r.y1 * img.h;
     const full = viewSize(img, ar, 1);
-    return { cx: (x0 + x1) / 2 / img.w, cy: (y0 + y1) / 2 / img.h, z: Math.max(1, Math.min(ZMAX, full.w / (x1 - x0))) };
+    return { cx: (x0 + x1) / 2 / img.w, cy: (y0 + y1) / 2 / img.h, z: Math.max(1, Math.min(ZMAX, full.h / (y1 - y0))) };
   }
 
   // ---- scelta del prodotto: menu a tendina, raggruppato per serie
@@ -419,41 +463,35 @@ button.b:disabled { opacity: .45; cursor: default; }
     f.append(im, g);
     return f;
   }
-  function overlay(sec, img, frame) {
+  const div = (cls, txt) => { const d = document.createElement("div"); d.className = cls; if (txt != null) d.textContent = txt; return d; };
+  // anteprima com'è nell'app; extra = altre cornici con lo stesso taglio (Set da completare)
+  function overlay(sec, img, frame, extra) {
     const name = img.name || img.code;
     if (sec.id === "hero") {
-      const fade = document.createElement("div"); fade.className = "fade";
-      const o = document.createElement("div"); o.className = "over";
-      o.innerHTML = '<div class="top"><span class="glass">USCITO DI RECENTE</span><span class="glass date"><b>04</b><span>AGO</span></span></div><div><div class="eb"></div><div class="nm"></div><div class="btn">Scopri il prodotto →</div></div>';
-      o.querySelector(".eb").textContent = img.code + " · prodotto";
-      o.querySelector(".nm").textContent = name;
-      frame.append(fade, o);
+      const art = div("art"); art.append(frame.querySelector("img")); frame.prepend(art);
+      const bar0 = div("bar0", "Digital Gate"); bar0.append(document.createElement("i"));
+      const o = div("over"), tx = div("txt");
+      tx.append(div("eb", "Prodotto · " + img.code), div("nm", name), div("meta", "Uscito · 104 carte"), div("btn", "Esplora set →"));
+      o.append(tx); frame.append(div("scrim"), div("fade"), bar0, o);
       return frame;
     }
     if (sec.id === "cover") {
-      const card = document.createElement("div"); card.className = "goal";
-      const t = document.createElement("div"); t.className = "txt";
-      t.innerHTML = '<span class="tag"></span><div class="nm"></div><div class="bar"><i></i></div><div class="miss">Ti mancano 104 carte</div>';
-      t.querySelector(".tag").textContent = img.code; t.querySelector(".nm").textContent = name;
-      card.append(frame, t);
-      return card;
+      const row = div("covers"), a = div(""), b = div(""), f2 = frameFor(sec, img);
+      f2.tabIndex = -1;
+      frame.append(div("gtag", "NUOVO")); f2.append(div("shade"), div("gtag", img.code), div("ring", "34%"));
+      a.append(div("cap2", "Ultime uscite"), frame); b.append(div("cap2", "Set da completare"), f2);
+      extra.push(f2); row.append(a, b);
+      return row;
     }
-    const hz = document.createElement("div"); hz.className = "hz";
-    hz.innerHTML = '<div class="when">DIC 2026</div>';
-    hz.append(frame);
-    const cd = document.createElement("div"); cd.className = "cd"; cd.textContent = img.code;
-    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = name;
-    hz.append(cd, nm);
+    if (sec.id === "tile") {
+      const c = div("ptile"), tx = div("tx"); tx.append(div("cd", img.code), div("nm", name));
+      c.append(frame, div("ln"), tx);
+      return c;
+    }
+    const hz = div("hz"), tx = div("tx"); tx.append(div("cd", "PRODOTTO"), div("nm", name));
+    frame.append(div("shade"), div("gtag", img.code), div("gtag r", "TRA 30 GIORNI"), tx);
+    hz.append(div("when", "DIC 2026"), frame);
     return hz;
-  }
-  function paint(sec, img, frame, ar) {
-    const st = state[sec.id];
-    clamp(img, sec.ar, st);
-    const r = shownRect(img, sec, st, ar);
-    const W = frame.clientWidth, s = W / (r.x1 - r.x0);
-    const im = frame.querySelector("img");
-    im.style.width = img.w + "px"; im.style.height = img.h + "px";
-    im.style.transform = "translate(" + (-r.x0 * s) + "px," + (-r.y0 * s) + "px) scale(" + s + ")";
   }
   // tasto che ripete finché resta premuto (prima un passo, poi sempre più veloce)
   function holdButton(label, title, act) {
@@ -488,16 +526,18 @@ button.b:disabled { opacity: .45; cursor: default; }
       const isHero = sec.id === "hero";
       const saved = CUTS[cur + "__" + sec.id];
       const okCut = (c) => c && c.asset === img.asset;
-      state[sec.id] = okCut(saved) ? fromRect(img, sec.ar, saved) : ban ? { cx: ban.cx != null ? ban.cx : (ban.x0 + ban.x1) / 2, cy: ban.cy != null ? ban.cy : (ban.y0 + ban.y1) / 2, z: 1 } : { cx: 0.5, cy: 0.42, z: 1 };
+      // senza un taglio suo il riquadro parte da quello che l'app mostra al suo posto (griglia: copertina; All'orizzonte:
+      // pagina del prodotto, poi il vecchio quadrato)
+      const from = okCut(saved) ? null : (sec.id === "tile" ? [CUTS[cur + "__cover"]] : sec.id === "line" ? [ban, CUTS[cur + "__square"]] : []).find(okCut);
+      state[sec.id] = okCut(saved) ? fromRect(img, sec.ar, saved) : from ? fromRect(img, sec.ar, fitFrac(img, from, sec.ar)) : ban ? { cx: ban.cx != null ? ban.cx : (ban.x0 + ban.x1) / 2, cy: ban.cy != null ? ban.cy : (ban.y0 + ban.y1) / 2, z: 1 } : { cx: 0.5, cy: 0.42, z: 1 };
       state[sec.id].dirty = false;
-      // logo dell'espansione sopra il riquadro (16 novembre 2026, richiesta dell'utente): acceso o spento, uno dei 9 punti
-      // e grandezza (frazione della larghezza del riquadro), come in Banner prodotti. In evidenza: uno solo per tutti i
-      // telefoni (si salva nel documento comune e in quelli propri)
-      const lsrc = okCut(saved) ? saved : (isHero ? PHONES.map((p) => CUTS[cur + "__hero@" + p.id]).find(okCut) : null) || ban;
+      // logo dell'espansione (tick "Mostra il logo", 22 dicembre 2026): ogni riquadro ha il suo, con uno dei 9 punti e la
+      // grandezza (frazione della larghezza). In evidenza: uno solo per tutti i telefoni (si salva nel documento comune e
+      // in quelli propri). In evidenza e All'orizzonte partono spenti: hanno già il nome scritto sopra
+      const lsrc = okCut(saved) ? saved : isHero ? PHONES.map((p) => CUTS[cur + "__hero@" + p.id]).find(okCut) : sec.id === "tile" ? from || ban : sec.id === "cover" ? ban : null;
       const l0 = lsrc && lsrc.logo && lsrc.logo.p ? lsrc.logo : null;
-      const LG = { on: !!l0, p: l0 ? l0.p : isHero ? "tc" : "bc", s: l0 ? +l0.s || 0.45 : isHero ? 0.4 : 0.6, dirty: false };
-      // logo preso dal banner: in In evidenza va in alto al centro (in basso ci sono nome e pulsante) e più piccolo
-      if (l0 && lsrc === ban && isHero) { LG.p = "tc"; LG.s = Math.min(LG.s, 0.4); }
+      const LDEF = { hero: ["mc", 0.4], cover: ["bc", 0.9], tile: ["bc", 0.6], line: ["mc", 0.4] }[sec.id];
+      const LG = { on: !!l0, p: l0 ? l0.p : LDEF[0], s: l0 ? +l0.s || 0.45 : LDEF[1], dirty: false };
       const lurl = logoOf(cur);
       const lays = []; // [livello del logo, cornice]
       // In evidenza: posizione propria per ogni telefono sganciato dalla catena
@@ -513,9 +553,12 @@ button.b:disabled { opacity: .45; cursor: default; }
         return { st: state[sec.id], ar: sec.ar, doc: cur + "__" + sec.id, solo: false };
       };
       const rectFor = (pid) => { // rettangolo visto su un telefono
-        if (own[pid]) { const ar = heroAr(phoneOf(pid).dp); clamp(img, ar, own[pid]); return rectOf(img, ar, own[pid]); }
-        clamp(img, sec.ar, state[sec.id]);
-        return shownRect(img, sec, state[sec.id], isHero ? heroAr(phoneOf(pid).dp) : sec.ar);
+        const st = own[pid] || state[sec.id], ar = own[pid] ? heroAr(phoneOf(pid).dp) : sec.ar;
+        clamp(img, ar, st);
+        const r = rectOf(img, ar, st);
+        if (!isHero) return r;
+        const d = heroDim(pid);
+        return fitPx(img, r, d.w / d.h);
       };
       const paintR = (frame, r) => {
         const s = frame.clientWidth / (r.x1 - r.x0), im = frame.querySelector("img");
@@ -532,7 +575,16 @@ button.b:disabled { opacity: .45; cursor: default; }
       const frame = frameFor(sec, img);
       const holder = isHero ? document.createElement("div") : null;
       if (holder) holder.style.overflow = "hidden";
-      const view0 = overlay(sec, img, frame);
+      const extra = [];
+      const view0 = overlay(sec, img, frame, extra);
+      // zone coperte da barra e scritte, alla grandezza della cornice
+      const insOf = (f, pid) => {
+        const W = f.clientWidth;
+        if (sec.id === "line") { const k = W / LINE_INS.w; return { top: LINE_INS.top * k, bottom: LINE_INS.bottom * k }; }
+        if (!isHero) return null;
+        const d = heroDim(pid || phone), k = W / d.w, tx = frame.querySelector(".txt");
+        return { top: d.card ? 0 : 88 * k, bottom: tx.offsetHeight * k };
+      };
       const view = holder ? (holder.append(view0), holder) : view0;
 
       // telefoni e catena (solo In evidenza)
@@ -541,11 +593,16 @@ button.b:disabled { opacity: .45; cursor: default; }
       // della stessa grandezza, e si rimpicciolisce tutto insieme se non sta nello schermo (prima si rimpiccioliva solo
       // il riquadro e su "Pieghevole aperto" il pulsante restava tagliato)
       const sizeHero = () => {
-        const p = phoneOf(phone), bw = p.dp, avail = holder ? holder.clientWidth : 0;
+        const d = heroDim(phone), bw = d.w, avail = holder ? holder.clientWidth : 0;
         const k = avail > 0 ? Math.min(1, avail / bw) : 1;
-        frame.style.width = bw + "px"; frame.style.height = "420px"; frame.style.maxWidth = "none"; frame.style.aspectRatio = "auto";
+        frame.style.width = bw + "px"; frame.style.height = d.h + "px"; frame.style.maxWidth = "none"; frame.style.aspectRatio = "auto";
         frame.style.transformOrigin = "0 0"; frame.style.transform = k < 1 ? "scale(" + k + ")" : "";
-        if (holder) holder.style.height = Math.round(420 * k) + "px";
+        if (holder) holder.style.height = Math.round(d.h * k) + "px";
+        const nm = frame.querySelector(".nm"); nm.style.fontSize = d.title + "px"; nm.style.lineHeight = Math.round(d.title * 1.08) + "px";
+        for (const f of [frame, ...minis.map((m) => m.f)]) f.classList.toggle("card", !!d.card);
+        frame.style.borderRadius = d.card ? "20px" : "0";
+        frame.querySelector(".bar0").hidden = frame.querySelector(".scrim").hidden = !!d.card;
+        for (const m of minis) { const x = heroDim(m.p.id); m.f.style.width = Math.round(x.w * 0.3) + "px"; m.f.style.aspectRatio = x.w + " / " + x.h; }
       };
       const refreshPhones = () => {
         if (!phoneRow) return;
@@ -569,6 +626,14 @@ button.b:disabled { opacity: .45; cursor: default; }
           b.onclick = () => { phone = p.id; sizeHero(); refreshPhones(); sync(); };
           phoneRow.append(b);
         }
+        // stile della Home da vedere in anteprima (il taglio salvato è uno solo e vale per tutti gli stili)
+        const preRow = document.createElement("div"); preRow.className = "phones"; preRow.style.flexBasis = "100%"; preRow.setAttribute("role", "group"); preRow.setAttribute("aria-label", "Stile della Home");
+        for (const [id, name] of PRESETS) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "chip ph0"; b.textContent = name; b.setAttribute("aria-pressed", String(id === preset));
+          b.onclick = () => { preset = id; preRow.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", String(PRESETS[i][0] === id))); sizeHero(); sync(); renderCompare(); };
+          preRow.append(b);
+        }
+        phoneRow.prepend(preRow);
         const chainRow = document.createElement("div"); chainRow.className = "chain-row";
         chainBtn = document.createElement("button"); chainBtn.type = "button"; chainBtn.className = "chain";
         chainTxt = document.createElement("span"); chainTxt.className = "hint";
@@ -577,7 +642,7 @@ button.b:disabled { opacity: .45; cursor: default; }
             if (CUTS[cur + "__hero@" + phone]) drop[phone] = true;
             delete own[phone];
           } else { // sgancia: parte da quello che si vede ora su questo telefono
-            const ar = heroAr(phoneOf(phone).dp), r = rectFor(phone);
+            const ar = heroAr(phoneOf(phone).dp), r = fitPx(img, rectFor(phone), ar);
             own[phone] = fromRect(img, ar, { x0: r.x0 / img.w, y0: r.y0 / img.h, x1: r.x1 / img.w, y1: r.y1 / img.h });
             own[phone].dirty = !CUTS[cur + "__hero@" + phone]; delete drop[phone];
           }
@@ -589,18 +654,20 @@ button.b:disabled { opacity: .45; cursor: default; }
         for (const p of PHONES) {
           const cell = document.createElement("div"); cell.className = "mini";
           const f = document.createElement("div"); f.className = "frame hero mini-f";
-          f.style.width = Math.round(p.dp * 0.3) + "px"; f.style.aspectRatio = String(heroAr(p.dp)); f.style.cursor = "pointer";
+          f.style.cursor = "pointer";
           f.title = "Modifica " + p.name.toLowerCase();
           const im = document.createElement("img"); im.alt = ""; im.draggable = false; im.src = BLOB(img.asset);
           const fade = document.createElement("div"); fade.className = "fade";
           const nm = document.createElement("div"); nm.className = "mini-nm"; nm.textContent = img.name || img.code;
-          f.append(im, fade, nm);
-          if (lurl) { const l = logoLay(lurl, LG.p, LG.s, 100); f.insertBefore(l, nm); lays.push([l, f]); }
+          const art = div("art"); art.append(im);
+          f.append(art, fade, nm);
+          if (lurl) { const l = logoLay(lurl, LG.p, LG.s, 100); f.insertBefore(l, nm); lays.push([l, f, p.id]); }
           f.onclick = () => { phone = p.id; sizeHero(); refreshPhones(); sync(); };
           const cap = document.createElement("div"); cap.className = "hint mini-cap";
           cell.append(f, cap); miniRow.append(cell); minis.push({ f, p, cap });
         }
         box._minis = miniRow;
+        sizeHero();
       }
 
       // D-pad e zoom fine
@@ -635,14 +702,16 @@ button.b:disabled { opacity: .45; cursor: default; }
       const lgrid = document.createElement("div"); lgrid.className = "posgrid"; lgrid.setAttribute("role", "group"); lgrid.setAttribute("aria-label", "Posizione del logo");
       const lsv = document.createElement("span"); lsv.className = "zv";
       const lrng = document.createElement("input"); lrng.type = "range"; lrng.min = "0.15"; lrng.max = "0.9"; lrng.step = "0.01"; lrng.setAttribute("aria-label", "Zoom del logo");
-      const lon = document.createElement("button"); lon.type = "button"; lon.className = "chip"; lon.style.alignSelf = "flex-start";
+      const [tickRow, tick] = logoTick(!!lurl, (on) => { LG.on = on; touchL(); });
       const touchL = () => { LG.dirty = true; sync(); };
       if (lurl) {
-        const l = logoLay(lurl, LG.p, LG.s, 300);
-        const over = frame.querySelector(".over");
-        if (over) frame.insertBefore(l, over); else frame.append(l);
-        lays.unshift([l, frame]);
-        lon.onclick = () => { LG.on = !LG.on; touchL(); };
+        // nell'app: copertina di Set da completare = logo sotto la sfumatura; altrove sopra
+        for (const f of [frame, ...extra]) {
+          const l = logoLay(lurl, LG.p, LG.s, 300);
+          const next = sec.id === "cover" ? f.querySelector(".shade, .gtag") : f.querySelector(".bar0, .gtag");
+          if (next) f.insertBefore(l, next); else f.append(l);
+          lays.push([l, f]);
+        }
         for (const [p, name] of POS) {
           const b = document.createElement("button"); b.type = "button"; b.dataset.p = p; b.title = name; b.setAttribute("aria-label", "Logo " + name.toLowerCase());
           b.append(document.createElement("i"));
@@ -654,8 +723,8 @@ button.b:disabled { opacity: .45; cursor: default; }
         const spad = document.createElement("div"); spad.className = "zpad"; spad.setAttribute("role", "group"); spad.setAttribute("aria-label", "Grandezza del logo");
         spad.append(holdButton("−", "Logo più piccolo", size(-1)), lsv, holdButton("+", "Logo più grande", size(1)));
         const lr = document.createElement("div"); lr.className = "tools-r";
-        const ll = document.createElement("div"); ll.className = "m-h"; ll.textContent = "Logo dell'espansione · posizione e zoom";
-        lr.append(ll, lon, spad, lrng);
+        const ll = document.createElement("div"); ll.className = "m-h"; ll.textContent = "Logo · posizione e grandezza";
+        lr.append(ll, spad, lrng);
         ltools.append(lgrid, lr);
       } else {
         const n = document.createElement("p"); n.className = "hint"; n.textContent = "Per " + cur + " non c'è il logo dell'espansione: puoi caricarlo nella scheda \"Banner prodotti\".";
@@ -677,10 +746,10 @@ button.b:disabled { opacity: .45; cursor: default; }
           meter.querySelectorAll("b[data-k]").forEach((el) => { el.textContent = Math.max(0, Math.round(v[el.dataset.k])) + " px"; });
           meter.querySelector(".m-note").textContent = "Pixel dell'immagine originale (" + img.w + " × " + img.h + "); si vede un riquadro di " + Math.round(r.x1 - r.x0) + " × " + Math.round(r.y1 - r.y0) + ". Un tocco sulle frecce = " + STEP_PX + " px.";
         }
-        paintR(frame, isHero ? rectFor(phone) : rectFor(null));
-        for (const [l, f] of lays) { l.hidden = !LG.on; setLogo(l, LG.p, LG.s, f.clientWidth); }
+        for (const f of [frame, ...extra]) paintR(f, isHero ? rectFor(phone) : rectFor(null));
+        for (const [l, f, pid] of lays) { l.hidden = !LG.on; setLogo(l, LG.p, LG.s, f.clientWidth, insOf(f, pid)); }
         if (lurl) {
-          lon.setAttribute("aria-pressed", String(LG.on)); lon.textContent = LG.on ? "Logo: sì" : "Logo: no";
+          tick.checked = LG.on; ltools.hidden = !LG.on;
           lsv.textContent = Math.round(LG.s * 100) + "%"; lrng.value = String(LG.s);
           lgrid.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(LG.on && b.dataset.p === LG.p)));
         }
@@ -735,7 +804,7 @@ button.b:disabled { opacity: .45; cursor: default; }
 
       box.append(head, rule);
       if (phoneRow) box.append(phoneRow);
-      box.append(view, tools, ltools, save);
+      box.append(view, tickRow, ltools, tools, save);
       if (box._minis) {
         const mh = document.createElement("div"); mh.className = "eyebrow"; mh.textContent = "Tutti i telefoni · tocca per modificarne uno";
         box.append(mh, box._minis);
@@ -754,7 +823,7 @@ button.b:disabled { opacity: .45; cursor: default; }
       sync();
     }
     const tip = document.createElement("p"); tip.className = "hint";
-    tip.textContent = "Usa le frecce: un tocco sposta di 1 pixel, tenendo premuto continua. Lo zoom si regola con − e + (0,01 a tocco) o col cursore. Il logo dell'espansione si accende con \"Logo\", si mette in uno dei 9 punti e si ingrandisce col suo cursore. In \"In evidenza\" la catena tiene tutti i telefoni insieme: sganciala per sistemare solo il telefono scelto. I tagli salvati arrivano nell'app di tutti in pochi minuti.";
+    tip.textContent = "Usa le frecce: un tocco sposta di 1 pixel, tenendo premuto continua. Lo zoom si regola con − e + (0,01 a tocco) o col cursore. Il tick \"Mostra il logo\" vale solo per quel banner: quando è acceso scegli uno dei 9 punti e la grandezza. In \"In evidenza\" la catena tiene tutti i telefoni insieme: sganciala per sistemare solo il telefono scelto. I tagli salvati arrivano nell'app di tutti in pochi minuti.";
     list.append(tip);
     ed.append(list);
   }
@@ -825,7 +894,7 @@ button.b:disabled { opacity: .45; cursor: default; }
     return cell;
   }
   // zoom di un taglio (frazioni dell'originale) in un riquadro di forma ar: 1 = l'immagine riempie appena il riquadro
-  const zoomOf = (img, d, ar) => viewSize(img, ar, 1).w / ((d.x1 - d.x0) * img.w);
+  const zoomOf = (img, d, ar) => Math.max(1, viewSize(img, ar, 1).h / ((d.y1 - d.y0) * img.h));
   const zTxt = (z) => "zoom " + z.toFixed(2).replace(".", ",") + "×";
   // taglio comune mostrato su un telefono: stesso centro e stessa altezza, più o meno largo (come l'app, fitRect)
   function fitFrac(img, d, ar) {
@@ -842,21 +911,31 @@ button.b:disabled { opacity: .45; cursor: default; }
     return cell;
   };
   const heroRow = (p) => ({ name: "In evidenza · " + p.name + " (" + p.dp + " dp)", cells: (c, img, ok) => {
-    const ar = heroAr(p.dp), own = CUTS[c + "__hero@" + p.id], com = CUTS[c + "__hero"];
-    if (ok(own)) return [withLogo(cmpThumb(img, own, c, zTxt(zoomOf(img, own, ar)), "posizione propria"), c, own)];
+    const d0 = heroDim(p.id), ar = d0.w / d0.h, own = CUTS[c + "__hero@" + p.id], com = CUTS[c + "__hero"];
+    if (ok(own)) return [withLogo(cmpThumb(img, fitFrac(img, own, ar), c, zTxt(zoomOf(img, own, heroAr(p.dp))), "posizione propria"), c, own)];
     // zoom comune, lo stesso che si vede in Taglia (misurato sul riquadro di riferimento, come lo stato dell'editor)
     if (ok(com)) { const r = fitFrac(img, com, ar); return [withLogo(cmpThumb(img, r, c, zTxt(zoomOf(img, com, SECS[0].ar)), "collegato"), c, com)]; }
     return [cmpEmpty(c, ar, "da fare")];
   } });
   const fixRow = (id, name, ar) => ({ name, cells: (c, img, ok) => {
     const d = CUTS[c + "__" + id];
-    return [ok(d) ? withLogo(cmpThumb(img, d, c, zTxt(zoomOf(img, d, ar))), c, d) : cmpEmpty(c, ar)];
+    const lg = (x) => (x && x.logo && logoOf(c) ? "con logo" : "senza logo");
+    if (ok(d)) return [withLogo(cmpThumb(img, d, c, zTxt(zoomOf(img, d, ar)), lg(d)), c, d)];
+    // riquadro senza taglio suo: quello che l'app mostra al suo posto
+    if (id === "tile" && ok(CUTS[c + "__cover"])) { const o = CUTS[c + "__cover"]; return [withLogo(cmpThumb(img, fitFrac(img, o, ar), c, "come la copertina", lg(o)), c, o)]; }
+    if (id === "line") {
+      const bi = bimg(c), p = CUTS[c + "__prod"], q = CUTS[c + "__square"];
+      if (p && bi && p.asset === bi.asset) return [cmpThumb(bi, fitFrac(bi, p, ar), c, "come la pagina", "senza logo")];
+      if (ok(q)) return [cmpThumb(img, fitFrac(img, q, ar), c, "dal vecchio taglio", "senza logo")];
+    }
+    return [cmpEmpty(c, ar, "da fare")];
   } });
   const CMP_TYPES = [
     ...PHONES.map(heroRow),
-    fixRow("cover", "Set da completare", 65 / 91),
-    fixRow("square", "All'orizzonte", 1),
-    { name: "Banner prodotti", ban: true, cells: (c, img, ok) => {
+    fixRow("cover", "Copertine della Home", 65 / 91),
+    fixRow("tile", "Griglia Prodotti", 1 / 0.86),
+    fixRow("line", "All'orizzonte", 16 / 9),
+    { name: "Pagina del prodotto", ban: true, cells: (c, img, ok) => {
       const d = CUTS[c + "__prod"];
       if (!ok(d)) return [cmpEmpty(c, BAN_AR, "da fare")];
       const url = logoOf(c), lg = d.logo;
@@ -909,11 +988,21 @@ button.b:disabled { opacity: .45; cursor: default; }
     lay.append(im); setLogo(lay, p, s, W);
     return lay;
   }
-  function setLogo(lay, p, s, W) {
-    lay.style.padding = Math.round(W * LOGO_M) + "px";
+  // ins = zone coperte dalle scritte in alto e in basso (pixel): il logo sta nello spazio che resta
+  function setLogo(lay, p, s, W, ins) {
+    lay.style.top = (ins ? Math.round(ins.top) : 0) + "px"; lay.style.bottom = (ins ? Math.round(ins.bottom) : 0) + "px";
+    lay.style.padding = Math.round(W * (ins ? 0.02 : LOGO_M)) + "px " + Math.round(W * LOGO_M) + "px";
     lay.style.justifyContent = p[0] === "t" ? "flex-start" : p[0] === "m" ? "center" : "flex-end";
     lay.style.alignItems = p[1] === "l" ? "flex-start" : p[1] === "c" ? "center" : "flex-end";
     lay.querySelector("img").style.width = Math.round(W * s) + "px";
+  }
+  // tick "Mostra il logo" (22 dicembre 2026, richiesta dell'utente), uguale in tutti i banner
+  function logoTick(has, onChange) {
+    const row = document.createElement("label"); row.className = "tick" + (has ? "" : " off");
+    const c = document.createElement("input"); c.type = "checkbox"; c.disabled = !has;
+    c.onchange = () => onChange(c.checked);
+    row.append(c, document.createTextNode("Mostra il logo"));
+    return [row, c];
   }
   function fillBanPick() {
     const box = $("banPick");
@@ -947,37 +1036,36 @@ button.b:disabled { opacity: .45; cursor: default; }
     const saved = CUTS[code + "__prod"], ok = !!saved && saved.asset === img.asset;
     const st = ok ? fromRect(img, BAN_AR, saved) : { cx: 0.5, cy: 0.45, z: 1 };
     st.dirty = false;
+    let lon = ok ? !!(saved.logo && saved.logo.p) : true;
     let lp = (ok && saved.logo && saved.logo.p) || "bc", ls = (ok && saved.logo && saved.logo.s) || 0.45;
     const url = logoOf(code);
 
     const box = document.createElement("section"); box.className = "sec";
     const head = document.createElement("div"); head.className = "sec-head";
-    const h = document.createElement("h2"); h.textContent = "Banner prodotti";
+    const h = document.createElement("h2"); h.textContent = "Pagina del prodotto";
     const badge = document.createElement("span"); badge.className = "saved";
     head.append(h, badge);
     const rule = document.createElement("div"); rule.className = "hint";
-    rule.textContent = "Lo stesso riquadro 16:9 si vede nella pagina Prodotti (piccolo) e in cima al dettaglio dell'edizione (grande).";
+    rule.textContent = "Banner 16:9 in cima alla pagina del prodotto: la scheda con il nome ne copre il fondo. I riquadri della Home e della griglia Prodotti si regolano in \"Taglia\".";
     const big = frameFor({ id: "ban", name: "Banner prodotti" }, img);
-    const small = frameFor({ id: "ban small", name: "Banner prodotti, riquadro piccolo" }, img);
-    const lays = url ? [big, small].map((f) => { const l = logoLay(url, lp, ls, 300); f.append(l); return l; }) : [];
+    const lays = url ? [big].map((f) => { const l = logoLay(url, lp, ls, 300); f.append(l); return l; }) : [];
     const prev = document.createElement("div"); prev.className = "ban-prev";
-    const capB = document.createElement("div"); capB.className = "cap"; capB.textContent = "Dettaglio dell'edizione";
-    const capS = document.createElement("div"); capS.className = "cap"; capS.textContent = "Pagina Prodotti";
-    const wb = document.createElement("div"); wb.style.width = "100%"; wb.append(big, capB);
-    const ws = document.createElement("div"); ws.style.width = "100%"; ws.append(small, capS);
-    prev.append(wb, ws);
+    const pc = div("pcard"); pc.append(div("cd", code), div("nm", img.name || code));
+    const wb = document.createElement("div"); wb.style.width = "100%"; wb.append(big, pc);
+    prev.append(wb);
+    const [tickRow, tick] = logoTick(!!url, (on) => { lon = on; touch(); });
 
     const sync = () => {
       clamp(img, BAN_AR, st);
       const r = rectOf(img, BAN_AR, st);
-      for (const f of [big, small]) {
+      for (const f of [big]) {
         const W = f.clientWidth, sc = W / (r.x1 - r.x0), im = f.querySelector("img");
         im.style.width = img.w + "px"; im.style.height = img.h + "px";
         im.style.transform = "translate(" + (-r.x0 * sc) + "px," + (-r.y0 * sc) + "px) scale(" + sc + ")";
       }
-      lays.forEach((l, i) => setLogo(l, lp, ls, [big, small][i].clientWidth));
+      lays.forEach((l) => { l.hidden = !lon; setLogo(l, lp, ls, big.clientWidth); });
       zv.textContent = st.z.toFixed(2).replace(".", ",") + "×"; rng.value = String(st.z);
-      if (url) { sv.textContent = Math.round(ls * 100) + "%"; srng.value = String(ls); grid.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === lp))); }
+      if (url) { tick.checked = lon; ltools.hidden = !lon; sv.textContent = Math.round(ls * 100) + "%"; srng.value = String(ls); grid.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === lp))); }
       const pend = st.dirty || !ok;
       badge.className = pend ? "saved changed" : "saved"; badge.textContent = st.dirty ? "Da salvare" : ok ? "Salvato" : "Non ancora salvato";
       save.disabled = !db || !pend;
@@ -1031,7 +1119,7 @@ button.b:disabled { opacity: .45; cursor: default; }
     save.onclick = async () => {
       clamp(img, BAN_AR, st); const r = rectOf(img, BAN_AR, st);
       const body = { code, sec: "prod", asset: img.asset, w: img.w, h: img.h, x0: r.x0 / img.w, y0: r.y0 / img.h, x1: r.x1 / img.w, y1: r.y1 / img.h, cx: st.cx, cy: st.cy,
-        px: [Math.round(r.x0), Math.round(r.y0), Math.round(r.x1), Math.round(r.y1)], zoom: +st.z.toFixed(3), logo: { p: lp, s: ls }, at: new Date().toISOString() };
+        px: [Math.round(r.x0), Math.round(r.y0), Math.round(r.x1), Math.round(r.y1)], zoom: +st.z.toFixed(3), logo: lon ? { p: lp, s: ls } : null, at: new Date().toISOString() };
       save.disabled = true; save.textContent = "Salvo…";
       try {
         await db.doc("tagli/" + code + "__prod").set(body); CUTS[code + "__prod"] = body; st.dirty = false;
@@ -1051,9 +1139,9 @@ button.b:disabled { opacity: .45; cursor: default; }
         lnote.append(back);
       }
     }
-    box.append(head, rule, prev, tools, ltools, lnote, save);
+    box.append(head, rule, prev, tickRow, ltools, tools, lnote, save);
     ed.append(box);
-    for (const f of [big, small]) { const im = f.querySelector("img"); if (!im.complete) im.onload = sync; new ResizeObserver(() => sync()).observe(f); }
+    for (const f of [big]) { const im = f.querySelector("img"); if (!im.complete) im.onload = sync; new ResizeObserver(() => sync()).observe(f); }
     sync();
   }
 

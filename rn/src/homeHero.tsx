@@ -9,7 +9,7 @@
 // sotto il banner è stata tolta il 13 dicembre 2026, richiesta dell'utente);
 // la barra in basso resta arancione. Parallasse leggera (scorrimento della pagina e passaggio fra le schede) con
 // animazioni del telefono; spenta con "Riduci movimento". Il carosello è HeroPager (Fase 1.1).
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import { Animated, Platform, Pressable, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { DISPLAY, Text } from "./Text";
@@ -39,12 +39,7 @@ function Art({ h, w, height, load, top }: { h: HeroData; w: number; height: numb
   if (!load) return null;
   const cut = artFor(h.code, "hero", sw);
   if (cut)
-    return (
-      <>
-        <CutImg a={cut} size={{ w, h: height }} />
-        <CutLogo code={h.code} a={cut} />
-      </>
-    );
+    return <CutImg a={cut} size={{ w, h: height }} />;
   const art = HERO_ART[h.code];
   if (art) return <Image source={heroSrc(art, sw)} style={FILL} contentFit="cover" contentPosition={art.pos as any} transition={120} />;
   const b = bannerUrl(h.code);
@@ -57,10 +52,19 @@ function Art({ h, w, height, load, top }: { h: HeroData; w: number; height: numb
   );
 }
 
+// logo dell'espansione (tick dell'editor), sopra la sfumatura e nello spazio libero fra la barra in alto e le scritte:
+// prima stava sotto la sfumatura e, nella Home Compatta, finiva dietro il marchio o il titolo
+function HeroLogo({ code, top, bottom }: { code: string; top: number; bottom: number }) {
+  useHomeArt();
+  const cut = artFor(code, "hero", useWindowDimensions().width);
+  return cut && cut.logo ? <CutLogo code={code} a={cut} top={top} bottom={bottom} /> : null;
+}
+
 const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }: { h: HeroData; k: number; load: boolean; x: Animated.Value; scrollY: Animated.Value; L: HeroLayout; reduce: boolean; topPad: number }) {
   const t = useTheme();
   const tint = heroTint(h.code);
   const card = L.preset === "gallery";
+  const [txtH, setTxtH] = useState(0); // altezza delle scritte in basso
   // parallasse: l'immagine (un po' ingrandita) resta indietro rispetto alla scheda che passa e, nelle versioni a tutta
   // larghezza, scende più piano della pagina che sale
   const motion = useMemo(() => {
@@ -85,7 +89,8 @@ const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }:
       </Animated.View>
       {L.behind ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: topPad + 96, backgroundImage: TOP_SCRIM }} /> : null}
       <View pointerEvents="none" style={[FILL, { backgroundImage: card ? CARD_FADE : heroFade(t.bg) }]} />
-      <View style={{ paddingHorizontal: card ? 18 : 20, paddingBottom: card ? 22 : 34 }}>
+      {load && txtH ? <HeroLogo code={h.code} top={L.behind ? topPad + 60 : 0} bottom={txtH} /> : null}
+      <View onLayout={(e) => setTxtH(Math.round(e.nativeEvent.layout.height))} style={{ paddingHorizontal: card ? 18 : 20, paddingBottom: card ? 22 : 34 }}>
         {h.spoil || h.badge === "IN ARRIVO" ? (
           <View style={{ alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 8, backgroundColor: rgba(tint.accent, 0.18), borderWidth: 1, borderColor: rgba(tint.accent, 0.5) }}>
             <Text style={{ color: tint.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.2 }}>{h.spoil ? "NUOVI SPOILER" : "IN ARRIVO"}</Text>

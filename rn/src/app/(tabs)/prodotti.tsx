@@ -76,7 +76,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
   const isNew = !up && !!s.date && daysTo(s.date) >= -60 && daysTo(s.date) <= 0;
   useHomeArt();
   const ac = s.art != null ? s.art : s.code; // prodotti Pre-release: immagine del loro Starter Deck
-  const cover = !!(artFor(ac, "cover") || COVERS[ac]);
+  const cover = !!(artFor(ac, "tile") || artFor(ac, "cover") || COVERS[ac]);
   const ban = cover ? null : bannerUrl(ac);
   const done = n > 0 && h === n;
   const col = heroTint(s.code).accent;
@@ -86,7 +86,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
     <Pressable onPress={() => (up ? openUpcoming(up.code, "sets") : router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } }))} accessibilityLabel={s.code + " " + s.name + (up ? ", in arrivo: " + upWhen(up) + (rev ? ", " + rev + (rev === 1 ? " carta svelata" : " carte svelate") : "") : h ? ", " + h + " su " + n + " carte" : "")} style={{ width: w, borderRadius: R.img, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
       <View style={{ width: w, height: IH, backgroundColor: t.surface2, overflow: "hidden" }}>
         {cover ? (
-          <SetArt code={ac || s.code} w={w} h={IH} r={0} />
+          <SetArt code={ac || s.code} w={w} h={IH} r={0} sec="tile" />
         ) : ban ? (
           // senza copertina tagliata a mano: il banner intero (scritte mai tagliate) su un fondo fatto dallo stesso banner sfocato
           <>
@@ -95,7 +95,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
             <Image source={ban} style={{ position: "absolute", left: 0, right: 0, top: Math.round((IH - (w * 9) / 16) / 2), height: Math.round((w * 9) / 16) }} contentFit="contain" cachePolicy="disk" transition={120} />
           </>
         ) : (
-          <SetArt code={ac || s.code} w={w} h={IH} r={0} />
+          <SetArt code={ac || s.code} w={w} h={IH} r={0} sec="tile" />
         )}
         {isNew ? (
           <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>

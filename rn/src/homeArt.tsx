@@ -86,10 +86,13 @@ export function useHomeArt() {
   return v;
 }
 
+// riquadri dell'editor: hero = In evidenza, cover = copertine verticali della Home, tile = griglia Prodotti, line = banner
+// di All'orizzonte, prod = pagina del prodotto; square = vecchio riquadro quadrato (resta come riserva di line)
+export type ArtSec = "hero" | "cover" | "tile" | "line" | "square" | "prod";
 export type Logo = { p: string; s: number };
 export type Art = { uri: string; r: CutRect; w: number; h: number; logo?: Logo; sec?: string };
 // taglio per un prodotto e una sezione; In evidenza: prima quello proprio della larghezza del telefono, poi il comune
-export function artFor(code: string, sec: "hero" | "cover" | "square" | "prod", width?: number): Art | null {
+export function artFor(code: string, sec: ArtSec, width?: number): Art | null {
   // il banner dei prodotti può avere un'immagine sua (immagini/CODICE@ban, caricata nella pagina "Banner prodotti");
   // i riquadri della Home, senza un'immagine loro, usano quella del banner (16 novembre 2026, come l'editor)
   const img = sec === "prod" ? ART.immagini[code + "@ban"] || ART.immagini[code] : ART.immagini[code] || ART.immagini[code + "@ban"];
@@ -358,7 +361,8 @@ function CutImgOld({ a }: { a: Art }) {
 
 // logo dell'espansione sopra il banner dei prodotti (pagina "Banner prodotti" dell'editor): margine del 5% della
 // larghezza, uno dei 9 punti (t/m/b + l/c/r), larghezza = s × larghezza del riquadro; come logoLay della pagina
-export function LogoLay({ uri, p, s }: { uri: string; p: string; s: number }) {
+// top, bottom: zone coperte da scritte o dalla barra in alto (dp): i 9 punti si contano nello spazio che resta
+export function LogoLay({ uri, p, s, top = 0, bottom = 0 }: { uri: string; p: string; s: number; top?: number; bottom?: number }) {
   const [w, setW] = useState(0);
   const [ar, setAr] = useState(0);
   const src = useMemo(() => ({ uri }), [uri]);
@@ -372,11 +376,12 @@ export function LogoLay({ uri, p, s }: { uri: string; p: string; s: number }) {
       }}
       style={{
         position: "absolute",
-        top: 0,
+        top,
         left: 0,
         right: 0,
-        bottom: 0,
-        padding: px(w * 0.05),
+        bottom,
+        paddingHorizontal: px(w * 0.05),
+        paddingVertical: px(w * (top || bottom ? 0.02 : 0.05)),
         justifyContent: p[0] === "t" ? "flex-start" : p[0] === "m" ? "center" : "flex-end",
         alignItems: p[1] === "l" ? "flex-start" : p[1] === "c" ? "center" : "flex-end",
       }}

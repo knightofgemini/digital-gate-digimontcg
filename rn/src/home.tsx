@@ -93,9 +93,9 @@ export function heroFade(bg: string) {
 }
 
 // logo dell'espansione scelto nell'editor (Taglia) sopra un riquadro tagliato: logo caricato a mano, poi quello ufficiale
-export function CutLogo({ code, a }: { code: string; a: Art }) {
+export function CutLogo({ code, a, top, bottom }: { code: string; a: Art; top?: number; bottom?: number }) {
   const u = a.logo ? logoArt(code) || logoUrl(code) : null;
-  return u && a.logo ? <LogoLay uri={u} p={a.logo.p} s={a.logo.s} /> : null;
+  return u && a.logo ? <LogoLay uri={u} p={a.logo.p} s={a.logo.s} top={top} bottom={bottom} /> : null;
 }
 
 export function Arrow({ color, size = 17 }: { color: string; size?: number }) {
@@ -518,6 +518,8 @@ function ProdImg({ code, prefer, fit = "cover", pos }: { code: string; prefer: "
 // quadrata del prodotto (illustrazione, altrimenti confezione, logo o codice), codici, nome e conto alla rovescia
 // 13 dicembre 2026 (Fase 1.2, scelte dell'utente): niente calendario né elenco delle uscite; ogni scheda apre la pagina
 // del suo prodotto. Una richiesta di mostrare la sezione (vecchi collegamenti) fa scorrere la Home fin qui.
+// logo sopra il banner: fra le etichette in alto e il nome in basso (stesse misure nell'editor, LINE_INS)
+const HZ_LOGO = { top: 30, bottom: 48 };
 function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   const t = useTheme();
   useHomeArt();
@@ -540,8 +542,9 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
-          const sq = artFor(i.u.code, "square");
-          const pr = artFor(i.u.code, "prod");
+          // taglio proprio del banner (editor, "All'orizzonte"); senza, quello della pagina del prodotto o il vecchio quadrato
+          const ln = artFor(i.u.code, "line");
+          const cut = ln || artFor(i.u.code, "prod") || artFor(i.u.code, "square");
           return (
             <Pressable key={i.u.code} onPress={i.go} accessibilityRole="button" accessibilityLabel={i.label} style={{ width: w }}>
               <View style={{ height: 22, justifyContent: "center", marginBottom: 8 }}>
@@ -556,16 +559,15 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
                 </View>
               </View>
               <View style={{ width: w, height: bh, borderRadius: 12, overflow: "hidden", backgroundColor: "#1a2540" }}>
-                {pr ? (
-                  <CutImg a={pr} size={{ w, h: bh }} />
-                ) : sq ? (
-                  <CutImg a={sq} size={{ w, h: bh }} />
+                {cut ? (
+                  <CutImg a={cut} size={{ w, h: bh }} />
                 ) : HORIZON_ART[i.u.code] ? (
                   <Image source={HORIZON_ART[i.u.code]} style={FILL} contentFit="cover" transition={120} />
                 ) : (
                   <ProdImg code={i.u.code} prefer="banner" pos={focusPos(focusOf(i.u.code), w / bh, { left: "50%", top: "35%" })} />
                 )}
                 <View pointerEvents="none" style={[FILL, { backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,.1) 20%, rgba(11,17,32,.93) 80%)" } as any]} />
+                {ln ? <CutLogo code={i.u.code} a={ln} top={HZ_LOGO.top} bottom={HZ_LOGO.bottom} /> : null}
                 <View style={{ position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row", justifyContent: "space-between", gap: 6 }}>
                   <GlassTag text={i.codes} color={HERO.ink} inline />
                   <GlassTag text={i.badge.toUpperCase()} color={t.cyan} inline />
@@ -589,11 +591,12 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
 
 // ---- set da completare: tutti quelli iniziati e incompleti, dal più vicino al completamento
 // ritaglio dell'illustrazione del prodotto; senza: confezione, logo o codice
-export function SetArt({ code, w, h, r = 9 }: { code: string; w: number; h: number; r?: number }) {
+// sec "tile" = griglia della pagina Prodotti: il suo taglio dell'editor, altrimenti quello delle copertine
+export function SetArt({ code, w, h, r = 9, sec = "cover" }: { code: string; w: number; h: number; r?: number; sec?: "cover" | "tile" }) {
   const t = useTheme();
   useHomeArt();
   // taglio scelto nell'editor dell'app (homeArt.tsx), poi la copertina verticale dentro l'APK (covers.ts), poi il banner
-  const cut = artFor(code, "cover");
+  const cut = (sec === "tile" ? artFor(code, "tile") : null) || artFor(code, "cover");
   const cv = !cut ? COVERS[code] : undefined;
   const b = !cut && !cv ? bannerUrl(code) : null;
   const pk = !cut && !cv && !b ? packUrl(code) : null;

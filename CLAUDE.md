@@ -665,6 +665,16 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   **Ordina per** nei Filtri (`cardSort.ts`, prove `scripts/card-sort.test.mjs`): Più recenti, Numero, Possedute prima,
   Mancanti prima e il verso; in Ricerca carte si parte dalle più recenti, nel prodotto dal numero (dentro le sezioni).
   Collezione lasciata com'è (scelta dell'utente). **Pubblicata il 19 dicembre 2026** con l'ok dell'utente.
+- **Tagli per i banner nuovi e tick del logo (22 dicembre 2026, ramo `tagli-nuovi-banner`, richiesta dell'utente)**:
+  l'editor segue i riquadri della Fase 3. In Taglia: **In evidenza** (anteprima con le misure vere di `heroLayout`, scelta
+  Compatta/Galleria/Immersiva solo per guardare: il taglio salvato è uno e vale per tutti gli stili), **Copertine della
+  Home** (`__cover`: Ultime uscite e Set da completare), **Griglia Prodotti** (`__tile`, 1:0,86; senza vale `__cover`),
+  **All'orizzonte** (`__line`, 16:9; senza vale `__prod`, poi il vecchio `__square`, che non si modifica più). In
+  Banner prodotti: **Pagina del prodotto** (`__prod`, con la scheda che copre il fondo). In ogni banner il tick
+  **"Mostra il logo"** (`logo: {p, s}` oppure `null`), indipendente dagli altri. In evidenza e All'orizzonte: i 9 punti si contano nello
+  spazio libero fra barra/etichette e scritte (`LogoLay` con `top`/`bottom`; `HeroLogo`, `HZ_LOGO`; nella pagina
+  `insOf`, `LINE_INS`: tenerli uguali). `fromRect` legge l'**altezza** del taglio salvato, come `fitRect`: con la larghezza
+  i tagli di In evidenza fatti prima del 28 novembre si vedevano (e si risalvavano) con uno zoom diverso dall'app.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
