@@ -2448,6 +2448,192 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8706,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-003",
+   "cardNumber": "EX14-003",
+   "name": {
+    "english": "Kapurimon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Lesser/Sloth",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[End of Opponent's Turn] [Once Per Turn] ＜Draw 1＞ and trash 1 card in your hand.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8710,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-027",
+   "cardNumber": "EX14-027",
+   "name": {
+    "english": "Phascomon"
+   },
+   "cardType": "Digimon",
+   "color": "Green/Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Dark Animal/Sloth",
+   "dp": "1000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Green",
+     "cost": "1",
+     "level": "2"
+    },
+    {
+     "color": "Purple",
+     "cost": "1",
+     "level": "2"
+    }
+   ],
+   "effect": "[When Moving] [On Play] Reveal the top 3 cards of your deck. Add 1 card with [Belphemon] in its text or the [Wizard], [Dark Animal], [Puppet] or [Sloth] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[Opponent's Turn] [Once Per Turn] When one of your opponent's Digimon attacks, by trashing 1 card in your hand, you may change the attack target to this Digimon with [Belphemon] in its text.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Kapurimon]: Cost 0",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8711,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-029",
+   "cardNumber": "EX14-029",
+   "name": {
+    "english": "Porcupamon"
+   },
+   "cardType": "Digimon",
+   "color": "Green/Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Virus",
+   "type": "Puppet/Sloth",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Green",
+     "cost": "3",
+     "level": "3"
+    },
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "3"
+    }
+   ],
+   "effect": "[Security] At the end of the battle, play this card without paying the cost.\n[On Play] [When Digivolving] By trashing 1 card in your hand, 1 of your Digimon gains ＜Blocker＞ and ＜Retaliation＞ until your opponent's turn ends.",
+   "digivolveEffect": "[Opponent's Turn] [Once Per Turn] When one of your opponent's Digimon attacks, by trashing 1 card in your hand, you may change the attack target to this Digimon with [Belphemon] in its text.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Phascomon]: Cost 2",
+   "rule": "[Rule] Trait: Has [Dark Animal] Type.",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8712,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-030",
+   "cardNumber": "EX14-030",
+   "name": {
+    "english": "Astamon"
+   },
+   "cardType": "Digimon",
+   "color": "Green/Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Wizard/Sloth",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Green",
+     "cost": "4",
+     "level": "4"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "4"
+    }
+   ],
+   "effect": "＜Fortitude＞ \n[On Play] [When Digivolving] Suspend 1 of your opponent's Digimon or Tamers. Then, by trashing 1 card in your hand, 1 of their Digimon or Tamers can't unsuspend until their turn ends.\n[Opponent's Turn] When your hand is trashed from, this Digimon may digivolve into a Digimon card with [Belphemon] in its name in the trash without paying the cost.",
+   "digivolveEffect": "[Opponent's Turn] [Once Per Turn] When your hand is trashed from, you may play 1 level 4 or lower purple Digimon card from your trash without paying the cost.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Porcupamon]: Cost 3",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8713,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-056",
+   "cardNumber": "EX14-056",
+   "name": {
+    "english": "Belphemon: Sleep Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Green",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon Lord/Sloth/Seven Great Demon Lords",
+   "dp": "11000",
+   "playCost": "11",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "5"
+    },
+    {
+     "color": "Green",
+     "cost": "3",
+     "level": "5"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] By placing 1 [Belphemon: Rage Mode] from your trash as this Digimon's top digivolution card, until your opponent's turn ends, this Digimon can't attack and their effects don't affect it.\n[All Turns] [Once Per Turn] When this Digimon would be deleted, by trashing 2 cards in your hand, it isn't deleted.\n[Opponent's Turn] [Once Per Turn] When your hand is trashed from, you may suspend all of your opponent's Digimon.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Belphemon: Rage Mode]: Cost 1",
+   "assembly": "[Assembly -5] 3 [Sloth] trait cards w/different levels",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8714,
+   "_src": "telegram"
   }
  ]
 }
