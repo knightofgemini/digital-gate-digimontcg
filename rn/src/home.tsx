@@ -328,23 +328,6 @@ export function CollectionRow() {
   );
 }
 
-// anello di avanzamento con la percentuale al centro (Set da completare, stile Galleria)
-function Ring({ h, n, color, size = 40 }: { h: number; n: number; color: string; size?: number }) {
-  const sw = 3,
-    r = (size - sw * 2) / 2,
-    C = 2 * Math.PI * r;
-  const pc = n ? Math.floor((h / n) * 100) : 0;
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: "rgba(11,17,32,.62)", alignItems: "center", justifyContent: "center" }}>
-      <Svg width={size} height={size} style={{ position: "absolute" }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.18)" strokeWidth={sw} fill="none" />
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={sw} fill="none" strokeLinecap="round" strokeDasharray={[Math.max(2, (C * h) / Math.max(1, n)), C]} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-      </Svg>
-      <Text style={{ color: "#f4f7fd", fontFamily: DISPLAY, fontWeight: "700", fontSize: 11 }}>{pc}%</Text>
-    </View>
-  );
-}
-
 // ---- sezione "Ultimi spoiler", carte dalla più recente (tocco = scheda della carta)
 export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   const t = useTheme();
@@ -648,8 +631,9 @@ function StartCollection() {
   );
 }
 
-// 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): copertine verticali come Ultime uscite, con l'anello della
-// percentuale; sotto nome (fino a due righe) e carte mancanti nel colore del set. Tocco = solo le carte mancanti.
+// 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): copertine verticali come Ultime uscite; sotto nome (fino a
+// due righe), linea che si riempie nel colore del set, carte mancanti e percentuale (22 dicembre 2026, scelta dell'utente:
+// via l'anello, era l'unico cerchio dell'app, e via la sfumatura che scuriva il logo). Tocco = solo le carte mancanti.
 function GoalCard({ g, st, w, h }: { g: CardSet; st: { n: number; h: number }; w: number; h: number }) {
   const t = useTheme();
   const miss = st.n - st.h;
@@ -660,18 +644,20 @@ function GoalCard({ g, st, w, h }: { g: CardSet; st: { n: number; h: number }; w
     <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={g.code + " " + g.name + ": " + st.h + " su " + st.n + ", " + missTxt} style={{ width: w }}>
       <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
         <SetArt code={g.code} w={w} h={h} sec="goal" />
-        <View pointerEvents="none" style={[FILL, { backgroundImage: "linear-gradient(to bottom, rgba(11,17,32,0) 55%, rgba(11,17,32,.9) 100%)" } as any]} />
         <GlassTag text={g.code} color={HERO.ink} />
-        <View style={{ position: "absolute", right: 8, bottom: 8 }}>
-          <Ring h={st.h} n={st.n} color={col} />
-        </View>
       </View>
       <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={2}>
         {g.name}
       </Text>
-      <Text style={{ color: t.ink2, fontSize: 12, lineHeight: 16, marginTop: 2, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-        {st.h} / {st.n} · <Text style={{ color: col, fontWeight: "600" }}>{missTxt}</Text>
-      </Text>
+      <View style={{ marginTop: 6 }}>
+        <Progress h={st.h} n={st.n} height={4} color={col} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 6, marginTop: 4 }}>
+          <Text style={{ flexShrink: 1, color: t.ink2, fontSize: 12, lineHeight: 16, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+            {st.h} / {st.n} · <Text style={{ color: col, fontWeight: "600" }}>{missTxt}</Text>
+          </Text>
+          <Text style={{ color: t.ink, fontWeight: "600", fontSize: 12, lineHeight: 16, fontVariant: ["tabular-nums"] }}>{Math.floor((st.h / st.n) * 100)}%</Text>
+        </View>
+      </View>
     </Pressable>
   );
 }

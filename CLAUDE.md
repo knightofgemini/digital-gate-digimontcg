@@ -675,6 +675,11 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   spazio libero fra barra/etichette e scritte (`LogoLay` con `top`/`bottom`; `HeroLogo`, `HZ_LOGO`; nella pagina
   `insOf`, `LINE_INS`: tenerli uguali). `fromRect` legge l'**altezza** del taglio salvato, come `fitRect`: con la larghezza
   i tagli di In evidenza fatti prima del 28 novembre si vedevano (e si risalvavano) con uno zoom diverso dall'app.
+- **Set da completare per conto suo, linea al posto dell'anello (22 dicembre 2026, ramo `set-da-completare`, richieste
+  dell'utente)**: taglio e logo propri (`__goal`, senza vale `__cover`, che resta per Ultime uscite e, in mancanza di
+  `__tile`, per la griglia Prodotti). Avanzamento = linea sotto il nome con carte mancanti e percentuale (scelta tra 3
+  proposte; scartate la linea sul bordo e dentro la copertina). **Niente cerchi per i progressi: nell'app sempre linee
+  che si riempiono.**
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`
