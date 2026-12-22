@@ -476,7 +476,8 @@
   "BD01-06": "senza immagine (dal 2026-11-07)",
   "BD01-07": "senza immagine, rarità mancante (dal 2026-11-07)",
   "BD01-08": "senza immagine, rarità mancante (dal 2026-11-07)",
-  "BD01-09": "senza immagine, rarità mancante (dal 2026-11-07)"
+  "BD01-09": "senza immagine, rarità mancante (dal 2026-11-07)",
+  "EX14-057": "senza immagine, livello, DP o costo mancante (dal 2026-12-22)"
  },
  "_hold_versions": [
   "EX14-012_P1",
@@ -530,7 +531,12 @@
   "EX14-002_P1",
   "EX14-026_P1",
   "EX14-028_P1",
-  "EX14-032_P1"
+  "EX14-032_P1",
+  "EX14-003_P1",
+  "EX14-027_P1",
+  "EX14-029_P1",
+  "EX14-057_P1",
+  "EX14-057_P2"
  ],
  "_hold_note": "_hold_versions: versioni già annunciate ma ancora senza immagine (spoiler); toglierle da qui quando l'immagine è disponibile. _hold: carte svelate ma tenute da parte (senza immagine, testo incompleto o immagine sbagliata); toglierle da qui dopo il controllo sull'immagine.",
  "LM-063": {
