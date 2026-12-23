@@ -2662,6 +2662,45 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8718,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-062",
+   "cardNumber": "EX14-062",
+   "name": {
+    "english": "Lucemon: Satan Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Yellow",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon God/Pride",
+   "dp": "16000",
+   "playCost": "16",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "6",
+     "level": "6"
+    },
+    {
+     "color": "Yellow",
+     "cost": "6",
+     "level": "6"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] By playing 1 play cost 10 or lower Digimon card with [Lucemon] in its name from your trash or this Digimon's digivolution cards onto the field without paying the cost, you may delete 1 of your opponent's Digimon.\n[End of All Turns] [Once Per Turn] Your opponent trashes 2 cards in their hand or security stack. Then, delete 2 of their Digimon. For each security card this effect trashed, reduce the number of Digimon deleted by 1.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Lucemon: Chaos Mode]/[Lucemon: Larva]: Cost 6",
+   "block": [
+    "06"
+   ],
+   "rarity": "UR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8719,
+   "_src": "telegram"
   }
  ]
 }
