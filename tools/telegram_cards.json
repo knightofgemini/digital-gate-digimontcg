@@ -2634,6 +2634,34 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8714,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-020",
+   "cardNumber": "EX14-020",
+   "name": {
+    "english": "Lucemon"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Vaccine",
+   "type": "Angel/Pride",
+   "dp": "10000",
+   "playCost": "10",
+   "digivolveCondition": [],
+   "effect": "[Main] [Once Per Turn] You may play 1 card with [Lucemon] in its text from your hand or trash with the cost reduced by 2.\n[End of Your Turn] [Once Per Turn] By placing 1 of your level 6 Digimon as the top security card, this Digimon may digivolve into [Lucemon: Chaos Mode] in the trash without paying the cost.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When this Digimon with [Lucemon] in its text would leave the battle area other than by your effects, by trashing your bottom security card, it doesn't leave.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.2 w/[Lucemon] in text: Cost 5",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8718,
+   "_src": "telegram"
   }
  ]
 }
