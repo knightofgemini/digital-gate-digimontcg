@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Prepara il deposito di GitHub Pages (www/) da cui l'app prende ciò che non sta dentro l'APK.
+"""Prepara GitHub Pages (www/): il sito di Digital Gate e il deposito da cui l'app prende ciò che non sta nell'APK.
 
-Da novembre 2026 il sito non è più un'app (la vecchia app è nell'etichetta "vecchia-app" e in docs/vecchia-app.md):
-- www/index.html: pagina per scaricare l'APK (src/sito/index.html con il marchio di src/icons/digital-gate-mark.svg);
-- www/sw.js: chiude il service worker della vecchia app nei browser che l'avevano aperta;
+- il sito (sito/build.py): l'app di rn/ nel browser, con le pagine per computer di sito/. Se la sua costruzione non
+  riesce, la pubblicazione va avanti lo stesso con la pagina per scaricare l'APK (src/sito/, con il sw.js che chiude i
+  service worker): le carte nuove devono arrivare comunque ai telefoni;
 - www/dati/: carte e prodotti pubblicati, che l'app scarica da sola (rn/src/dataupd.ts) senza bisogno di un APK nuovo;
   ver.json = impronta dei dati (h) e momento dell'ultimo commit (t), lo stesso usato per i dati dentro l'APK;
 - www/ocr/: copia del motore di lettura della scansione (rn/ocr/, da rn/scripts/ocr-files.js), ripiego di quello nell'APK.
 Immagini (img/), confezioni e loghi (prod/), banner (banners/) li aggiungono gli altri script di tools/ (vedi build.yml)."""
-import hashlib, json, pathlib, shutil, subprocess
+import hashlib, json, pathlib, shutil, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src, www = root / "src", root / "www"
@@ -42,4 +42,8 @@ if (ocr / "v.json").exists():
     shutil.copytree(ocr, www / "ocr")
 else:
     print("rn/ocr mancante (node rn/scripts/ocr-files.js): niente copia del motore di lettura sul sito")
+# il sito vero e proprio, sopra la pagina di ripiego. "--senza-sito": solo il deposito
+if "--senza-sito" not in sys.argv:
+    if subprocess.run([sys.executable, str(root / "sito" / "build.py")]).returncode:
+        print("::warning title=Sito::costruzione del sito non riuscita: pubblicata la pagina per scaricare l'APK")
 print("deposito pronto:", ", ".join(sorted(p.name for p in www.iterdir())))
