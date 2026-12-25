@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { BAN, BYCODE, BYKEY, CARDS, COLORS, Card, deckable, maxCopies, normQ, relevance, verName } from "../data";
 import { banEffective, banNote, banSource, baseOf, codeTotal, deckAdd, deckById, deckColors, deckCurve, deckGroups, deckSet, deckState, deckStats, deckText, deleteDeck, dkGroups, inDeck, isEgg, newDeck, parseDeck } from "../decks";
@@ -11,7 +11,7 @@ import { S, owned, saveDecks, useStore } from "../store";
 import { useTheme } from "../theme";
 import { toast } from "../toast";
 import { DeckCard } from "./home";
-import { Btn, Field, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it } from "./kit";
+import { Btn, Field, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it, useKept } from "./kit";
 
 function Imp({ label, done, close }: any) {
   const [t, setT] = useState("");
@@ -33,14 +33,17 @@ export default function Mazzi() {
 // ricerca sempre aperta accanto al mazzo: si aggiunge con + oppure trascinando la carta
 function Add({ d }: { d: any }) {
   const t = useTheme();
-  const [q, setQ] = useState(""), [f, setF] = useState<Filters>({ ...EMPTY, color: deckColors(d).slice(0, 2).map((x) => x[0]).join("|") }), [n, setN] = useState(30), [mine, setMine] = useState(false);
+  const [q, setQ] = useKept("q", ""), [f, setF] = useKept<Filters>("f", () => ({ ...EMPTY, color: deckColors(d).slice(0, 2).map((x) => x[0]).join("|") })), [n, setN] = useKept("n", 30), [mine, setMine] = useKept("mine", false);
+  // tornando dalla scheda di una carta anche l'elenco è al punto di prima
+  const box = useRef<HTMLDivElement>(null), [top] = useState({ y: 0 }), [y0] = useKept("res", top);
+  useLayoutEffect(() => { if (box.current) box.current.scrollTop = y0.y; }, []);
   const l = useMemo(() => { const nq = normQ(q); let a = srcCards(f, CARDS).filter((c) => deckable(c) && cardMatches(c, nq, f) && (!mine || owned(c))); if (nq) a = a.map((c, j) => ({ c, j, r: relevance(c, nq) })).sort((x, y) => x.r - y.r || x.j - y.j).map((o) => o.c); return a; }, [q, f, mine]);
   const tg = (k: "color" | "lv" | "ct", v: string) => { if (k === "color") { const a = fl(f, k); setF({ ...f, color: (a.includes(v) ? a.filter((x) => x !== v) : a.concat(v)).join("|") }); } else setF({ ...f, [k]: f[k] === v ? "" : v }); };
   return (
     <aside className="dadd"><div className="fh"><h3>Aggiungi carte</h3><small>{it(l.length)}</small></div><Field q={q} setQ={setQ} ph="Cerca per nome, codice, testo…" />
       <div className="cl">{Object.keys(COLORS).map((x) => <button key={x} title={x} className={cx(fl(f, "color").includes(x) && "on")} onClick={() => tg("color", x)}><i style={{ background: t.cards[x] }} /></button>)}</div>
       <div className="fw">{["Lv.2", "Lv.3", "Lv.4", "Lv.5", "Lv.6", "Lv.7"].map((x) => <button key={x} className={cx("fc", f.lv === x && "on")} onClick={() => tg("lv", x)}>{x}</button>)}{["Tamer", "Option"].map((x) => <button key={x} className={cx("fc", f.ct === x && "on")} onClick={() => tg("ct", x)}>{x}</button>)}<button className={cx("fc", mine && "on")} onClick={() => setMine(!mine)}>Possedute</button></div>
-      <div className="res" onScroll={(e) => { const x = e.currentTarget; if (x.scrollTop + x.clientHeight > x.scrollHeight - 300) setN((v) => Math.min(v + 30, l.length)); }}>{l.slice(0, n).map((c) => { const k = inDeck(d, c), mx = codeTotal(d, c.code) >= maxCopies(c); return (
+      <div className="res" ref={box} onScroll={(e) => { const x = e.currentTarget; y0.y = x.scrollTop; if (x.scrollTop + x.clientHeight > x.scrollHeight - 300) setN((v) => Math.min(v + 30, l.length)); }}>{l.slice(0, n).map((c) => { const k = inDeck(d, c), mx = codeTotal(d, c.code) >= maxCopies(c); return (
         <article key={c.k} className={cx(k && "in")} draggable onDragStart={(e) => e.dataTransfer.setData("k", c.k)}><div className="im" onClick={() => openCard(c, l, d.id)}><Img c={c} w={140} />{k ? <em>×{k}</em> : null}</div><b>{c.name}</b><small>{c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i>{owned(c) ? " · ne hai " + owned(c) : ""}</small><Qty v={k} max={mx} set={(v) => { if (v < k) deckSet(d, c, v); else { const r = deckAdd(d, c, v - k); if (!r.a && r.er) toast(r.er); } }} /></article>); })}</div>
     </aside>
   );
@@ -49,7 +52,7 @@ const avail = (d: any) => deckAvailability(d.cards, (k) => (BYKEY[k] ? BYKEY[k].
 export function Mazzo() {
   const { id } = useLocalSearchParams<any>(), t = useTheme();
   useStore();
-  const d = deckById(id), [imp, setImp] = useState(false), [cv, setCv] = useState(false), [cf, setCf] = useState(""), [sel, setSel] = useState(""), [name, setName] = useState(d ? d.name : ""), [ov, setOv] = useState(false);
+  const d = deckById(id), [imp, setImp] = useState(false), [cv, setCv] = useState(false), [cf, setCf] = useState(""), [sel, setSel] = useKept("sel", ""), [name, setName] = useState(d ? d.name : ""), [ov, setOv] = useState(false);
   if (!d) return <div className="wrap"><p className="mut c">Mazzo non trovato.</p></div>;
   const st = deckStats(d), gs = dkGroups(d), cu = deckCurve(d), mxv = Math.max(1, ...cu.map((x) => x[1])), av = avail(d), cols = deckColors(d), tc = cols.reduce((a, b) => a + b[1], 0) || 1;
   const comp: any = { Digimon: 0, Tamer: 0, Option: 0, "Digi-Egg": 0 }; deckGroups(d).forEach(([, l]) => l.forEach((c) => (comp[isEgg(c) ? "Digi-Egg" : /^Digimon/.test(c.ct) ? "Digimon" : c.ct === "Tamer" ? "Tamer" : "Option"] += d.cards[c.k])));
@@ -82,7 +85,7 @@ export function Mazzo() {
 export function Lista() {
   const { id, m } = useLocalSearchParams<any>();
   useStore(); usePrices();
-  const [mode, setMode] = useState<"play" | "exact">(m === "exact" ? "exact" : "play"), d = deckById(id);
+  const [mode, setMode] = useKept<"play" | "exact">("mode", m === "exact" ? "exact" : "play"), d = deckById(id);
   if (!d) return <div className="wrap"><p className="mut c">Mazzo non trovato.</p></div>;
   const av = avail(d), est = buyExact(av, (k) => (BYKEY[k] ? euroCents(bestVal(BYKEY[k])) : null));
   const rows = mode === "play" ? av.byCode.map((x) => ({ c: (baseOf(x.code) || BYCODE[x.code][0]) as Card, need: x.need, have: x.have, miss: x.missing, unit: null as any, total: null as any })) : est.rows.map((x) => ({ c: BYKEY[x.k], need: x.need, have: x.have, miss: x.missing, unit: x.unit, total: x.total }));
