@@ -2,8 +2,9 @@
 
 Catalogo non ufficiale del Digimon Card Game (carte **in inglese**) con collezione, prossime uscite, deckbuilding, lista
 ban, prezzi e scansione delle carte. Dal 3 novembre 2026 è **un'app Android** scritta in React Native/Expo (cartella
-`rn/`). Il sito su GitHub Pages non è più un'app: è la **pagina per scaricare l'APK** e il **deposito** dei file che
-l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della scansione).
+`rn/`). Su GitHub Pages c'è il **sito** (dal ramo `sito`, dicembre 2026: la stessa app nel browser, con pagine proprie per
+computer, cartella `sito/`) e il **deposito** dei file che l'app prende da internet (carte nuove, immagini, prezzi, copia del
+motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 
 - Pagina e deposito: https://knightofgemini.github.io/digital-gate-digimontcg/
 - APK (sempre l'ultimo): https://github.com/knightofgemini/digital-gate-digimontcg/releases/download/latest/DigimonSetTracker.apk
@@ -42,13 +43,14 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
 - `rn/` – **l'app** (Expo Router, TypeScript; note in `rn/AGENTS.md` e in fondo a questo file). Dati delle carte copiati
   dentro l'APK da `rn/scripts/sync-data.js`; motore della scansione (Tesseract.js) preparato da `rn/scripts/ocr-files.js`
   e copiato negli asset da `rn/plugins/withOcrAssets.js`.
+- `sito/` – **il sito** (note in fondo, "Sito"). Si appoggia a `rn/` senza modificarlo: non entra nell'APK.
 - `android-res/` – icone Android di Digital Gate (adattive, rotonde, a tema), copiate sopra quelle di Expo.
 - `android-keys/debug.keystore` – chiave di firma dell'APK. **Non cambiarla**: con un'altra chiave l'aggiornamento non
   si installa sopra.
 - `src/` – dati: `data.json`, `products.json`, `prices.json` (ripiego dei prezzi), `banners/`, `logos/`, `errata/`,
   `icons/` (marchio Digivice, sorgente `digital-gate-mark.svg`), `sito/` (pagina di download, icone del sito e
   `sw.js` che chiude il service worker della vecchia app nei browser che l'avevano aperta).
-- `tools/build.py` – prepara il deposito `www/`: pagina di download, `dati/` (carte e prodotti + `ver.json`), `ocr/`.
+- `tools/build.py` – prepara `www/`: il sito (`sito/build.py`; se non riesce resta la pagina di download di `src/sito/`), `dati/` (carte e prodotti + `ver.json`), `ocr/`.
 - `src/data.json` – dati generati (non modificare a mano): carte, prodotti, versioni, prossime uscite, banner, lista ban, errata.
 - `tools/merge_set.py CODICE…` – aggiorna in `src/data.json` **solo** i prodotti indicati (rigenera tutto con `make_data2.py` in un file a parte, `DATA_OUT`, e prende solo quei prodotti, rinumerando gli indici): il resto del catalogo non cambia. Da usare per gli **spoiler** (es. `python3 tools/merge_set.py BT27` ogni volta che TakaOtaku aggiunge carte svelate). Una rigenerazione completa porterebbe anche le modifiche di TakaOtaku alle altre carte (ottobre 2026: tolte le spiegazioni di ＜Alliance＞, testi cambiati di EX13-064 ecc., nuove versioni in BT14/ST7), da controllare prima.
 - `tools/make_data2.py` – genera `src/data.json` dalla raccolta TakaOtaku (`PreparedDigimonCardsENG.json`, repo `TakaOtaku/Digimon-Card-App`, clonata in `/home/claude/TakaOtaku_Digimon-Card-App`). Contiene nomi set e prodotti PB; prossime uscite in `tools/upcoming.json`.
@@ -707,3 +709,27 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   `www/ocr/`). Provato in locale (Chrome, pagina file://): pronto in 0,5 s senza richieste esterne.
 - **Deposito (3 novembre 2026)**: oltre a immagini e prezzi, l'app prende dal sito solo `dati/` (`rn/src/dataupd.ts`) e,
   come ripiego, `ocr/`. L'aggiornamento dell'app legge la release `latest` (`rn/src/Update.tsx`).
+
+## Sito (`sito/`, 25-26 dicembre 2026, richiesta dell'utente: "portare tutta l'applicazione in un sito, stessa filosofia e impostazione")
+
+- **Telefono = l'app così com'è** (react-native-web); **computer** (finestra da 1000 px, `DESK_MIN`) = pagine in React DOM e un
+  solo foglio di stile (`sito/src/desk/`, `desk.css`) che usano dati, regole, colori e memoria dell'app: ogni modifica a
+  quelli in `rn/src` vale anche per il sito. Una **pagina** nuova o cambiata nell'app va invece riportata a mano in `desk/`.
+- `sito/build.py` copia `rn/` in una cartella di lavoro, ci mette sopra `sito/src` e cambia solo lì `app.json` (indirizzi in
+  `/digital-gate-digimontcg`, pagine da `src/sito-app`). **Niente di `sito/` tocca `rn/`**, quindi cambiare il sito non fa
+  partire un APK né l'avviso di aggiornamento. Lo lancia `tools/build.py` (così `build.yml` non è cambiato). Se non riesce, il
+  deposito esce lo stesso con la vecchia pagina di download e un avviso nel flusso.
+- `sito-app/` = una riga per pagina: `desk(PaginaTelefono, PaginaComputer)`. File `.web.ts` al posto di quelli dell'app:
+  `dataupd` (carte nuove: confronto con i dati visti l'ultima volta in quel browser, memoria `sito-dati`; ricontrollo dopo 30
+  minuti), `imgstore` (immagini offline nella memoria `sito-img`), `scan/Engine` (iframe scritto e non `srcdoc`, con cui
+  Tesseract.js non parte).
+- `sito/sw.js`: apre il sito senza rete e dà le immagini scaricate; tiene anche la versione precedente per le pagine rimaste
+  aperte. Indirizzi: una pagina .html per sezione e per prodotto (titolo e immagine dei collegamenti condivisi), `404.html` per il
+  resto (carte, mazzi).
+- Illustrazioni larghe: `sito/art.py` (ritagli in `HERO`) dal ramo `set-assets`; prima vengono sempre i tagli dell'editor.
+- Su computer: `router.back()` perde la pagina di partenza (la cornice ne tiene montata una alla volta), si usa `goBack`;
+  `useKept` ricorda ricerca, filtri e scorrimento tornando indietro.
+- Non ci sono: Diciture e Tagli della Home (servono alla gestione, restano nell'app). Collezione e mazzi passano tra telefono e
+  computer con il **backup** (niente account).
+- Prova: `python3 sito/build.py`, poi `www/` servito all'indirizzo vero (server locale + `--host-resolver-rules` di Chrome).
+  In Actions, senza pubblicare: `build.yml` a mano sul ramo con "prova".

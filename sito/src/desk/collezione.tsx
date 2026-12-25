@@ -1,0 +1,83 @@
+import React, { useMemo, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance, soonSet, logoUrl } from "../data";
+import { EMPTY, Filters, allVers, anyFlt, cardMatches } from "../filters";
+import { heroTint } from "../heroPalette";
+import { openSet } from "../nav";
+import { bestVal, cmVal, ctVal, eurN, eurT, usePrices } from "../prices";
+import { CmMark, CtMark } from "../shops";
+import { S, collStats, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../store";
+import { Active, Filt } from "./flt";
+import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit";
+
+const FS: [string, string][] = [["recent", "Aggiunte di recente"], ["price", "Prezzo più alto"], ["cheap", "Prezzo più basso"], ["name", "Nome"], ["num", "Numero"]];
+function Stats() {
+  const c = collStats(), st = setStats(), str = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h), done = str.filter((x) => st[x.id].h === st[x.id].n).length;
+  const T: [string, string, string, string][] = [["Versioni diverse", it(c.versions), it(c.versionsTotal), "Ogni stampa una volta, Alternative Art e ristampe comprese"], ["Copie totali", it(c.copies), "", "Varianti e doppioni compresi"], ["Codici diversi", it(c.codes), it(c.codesTotal), "Numeri di carta, qualunque stampa"], ["Con doppioni", it(c.dup), "", "Versioni con più di una copia"], ["Prodotti completi", it(done), it(str.length), "Sui prodotti che hai iniziato"]];
+  return <div className="stats">{T.map(([l, v, s, n]) => <div key={l}><p>{l}</p><b>{v}{s ? <i> / {s}</i> : null}</b><small>{n}</small></div>)}</div>;
+}
+function PerSet({ exp, set }: { exp: string; set: (s: string) => void }) {
+  const [all, setAll] = useState(false);
+  const st = setStats(), l = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h).sort((a, b) => st[b.id].h / st[b.id].n - st[a.id].h / st[a.id].n || (a.date < b.date ? 1 : -1));
+  return (
+    <aside className="pset"><div className="fh"><h3>Per prodotto</h3>{l.length > 8 ? <button className="lk" onClick={() => setAll(!all)}>{all ? "Mostra meno" : "Tutti (" + l.length + ")"}</button> : null}</div>
+      {(all ? l : l.slice(0, 8)).map((x) => { const s = st[x.id], f = s.h === s.n, lg = logoUrl(x.code); return (
+        <button key={x.id} className={cx("psr", exp === x.id && "on")} onClick={() => set(exp === x.id ? "" : x.id)}><span className="lo">{lg ? <img src={lg} alt="" /> : <b>{x.code}</b>}</span><span className="nm"><b>{x.name}</b><small>{x.code}{x.date[0] !== "0" ? " · " + monthLabel(x.date) : ""}</small></span><strong style={{ color: f ? "var(--ok)" : undefined }}>{Math.floor((s.h / s.n) * 100)}%</strong><Line h={s.h} n={s.n} c={f ? "var(--ok)" : heroTint(x.code).accent} /><small className="hn">{s.h}/{s.n}</small></button>); })}
+      {exp ? <button className="btn" onClick={() => openSet(exp, "coll")}>Apri {SETBY[exp].code}<I n="arrow" s={16} /></button> : null}
+    </aside>
+  );
+}
+function Lists({ v, set }: { v: string; set: (s: string) => void }) {
+  const [nw, setNw] = useState<string | null>(null), [del, setDel] = useState(false), L = v ? listById(v) : null;
+  const n = (l: any) => Object.keys(l.k).filter((k) => S.fav.f[k]).length;
+  return (
+    <aside className="pset ls"><div className="fh"><h3>Le tue liste</h3></div>
+      <button className={cx("lsr", !v && "on")} onClick={() => set("")}><I n="heart" s={17} fill c="var(--accent)" />Tutte le preferite<i>{favCount()}</i></button>
+      {S.fav.l.map((l) => <button key={l.id} className={cx("lsr", v === l.id && "on")} onClick={() => { set(l.id); setDel(false); }}><I n="list" s={17} />{l.n}<i>{n(l)}</i></button>)}
+      {nw == null ? <button className="lsr new" onClick={() => setNw("")}><I n="plus" s={17} c="var(--accent)" />Nuova lista</button> : <form onSubmit={(e) => { e.preventDefault(); if (nw.trim()) set(listNew(nw.trim()).id); setNw(null); }}><input className="inp" autoFocus value={nw} onChange={(e) => setNw(e.target.value)} placeholder="Nome della lista" /></form>}
+      {L ? <button className="lk del" onClick={() => { if (!del) return setDel(true); listDelete(L.id); set(""); }}>{del ? "Premi ancora per eliminare “" + L.n + "”" : "Elimina la lista “" + L.n + "”"}</button> : null}
+    </aside>
+  );
+}
+function Wish({ list }: { list: Card[] }) {
+  let a = 0, b = 0, m = 0, na = 0, nb = 0, nm = 0;
+  list.forEach((c) => { const x = cmVal(c), y = ctVal(c), z = bestVal(c); x != null ? (a += x) : na++; y != null ? (b += y) : nb++; z != null ? (m += z) : nm++; });
+  const nn = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "Tutte con prezzo");
+  return (
+    <aside className="pset wi"><div className="fh"><h3>Per completare</h3></div><p className="mut">Le {it(list.length)} preferite che ti mancano</p><strong className="tot">{eurT(m)}</strong><small className="mut">al prezzo più basso tra i due negozi</small>
+      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)} in entrambi, non conteggiate</small> : null}</aside>
+  );
+}
+export default function Collezione() {
+  const p = useLocalSearchParams<any>();
+  const sv = useStore(), pv = usePrices();
+  const [view, setV] = useKept<"all" | "fav" | "wish">("v", p.v || "all"), [q, setQ] = useKept("q", ""), [f, setF] = useKept<Filters>("f", EMPTY), [fo, setFo] = useState(false), [fl, setFl] = useKept("fl", ""), [so, setSo] = useKept("so", "");
+  const L = fl ? listById(fl) : null, sort = so || (view === "wish" ? "price" : "recent");
+  const { list, scope } = useMemo(() => {
+    const nq = normQ(q); let src: Card[];
+    if (view === "all") src = (f.exp && SETBY[f.exp] ? cardsOfSet(f.exp) : allVers()).filter((c) => owned(c) > 0);
+    else { src = favCards().filter((c) => (L && view === "fav" ? !!L.k[c.k] : true) && (!f.exp || hostSet(c) === f.exp)); if (view === "wish") src = src.filter((c) => !owned(c)); }
+    let l = src.filter((c) => cardMatches(c, nq, f));
+    if (nq) l = l.map((c, j) => ({ c, j, r: relevance(c, nq) })).sort((a, b) => a.r - b.r || a.j - b.j).map((o) => o.c);
+    else if (view !== "all") { const by: any = { recent: (a: Card, b: Card) => (S.fav.f[b.k] || 0) - (S.fav.f[a.k] || 0), price: (a: Card, b: Card) => (bestVal(b) || -1) - (bestVal(a) || -1), cheap: (a: Card, b: Card) => (bestVal(a) ?? 1e9) - (bestVal(b) ?? 1e9), name: (a: Card, b: Card) => (a.name < b.name ? -1 : 1), num: (a: Card, b: Card) => (a.code < b.code ? -1 : 1) }; l = l.slice().sort(by[sort]); }
+    return { list: l, scope: src };
+  }, [q, f, view, fl, sort, sv, pv]);
+  const miss = favCards().filter((c) => !owned(c)).length;
+  const al = (c: Card) => { const a = S.fav.a[c.k]; if (a == null) return null; const v = bestVal(c), h = v != null && v <= a; return <span className={cx("alb", h && "hit")}>{h ? "↓ Sotto " : "Avviso a "}{eurN(a)} €</span>; };
+  return (
+    <div className="wrap pg-coll">
+      <Head title="La mia collezione"><Seg big v={view} set={(v) => { setV(v); setFl(""); setF(EMPTY); }} opts={[["all", "Tutte"], ["fav", "Preferite"], ["wish", <>Wishlist{miss ? <i>{miss}</i> : null}</>]]} /></Head>
+      {view === "all" ? <Stats /> : null}
+      <div className="side l">
+        {view === "all" ? <PerSet exp={f.exp} set={(e) => setF({ ...f, exp: e })} /> : view === "fav" ? <Lists v={fl} set={setFl} /> : <Wish list={scope} />}
+        <div>
+          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : "Le tue carte") : view === "wish" ? "Da trovare" : L ? L.n : "Preferite"}<small>{it(list.length)}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? "Cerca nella collezione…" : view === "fav" ? "Cerca nelle preferite…" : "Cerca nella wishlist…"} />{view !== "all" ? <label className="srt"><span>Ordina per</span><select value={sort} onChange={(e) => setSo(e.target.value)}>{FS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><I n="down" s={16} /></label> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri</Btn></div>
+          {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp n={list.length} /></div> : null}
+          <Active f={f} setF={setF} extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
+          {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? "Nessuna carta corrisponde ai filtri." : "Ancora niente qui. Aggiungi una carta con il cuore."}</p> : <div className="emp"><h3>Inizia la collezione</h3><p className="mut">Segna le copie con + sotto ogni carta. Se usi già l'app sul telefono, porta qui collezione, preferite e mazzi con il backup: nell'app apri ⋯, Informazioni, Copia backup.</p><div><Btn pri icon="search" onClick={() => go("/carte")}>Cerca le carte</Btn><Btn icon="up" onClick={() => go("/info")}>Importa il backup</Btn></div></div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+export { router };

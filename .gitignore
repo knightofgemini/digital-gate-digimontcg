@@ -5,3 +5,5 @@ android/
 www/
 *.apk
 __pycache__/
+# cartella di lavoro di sito/build.py
+.sito-build/
