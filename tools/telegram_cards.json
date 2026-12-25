@@ -2729,6 +2729,68 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8721,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-006",
+   "cardNumber": "EX14-006",
+   "name": {
+    "english": "Budmon"
+   },
+   "cardType": "Digi-Egg",
+   "color": "Purple",
+   "cardLv": "Lv.2",
+   "form": "In-Training",
+   "attribute": "-",
+   "type": "Vegetation/Greed",
+   "dp": "-",
+   "playCost": "-",
+   "digivolveCondition": [],
+   "effect": "-",
+   "digivolveEffect": "[Your Turn] [Once Per Turn] When your opponent's hand is trashed from, ＜Draw 1＞ and trash 1 card in your hand.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8727,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-038",
+   "cardNumber": "EX14-038",
+   "name": {
+    "english": "Shamanmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Virus",
+   "type": "Demon/Greed",
+   "dp": "2000",
+   "playCost": "3",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "0",
+     "level": "2"
+    }
+   ],
+   "effect": "[On Play] Reveal the top 3 cards of your deck. Add 1 card with [Barbamon] in its text and 1 card with the [Evil], [Wizard], [Fallen Angel] or [Greed] trait among them to the hand. Return the rest to the bottom of the deck. Then, trash 1 card in your hand.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When this Digimon with [Barbamon] in its name or the [Fallen Angel] or [Greed] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8728,
+   "_src": "telegram"
   }
  ]
 }
