@@ -2791,6 +2791,74 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8728,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-045",
+   "cardNumber": "EX14-045",
+   "name": {
+    "english": "Boogiemon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Virus",
+   "type": "Wizard/Greed",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "2",
+     "level": "3"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] By trashing 1 card in your hand, your opponent may trash 1 Tamer card or Option card in their hand. If this effect didn't have them trash, gain 1 memory.\n[All Turns] [Once Per Turn] When your opponent's hand is trashed from, ＜Draw 1＞.",
+   "digivolveEffect": "[All Turns] [Once Per Turn] When this Digimon with [Barbamon] in its name or the [Fallen Angel] or [Greed] trait would leave the battle area other than by your effects, by deleting 1 of your other Digimon, it doesn't leave.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8730,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-049",
+   "cardNumber": "EX14-049",
+   "name": {
+    "english": "Feresmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Virus",
+   "type": "Fallen Angel/Greed",
+   "dp": "6000",
+   "playCost": "6",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] [On Deletion] By trashing 1 card in your hand, your opponent may trash 1 Digimon card in their hand. If this effect didn't have them trash, they add their top security card to the hand.\n[All Turns] [Once Per Turn] When your opponent's hand is trashed from, you may play 1 level 4 or lower [Evil], [Wizard] or [Greed] trait Digimon card from your trash without paying the cost.",
+   "digivolveEffect": "[When Attacking] [Once Per Turn] Your opponent may trash 1 card in their hand. If this effect didn't trash, they add their top security card to the hand.",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8731,
+   "_src": "telegram"
   }
  ]
 }
