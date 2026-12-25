@@ -573,8 +573,7 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   `homeLogic.ts` (412 dp → 177 × 248) per «Usciti di recente» e per la griglia Prodotti (coppia centrata). (4) **Chiusura
   della scheda carta**: tolto `exitTo`/`hostSet` alla chiusura, sempre indietro alla pagina di partenza (o Ricerca carte);
   ritoccare la versione attiva non cambia nulla; aperta da «Carte nuove» il riepilogo torna aperto (`resumeNews`).
-  (5) **Testo**: 4 dp sopra una frase che segue una riga di sole capsule con una keyword (`capsGap` in
-  `src/richLogic.ts`, applicato in `Rich` fra righe, mai con la spiegazione aperta); `TYPE` in `theme.ts` (pagina 24,
+  (5) **Testo**: `TYPE` in `theme.ts` (pagina 24,
   sezioni 20 = `FS.sec`, testo 15/22, dettagli 13); titolo della scheda carta centrato sullo schermo (`HEAD_SIDE`), nome
   sempre intero (fino a 3 righe), «Altra Digievoluzione» va a capo, 16 dp fra le sezioni. Prove: `node
   --experimental-strip-types --test scripts/fase12.test.mjs`; emulatore `prova-emulatore.yml` con `fase12`
@@ -680,6 +679,18 @@ l'app prende da internet (carte nuove, immagini, prezzi, copia del motore della 
   `__tile`, per la griglia Prodotti). Avanzamento = linea sotto il nome con carte mancanti e percentuale (scelta tra 3
   proposte; scartate la linea sul bordo e dentro la copertina). **Niente cerchi per i progressi: nell'app sempre linee
   che si riempiono.**
+- **Righe del testo uniformi (25 dicembre 2026, ramo `righe-uniformi`, richieste dell'utente: tag troppo ravvicinati, poi
+  "armonizzare la distanza tra le righe, siano di sole parole o parole e tag")**: in `Rich` (effetti, digievoluzioni,
+  domande e risposte, Regole) **una sola interlinea**, 1,6 volte il testo (`richLH` in `src/richLogic.ts`: 15 → 24 dp);
+  tolti i 4 dp di `capsGap` (Fase 1.2). Due regole di React Native su Android da ricordare: (1) una riga di **soli
+  riquadri, senza nemmeno una lettera, perde l'interlinea** e si abbassa (＜Raid＞ da solo, "Use 5 White": toccava la riga
+  sotto, 530 carte + 41 Digimon/Option); (2) i **margini dei riquadri dentro un testo sono ignorati**. Per questo
+  `spaced` mette uno spazio fra due capsule attaccate e uno in fondo alle righe di sole capsule. Le capsule troppo larghe per
+  una riga (＜Decode …＞ di EX12) vanno in un blocco loro (`isWide`), perché in una riga ad altezza fissa coprono le vicine.
+  "{Hand}", "{Trash}", "{Breeding}", "{Security}" della fonte si mostrano come le altre zone (`zones`). Testi corretti in
+  `card_fixes.json`: BT26-025, EX12-014, BT4-017. Prove: `scripts/rich-lines.test.mjs`. Emulatore: la prima prova si è
+  spenta aprendo la Home; riuscita con `-no-snapshot -memory 4096` e il primo avvio su `digitalgate://regole` (ramo
+  `prova-righe`, da non unire).
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

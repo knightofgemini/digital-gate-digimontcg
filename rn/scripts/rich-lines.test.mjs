@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isWide, richLH, spaced, zones } from "../src/richLogic.ts";
+import { isWide, richLH, spaced, textLines, zones } from "../src/richLogic.ts";
 
 const DATA = JSON.parse(readFileSync(new URL("../../src/data.json", import.meta.url), "utf8"));
 const byCode = Object.fromEntries(DATA.cards.map((c) => [c[0], c]));
@@ -31,6 +31,10 @@ test("zone fra graffe come le altre", () => {
   assert.equal(zones("{Hand} [Main] If"), "[Hand] [Main] If");
   assert.equal(zones("{Security} [Opponent's Turn]"), "[Security] [Opponent's Turn]");
   assert.equal(zones("{altro}"), "{altro}");
+});
+
+test("righe senza spazi in testa", () => {
+  assert.deepEqual(textLines("[On Play] ＜Draw 1＞\n If played"), ["[On Play] ＜Draw 1＞", "If played"]);
 });
 
 test("capsula troppo larga: in un blocco suo solo quando la larghezza si conosce", () => {

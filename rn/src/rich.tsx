@@ -7,7 +7,7 @@ import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from "react-native-svg
 import { DISPLAY, Text } from "./Text";
 import { kwInfo } from "./keywords";
 import { textEm } from "./fit";
-import { WIDE_BOTTOM, WIDE_TOP, isWide, richLH, spaced, zones } from "./richLogic";
+import { WIDE_BOTTOM, WIDE_TOP, isWide, richLH, spaced, textLines } from "./richLogic";
 import { TYPE, useTheme } from "./theme";
 
 const TIMING = /^(On Play|When Digivolving|When Attacking|On Deletion|Your Turn|Opponent's Turn|All Turns|Main|Start of Your Main Phase|Start of Opponent's Main Phase|Start of Your Turn|Start of Opponent's Turn|End of Your Turn|End of Opponent's Turn|End of All Turns|End of Attack|When Linking|When Moving|Counter|Security)$/;
@@ -159,7 +159,7 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
   // (anche nel tema chiaro: senza riquadri intorno ai testi il bianco sparirebbe sul fondo chiaro, 28 novembre 2026)
   const edge = noKw || !t.dark ? t.line : undefined;
   // una riga alla volta: la spiegazione di una keyword si apre subito dopo la sua riga (più spiegazioni nell'ordine delle keyword)
-  const lines = zones(text).split("\n");
+  const lines = textLines(text);
   const out: any[] = [];
   // stessa interlinea per tutte le righe, di sole parole o con le capsule (25 dicembre 2026)
   const line = [style, { lineHeight: richLH(fs) }];
@@ -208,7 +208,7 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
         flush();
         blocks++;
         out.push(
-          <View key={"w" + key} style={{ flexDirection: "row", paddingTop: fs * WIDE_TOP, paddingBottom: fs * WIDE_BOTTOM }}>
+          <View key={"w" + key} style={{ flexDirection: "row", marginLeft: -fs * 0.078, paddingTop: fs * WIDE_TOP, paddingBottom: fs * WIDE_BOTTOM }}>
             {chip}
           </View>
         );

@@ -13,6 +13,11 @@ export const WIDE_BOTTOM = 0.15;
 
 // "{Hand}", "{Trash}", "{Breeding}", "{Security}" della fonte: zone, da mostrare come le altre capsule
 export const zones = (s: string) => String(s).replace(/\{(Hand|Trash|Breeding|Security)\}/g, "[$1]");
+// righe del testo, senza gli spazi in testa che la fonte lascia a volte (" If played…" di EX6-013 rientrava)
+export const textLines = (s: string) =>
+  zones(s)
+    .split("\n")
+    .map((l) => l.replace(/^[ \u00a0]+/, ""));
 
 // capsula che non sta di sicuro su una riga (es. ＜Decode (Lv.4 or lower w/[Agumon]/[Greymon] in name…)＞): va in un blocco
 // suo, perché dentro una riga di altezza fissa coprirebbe quelle vicine. "em" = larghezza stimata in rapporto al testo
