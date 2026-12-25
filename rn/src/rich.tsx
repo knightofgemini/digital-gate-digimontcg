@@ -2,11 +2,12 @@
 // e i colori scritti nel testo (Red, Blue...) come tag colorati. Il testo resta sempre in inglese come stampato.
 // Toccando una keyword (＜Raid＞, ＜Security A. +1＞...) si apre sotto il testo la spiegazione della regola.
 import { useState } from "react";
-import { Pressable, StyleSheet, TextStyle, View } from "react-native";
+import { PixelRatio, Pressable, StyleSheet, TextStyle, View } from "react-native";
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";
 import { kwInfo } from "./keywords";
-import { capsGap } from "./richLogic";
+import { textEm } from "./fit";
+import { WIDE_BOTTOM, WIDE_TOP, isWide, richLH, spaced, textLines } from "./richLogic";
 import { TYPE, useTheme } from "./theme";
 
 const TIMING = /^(On Play|When Digivolving|When Attacking|On Deletion|Your Turn|Opponent's Turn|All Turns|Main|Start of Your Main Phase|Start of Opponent's Main Phase|Start of Your Turn|Start of Opponent's Turn|End of Your Turn|End of Opponent's Turn|End of All Turns|End of Attack|When Linking|When Moving|Counter|Security)$/;
@@ -158,13 +159,25 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
   // (anche nel tema chiaro: senza riquadri intorno ai testi il bianco sparirebbe sul fondo chiaro, 28 novembre 2026)
   const edge = noKw || !t.dark ? t.line : undefined;
   // una riga alla volta: la spiegazione di una keyword si apre subito dopo la sua riga (più spiegazioni nell'ordine delle keyword)
-  const lines = String(text).split("\n");
+  const lines = textLines(text);
   const out: any[] = [];
-  // spiegazione aperta sotto la riga di prima: il suo margine basta, niente spazio in più (Fase 1.2)
-  let prevOpen = false;
+  // stessa interlinea per tutte le righe, di sole parole o con le capsule (25 dicembre 2026)
+  const line = [style, { lineHeight: richLH(fs) }];
   lines.forEach((ln, li) => {
     const parts = ln.split(/(\[[^\]\n]+\]|＜[^＞\n]+＞|⟦[^⟧\n]+⟧)/);
-    const nodes: any[] = [];
+    let nodes: { chip: boolean; node: any }[] = [];
+    const word = (s: string) => nodes.push({ chip: false, node: s });
+    let blocks = 0;
+    // scrive la riga raccolta fin qui; una riga vuota nel testo resta una riga vuota
+    const flush = (end?: boolean) => {
+      if (nodes.some((x) => x.chip || String(x.node).trim()) || (end && !blocks))
+        out.push(
+          <Text key={"l" + li + "." + blocks} style={line}>
+            {spaced(nodes)}
+          </Text>
+        );
+      nodes = [];
+    };
     const here: string[] = [];
     parts.forEach((part, i) => {
       if (!part) return;
@@ -175,12 +188,12 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
         COLRE.lastIndex = 0;
         while ((m = COLRE.exec(part))) {
           const st = m.index + m[1].length;
-          if (st > last) nodes.push(part.slice(last, st));
+          if (st > last) word(part.slice(last, st));
           const wd = m[2];
-          nodes.push(<Chip key={i + "c" + st} text={wd} cls="col" fs={fs} bg={t.cards[wd]} ink={wd === "White" ? "#111" : "#fff"} line={wd === "White" ? edge : undefined} />);
+          nodes.push({ chip: true, node: <Chip key={i + "c" + st} text={wd} cls="col" fs={fs} bg={t.cards[wd]} ink={wd === "White" ? "#111" : "#fff"} line={wd === "White" ? edge : undefined} /> });
           last = st + wd.length;
         }
-        if (last < part.length) nodes.push(part.slice(last));
+        if (last < part.length) word(part.slice(last));
         return;
       }
       const inner = part.slice(1, -1).replace(/\u00a0/g, " ");
@@ -189,17 +202,19 @@ export function Rich({ text, style, noKw }: { text: string; style?: TextStyle; n
       const key = li + "|" + i + "|" + inner;
       const isOpen = open.indexOf(key) >= 0;
       if (isOpen) here.push(key);
-      nodes.push(<Chip key={i} text={inner} cls={cls} fs={fs} maxW={maxW} line={cls === "trt" ? edge : undefined} open={isOpen} onPress={can ? () => setOpen(isOpen ? open.filter((x) => x !== key) : open.concat(key)) : undefined} />);
+      const wide = isWide((textEm(inner, true) + (cls === "kw" ? 1.5 : 1)) * 0.78 * PixelRatio.getFontScale(), fs, w);
+      const chip = <Chip key={i} text={inner} cls={cls} fs={fs} maxW={maxW} dy={wide ? 0 : undefined} line={cls === "trt" ? edge : undefined} open={isOpen} onPress={can ? () => setOpen(isOpen ? open.filter((x) => x !== key) : open.concat(key)) : undefined} />;
+      if (wide) {
+        flush();
+        blocks++;
+        out.push(
+          <View key={"w" + key} style={{ flexDirection: "row", marginLeft: -fs * 0.078, paddingTop: fs * WIDE_TOP, paddingBottom: fs * WIDE_BOTTOM }}>
+            {chip}
+          </View>
+        );
+      } else nodes.push({ chip: true, node: chip });
     });
-    // riga di sole capsule (almeno una keyword) seguita da una frase: 4 dp in più sopra la frase (capsGap). Solo fra
-    // righe del testo: non fra due righe di capsule, non fra frasi, non in fondo, non dentro una frase che va a capo
-    const gap = li > 0 && !prevOpen ? capsGap(lines[li - 1], ln) : 0;
-    out.push(
-      <Text key={"l" + li} style={gap ? [style, { marginTop: gap }] : style}>
-        {nodes.length ? nodes : " "}
-      </Text>
-    );
-    prevOpen = here.length > 0;
+    flush(true);
     here.forEach((key) => {
       const k = key.split("|").slice(2).join("|");
       out.push(

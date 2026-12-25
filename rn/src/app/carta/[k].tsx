@@ -18,6 +18,7 @@ import { NAVLIST, openCard } from "../../nav";
 import { resumeNews } from "../../News";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
 import { Chip, Rich, iconClass, kwJoin, kwNoRem } from "../../rich";
+import { richLH, spaced } from "../../richLogic";
 import { FavSheet } from "../../FavSheet";
 import { Heart, ListsIcon, QtyControl } from "../../items";
 import { favSet, isFav, owned, useStore } from "../../store";
@@ -793,7 +794,7 @@ function Evo({ title, text }: { title: string; text: string }) {
   return (
     <View>
       <Text style={H3(t)}>{title}</Text>
-      <Rich text={text} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 15, lineHeight: 22.5 }} />
+      <Rich text={text} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 15 }} />
     </View>
   );
 }
@@ -805,17 +806,21 @@ function Box({ title, text, side, ldp }: { title: string; text: string; side?: a
       <Text style={H3(t)}>{title}</Text>
       <View>
       {side && (side.c || side.col) ? (
-        <Text style={{ color: t.ink, fontSize: 15, lineHeight: 22 }}>
-          {side.c ? <Chip text={"Use " + side.c} cls="tim" fs={15} /> : null}
-          {(side.col || "")
-            .split("/")
-            .filter(Boolean)
-            .map((x: string) => (
-              <Chip key={x} text={x} cls="col" fs={15} bg={t.cards[x]} ink={x === "White" ? "#111" : "#fff"} />
-            ))}
+        <Text style={{ color: t.ink, fontSize: 15, lineHeight: richLH(15) }}>
+          {spaced(
+            [side.c ? <Chip key="use" text={"Use " + side.c} cls="tim" fs={15} /> : null]
+              .concat(
+                (side.col || "")
+                  .split("/")
+                  .filter(Boolean)
+                  .map((x: string) => <Chip key={x} text={x} cls="col" fs={15} bg={t.cards[x]} ink={x === "White" ? "#111" : "#fff"} />)
+              )
+              .filter(Boolean)
+              .map((node) => ({ chip: true, node }))
+          )}
         </Text>
       ) : null}
-      <Rich text={text} style={{ color: t.ink, fontSize: 15, lineHeight: 22 }} />
+      <Rich text={text} style={{ color: t.ink, fontSize: 15 }} />
       {!!ldp && (
         <View style={{ flexDirection: "row", alignSelf: "flex-start", alignItems: "center", gap: 8, marginTop: 4, paddingVertical: 3, paddingLeft: 4, paddingRight: 10, borderRadius: 8, backgroundColor: t.surface2 }}>
           <View style={{ borderRadius: 6, overflow: "hidden", paddingHorizontal: 11.5 * 0.55, paddingVertical: 11.5 * 0.15 }}>

@@ -1,25 +1,36 @@
-// Spazi fra le righe del testo delle carte (13 dicembre 2026, Fase 1.2), senza grafica: si prova con node
-// (scripts/rich-gap.test.mjs). Il testo resta com'è: queste funzioni lo leggono soltanto.
+// Righe del testo delle carte, senza grafica: si prova con node (scripts/rich-lines.test.mjs).
+// 25 dicembre 2026 (richiesta dell'utente: "armonizzare la distanza tra le righe, siano di sole parole o parole e tag"):
+// una sola interlinea per tutte le righe (RICH_LH), al posto dei 4 dp in più sopra alcune frasi (capsGap, Fase 1.2).
+// Il testo stampato resta com'è: queste funzioni lo leggono soltanto.
 
-// spazio in più (dp) sopra una frase che segue una riga di sole capsule (es. EX6-013: "[On Play] ＜Draw 1＞" e sotto
-// "If played from digivolution cards…"): le capsule scendono di circa 3,5 dp (ICO_DY) e la frase sembrava attaccata
-export const CAPS_GAP = 4;
-const CAPS = /\[[^\]\n]+\]|＜[^＞\n]+＞|⟦[^⟧\n]+⟧/g;
-// punti elenco ignorati solo per capire con cosa comincia la riga
-const BULLET = /^[\s ]*(?:[・•●▪︎◦‧·][\s ]*)?/;
+// interlinea di ogni riga, in rapporto alla grandezza del testo (15 → 24 dp)
+export const RICH_LH = 1.6;
+export const richLH = (fs: number) => Math.round(fs * RICH_LH);
+// una capsula in un blocco suo (troppo larga per una riga): spazio sopra e sotto come nelle righe normali, dove il
+// riquadro (1,1 volte il testo) sta un po' sotto la metà della riga
+export const WIDE_TOP = 0.35;
+export const WIDE_BOTTOM = 0.15;
 
-// la riga è fatta solo di capsule ([…], ＜…＞, ⟦…⟧), con almeno una keyword ＜…＞
-export function capsOnly(line: string) {
-  const s = String(line);
-  if (!/＜[^＞\n]+＞/.test(s)) return false;
-  return s.replace(CAPS, "").replace(/[\s ]+/g, "") === "";
-}
-// la riga comincia con una frase (non con una capsula), ignorando spazi e un eventuale punto elenco
-export function startsWithText(line: string) {
-  const s = String(line).replace(BULLET, "");
-  return s.length > 0 && !/^[\[＜⟦]/.test(s);
-}
-// spazio da aggiungere sopra la riga next, che segue prev
-export function capsGap(prev: string, next: string) {
-  return capsOnly(prev) && startsWithText(next) ? CAPS_GAP : 0;
+// "{Hand}", "{Trash}", "{Breeding}", "{Security}" della fonte: zone, da mostrare come le altre capsule
+export const zones = (s: string) => String(s).replace(/\{(Hand|Trash|Breeding|Security)\}/g, "[$1]");
+// righe del testo, senza gli spazi in testa che la fonte lascia a volte (" If played…" di EX6-013 rientrava)
+export const textLines = (s: string) =>
+  zones(s)
+    .split("\n")
+    .map((l) => l.replace(/^[ \u00a0]+/, ""));
+
+// capsula che non sta di sicuro su una riga (es. ＜Decode (Lv.4 or lower w/[Agumon]/[Greymon] in name…)＞): va in un blocco
+// suo, perché dentro una riga di altezza fissa coprirebbe quelle vicine. "em" = larghezza stimata in rapporto al testo
+export const isWide = (em: number, fs: number, room: number) => room > 0 && em * fs > room * 0.9;
+
+// pezzi di una riga già disegnati: uno spazio fra due capsule attaccate (Android ignora i margini dei riquadri dentro
+// un testo) e uno in fondo alle righe di sole capsule (senza nemmeno una lettera la riga perde l'interlinea e si abbassa)
+export function spaced<T>(items: { chip: boolean; node: T }[]): (T | string)[] {
+  const out: (T | string)[] = [];
+  items.forEach((x, i) => {
+    if (i && x.chip && items[i - 1].chip) out.push(" ");
+    out.push(x.node);
+  });
+  if (!items.length || items.every((x) => x.chip)) out.push(" ");
+  return out;
 }
