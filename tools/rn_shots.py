@@ -16,7 +16,10 @@ def adb(*a, check=False):
 def shot(name):
     with open(os.path.join(OUT, name + ".png"), "wb") as f:
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
-    print("foto", name, flush=True)
+    n = os.path.getsize(os.path.join(OUT, name + ".png"))
+    print("foto", name, n, flush=True)
+    if not n:
+        sys.exit("emulatore spento")
 
 
 def size():
@@ -49,7 +52,7 @@ def tap_text(word):
 # avvio (tema scuro come le foto della vecchia app): intro e recupero dati
 adb("shell", "cmd", "uimode", "night", "yes")
 time.sleep(2)
-adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "digitalgate://regole", PKG)
 time.sleep(25)
 adb("shell", "input", "tap", str(W // 2), str(H // 2))
 time.sleep(4)
