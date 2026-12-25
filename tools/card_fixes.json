@@ -455,6 +455,33 @@
    ]
   ]
  },
+ "BT26-025": {
+  "text": [
+   [
+    12,
+    "[Once Per Turn]You may",
+    "[Once Per Turn] You may"
+   ]
+  ]
+ },
+ "EX12-014": {
+  "text": [
+   [
+    12,
+    "in text} or",
+    "in text or"
+   ]
+  ]
+ },
+ "BT4-017": {
+  "text": [
+   [
+    11,
+    "treated as yellow[Main]",
+    "treated as yellow\n[Main]"
+   ]
+  ]
+ },
  "_note": "Correzioni verificate sulle immagini ufficiali delle carte (ott. 2026).",
  "_remove": [
   "P-226",
