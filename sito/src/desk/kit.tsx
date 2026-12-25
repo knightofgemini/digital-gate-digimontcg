@@ -37,7 +37,11 @@ if (typeof window !== "undefined" && window.addEventListener) {
 }
 // "indietro" su computer = quello del browser: la cornice tiene montata una pagina alla volta e, col solo router, da una
 // carta si tornava alla Home invece che alla pagina di partenza
-export const goBack = (alt: string) => (router.canGoBack() ? history.back() : router.replace(alt as any));
+export const goBack = (alt: string) => (router.canGoBack() || cameFromSite() ? history.back() : router.replace(alt as any));
+// dopo aver ricaricato la pagina il router non ricorda più da dove si arrivava: lo dice il browser
+function cameFromSite() {
+  try { const n = (window as any).navigation, i = n.currentEntry.index; return i > 0 && n.entries()[i - 1].url.indexOf(SITE) === 0; } catch { return false; }
+}
 export function useKept<T>(name: string, init: T | (() => T)) {
   const key = useRef(usePathname() + "|" + name).current;
   const s = useState<T>(() => (HIST.back && KEEP.has(key) ? KEEP.get(key) : typeof init === "function" ? (init as any)() : init));
