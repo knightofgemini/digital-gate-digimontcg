@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, carVers, deckable, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, useData, verName } from "../data";
 import { deckById, deckAdd, deckSet, inDeck } from "../decks";
@@ -17,16 +17,18 @@ export default function Carta() {
   const { k, deck } = useLocalSearchParams<any>();
   const t = useTheme(), dv = useData();
   useStore(); usePrices(); useQA();
-  const c0 = useMemo(() => NAVLIST.find((x) => x.k === k) || BYKEY[k], [k, dv]);
-  const list = useMemo(() => (c0 && NAVLIST.indexOf(c0) >= 0 ? NAVLIST : c0 ? [c0] : []), [c0]);
-  const [i, setI] = useKept("i", Math.max(0, list.indexOf(c0 as any)));
+  // l'elenco da cui si è aperta la carta resta suo: aprendone un'altra dalla ricerca e tornando indietro si ritrova
+  const [l0] = useKept<Card[]>("nav", () => (NAVLIST.some((x) => x.k === k) ? NAVLIST : BYKEY[k] ? [BYKEY[k]] : [])), d0 = useRef(dv);
+  const list = useMemo(() => (dv === d0.current ? l0 : l0.map((x) => BYKEY[x.k] || x)), [l0, dv]);
+  const [i, setI] = useKept("i", () => Math.max(0, list.findIndex((x) => x.k === k)));
   const [ver, setVer] = useState<Card | null>(null);
   const [qa, setQa] = useState(false), [det, setDet] = useState(false), [fl, setFl] = useState<Card | null>(null), [dk, setDk] = useState<string>(deck || (S.decks[0] || {}).id || "");
-  const mv = (d: number) => { const n = i + d; if (n >= 0 && n < list.length) { setI(n); setVer(null); setQa(false); scrollTo({ top: 0, behavior: "smooth" }); } };
+  // scorrendo tra le carte l'indirizzo segue la carta (si può copiare il collegamento). Solo qui, mai all'apertura: la pagina
+  // si disegna prima che il router cambi indirizzo, e si riscriverebbe quello della pagina di partenza ("Prodotto non trovato")
+  const mv = (d: number) => { const n = i + d; if (n >= 0 && n < list.length) { if (/\/carta\/[^/]*$/.test(location.pathname)) history.replaceState(history.state, "", location.pathname.replace(/[^/]*$/, encodeURIComponent(list[n].k)) + location.search); setI(n); setVer(null); setQa(false); scrollTo({ top: 0, behavior: "smooth" }); } };
   const close = () => goBack("/carte");
   useEffect(() => { const f = (e: KeyboardEvent) => { if (/INPUT|TEXTAREA|SELECT/.test((e.target as any).tagName)) return; if (e.key === "ArrowRight") mv(1); if (e.key === "ArrowLeft") mv(-1); if (e.key === "Escape") close(); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); });
-  // scorrendo tra le carte l'indirizzo e il titolo seguono la carta (si può copiare il collegamento)
-  useEffect(() => { const x = list[i]; if (!x) return; document.title = x.name + " (" + x.code + ") · Digital Gate"; const u = location.pathname.replace(/[^/]*$/, encodeURIComponent(x.k)) + location.search; if (decodeURIComponent(u) !== decodeURIComponent(location.pathname + location.search)) history.replaceState(history.state, "", u); }, [i, list]);
+  useEffect(() => { const x = list[i]; if (x) document.title = x.name + " (" + x.code + ") · Digital Gate"; }, [i, list]);
   const base = list[i]; if (!base) return <div className="wrap"><p className="mut c">Carta non trovata.</p></div>;
   const c = ver || base, vs = carVers(c), hs = SETBY[hostSet(c)], r = (c.rar || "").trim(), mk = mkOf(c);
   const num = parseInt(c.code.split("-")[1] || "", 10), ex = splitExtra(c, iconClass), side: any = c.x && c.x.d;

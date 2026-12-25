@@ -729,6 +729,10 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 - Illustrazioni larghe: `sito/art.py` (ritagli in `HERO`) dal ramo `set-assets`; prima vengono sempre i tagli dell'editor.
 - Su computer: `router.back()` perde la pagina di partenza (la cornice ne tiene montata una alla volta), si usa `goBack`;
   `useKept` ricorda ricerca, filtri e scorrimento tornando indietro.
+- **"Prodotto non trovato" chiudendo una carta (26 dicembre 2026, segnalato dall'utente)**: dalla seconda carta aperta in poi la
+  scheda si disegna **prima** che il router cambi indirizzo, e il suo `replaceState` riscriveva l'indirizzo della pagina di
+  partenza. Regola: `history.replaceState` solo da un'azione dell'utente (frecce della scheda), mai in un effetto all'apertura.
+  Le prove di navigazione vanno fatte aprendo **più carte di fila** nella stessa visita, non una per pagina caricata.
 - Non ci sono: Diciture e Tagli della Home (servono alla gestione, restano nell'app). Collezione e mazzi passano tra telefono e
   computer con il **backup** (niente account).
 - Prova: `python3 sito/build.py`, poi `www/` servito all'indirizzo vero (server locale + `--host-resolver-rules` di Chrome).
