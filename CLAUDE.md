@@ -45,8 +45,13 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   e copiato negli asset da `rn/plugins/withOcrAssets.js`.
 - `sito/` – **il sito** (note in fondo, "Sito"). Si appoggia a `rn/` senza modificarlo: non entra nell'APK.
 - `android-res/` – icone Android di Digital Gate (adattive, rotonde, a tema), copiate sopra quelle di Expo.
-- `android-keys/debug.keystore` – chiave di firma dell'APK. **Non cambiarla**: con un'altra chiave l'aggiornamento non
-  si installa sopra.
+- `android-keys/debug.keystore` – chiave **vecchia** dell'APK, pubblica (il repository è pubblico). **Non toglierla**: serve
+  ancora per dichiarare il passaggio alla chiave nuova. La **chiave nuova** (26 dicembre 2026, richiesta dell'utente) sta solo
+  nei segreti `ANDROID_KEY` (pfx in base64) e `ANDROID_KEY_PASSWORD` e sul PC dell'utente, che l'ha creata con
+  `tools/nuova_chiave.ps1`: **non cambiarla né chiederla in chat**; persa quella, niente più aggiornamenti. Firma in
+  `tools/firma_apk.sh` (da `apk.yml`): chiave nuova da Android 9, vecchia fino ad Android 8, ritorno alla vecchia vietato.
+  Un APK firmato solo con la vecchia non si installa più sopra l'app. Prova su Android 9, 12 e 14 con chiave usa e getta:
+  `firma-prova.yml` (dati conservati, chiave vecchia rifiutata).
 - `src/` – dati: `data.json`, `products.json`, `prices.json` (ripiego dei prezzi), `banners/`, `logos/`, `errata/`,
   `icons/` (marchio Digivice, sorgente `digital-gate-mark.svg`), `sito/` (pagina di download, icone del sito e
   `sw.js` che chiude il service worker della vecchia app nei browser che l'avevano aperta).
@@ -161,7 +166,6 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 ## Idee in sospeso / possibili prossimi passi
 
 - Banner mancanti o provvisori per PB24, EX14, BT28.
-- Spostare la chiave di firma APK nei segreti GitHub (opzionale).
 - Aggiornamento automatico dei dati TakaOtaku oltre agli spoiler (proposto, non fatto).
 
 ## App (`rn/`): note tecniche
