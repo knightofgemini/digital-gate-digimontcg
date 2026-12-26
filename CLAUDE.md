@@ -754,17 +754,20 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   25 MB l'uno. **GitHub Pages deve restare**: i telefoni prendono da lì carte e immagini. Tagli, diciture e prezzi arrivano
   ancora da raw.githubusercontent.com. Prova locale: `npx wrangler pages dev www`.
 - **Account e salvataggio online (26 dicembre 2026, ramo `sito-account`, richieste dell'utente: dati degli utenti online e non nel
-  browser, gratis; prima fatto con Firebase, poi "vai su Cloudflare")**: accesso con Google e dati nel database **D1** di Cloudflare
-  (sede UE). Acceso solo con `"attivo": true` in `sito/account.json` (`contatto` = email mostrata in Privacy) e **solo su Cloudflare**: su
-  GitHub Pages non c'è un server e il sito salva nel browser come prima. **Server** `sito/server/_worker.js` (solo `/api/*`,
-  `_routes.json`; il resto sono file, senza consumare le 100.000 richieste gratuite al giorno) + `schema.sql` (solo aggiunte):
-  accesso OAuth con PKCE, sessione in un cookie che la pagina non legge (nel database solo l'impronta), modifiche accettate solo dallo
-  stesso sito, utente ricavato sempre dalla sessione. Segreti GitHub: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e il token Cloudflare
-  anche con "D1: Edit"; `cloudflare.yml` crea il database, applica lo schema e controlla che risponda. Indirizzo di ritorno da
-  registrare in Google per ogni nome del sito: `INDIRIZZO/api/google`.
+  browser, gratis; prima Firebase, poi "vai su Cloudflare", poi "registrazione classica per ora")**: **nome utente e password**, dati nel
+  database **D1** di Cloudflare (sede UE). Niente email: senza un dominio nostro non si possono mandare messaggi, quindi chi dimentica
+  la password usa il **codice di recupero** (20 caratteri, mostrato una volta alla registrazione, rinnovabile da Account). La versione con
+  "Accedi con Google" (completa e provata) è nel commit `8e81606`. Acceso solo con `"attivo": true` in `sito/account.json`
+  (`contatto` = email mostrata in Privacy) e **solo su Cloudflare**: su GitHub Pages non c'è un server e il sito salva nel browser.
+  **Server** `sito/server/_worker.js` (solo `/api/*`, `_routes.json`; il resto sono file, senza consumare le 100.000 richieste gratuite
+  al giorno) + `schema.sql` (solo aggiunte). Il piano gratuito dà **10 ms di calcolo a richiesta**: la password si trasforma nel browser
+  (`sito/src/cloudKey.ts`, PBKDF2 600.000 giri: **non cambiarlo mai**, nessuno entrerebbe più) e il server ne salva l'impronta con sale.
+  Sessione in un cookie che la pagina non legge (nel database solo l'impronta), modifiche accettate solo dallo stesso sito, utente
+  ricavato sempre dalla sessione, limite ai tentativi (`tentativi`: 8 per nome e indirizzo in 15 minuti, 10 registrazioni l'ora).
+  Token Cloudflare anche con "D1: Edit"; `cloudflare.yml` crea il database, applica lo schema e controlla che risponda.
   **Pagina**: `sito/src/cloud.ts` prende il posto di AsyncStorage **solo in `store.ts`, solo nella copia di lavoro** (`account()` in
   `sito/build.py`, che aggiunge anche la voce nel menu Altro del telefono): nessuna modifica a `rn/`. Tre righe per utente (`qty`, `fav`,
   `decks`) con una versione ciascuna: se un altro dispositivo ha scritto nel frattempo si unisce (`cloudMerge.ts`: le copie si
   sommano). Senza accesso le modifiche restano nella pagina e si invita ad accedere; i dati di prima nel browser si offrono
-  all'account. Pagine `/account` e `/privacy` (`desk/account.tsx`): **se cambiano i dati raccolti o i servizi usati, aggiornare la
-  Privacy**. Prove: `account-prova.yml`; in locale `sito/prove/avvia.sh`, `server.test.mjs`, `account_e2e.py` (Google finto).
+  all'account. Moduli e pagine `/account` e `/privacy` in `desk/account.tsx`: **se cambiano i dati raccolti o i servizi usati, aggiornare la
+  Privacy**. Prove: `account-prova.yml`; in locale `sito/prove/avvia.sh`, `server.test.mjs`, `account_e2e.py`.

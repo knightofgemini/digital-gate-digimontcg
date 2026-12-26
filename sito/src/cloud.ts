@@ -7,13 +7,14 @@
 import { useSyncExternalStore } from "react";
 import CFG from "./account.json";
 import { mergeDecks, mergeFav, mergeQty, same } from "./cloudMerge";
+import { passKey } from "./cloudKey";
 import { exportText, importText, loadStore } from "./store";
 import { toast } from "./toast";
 
 type K = "qty" | "fav" | "decks";
 type Data = { qty: Record<string, number>; fav: any; decks: any[] };
-export type User = { uid: string; name: string; mail: string };
-export type Cloud = { ph: "guest" | "load" | "on"; user: User | null; dirty: boolean; err: "" | "net" | "full" | "no"; at: number; ask: boolean; old: Data | null };
+export type User = { uid: string; name: string };
+export type Cloud = { ph: "guest" | "load" | "on"; user: User | null; dirty: boolean; err: "" | "net" | "full" | "no"; at: number; ask: boolean; old: Data | null; rec: string };
 const C: any = CFG;
 export const CLOUD = !!C.attivo;
 export const CONTACT: string = C.contatto || "";
@@ -25,12 +26,13 @@ const fix = (k: K, v: any) => (k === "decks" ? (Array.isArray(v) ? v.filter((d) 
 
 let cur = empty(), base = empty();
 const ver: Record<K, number> = { qty: 0, fav: 0, decks: 0 };
-let S: Cloud = { ph: "guest", user: null, dirty: false, err: "", at: 0, ask: false, old: null }, asked = false;
+let S: Cloud = { ph: "guest", user: null, dirty: false, err: "", at: 0, ask: false, old: null, rec: "" }, asked = false;
 const subs = new Set<() => void>();
 const put = (x: Partial<Cloud>) => { S = { ...S, ...x }; subs.forEach((f) => f()); };
 const get = () => S;
 export const useCloud = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get);
 export const askLogin = (ask: boolean) => put({ ask });
+export const forgetRec = () => put({ rec: "" });
 export const forgetOld = () => put({ old: null });
 const dirtyKeys = () => KS.filter((k) => !same(cur[k], base[k]));
 
@@ -50,12 +52,13 @@ export default {
 };
 
 // ---- server del sito (sito/server/_worker.js): la sessione è in un cookie che la pagina non può leggere
-class Fail extends Error { constructor(public kind: "net" | "full" | "no" | "old" | "out") { super(kind); } }
+class Fail extends Error { constructor(public kind: "net" | "full" | "no" | "old" | "out", public why = "") { super(kind); } }
 async function call(path: string, body?: any): Promise<any> {
   let r: Response;
   try { r = await fetch("/api/" + path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch { throw new Fail("net"); }
   if (r.ok) return r.json();
-  throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no");
+  const why = await r.json().then((x) => String(x.e || ""), () => "");
+  throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no", why);
 }
 async function read(): Promise<{ u: User; d: Data; v: Record<K, number> }> {
   const x = await call("dati"), d: any = {}, v: any = {};
@@ -114,24 +117,7 @@ export function sync(fresh = false, got?: any): Promise<void> {
   return run;
 }
 
-// ---- accesso: la pagina di Google si apre in una finestra e al ritorno (/api/google) avvisa questa pagina
-let win: Window | null = null, wait2: ((e: string) => void) | null = null;
-const ALONE = () => matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true, HOLD = "dg-attesa";
-// "ok" | "confermato" | "altro" | "annullato" | "errore"
-function google(conferma = false): Promise<string> {
-  const q = "/api/entra?" + (conferma ? "conferma=1&" : "");
-  const pop = ALONE() ? null : window.open(q + "come=finestra", "dg-accesso", "popup,width=480,height=640");
-  if (!pop) {
-    // sito aperto dalla schermata Home, o finestra bloccata: si passa da questa pagina, e ciò che non è salvato aspetta qui
-    try { if (!S.user && S.dirty) sessionStorage.setItem(HOLD, JSON.stringify(cur)); } catch {}
-    leaving = true; location.href = q + "come=pagina";
-    return new Promise(() => {});
-  }
-  win = pop;
-  if (wait2) wait2("annullato");
-  return new Promise((ok) => { wait2 = (e) => { wait2 = null; ok(e); }; });
-}
-let leaving = false;
+// ---- accesso
 const flag = (on: boolean) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch {} };
 const oldData = (): Data | null => {
   try {
@@ -151,15 +137,30 @@ function onUser(u: User | null, got?: any) {
     sync(true, got);
   } else {
     cur = empty(); base = empty(); lost = ""; clearTimeout(tm); flag(false);
-    put({ user: null, ph: "guest", dirty: false, err: "", old: null });
+    put({ user: null, ph: "guest", dirty: false, err: "", old: null, rec: "" });
     loadStore();
   }
 }
-const WHY: Record<string, string> = { errore: "Accesso non riuscito. Riprova fra poco.", altro: "Hai scelto un altro account Google: non ho eliminato niente." };
-export async function login() {
-  const e = await google();
-  if (e === "ok") return enter();
-  if (WHY[e]) toast(WHY[e], undefined, 5000);
+const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Questo nome è già preso: provane un altro.", attesa: "Troppi tentativi: aspetta un quarto d'ora e riprova.", limite: "Il servizio è al limite per oggi: riprova domani." };
+const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Non riesco a collegarmi. Controlla la connessione e riprova." : "Qualcosa non ha funzionato. Riprova fra poco.");
+let tabs: BroadcastChannel | null = null;
+const entered = async (rec = "") => { if (rec) put({ rec }); await enter(); try { tabs && tabs.postMessage("ok"); } catch {} };
+// rispondono "" se è andato tutto bene, altrimenti la frase da mostrare
+export async function login(n: string, pass: string): Promise<string> {
+  try { await call("entra", { n: n.trim(), p: await passKey(n, pass) }); await entered(); return ""; } catch (e) { return why(e); }
+}
+export async function register(n: string, pass: string): Promise<string> {
+  try { const x = await call("registra", { n: n.trim(), p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e) { return why(e); }
+}
+export async function recover(n: string, c: string, pass: string): Promise<string> {
+  try { const x = await call("recupera", { n: n.trim(), c, p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e: any) { return e.why === "credenziali" ? "Nome utente o codice non corretti." : why(e); }
+}
+const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "L'accesso è scaduto: accedi di nuovo." : why(e));
+export async function changePass(a: string, b: string): Promise<string> {
+  try { await call("password", { v: await old(a), p: await old(b) }); toast("Password cambiata. Gli altri dispositivi dovranno accedere di nuovo.", undefined, 6000); return ""; } catch (e) { return wrong(e); }
+}
+export async function newCode(a: string): Promise<string> {
+  try { const x = await call("codice", { v: await old(a) }); put({ rec: x.rec }); return ""; } catch (e) { return wrong(e); }
 }
 // chiede al server chi è entrato e carica i suoi dati
 let ent: Promise<void> | null = null;
@@ -188,17 +189,14 @@ export async function importOld() {
   try { KS.forEach((k) => localStorage.removeItem(KEY[k])); } catch {}
   put({ old: null }); toast("Collezione e mazzi sono nel tuo account.");
 }
-let sure = 0; // ora dell'ultima conferma fatta passando da questa pagina
-export async function removeAccount(): Promise<boolean> {
-  // Google chiede di nuovo l'accesso: nessuno può cancellarlo da un computer lasciato aperto
-  const e = Date.now() - sure < 240e3 ? "confermato" : await google(true);
-  if (e !== "confermato") { if (WHY[e]) toast(WHY[e], undefined, 5000); return false; }
+export async function removeAccount(pass: string): Promise<string> {
   try {
+    const v = await old(pass);
     clearTimeout(tm); if (run) await run;
-    await call("elimina", {});
+    await call("elimina", { v });
     cur = empty(); base = empty(); onUser(null);
-    toast("Account e dati eliminati."); return true;
-  } catch { toast("Eliminazione non riuscita. Riprova fra poco.", undefined, 5000); if (S.user) sync(true); return false; }
+    toast("Account e dati eliminati."); return "";
+  } catch (e) { if (S.user) sync(true); return wrong(e); }
 }
 export function saveCopy() {
   const a = document.createElement("a");
@@ -207,22 +205,14 @@ export function saveCopy() {
 let started = false;
 export function startCloud() {
   if (!CLOUD || started) return; started = true;
-  try { const b = new BroadcastChannel("dg-accesso"); b.onmessage = (m) => { if (wait2) wait2(m.data); else if (m.data === "ok") S.user ? sync(true) : enter(); }; } catch {}
-  // ritorno dall'accesso fatto in questa pagina
-  const back = new URLSearchParams(location.search).get("accesso");
-  if (back) {
-    try { const h = sessionStorage.getItem(HOLD); sessionStorage.removeItem(HOLD); if (h) { const o = parse(h, {}); KS.forEach((k) => ((cur as any)[k] = fix(k, o[k] || empty()[k]))); put({ dirty: dirtyKeys().length > 0 }); loadStore(); } } catch {}
-    history.replaceState(history.state, "", location.pathname);
-    if (back === "confermato") { sure = Date.now(); toast("Identità confermata: ora premi di nuovo Elimina account.", undefined, 6000); } else if (WHY[back]) toast(WHY[back], undefined, 5000);
-  }
-  let on = back === "ok" || back === "confermato"; try { on = on || !!localStorage.getItem(FLAG); } catch {}
+  // accesso fatto in un'altra scheda
+  try { tabs = new BroadcastChannel("dg-accesso"); tabs.onmessage = () => { S.user ? sync(true) : enter(); }; } catch {}
+  let on = false; try { on = !!localStorage.getItem(FLAG); } catch {}
   if (on) { put({ ph: "load" }); enter(); }
   addEventListener("online", () => { if (S.user) sync(S.ph !== "on"); else if (S.ph === "load") enter(); });
   document.addEventListener("visibilitychange", () => {
     if (!S.user) return;
     if (document.visibilityState === "hidden") { if (S.dirty) sync(); } else if (Date.now() - seen > 60e3) sync(true);
   });
-  // finestra chiusa senza che sia arrivato l'avviso (alcuni browser la isolano): si guarda se l'accesso c'è stato
-  addEventListener("focus", () => { if (wait2) setTimeout(async () => { if (!wait2 || !win || !win.closed) return; const f = wait2; if (S.user) return f("annullato"); try { await call("dati"); f("ok"); } catch { f("annullato"); } }, 1200); });
-  addEventListener("beforeunload", (e) => { if (S.dirty && !leaving) { if (S.user) sync(); e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("beforeunload", (e) => { if (S.dirty) { if (S.user) sync(); e.preventDefault(); e.returnValue = ""; } });
 }

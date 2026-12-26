@@ -1,5 +1,5 @@
 name: Prova degli account del sito
-# Account e salvataggio online con il server e il database di Cloudflare in locale (wrangler) e un Google finto: niente si pubblica.
+# Account e salvataggio online con il server e il database di Cloudflare in locale (wrangler): niente si pubblica.
 # Unione dei dati, server (sessioni, separazione fra utenti) e prova completa nel browser (due dispositivi, senza rete, eliminazione).
 on:
   push:
