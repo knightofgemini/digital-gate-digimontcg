@@ -31,7 +31,7 @@ export function Drop(p: P) {
   );
 }
 function Pop({ at, close, label, opts, sel, pick, all, multi, clear, find, grid }: P & { at: HTMLElement; close: () => void }) {
-  const [q, setQ] = useState(""), [s, setS] = useState<any>({ visibility: "hidden" });
+  const [q, setQ] = useState(""), [s, setS] = useState<any>({ opacity: 0 });
   const r = useRef<HTMLDivElement>(null), inp = useRef<HTMLInputElement>(null);
   // le voci già scelte in cima, com'erano all'apertura: toccandone altre l'elenco non si muove sotto il dito
   const [top0] = useState(() => (multi ? sel : []));
