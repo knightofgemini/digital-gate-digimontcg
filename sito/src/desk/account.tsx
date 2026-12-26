@@ -1,15 +1,15 @@
 // Account del sito: pulsante in alto, invito ad accedere, pagina Account e pagina Privacy (computer e telefono).
-// Compare solo se gli account sono attivi (CLOUD in cloud.ts, cioè sito/account.json compilato).
-import React, { useEffect, useState } from "react";
+// Compare solo se gli account sono attivi (CLOUD in cloud.ts, cioè "attivo" in sito/account.json).
+import React, { useState } from "react";
 import { router, usePathname } from "expo-router";
-import { CLOUD, CONTACT, askLogin, forgetOld, importOld, login, logout, preload, removeAccount, saveCopy, sync, useCloud } from "../cloud";
+import { CLOUD, CONTACT, askLogin, forgetOld, importOld, login, logout, removeAccount, retry, saveCopy, useCloud } from "../cloud";
 import { FS, useTheme } from "../theme";
 import { collStats, favCount, S as DATA, useStore } from "../store";
 import { Ask, Btn, I, cx, go, it, pl, useDesk } from "./kit";
 
 const vars = (t: any) => ({ "--bg": t.bg, "--surface": t.surface, "--surface2": t.surface2, "--line": t.line, "--ink": t.ink, "--ink2": t.ink2, "--accent": t.accent, "--accentInk": t.accentInk, "--accentSoft": t.accentSoft, "--cyan": t.cyan, "--cyanSoft": t.cyanSoft, "--ok": t.ok, "--red": t.cards.Red, colorScheme: t.dark ? "dark" : "light" } as any);
 const letter = (u: { name: string; mail: string }) => (u.name || u.mail || "?").trim().charAt(0).toUpperCase();
-const Login = ({ w }: { w?: boolean }) => <button className={cx("btn pri", w && "w")} onPointerEnter={preload} onClick={login}>Accedi con Google</button>;
+const Login = ({ w }: { w?: boolean }) => <button className={cx("btn pri", w && "w")} onClick={login}>Accedi con Google</button>;
 function status(c: ReturnType<typeof useCloud>): [string, string] {
   if (c.err === "full") return ["warn", "Salvataggio online al limite per oggi: riprovo da solo. Tieni aperta la pagina."];
   if (c.err === "no") return ["warn", "Il salvataggio online non risponde come dovrebbe. Prova a uscire e rientrare."];
@@ -22,7 +22,7 @@ function status(c: ReturnType<typeof useCloud>): [string, string] {
 export function AccBtn() {
   const c = useCloud();
   if (!CLOUD) return null;
-  if (!c.user && c.ph === "guest") return <button className="btn acin" onPointerEnter={preload} onClick={() => go("/account")}>Accedi</button>;
+  if (!c.user && c.ph === "guest") return <button className="btn acin" onClick={() => go("/account")}>Accedi</button>;
   const [k, l] = status(c);
   return <button className="ib acu" title={l} aria-label={"Account. " + l} onClick={() => go("/account")}><b>{c.user ? letter(c.user) : "…"}</b>{k === "warn" || c.dirty ? <u className={k} /> : null}</button>;
 }
@@ -41,7 +41,6 @@ export function AccRow({ go: to }: { go: (h: any) => void }) {
 // invito ad accedere, dati rimasti nel browser, avviso quando qualcosa non è salvato
 export function AccHost() {
   const t = useTheme(), c = useCloud(), d = useDesk(), p = usePathname();
-  useEffect(() => { if (c.ask) preload(); }, [c.ask]);
   if (!CLOUD) return null;
   const o = c.old, n = o ? Object.values(o.qty).reduce((a, b) => a + b, 0) : 0, what = o ? [n ? pl(n, "carta", "carte") : "", o.decks.length ? pl(o.decks.length, "mazzo", "mazzi") : ""].filter(Boolean).join(" e ") || "delle preferite" : "";
   const close = () => askLogin(false);
@@ -50,7 +49,7 @@ export function AccHost() {
     <div className={cx("dg acc-h", t.dark ? "dk" : "lt")} style={vars(t)}>
       {c.ask ? <div className="modal" onClick={close}><div role="dialog" aria-label="Accedi per salvare" onClick={(e) => e.stopPropagation()}><h3>Accedi per salvare</h3><p className="mut">Collezione, preferite e mazzi si salvano online nel tuo account, così li ritrovi su ogni dispositivo. Se non accedi, quello che hai aggiunto si perde chiudendo il sito.</p><div className="rb"><Btn onClick={close}>Non ora</Btn><Login /></div><p className="mut sm">Accedendo accetti quanto scritto in <button className="lk" onClick={() => { close(); go("/privacy"); }}>Privacy</button>.</p></div></div> : null}
       {o && c.ph === "on" ? <div className="modal"><div role="dialog" aria-label="Dati in questo browser"><h3>Porto i tuoi dati nell'account?</h3><p className="mut">In questo browser ci sono {what} salvati prima degli account. Li aggiungo a quelli del tuo account e li tolgo dal browser.</p><div className="rb"><Btn onClick={forgetOld}>Non ora</Btn><Btn pri onClick={importOld}>Aggiungi all'account</Btn></div></div></div> : null}
-      {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate"}</span>{warn ? <button onClick={() => sync(c.ph !== "on")}>Riprova</button> : <button onClick={login} onPointerEnter={preload}>Accedi</button>}</div> : null}
+      {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate"}</span>{warn ? <button onClick={retry}>Riprova</button> : <button onClick={login}>Accedi</button>}</div> : null}
     </div>
   );
 }
@@ -63,7 +62,6 @@ function Phone({ title, children }: any) {
 function Body() {
   const c = useCloud(); useStore();
   const [ask, setAsk] = useState(false), [busy, setBusy] = useState(false);
-  useEffect(() => { if (!c.user) preload(); }, [c.user]);
   if (c.ph === "load" && !c.user) return <p className="mut lead">Controllo l'accesso…</p>;
   if (!c.user) return (
     <section className="acb"><h2>Salva online mazzi e collezione</h2><p className="mut lead">Con un account li ritrovi su telefono e computer, sempre aggiornati. È gratis e per guardare le carte non serve.</p><Login />
@@ -88,8 +86,8 @@ export const AccountBody = Body;
 
 const PRIV: [string, string[]][] = [
   ["Se non accedi", ["Puoi usare il catalogo senza account. Nel browser restano solo impostazioni come il tema, le immagini che scegli di scaricare e i file del sito per aprirlo più in fretta. Niente pubblicità e niente statistiche sulle visite."]],
-  ["Se accedi", ["Riceviamo da Google il tuo nome, il tuo indirizzo email, l'indirizzo della foto del profilo e un codice che identifica l'account. Non riceviamo mai la password.", "Salviamo le copie che possiedi, le preferite con liste e soglie di prezzo, e i mazzi. Servono solo a farteli ritrovare su ogni dispositivo: non li vendiamo e non li usiamo per altro."]],
-  ["Dove stanno i dati", ["Accesso e database sono gestiti da Firebase, un servizio di Google. Il sito è pubblicato con Cloudflare, e alcune immagini e i prezzi arrivano da GitHub: come ogni sito, questi servizi vedono l'indirizzo IP di chi si collega. Alcuni di loro possono trattare dati anche fuori dall'Unione Europea."]],
+  ["Se accedi", ["Riceviamo da Google il tuo nome, il tuo indirizzo email e un codice che identifica l'account, e li salviamo. Google ci manda anche l'indirizzo della foto del profilo, che non conserviamo. Non riceviamo mai la password.", "Salviamo le copie che possiedi, le preferite con liste e soglie di prezzo, e i mazzi. Servono solo a farteli ritrovare su ogni dispositivo: non li vendiamo e non li usiamo per altro.", "Per ricordare che sei entrato usiamo un cookie tecnico, che dura al massimo 180 giorni dall'ultimo rinnovo e si cancella quando esci."]],
+  ["Dove stanno i dati", ["Il sito e il database sono su Cloudflare, e il database è conservato nell'Unione Europea. Google serve solo per l'accesso. Alcune immagini e i prezzi arrivano da GitHub. Come per ogni sito, questi servizi vedono l'indirizzo IP di chi si collega, e possono trattare alcuni dati tecnici anche fuori dall'Unione Europea."]],
   ["Per quanto tempo", ["Finché hai l'account. Da Account > Elimina account cancelli subito dati e accesso. Le copie tecniche dei fornitori spariscono nei loro tempi."]],
   ["I tuoi diritti", ["Puoi vedere, correggere, scaricare ed eliminare i tuoi dati dal sito. Puoi anche scriverci per qualsiasi richiesta, e rivolgerti al Garante per la protezione dei dati personali.", "Per creare un account devi avere almeno 14 anni."]],
 ];

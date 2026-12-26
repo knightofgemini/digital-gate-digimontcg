@@ -754,12 +754,17 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   25 MB l'uno. **GitHub Pages deve restare**: i telefoni prendono da lì carte e immagini. Tagli, diciture e prezzi arrivano
   ancora da raw.githubusercontent.com. Prova locale: `npx wrangler pages dev www`.
 - **Account e salvataggio online (26 dicembre 2026, ramo `sito-account`, richieste dell'utente: dati degli utenti online e non nel
-  browser, gratis)**: Firebase (piano Spark), accesso con Google. Acceso solo se `sito/account.json` ha `apiKey` (dati pubblici
-  del progetto Firebase + `contatto`, l'email mostrata in Privacy); vuoto = sito come prima, dati nel browser.
-  `sito/src/cloud.ts` prende il posto di AsyncStorage **solo in `store.ts`, solo nella copia di lavoro** (`account()` in
-  `sito/build.py`, che aggiunge anche la voce nel menu Altro del telefono): nessuna modifica a `rn/`. Tre documenti per utente
-  `u/{uid}/d/{qty|fav|decks}` = `{j: JSON, t}`, letti e scritti via REST con controllo di `updateTime`; se un altro dispositivo ha
-  scritto nel frattempo si unisce (`cloudMerge.ts`: le copie si sommano). Senza accesso le modifiche restano nella pagina e si
-  invita ad accedere; i dati di prima nel browser si offrono all'account. Firebase si carica solo per accedere. Regole:
-  `sito/firestore.rules` (si incollano nella console). Pagine `/account` e `/privacy` (`desk/account.tsx`): **se cambiano i dati
-  raccolti o i servizi usati, aggiornare la Privacy**. Prove: `account-prova.yml` (emulatori di Firebase, `sito/prove/`).
+  browser, gratis; prima fatto con Firebase, poi "vai su Cloudflare")**: accesso con Google e dati nel database **D1** di Cloudflare
+  (sede UE). Acceso solo con `"attivo": true` in `sito/account.json` (`contatto` = email mostrata in Privacy) e **solo su Cloudflare**: su
+  GitHub Pages non c'è un server e il sito salva nel browser come prima. **Server** `sito/server/_worker.js` (solo `/api/*`,
+  `_routes.json`; il resto sono file, senza consumare le 100.000 richieste gratuite al giorno) + `schema.sql` (solo aggiunte):
+  accesso OAuth con PKCE, sessione in un cookie che la pagina non legge (nel database solo l'impronta), modifiche accettate solo dallo
+  stesso sito, utente ricavato sempre dalla sessione. Segreti GitHub: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e il token Cloudflare
+  anche con "D1: Edit"; `cloudflare.yml` crea il database, applica lo schema e controlla che risponda. Indirizzo di ritorno da
+  registrare in Google per ogni nome del sito: `INDIRIZZO/api/google`.
+  **Pagina**: `sito/src/cloud.ts` prende il posto di AsyncStorage **solo in `store.ts`, solo nella copia di lavoro** (`account()` in
+  `sito/build.py`, che aggiunge anche la voce nel menu Altro del telefono): nessuna modifica a `rn/`. Tre righe per utente (`qty`, `fav`,
+  `decks`) con una versione ciascuna: se un altro dispositivo ha scritto nel frattempo si unisce (`cloudMerge.ts`: le copie si
+  sommano). Senza accesso le modifiche restano nella pagina e si invita ad accedere; i dati di prima nel browser si offrono
+  all'account. Pagine `/account` e `/privacy` (`desk/account.tsx`): **se cambiano i dati raccolti o i servizi usati, aggiornare la
+  Privacy**. Prove: `account-prova.yml`; in locale `sito/prove/avvia.sh`, `server.test.mjs`, `account_e2e.py` (Google finto).

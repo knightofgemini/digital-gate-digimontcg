@@ -2,8 +2,9 @@ name: Sito su Cloudflare (prova)
 # Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto di prova.
 # Parte a ogni invio sul ramo "cloudflare" o a mano. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
 # e immagini resta su GitHub Pages.
-# Servono due segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permesso "Cloudflare Pages: Edit") e
-# CLOUDFLARE_ACCOUNT_ID. Finché mancano costruisce e controlla il sito senza caricarlo.
+# Segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permessi "Cloudflare Pages: Edit" e "D1: Edit") e CLOUDFLARE_ACCOUNT_ID.
+# Finché mancano costruisce e controlla il sito senza caricarlo. Con gli account attivi (sito/account.json) servono anche
+# GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET; il database (D1, sede UE) si crea da solo la prima volta e non si cancella mai.
 on:
   push:
     branches: [cloudflare]
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 env:
   PROGETTO: digital-gate-prova
+  DATABASE: digital-gate-prova
   SITO_URL: https://digital-gate-prova.pages.dev
   SITO_PROVA: "1"   # fuori dai motori di ricerca finché è una prova
 jobs:
@@ -48,11 +50,29 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          WRANGLER_SEND_METRICS: "false"
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning title=Cloudflare::mancano i segreti CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID: sito costruito e controllato, non caricato"; exit 0
           fi
           W="npx --yes wrangler@4.177.0"
           $W pages project list | grep -q "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
+          if [ -f www/_worker.js ]; then
+            [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ] || { echo "::error title=Account::mancano i segreti GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET"; exit 1; }
+            trova() { $W d1 list --json > /tmp/d1.json && node -e 'const s=require("fs").readFileSync("/tmp/d1.json","utf8"),x=JSON.parse(s.slice(s.indexOf("["))).find(d=>d.name===process.argv[1]);console.log(x?x.uuid:"")' "$DATABASE"; }
+            ID=$(trova) || { echo "::error title=Database::il token di Cloudflare non può usare D1: aggiungi il permesso Account > D1 > Edit"; exit 1; }
+            if [ -z "$ID" ]; then $W d1 create "$DATABASE" --jurisdiction eu; ID=$(trova); fi
+            [ -n "$ID" ] || { echo "::error title=Database::database non creato"; exit 1; }
+            printf 'name = "%s"\npages_build_output_dir = "www"\ncompatibility_date = "2026-12-01"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' "$PROGETTO" "$DATABASE" "$ID" > wrangler.toml
+            $W d1 execute "$DATABASE" --remote --yes --file sito/server/schema.sql
+            printf %s "$GOOGLE_CLIENT_ID" | $W pages secret put GOOGLE_CLIENT_ID --project-name "$PROGETTO"
+            printf %s "$GOOGLE_CLIENT_SECRET" | $W pages secret put GOOGLE_CLIENT_SECRET --project-name "$PROGETTO"
+          fi
           $W pages deploy www --project-name "$PROGETTO" --branch main --commit-dirty=true | tee /tmp/esito.txt
           echo "::notice title=Cloudflare::pubblicato: $(grep -oE 'https://[^ ]+pages\.dev' /tmp/esito.txt | tail -1)"
+          if [ -f www/_worker.js ]; then
+            for i in 1 2 3 4 5 6; do C=$(curl -s -o /dev/null -w '%{http_code}' "$SITO_URL/api/dati"); L=$(curl -s -o /dev/null -w '%{redirect_url}' "$SITO_URL/api/entra"); [ "$C" = 401 ] && break; sleep 10; done
+            case "$C $L" in "401 https://accounts.google.com/"*) echo "::notice title=Account::server e database rispondono";; *) echo "::error title=Account::il server degli account non risponde come dovrebbe ($C)"; exit 1;; esac
+          fi

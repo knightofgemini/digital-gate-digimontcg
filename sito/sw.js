@@ -26,6 +26,7 @@ self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || !r.url.startsWith(BASE)) return;
   const p = r.url.slice(BASE.length).split("?")[0];
+  if (p.startsWith("api/")) return; // account: sempre dal server
   if (r.mode === "navigate") return e.respondWith(fetch(r).catch(async () => (await caches.match(BASE)) || Response.error()));
   if (/^(_expo|assets)\//.test(p)) return e.respondWith(caches.match(BASE + p).then((c) => c || fetch(r)));
   if (/^(img\/[a-z]+|prod|banners)\//.test(p)) return e.respondWith(caches.open(IMG).then((c) => c.match(u.href)).then((c) => c || fetch(r)));

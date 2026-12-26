@@ -22,8 +22,10 @@ URL = (os.environ.get("SITO_URL") or GH).rstrip("/")
 BASE = urllib.parse.urlparse(URL).path
 RAW = "https://raw.githubusercontent.com/knightofgemini/digital-gate-digimontcg/"
 args = sys.argv[1:]
-# dati (pubblici) del progetto Firebase: con apiKey vuota il sito non ha account e salva nel browser. SITO_ACCOUNT = altro file (prove)
+# account: "attivo" (solo su Cloudflare: GitHub Pages non ha un server, lì il sito salva nel browser) e "contatto", l'email mostrata in
+# Privacy. SITO_ACCOUNT = altro file (prove)
 ACCOUNT = json.loads(pathlib.Path(os.environ.get("SITO_ACCOUNT") or sito / "account.json").read_text(encoding="utf-8"))
+if URL == GH: ACCOUNT = {**ACCOUNT, "attivo": False}
 work = pathlib.Path(args[args.index("--work") + 1]) if "--work" in args else root / ".sito-build"
 
 def run(cmd, **k):
@@ -32,11 +34,9 @@ def run(cmd, **k):
 
 def account(app):
     """Con gli account attivi collezione, preferite e mazzi passano da cloud.ts invece che dalla memoria del browser."""
-    s, on = app / "src", bool(ACCOUNT.get("apiKey"))
+    s, on = app / "src", bool(ACCOUNT.get("attivo"))
     (s / "account.json").write_text(json.dumps(ACCOUNT), encoding="utf-8")
-    if not on:
-        (s / "cloudAuth.ts").write_text("const no = async (): Promise<any> => { throw new Error(); };\nexport const start = (..._: any[]) => {}, token = async (_: boolean) => \"\", login = no, logout = no, confirm = no, remove = no;\n", encoding="utf-8")
-        return False
+    if not on: return
     def ed(f, a, b):
         x = (s / f).read_text(encoding="utf-8")
         if x.count(a) != 1: sys.exit("account: punto non trovato in rn/src/" + f + ": " + a[:60])
@@ -48,7 +48,6 @@ def account(app):
     y = re.sub(r'(\["Dove sono salvati i miei dati\?", )"(?:[^"\\\\]|\\\\.)*"', lambda m: m[1] + json.dumps("Se accedi, le copie della collezione, le preferite e i mazzi sono salvati online nel tuo account e li ritrovi su ogni dispositivo. Senza accesso si perdono chiudendo il sito. L'app Android tiene ancora i dati nel telefono: per portarli qui usa il backup.", ensure_ascii=False), x)
     if x == y: sys.exit("account: testo di Informazioni non trovato")
     (s / "app" / "info.tsx").write_text(y, encoding="utf-8")
-    return True
 
 def addresses(app):
     """Indirizzi del sito nella copia di lavoro, quando non si pubblica su GitHub Pages."""
@@ -115,7 +114,7 @@ def main():
     except Exception as e:
         print("prezzi del giorno non disponibili, restano quelli del progetto:", e)
 
-    on = account(app)
+    account(app)
     if URL != GH: addresses(app)
     j = json.loads((app / "app.json").read_text(encoding="utf-8")); x = j["expo"]
     x["experiments"] = {**x.get("experiments", {}), "baseUrl": BASE}
@@ -133,8 +132,6 @@ def main():
             except subprocess.CalledProcessError:
                 if k == 2: raise
                 time.sleep(20)
-    if on and not (app / "node_modules" / "firebase").exists():   # solo nella copia di lavoro: l'app Android non lo usa
-        run(["npm", "install", "--no-save", "--no-audit", "--no-fund", "firebase@13.5.1"], cwd=app, env=env)
     run(["node", "scripts/sync-data.js"], cwd=app, env=env)
     dist = work / "dist"; shutil.rmtree(dist, ignore_errors=True)
     run(["npx", "expo", "export", "--platform", "web", "--output-dir", str(dist)], cwd=app, env=env)
@@ -150,6 +147,11 @@ def main():
         www.mkdir(exist_ok=True)
         (www / "_headers").write_text(HEADERS + ("  X-Robots-Tag: noindex\n" if os.environ.get("SITO_PROVA") else ""), encoding="utf-8")
         (www / "_redirects").write_text(REDIRECTS, encoding="utf-8")
+        # server degli account: solo /api/* passa dal programma, tutto il resto sono file (richieste gratuite e senza limite)
+        for f in ("_worker.js", "_routes.json"): (www / f).unlink(missing_ok=True)
+        if ACCOUNT.get("attivo"):
+            shutil.copy(sito / "server" / "_worker.js", www / "_worker.js")
+            (www / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
     pages(dist)
 
 def pages(dist):
@@ -167,7 +169,7 @@ def pages(dist):
         f = www / (path + ".html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding="utf-8")
     page("index"); page("404")
     G = " · Digital Gate"
-    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "La mia collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("apiKey") else ()):
+    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "La mia collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
         page(p, t + G)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
