@@ -17,7 +17,7 @@ import { Btn, Field, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it, useKept } f
 function Imp({ label, done, close }: any) {
   const [t, setT] = useState("");
   const r = useMemo(() => parseDeck(t), [t]), n = Object.values(r.cards).reduce((a, b) => a + b, 0);
-  return <div className="modal" onClick={close}><div onClick={(e) => e.stopPropagation()}><h3>Importa una lista</h3><textarea autoFocus value={t} onChange={(e) => setT(e.target.value)} placeholder={"4 Dorumon EX13-049\n4 Ryudamon BT27-008"} /><p className="mut">{n ? n + " carte riconosciute" : " "}{r.unknown.length ? " · " + r.unknown.length + " non trovate" : ""}</p><div className="rb"><Btn onClick={close}>Annulla</Btn><Btn pri onClick={() => n && done(r.cards)}>{label}</Btn></div></div></div>;
+  return <div className="modal" onClick={close}><div onClick={(e) => e.stopPropagation()}><h3>Importa una lista</h3><p className="mut">Una carta per riga</p><textarea autoFocus value={t} onChange={(e) => setT(e.target.value)} placeholder={"4 Dorumon EX13-049\n4 Ryudamon BT27-008"} /><p className="mut">{n ? n + " carte riconosciute" : " "}{r.unknown.length ? " · " + r.unknown.length + " non trovate" : ""}</p><div className="rb"><Btn onClick={close}>Annulla</Btn><Btn pri onClick={() => n && done(r.cards)}>{label}</Btn></div></div></div>;
 }
 export default function Mazzi() {
   useStore();
@@ -57,7 +57,7 @@ export function Mazzo() {
   if (!d) return <div className="wrap"><p className="mut c">Mazzo non trovato.</p></div>;
   const st = deckStats(d), gs = dkGroups(d), cu = deckCurve(d), mxv = Math.max(1, ...cu.map((x) => x[1])), av = avail(d), cols = deckColors(d), tc = cols.reduce((a, b) => a + b[1], 0) || 1;
   const comp: any = { Digimon: 0, Tamer: 0, Option: 0, "Digi-Egg": 0 }; deckGroups(d).forEach(([, l]) => l.forEach((c) => (comp[isEgg(c) ? "Digi-Egg" : /^Digimon/.test(c.ct) ? "Digimon" : c.ct === "Tamer" ? "Tamer" : "Option"] += d.cards[c.k])));
-  const oth = st.problems.filter((x) => !/ora ne mancano/.test(x)), all = gs.flatMap((g) => g[1]);
+  const oth = st.problems.filter((x) => !/carte richieste, \d+ mancant/.test(x)), all = gs.flatMap((g) => g[1]);
   const save = () => { const v = name.trim(); if (v && v !== d.name) { d.name = v; d.upd = Date.now(); saveDecks(); } };
   return (
     <div className="pg-deck">
@@ -66,8 +66,8 @@ export function Mazzo() {
         <header className="dh"><button className="ib" aria-label="Indietro" onClick={() => router.navigate("/mazzi")}><I n="left" /></button><input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Nome del mazzo" />
           <div className="rt"><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(deckText(d)); toast("Lista copiata negli appunti."); }}>Esporta</Btn><Btn icon="up" onClick={() => setImp(true)}>Importa</Btn><button className="ib b" title="Modifica copertina" onClick={() => setCv(true)}><I n="img" /></button><button className="ib b" title="Svuota o elimina" onClick={() => setCf("del")}><I n="trash" c="var(--red)" /></button></div></header>
         {gs.map(([g, l]) => <section className="dg1" key={g} id={"g-" + g}><h3>{g}<small>{l.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{l.map((c) => { const n = d.cards[c.k], k = Math.min(n, 4), have = owned(c); return (
-          <div key={c.k} className={cx("pile", sel === c.k && "on")} style={{ width: 104 + (k - 1) * 15 }} onClick={() => setSel(sel === c.k ? "" : c.k)} title={c.name}><div className="pc">{Array.from({ length: k }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em>{sel === c.k ? <div className="pb"><Qty v={n} max={codeTotal(d, c.code) >= maxCopies(c)} set={(v) => { if (v < n) deckSet(d, c, v); else { const r = deckAdd(d, c, v - n); if (!r.a) toast(r.er); } }} /><button className="lk" onClick={(e) => { e.stopPropagation(); openCard(c, all, d.id); }}>Scheda</button></div> : null}</div><b>{c.name}</b><small className={have >= n ? "okc" : ""}>{have >= n ? "✓ ce l'hai" : "ne hai " + have + " di " + n}</small></div>); })}</div></section>)}
-        {!gs.length ? <p className="mut c">Il mazzo è vuoto.</p> : null}
+          <div key={c.k} className={cx("pile", sel === c.k && "on")} style={{ width: 104 + (k - 1) * 15 }} onClick={() => setSel(sel === c.k ? "" : c.k)} title={c.name}><div className="pc">{Array.from({ length: k }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em>{sel === c.k ? <div className="pb"><Qty v={n} max={codeTotal(d, c.code) >= maxCopies(c)} set={(v) => { if (v < n) deckSet(d, c, v); else { const r = deckAdd(d, c, v - n); if (!r.a) toast(r.er); } }} /><button className="lk" onClick={(e) => { e.stopPropagation(); openCard(c, all, d.id); }}>Scheda</button></div> : null}</div><b>{c.name}</b><small className={have >= n ? "okc" : ""}>{have >= n ? "✓ posseduta" : "possedute " + have + " di " + n}</small></div>); })}</div></section>)}
+        {!gs.length ? <p className="mut c">Mazzo vuoto.</p> : null}
       </div>
       <aside className="dst">
         <div className="two"><div><small>Principale</small><b className={st.main === 50 ? "okc" : ""}>{st.main} / 50</b><Line h={st.main} n={50} c={st.main > 50 ? "var(--red)" : "var(--accent)"} /></div><div><small>Digi-Egg</small><b className={st.egg <= 5 ? "okc" : ""}>{st.egg} / 5</b><Line h={st.egg} n={5} c="var(--accent)" /></div></div>
@@ -79,7 +79,7 @@ export function Mazzo() {
       </aside>
       {imp ? <Imp label="Sostituisci il contenuto" close={() => setImp(false)} done={(c: any) => { d.cards = c; d.upd = Date.now(); saveDecks(); setImp(false); }} /> : null}
       {cv ? <div className="modal" onClick={() => setCv(false)}><div className="w" onClick={(e) => e.stopPropagation()}><h3>Copertina del mazzo</h3><div className="covs">{all.map((c) => <button key={c.k} onClick={() => { d.cover = c.k; saveDecks(); setCv(false); }}><Img c={c} w={120} /></button>)}</div></div></div> : null}
-      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>Svuotare o eliminare il mazzo?</h3><p className="mut">Non si può annullare.</p><div className="rb"><Btn onClick={() => setCf("")}>Annulla</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>Svuota</Btn><Btn pri onClick={() => { deleteDeck(d.id); router.navigate("/mazzi"); }}>Elimina</Btn></div></div></div> : null}
+      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>Svuotare o eliminare il mazzo?</h3><p className="mut">L'operazione è definitiva.</p><div className="rb"><Btn onClick={() => setCf("")}>Annulla</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>Svuota</Btn><Btn pri onClick={() => { deleteDeck(d.id); router.navigate("/mazzi"); }}>Elimina</Btn></div></div></div> : null}
     </div>
   );
 }
@@ -96,10 +96,11 @@ export function Lista() {
     <div className="wrap pg-buy">
       <Head back={() => openDeck(d.id)} title="Lista degli acquisti" sub={d.name}><Seg big v={mode} set={setMode} opts={[["play", "Per giocare"], ["exact", "Versioni scelte"]]} /></Head>
       <div className="side r2"><div>
-        <table className="buy"><thead><tr><th>Carta</th><th>{mode === "exact" ? "Versione" : "Ne hai"}</th>{mode === "exact" ? <><th><CmMark size={15} />Cardmarket</th><th><CtMark size={15} />CardTrader</th></> : null}<th className="n">Mancano</th>{mode === "exact" ? <th className="n">Totale</th> : null}</tr></thead><tbody>
+        <p className="mut">{mode === "play" ? "Copie mancanti, qualsiasi stampa" : "Copie mancanti nelle stampe scelte"}</p>
+        <table className="buy"><thead><tr><th>Carta</th><th>{mode === "exact" ? "Versione" : "Possedute"}</th>{mode === "exact" ? <><th><CmMark size={15} />Cardmarket</th><th><CtMark size={15} />CardTrader</th></> : null}<th className="n">Mancano</th>{mode === "exact" ? <th className="n">Totale</th> : null}</tr></thead><tbody>
           {rows.map((x) => <tr key={x.c.k} onClick={() => openCard(x.c, rows.map((y) => y.c))}><td><div className="bc"><Img c={x.c} w={44} /><span><b>{x.c.name}</b><small>{x.c.code} · <i style={{ color: RARC[x.c.rar.trim()] }}>{x.c.rar}</i></small></span></div></td><td>{mode === "exact" ? verName(x.c) : x.have + " di " + x.need}</td>{mode === "exact" ? <><td><a href={cmUrl(x.c) || undefined} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{cmVal(x.c) == null ? "N/D" : eur(cmVal(x.c)) + " ↗"}</a></td><td><a href={ctUrl(x.c) || undefined} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{ctVal(x.c) == null ? "N/D" : eur(ctVal(x.c)) + " ↗"}</a></td></> : null}<td className="n q">× {x.miss}</td>{mode === "exact" ? <td className="n"><b>{x.total == null ? "N/D" : centsText(x.total)}</b></td> : null}</tr>)}</tbody></table>
-        {!rows.length ? <p className="msg ok">{mode === "play" ? "Hai già tutte le copie per giocare questo mazzo." : "Hai già tutte le versioni scelte."}</p> : null}
-      </div><aside className="pset sum"><small>Copie da cercare</small><strong className="tot">{tot}</strong>{mode === "exact" ? <><small>{est.unpriced ? "Subtotale stimato" : "Stima"}</small><strong className="tot ac">{est.priced ? centsText(est.cents) : "Non disponibile"}</strong>{est.unpriced ? <small className="mut">{est.unpriced} copie senza quotazione, non conteggiate.</small> : null}<small className="mut">Spedizioni escluse · Cardmarket {cmDate()}, CardTrader {ctDate()}</small></> : null}<Btn pri icon="copy" className="w" onClick={copy}>Copia lista</Btn></aside></div>
+        {!rows.length ? <p className="msg ok">{mode === "play" ? "Mazzo completo." : "Versioni scelte complete."}</p> : null}
+      </div><aside className="pset sum"><small>Copie da cercare</small><strong className="tot">{tot}</strong>{mode === "exact" ? <><small>{est.unpriced ? "Subtotale stimato" : "Stima"}</small><strong className="tot ac">{est.priced ? centsText(est.cents) : "Non disponibile"}</strong>{est.unpriced ? <small className="mut">{est.unpriced} copie senza quotazione, escluse dal totale.</small> : null}<small className="mut">Spedizioni escluse · Cardmarket {cmDate()}, CardTrader {ctDate()}</small></> : null}<Btn pri icon="copy" className="w" onClick={copy}>Copia lista</Btn></aside></div>
     </div>
   );
 }

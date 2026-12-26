@@ -70,6 +70,8 @@ export default function Offline() {
   return (
     <Screen bs={bar} title="Immagini offline">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 + 24 }}>
+        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Disponibili anche senza connessione.</Text>
+
         {/* stato */}
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginBottom: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
@@ -84,6 +86,7 @@ export default function Offline() {
                 <Text style={{ color: t.ink2, fontSize: 13.6, fontVariant: ["tabular-nums"] }}>{num(R.done) + " di " + num(R.total) + " · " + pc + "%"}</Text>
               </View>
               <Progress h={R.done} n={Math.max(1, R.total)} style={{ marginTop: 8 }} />
+              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>Avanzamento visibile nella notifica</Text> : null}
               {R.err ? (
                 <Text style={{ color: t.accent, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{R.err}</Text>
               ) : R.wait && running ? (
@@ -104,7 +107,7 @@ export default function Offline() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderLeftWidth: 3, borderColor: t.accent, paddingVertical: 10, paddingLeft: 14, paddingRight: 4, marginBottom: 10 }}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento a schermo spento</Text>
-              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può interromperlo.</Text>
+              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può causarne l'interruzione.</Text>
             </View>
             <Btn label="Consenti" onPress={() => BGD && BGD.askBattery()} />
           </View>
@@ -113,7 +116,7 @@ export default function Offline() {
         <H>Cosa scaricare</H>
         {(
           [
-            ["t", "Solo miniature", "Tutte le carte in piccolo"],
+            ["t", "Solo miniature", "Carte in formato ridotto"],
             ["hd", "Tutto in HD", "Carte grandi, miniature, banner e confezioni"],
           ] as ["t" | "hd", string, string][]
         ).map(([sc, title, text]) => {
@@ -145,8 +148,8 @@ export default function Offline() {
                       onPress={() =>
                         setAsk(
                           sc === "t"
-                            ? { title: ["Eliminare tutte le miniature?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: () => deleteKind("t") }
-                            : { title: ["Eliminare le immagini in HD?"], text: "Le miniature restano.", ok: "Elimina", go: () => deleteKind("hd") }
+                            ? { title: ["Eliminare tutte le miniature?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: () => deleteKind("t") }
+                            : { title: ["Eliminare le immagini in HD?"], text: "Le miniature non saranno eliminate.", ok: "Elimina", go: () => deleteKind("hd") }
                         )
                       }
                     />
@@ -174,11 +177,12 @@ export default function Offline() {
           </View>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento automatico delle immagini nuove</Text>
-            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con i dati mobili</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con dati mobili</Text>
           </View>
         </Pressable>
 
         <H>Per prodotto</H>
+        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Immagini in HD dei singoli prodotti</Text>
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
           {sets.map((x, i) => {
             const L = items(x.id),
@@ -205,7 +209,7 @@ export default function Offline() {
                     color={t.ink2}
                     disabled={running}
                     label={"Elimina le immagini di " + x.code}
-                    onPress={() => setAsk({ title: ["Eliminare le immagini di ", x.code, "?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: () => deleteSet(x.id) })}
+                    onPress={() => setAsk({ title: ["Eliminare le immagini di ", x.code, "?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: () => deleteSet(x.id) })}
                   />
                 ) : null}
                 {!all ? <SmallBtn icon={ICO_DL} color={t.accent} disabled={running} label={"Scarica " + x.code} onPress={() => start(x.id)} /> : null}
@@ -214,7 +218,7 @@ export default function Offline() {
           })}
         </View>
         <Pressable
-          onPress={off(() => setAsk({ title: ["Eliminare tutte le immagini salvate?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: deleteAll }))}
+          onPress={off(() => setAsk({ title: ["Eliminare tutte le immagini salvate?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: deleteAll }))}
           disabled={running}
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 18, minHeight: 48, borderRadius: RR.btn, borderWidth: 1, borderColor: t.dark ? "#6e3a44" : "#e6a3a1", opacity: running ? 0.5 : 1 }}
         >

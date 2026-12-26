@@ -123,7 +123,7 @@ export default function Prodotto() {
               </View>
               <ProdBox code={up.code} type={type} kind={up.kind || ""} fallback={null} />
               {up.note ? <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 12 }}>{up.note}</Text> : null}
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Ancora nessuna carta svelata.</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta svelata.</Text>
             </View>
           }
         />
@@ -206,9 +206,9 @@ export default function Prodotto() {
           <View>
             {head}
             {!all.length ? (
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta: solo accessori.</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Solo accessori, nessuna carta.</Text>
             ) : !n ? (
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? "Prodotto completo." : "Nessun risultato."}</Text>
             ) : (
               <CountRow n={n} right={<OwnToggle on={own} set={setOwn} />} />
             )}

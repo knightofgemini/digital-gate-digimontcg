@@ -73,7 +73,7 @@ export function Migrate({ onDone }: { onDone: () => void }) {
     const any = Object.keys(qty || {}).length || (fav && Object.keys(fav.f || {}).length) || (Array.isArray(decks) && decks.length);
     if (any) {
       const r = importText(JSON.stringify({ qty, fav: fav || {}, decks: Array.isArray(decks) ? decks : [] }), false);
-      if (r.ok) toast("Recuperati i dati dell'app precedente: collezione, preferite e mazzi.");
+      if (r.ok) toast("Dati dell'app precedente recuperati.");
     }
     try {
       const cur = await AsyncStorage.multiGet(PREFS);

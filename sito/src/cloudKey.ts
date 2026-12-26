@@ -8,10 +8,10 @@ export async function passKey(name: string, pass: string): Promise<string> {
   return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 // motivo per cui un nome o una password non vanno bene ("" = a posto)
-export const badName = (n: string) => (n.includes("@") ? "Scegli un nome, non la tua email." : NAME.test(n) ? "" : "Da 3 a 20 lettere e numeri (vanno bene anche . _ -), senza spazi.");
+export const badName = (n: string) => (n.includes("@") ? "Indirizzo email non ammesso." : NAME.test(n) ? "" : "Da 3 a 20 caratteri: lettere, numeri e . _ -");
 export function badPass(p: string, name: string): string {
   if (p.length < PASS_MIN) return "Almeno " + PASS_MIN + " caratteri.";
   const l = p.toLowerCase();
-  if (new Set(l).size < 5 || "01234567890123456789".includes(l) || "abcdefghijklmnopqrstuvwxyz".includes(l) || /^(password|qwerty|digimon|digitalgate)\W*\d*\W*$/.test(l) || (name.length > 2 && l.replace(name.toLowerCase(), "").length < 4)) return "Troppo facile da indovinare: prova con qualche parola a caso.";
+  if (new Set(l).size < 5 || "01234567890123456789".includes(l) || "abcdefghijklmnopqrstuvwxyz".includes(l) || /^(password|qwerty|digimon|digitalgate)\W*\d*\W*$/.test(l) || (name.length > 2 && l.replace(name.toLowerCase(), "").length < 4)) return "Password troppo semplice.";
   return "";
 }

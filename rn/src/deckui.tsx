@@ -30,7 +30,7 @@ export function ImportPanel({ label, onDone, onClose }: { label: string; onDone:
         value={txt}
         onChangeText={setTxt}
         multiline
-        placeholder={"Incolla qui la lista, una carta per riga, es.\n4 Agumon BT1-010\n4 BT14-002"}
+        placeholder={"Una carta per riga, es.\n4 Agumon BT1-010\n4 BT14-002"}
         placeholderTextColor={t.ink2}
         style={{ height: 8 * 19 + 22, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, color: t.ink, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace", fontSize: 13.6, lineHeight: 19, textAlignVertical: "top" }}
       />

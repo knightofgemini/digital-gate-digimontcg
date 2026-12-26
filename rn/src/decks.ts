@@ -38,13 +38,13 @@ export function deckStats(d: Deck): DeckStats {
     else r.main += n;
     const mx = maxCopies(c);
     if (!mx) r.problems.push(c.name + " (" + code + ") è bandita.");
-    else if (n > mx) r.problems.push(c.name + " (" + code + "): massimo " + mx + (mx === 1 ? " copia" : " copie") + ", ne hai " + n + ".");
+    else if (n > mx) r.problems.push(c.name + " (" + code + "): massimo " + mx + (mx === 1 ? " copia" : " copie") + ", presenti " + n + ".");
     (PAIRS[code] || []).forEach((o) => {
-      if (code < o && per[o]) r.problems.push(c.name + " (" + code + ") e " + (baseOf(o)?.name || o) + " (" + o + ") non possono stare nello stesso mazzo.");
+      if (code < o && per[o]) r.problems.push(c.name + " (" + code + ") e " + (baseOf(o)?.name || o) + " (" + o + ") non sono ammesse nello stesso mazzo.");
     });
   });
-  if (r.main !== 50) r.problems.unshift("Il mazzo principale deve avere esattamente 50 carte: ora " + (r.main < 50 ? "ne mancano " + (50 - r.main) : "ce ne sono " + (r.main - 50) + " di troppo") + ".");
-  if (r.egg > 5) r.problems.unshift("Il mazzo Digi-Egg può avere al massimo 5 carte: ora sono " + r.egg + ".");
+  if (r.main !== 50) r.problems.unshift("Mazzo principale: 50 carte richieste, " + (r.main < 50 ? 50 - r.main + (r.main === 49 ? " mancante" : " mancanti") : r.main - 50 + " in eccesso") + ".");
+  if (r.egg > 5) r.problems.unshift("Mazzo Digi-Egg: massimo 5 carte, presenti " + r.egg + ".");
   return r;
 }
 // mazzi ancora da completare (badge della barra in basso): con 4 o 5 uova e nessun problema il mazzo è completo
@@ -60,16 +60,16 @@ export function deckState(s: DeckStats): ["ok" | "inc" | "bad", string] {
 }
 
 export function addError(d: Deck, c: Card) {
-  if (!deckable(c)) return "Questa carta non può essere inserita in un mazzo.";
+  if (!deckable(c)) return "Carta non ammessa nei mazzi.";
   const mx = maxCopies(c),
     n = codeTotal(d, c.code);
-  if (!mx) return c.name + " è bandita dalla lista ufficiale.";
+  if (!mx) return c.name + " è bandita.";
   if (n >= mx) return mx === 1 ? c.name + " è limitata a 1 copia." : "Massimo " + mx + " copie per " + c.name + ".";
   const s = deckStats(d);
-  if (isEgg(c) && s.egg >= 5) return "Il mazzo Digi-Egg è già a 5 carte.";
-  if (!isEgg(c) && s.main >= 50) return "Il mazzo principale è già a 50 carte.";
+  if (isEgg(c) && s.egg >= 5) return "Mazzo Digi-Egg completo: 5 carte.";
+  if (!isEgg(c) && s.main >= 50) return "Mazzo principale completo: 50 carte.";
   const bad = (PAIRS[c.code] || []).filter((o) => codeTotal(d, o));
-  if (bad.length) return c.name + " non può stare nello stesso mazzo di " + (baseOf(bad[0])?.name || bad[0]) + " (" + bad[0] + ").";
+  if (bad.length) return c.name + " non è ammessa nello stesso mazzo di " + (baseOf(bad[0])?.name || bad[0]) + " (" + bad[0] + ").";
   return "";
 }
 // aggiunge fino a n copie rispettando regole e lista ban; restituisce quante ne sono entrate e l'eventuale motivo

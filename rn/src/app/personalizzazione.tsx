@@ -12,10 +12,10 @@ import { Screen, useBarState } from "../chrome";
 import { NameModeOptions } from "../GridNames";
 
 // Home (Fase 2 del redesign immersivo, 13 dicembre 2026): tre aspetti del banner In evidenza, con un piccolo schema
-const PRESETS: [HomePreset, string][] = [
-  ["immersive", "Immersiva"],
-  ["gallery", "Galleria"],
-  ["compact", "Compatta"],
+const PRESETS: [HomePreset, string, string][] = [
+  ["immersive", "Immersiva", "A tutta altezza"],
+  ["gallery", "Galleria", "Schede affiancate"],
+  ["compact", "Compatta", "Altezza ridotta"],
 ];
 function Mini({ p, on }: { p: HomePreset; on: boolean }) {
   const t = useTheme();
@@ -46,20 +46,21 @@ function HomeOptions() {
   const sel = useHomePreset();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Aspetto della Home" style={{ gap: 8 }}>
-      {PRESETS.map(([v, title]) => {
+      {PRESETS.map(([v, title, caption]) => {
         const on = sel === v;
         return (
           <Pressable
             key={v}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={title}
+            accessibilityLabel={title + ". " + caption}
             onPress={() => setHomePreset(v)}
             style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: R.btn, borderWidth: on ? 2 : 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : "transparent" }}
           >
             <Mini p={v} on={on} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: t.ink, fontSize: FS.lg, fontWeight: "600" }}>{title}</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 18 }}>{caption}</Text>
             </View>
             <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: on ? 6 : 1.5, borderColor: on ? t.accent : t.ink2 }} />
           </Pressable>
@@ -77,16 +78,19 @@ export default function Personalizzazione() {
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 }}>
         <View style={{ marginTop: 8, gap: 12 }}>
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Home</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>Aspetto del banner In evidenza</Text>
           <HomeOptions />
           <Pressable onPress={() => router.push("/modifica-home")} accessibilityRole="button" style={{ marginTop: 8, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderColor: t.line }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontSize: FS.md, fontWeight: "600" }}>Modifica le sezioni</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm }}>Ordine e visibilità</Text>
             </View>
             <Text style={{ color: t.cyan, fontSize: 18 }}>›</Text>
           </Pressable>
         </View>
         <View style={{ marginTop: 28, gap: 12 }}>
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Nomi delle carte</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>Visualizzazione nelle griglie</Text>
           <NameModeOptions />
         </View>
       </ScrollView>

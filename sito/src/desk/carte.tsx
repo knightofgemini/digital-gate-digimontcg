@@ -33,7 +33,7 @@ export default function Carte() {
         <Head title="Ricerca carte" sub={it(list.length) + (list.length === 1 ? " carta" : " carte")}><Btn icon="cam" onClick={() => go("/scansiona")}>Scansiona</Btn></Head>
         <div className="tb"><Field q={q} setQ={setQ} ph={qmHolder(f.qm)} /><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, "Tutte"], [true, "Possedute"]]} /></div>
         <Active f={f} setF={setF} />
-        {list.length ? <Grid list={list} own={own} /> : <p className="mut c">Nessuna carta corrisponde ai filtri.</p>}
+        {list.length ? <Grid list={list} own={own} /> : <p className="mut c">Nessun risultato.</p>}
       </div>
     </div>
   );

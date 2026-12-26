@@ -20,7 +20,7 @@ export function ImportDeck({ visible, label, onClose, onDone }: { visible: boole
           value={txt}
           onChangeText={setTxt}
           multiline
-          placeholder={"Incolla qui la lista, una carta per riga, es.\n4 Agumon BT1-010\n4 BT14-002"}
+          placeholder={"Una carta per riga, es.\n4 Agumon BT1-010\n4 BT14-002"}
           placeholderTextColor={t.ink2}
           style={{ marginTop: 10, height: 170, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 10, padding: 10, color: t.ink, textAlignVertical: "top" }}
         />

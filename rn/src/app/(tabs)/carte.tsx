@@ -79,7 +79,7 @@ export default function Carte() {
             {list.length ? <CountRow n={list.length} top={8} right={<OwnToggle on={own} set={setOwn} />} /> : null}
           </View>
         }
-        empty={q || anyFlt(f) || f.qm ? "Nessuna carta corrisponde ai filtri." : ""}
+        empty={q || anyFlt(f) || f.qm ? "Nessun risultato." : ""}
       />
       <BottomBar q={q} setQ={setQ} placeholder={qmHolder(f.qm)} cam filter={{ n: nf, onPress: () => setOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} focus={kb} />
       <FilterSheet visible={open} f={f} setF={setF} onClose={() => setOpen(false)} count={list.length} sort={sort} setSort={setSort} sortDef={SORT0} />

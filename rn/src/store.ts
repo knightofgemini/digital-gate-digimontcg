@@ -181,7 +181,7 @@ export function exportText() {
 // unisce alla collezione già presente (per ogni versione tiene il numero di copie più alto) oppure sostituisce tutto.
 // Il testo viene controllato tutto prima di toccare i dati: un backup rovinato non cancella niente.
 export function importText(txt: string, replace: boolean): { ok: boolean; msg: string } {
-  const BAD = { ok: false, msg: "Il testo incollato non è un backup di Digital Gate." };
+  const BAD = { ok: false, msg: "Testo non riconosciuto come backup." };
   let o: any;
   try {
     o = JSON.parse(txt.trim());

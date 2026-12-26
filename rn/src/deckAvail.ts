@@ -91,7 +91,7 @@ export const centsText = (c: number) => (c / 100).toFixed(2).replace(".", ",").r
 export type ListLine = { n: number; code: string; name: string; ver?: string; total?: number | null };
 export function listText(deck: string, mode: "play" | "exact", lines: ListLine[], unresolved: { k: string; n: number }[], est?: BuyEstimate): string {
   const out = ["Digital Gate · Lista degli acquisti", "Mazzo: " + deck, "Modalità: " + (mode === "play" ? "Per giocare (va bene qualsiasi stampa dello stesso numero)" : "Versioni scelte (stampe precise del mazzo)")];
-  if (!lines.length) out.push(mode === "play" ? "Hai già tutte le copie per giocare questo mazzo." : "Hai già tutte le versioni scelte.");
+  if (!lines.length) out.push(mode === "play" ? "Mazzo completo." : "Versioni scelte complete.");
   for (const l of lines) out.push(l.n + "× " + l.code + " " + l.name + (l.ver ? " · " + l.ver : "") + (mode === "exact" ? " · " + (l.total == null ? "N/D" : centsText(l.total)) : ""));
   if (mode === "exact" && est && est.missing) {
     if (!est.priced) out.push("Stima non disponibile.");

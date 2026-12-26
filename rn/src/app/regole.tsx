@@ -59,7 +59,7 @@ export default function Regole() {
   const head = (
     <View>
       <Text style={{ color: t.ink2, fontSize: 13.5, lineHeight: 19, marginTop: -4, marginBottom: 10 }}>
-        {d ? "Aggiornate al " + +d.slice(8) + " " + MESI[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : ""}
+        {"Domande e risposte ufficiali, in inglese"}{d ? " · aggiornate al " + +d.slice(8) + " " + MESI[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : ""}
       </Text>
       <TextInput value={q} onChangeText={setQ} placeholder="Cerca (es. Blocker, security check)" placeholderTextColor={t.ink2} style={[s.search, { marginBottom: 10 }]} autoCorrect={false} returnKeyType="search" />
       {q.trim().length < 2 ? (

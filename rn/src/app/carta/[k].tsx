@@ -573,7 +573,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   shop="cm"
                   title="Cardmarket"
                   rows={cmOf(c) ? [["Trend", eur(cmOf(c)![0])], ["Media 1 g", eur(cmOf(c)![2])], ["Media 7 g", eur(cmOf(c)![3])], ["Media 30 g", eur(cmOf(c)![4])]] : []}
-                  note={cmOf(c) ? "Aggiornati al " + cmDate() + " · tutte le lingue e condizioni" : "Prezzo non disponibile per questa versione."}
+                  note={cmOf(c) ? "Aggiornati al " + cmDate() + " · tutte le lingue e condizioni" : "Prezzo non disponibile."}
                 />
               )}
               {ctOpen && ctCovered(c) && (
@@ -581,7 +581,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   shop="ct"
                   title="CardTrader"
                   rows={[["Lingua", "Inglese"], ["Condizione", "Near Mint"]].concat(ctOf(c) && ctOf(c)![0] != null && ctOf(c)!.length > 3 ? [["Venditore", countryName(ctOf(c)![3])], ["CardTrader Zero", ctOf(c)![4] ? "Sì" : "No"]] : [])}
-                  note={(ctVal(c) == null ? "Nessuna offerta al momento.\n" : "") + "Aggiornati al " + ctDate()}
+                  note={(ctVal(c) == null ? "Nessuna offerta disponibile.\n" : "") + "Aggiornati al " + ctDate()}
                 />
               )}
             </View>
@@ -591,6 +591,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {hasErrata(c) && (
             <View style={{ marginBottom: 16 }}>
               <Text style={H3(t)}>Pre errata</Text>
+              <Text style={{ color: t.ink2, fontSize: 13, marginBottom: 8 }}>Versione precedente all'errata</Text>
               <Image source={preUrl(c)} style={{ width: "60%", aspectRatio: 0.716, borderRadius: 10 }} contentFit="contain" cachePolicy="disk" />
             </View>
           )}

@@ -14,8 +14,8 @@ import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit
 const FS: [string, string][] = [["recent", "Aggiunte di recente"], ["price", "Prezzo più alto"], ["cheap", "Prezzo più basso"], ["name", "Nome"], ["num", "Numero"]];
 function Stats() {
   const c = collStats(), st = setStats(), str = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h), done = str.filter((x) => st[x.id].h === st[x.id].n).length;
-  const T: [string, string, string][] = [["Versioni diverse", it(c.versions), it(c.versionsTotal)], ["Copie totali", it(c.copies), ""], ["Codici diversi", it(c.codes), it(c.codesTotal)], ["Con doppioni", it(c.dup), ""], ["Prodotti completi", it(done), it(str.length)]];
-  return <div className="stats">{T.map(([l, v, s]) => <div key={l}><p>{l}</p><b>{v}{s ? <i> / {s}</i> : null}</b></div>)}</div>;
+  const T: [string, string, string, string][] = [["Versioni diverse", it(c.versions), it(c.versionsTotal), "Ogni stampa contata una volta"], ["Copie totali", it(c.copies), "", "Varianti e doppioni inclusi"], ["Codici diversi", it(c.codes), it(c.codesTotal), "Qualsiasi stampa"], ["Con doppioni", it(c.dup), "", "Versioni in più copie"], ["Prodotti completi", it(done), it(str.length), "Tra i prodotti iniziati"]];
+  return <div className="stats">{T.map(([l, v, s, n]) => <div key={l}><p>{l}</p><b>{v}{s ? <i> / {s}</i> : null}</b><small>{n}</small></div>)}</div>;
 }
 function PerSet({ exp, set }: { exp: string; set: (s: string) => void }) {
   const [all, setAll] = useState(false);
@@ -36,7 +36,7 @@ function Lists({ v, set }: { v: string; set: (s: string) => void }) {
       <button className={cx("lsr", !v && "on")} onClick={() => set("")}><I n="heart" s={17} fill c="var(--accent)" />Tutte le preferite<i>{favCount()}</i></button>
       {S.fav.l.map((l) => <button key={l.id} className={cx("lsr", v === l.id && "on")} onClick={() => { set(l.id); setDel(false); }}><I n="list" s={17} />{l.n}<i>{n(l)}</i></button>)}
       {nw == null ? <button className="lsr new" onClick={() => setNw("")}><I n="plus" s={17} c="var(--accent)" />Nuova lista</button> : <form onSubmit={(e) => { e.preventDefault(); if (nw.trim()) set(listNew(nw.trim()).id); setNw(null); }}><input className="inp" autoFocus value={nw} onChange={(e) => setNw(e.target.value)} placeholder="Nome della lista" /></form>}
-      {L ? <button className="lk del" onClick={() => { if (!del) return setDel(true); listDelete(L.id); set(""); }}>{del ? "Premi ancora per eliminare “" + L.n + "”" : "Elimina la lista “" + L.n + "”"}</button> : null}
+      {L ? <button className="lk del" onClick={() => { if (!del) return setDel(true); listDelete(L.id); set(""); }}>{del ? "Conferma: elimina la lista “" + L.n + "”" : "Elimina la lista “" + L.n + "”"}</button> : null}
     </aside>
   );
 }
@@ -45,8 +45,8 @@ function Wish({ list }: { list: Card[] }) {
   list.forEach((c) => { const x = cmVal(c), y = ctVal(c), z = bestVal(c); x != null ? (a += x) : na++; y != null ? (b += y) : nb++; z != null ? (m += z) : nm++; });
   const nn = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "Tutte con prezzo");
   return (
-    <aside className="pset wi"><div className="fh"><h3>Per completare</h3></div><p className="mut">Le {it(list.length)} preferite che ti mancano</p><strong className="tot">{eurT(m)}</strong><small className="mut">prezzo più basso</small>
-      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}, non conteggiate</small> : null}</aside>
+    <aside className="pset wi"><div className="fh"><h3>Per completare</h3></div><p className="mut">{it(list.length)} preferite mancanti</p><strong className="tot">{eurT(m)}</strong><small className="mut">prezzo più basso</small>
+      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}, escluse dal totale</small> : null}</aside>
   );
 }
 export default function Collezione() {
@@ -75,7 +75,7 @@ export default function Collezione() {
           <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : "Le tue carte") : view === "wish" ? "Da trovare" : L ? L.n : "Preferite"}<small>{it(list.length)}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? "Cerca nella collezione…" : view === "fav" ? "Cerca nelle preferite…" : "Cerca nella wishlist…"} />{view !== "all" ? <Drop line label="Ordina per" opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn></div>
           {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
           <Active f={f} setF={setF} lockExp extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
-          {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? "Nessuna carta corrisponde ai filtri." : "Ancora niente qui."}</p> : <div className="emp"><h3>Inizia la collezione</h3><p className="mut">Segna le copie con + sotto ogni carta.</p><div><Btn pri icon="search" onClick={() => go("/carte")}>Cerca le carte</Btn><Btn icon="up" onClick={() => go("/info")}>Importa il backup</Btn></div></div>}
+          {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? "Nessun risultato." : "Nessuna carta."}</p> : <div className="emp"><h3>Nessuna carta in collezione</h3><p className="mut">Selezionare + sotto una carta per registrarne le copie.</p><div><Btn pri icon="search" onClick={() => go("/carte")}>Cerca le carte</Btn><Btn icon="up" onClick={() => go("/info")}>Importa il backup</Btn></div></div>}
         </div>
       </div>
     </div>

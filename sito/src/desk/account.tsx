@@ -11,7 +11,7 @@ import { Btn, I, cx, go, it, pl, useDesk } from "./kit";
 
 const vars = (t: any) => ({ "--bg": t.bg, "--surface": t.surface, "--surface2": t.surface2, "--line": t.line, "--ink": t.ink, "--ink2": t.ink2, "--accent": t.accent, "--accentInk": t.accentInk, "--accentSoft": t.accentSoft, "--cyan": t.cyan, "--cyanSoft": t.cyanSoft, "--ok": t.ok, "--red": t.cards.Red, colorScheme: t.dark ? "dark" : "light" } as any);
 const letter = (u: { name: string }) => (u.name || "?").trim().charAt(0).toUpperCase();
-const Priv = ({ close }: { close?: () => void }) => <p className="mut sm">Continuando accetti quanto scritto in <button type="button" className="lk" onClick={() => { close && close(); go("/privacy"); }}>Privacy</button>.</p>;
+const Priv = ({ close }: { close?: () => void }) => <p className="mut sm">Proseguendo si accetta l'informativa <button type="button" className="lk" onClick={() => { close && close(); go("/privacy"); }}>Privacy</button>.</p>;
 
 // ---- moduli
 function Field({ label, hint, err, pass, ...p }: any) {
@@ -37,11 +37,11 @@ const Foot = ({ f, ok, wait }: any) => <>{f.msg ? <p className="acm" role="alert
 type Mode = "in" | "new" | "rec";
 export function AuthForm({ first = "in", close }: { first?: Mode; close?: () => void }) {
   const [m, setM] = useState<Mode>(first), [n, setN] = useState(""), [p, setP] = useState(""), [c, setC] = useState("");
-  const f = useForm(() => (m === "in" ? { n: n.trim() ? "" : "Scrivi il nome utente.", p: p ? "" : "Scrivi la password.", c: "" } : { n: badName(n.trim()), p: badPass(p, n.trim()), c: m === "rec" && c.replace(/[^a-z0-9]/gi, "").length !== 20 ? "Il codice ha 20 lettere e numeri." : "" }), () => (m === "in" ? login(n, p) : m === "new" ? register(n, p) : recover(n, c, p)));
+  const f = useForm(() => (m === "in" ? { n: n.trim() ? "" : "Nome utente obbligatorio.", p: p ? "" : "Password obbligatoria.", c: "" } : { n: badName(n.trim()), p: badPass(p, n.trim()), c: m === "rec" && c.replace(/[^a-z0-9]/gi, "").length !== 20 ? "Il codice è di 20 caratteri." : "" }), () => (m === "in" ? login(n, p) : m === "new" ? register(n, p) : recover(n, c, p)));
   const to = (x: Mode) => { setM(x); setP(""); f.clear(); };
   return (
     <form className="acfm" onSubmit={f.submit} noValidate>
-      {m === "rec" ? <p className="mut">Ti serve il codice di recupero salvato alla registrazione.</p> : <div className="actb" role="tablist"><button type="button" role="tab" aria-selected={m === "in"} onClick={() => to("in")}>Accedi</button><button type="button" role="tab" aria-selected={m === "new"} onClick={() => to("new")}>Registrati</button></div>}
+      {m === "rec" ? <p className="mut">È necessario il codice di recupero.</p> : <div className="actb" role="tablist"><button type="button" role="tab" aria-selected={m === "in"} onClick={() => to("in")}>Accedi</button><button type="button" role="tab" aria-selected={m === "new"} onClick={() => to("new")}>Registrati</button></div>}
       <Field label="Nome utente" name="username" autoComplete="username" value={n} onChange={(e: any) => setN(e.target.value)} err={f.er.n} hint={m === "new" ? "Da 3 a 20 lettere e numeri." : ""} />
       {m === "rec" ? <Field label="Codice di recupero" name="codice" autoComplete="off" value={c} onChange={(e: any) => setC(e.target.value)} err={f.er.c} /> : null}
       <Field key={m} pass label={m === "rec" ? "Password nuova" : "Password"} name="password" autoComplete={m === "in" ? "current-password" : "new-password"} value={p} onChange={(e: any) => setP(e.target.value)} err={f.er.p} hint={m === "in" ? "" : "Almeno " + PASS_MIN + " caratteri."} />
@@ -55,22 +55,22 @@ const Dialog = ({ title, close, children }: any) => <div className="modal" onCli
 
 // codice di recupero: si vede una volta sola, si chiude solo dicendo di averlo salvato
 function RecCode({ code, name }: { code: string; name: string }) {
-  const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Digital Gate - codice di recupero\r\n\r\nNome utente: " + name + "\r\nCodice: " + code + "\r\n\r\nServe per scegliere una password nuova se dimentichi la tua. Non darlo a nessuno.\r\n"], { type: "text/plain" })); a.download = "digital-gate-codice.txt"; a.click(); };
-  return <Dialog title="Salva il codice di recupero"><p className="mut">È l'unico modo per rientrare se dimentichi la password. Si vede solo adesso.</p><p className="accd" aria-label="Codice di recupero">{code}</p><div className="rb l"><Btn icon="copy" onClick={() => navigator.clipboard.writeText(code).then(() => toast("Codice copiato."), () => toast("Non riesco a copiare: scrivilo o scaricalo."))}>Copia</Btn><Btn icon="dl" onClick={save}>Scarica</Btn></div><button type="button" className="btn pri w" onClick={forgetRec}>L'ho salvato</button></Dialog>;
+  const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Digital Gate - codice di recupero\r\n\r\nNome utente: " + name + "\r\nCodice: " + code + "\r\n\r\nConsente di reimpostare la password. Non condividerlo.\r\n"], { type: "text/plain" })); a.download = "digital-gate-codice.txt"; a.click(); };
+  return <Dialog title="Salva il codice di recupero"><p className="mut">Unico modo per reimpostare la password. Non sarà più visibile.</p><p className="accd" aria-label="Codice di recupero">{code}</p><div className="rb l"><Btn icon="copy" onClick={() => navigator.clipboard.writeText(code).then(() => toast("Codice copiato."), () => toast("Copia non riuscita. Scaricare il codice."))}>Copia</Btn><Btn icon="dl" onClick={save}>Scarica</Btn></div><button type="button" className="btn pri w" onClick={forgetRec}>L'ho salvato</button></Dialog>;
 }
 // conferma con la password: cambio password, codice nuovo, eliminazione
 function Confirm({ kind, close }: { kind: "pass" | "code" | "del"; close: () => void }) {
   const c = useCloud(), name = c.user ? c.user.name : "", [a, setA] = useState(""), [b, setB] = useState("");
-  const f = useForm(() => ({ a: a ? "" : "Scrivi la password.", b: kind !== "pass" ? "" : a === b ? "È uguale a quella di adesso." : badPass(b, name) }), () => (kind === "pass" ? changePass(a, b) : kind === "code" ? newCode(a) : removeAccount(a)), close);
-  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Quello di prima non varrà più.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi verranno cancellati per sempre.", "Elimina tutto"] }[kind];
-  return <Dialog title={T[0]} close={close}><form className="acfm" onSubmit={f.submit} noValidate>{T[1] ? <p className="mut">{T[1]}</p> : null}<input type="text" name="username" autoComplete="username" value={name} readOnly hidden /><Field pass label="Password di adesso" name="password" autoComplete="current-password" value={a} onChange={(e: any) => setA(e.target.value)} err={f.er.a} />{kind === "pass" ? <Field pass label="Password nuova" name="new-password" autoComplete="new-password" value={b} onChange={(e: any) => setB(e.target.value)} err={f.er.b} hint={"Almeno " + PASS_MIN + " caratteri."} /> : null}<Foot f={f} ok={T[2]} wait="Un momento…" /></form></Dialog>;
+  const f = useForm(() => ({ a: a ? "" : "Password obbligatoria.", b: kind !== "pass" ? "" : a === b ? "Coincide con la password attuale." : badPass(b, name) }), () => (kind === "pass" ? changePass(a, b) : kind === "code" ? newCode(a) : removeAccount(a)), close);
+  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Il codice precedente non sarà più valido.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi saranno eliminati definitivamente.", "Elimina tutto"] }[kind];
+  return <Dialog title={T[0]} close={close}><form className="acfm" onSubmit={f.submit} noValidate>{T[1] ? <p className="mut">{T[1]}</p> : null}<input type="text" name="username" autoComplete="username" value={name} readOnly hidden /><Field pass label="Password attuale" name="password" autoComplete="current-password" value={a} onChange={(e: any) => setA(e.target.value)} err={f.er.a} />{kind === "pass" ? <Field pass label="Password nuova" name="new-password" autoComplete="new-password" value={b} onChange={(e: any) => setB(e.target.value)} err={f.er.b} hint={"Almeno " + PASS_MIN + " caratteri."} /> : null}<Foot f={f} ok={T[2]} wait="Un momento…" /></form></Dialog>;
 }
 function status(c: ReturnType<typeof useCloud>): [string, string] {
-  if (c.err === "full") return ["warn", "Salvataggio online al limite per oggi: riprovo da solo. Tieni aperta la pagina."];
-  if (c.err === "no") return ["warn", "Il salvataggio online non risponde come dovrebbe. Prova a uscire e rientrare."];
-  if (c.err) return ["warn", c.dirty ? "Senza connessione: salvo appena torna. Tieni aperta la pagina." : "Senza connessione."];
-  if (c.ph === "load") return ["", "Carico la tua collezione…"];
-  return c.dirty ? ["", "Salvataggio…"] : ["ok", "Tutto salvato nel tuo account"];
+  if (c.err === "full") return ["warn", "Limite giornaliero raggiunto. Nuovo tentativo automatico: non chiudere la pagina."];
+  if (c.err === "no") return ["warn", "Salvataggio non riuscito. Uscire e accedere di nuovo."];
+  if (c.err) return ["warn", c.dirty ? "Connessione assente. Salvataggio in attesa: non chiudere la pagina." : "Connessione assente."];
+  if (c.ph === "load") return ["", "Caricamento…"];
+  return c.dirty ? ["", "Salvataggio…"] : ["ok", "Dati salvati nell'account"];
 }
 
 // barra in alto su computer
@@ -85,7 +85,7 @@ export function AccBtn() {
 export function AccRow({ go: to }: { go: (h: any) => void }) {
   const t = useTheme(), c = useCloud();
   if (!CLOUD) return null;
-  const [k, l] = c.user || c.ph === "load" ? status(c) : ["", "Per salvare online mazzi e collezione"];
+  const [k, l] = c.user || c.ph === "load" ? status(c) : ["", "Salvataggio online"];
   return (
     <button className="acrow" style={vars(t)} onClick={() => to("/account")}>
       <span className="av">{c.user ? letter(c.user) : <I n="user" s={18} />}</span><span><b style={{ fontSize: FS.lg }}>{c.user ? c.user.name || "Account" : "Accedi"}</b><small className={k}>{l}</small></span><I n="right" s={18} />
@@ -102,9 +102,9 @@ export function AccHost() {
   const guest = c.ph === "guest" && c.dirty && !c.ask && p !== "/account", warn = c.ph !== "guest" && !!c.err && (c.dirty || c.ph === "load") && p !== "/account";
   return (
     <div className={cx("dg acc-h", t.dark ? "dk" : "lt")} style={vars(t)}>
-      {c.ask && !c.user ? <Dialog title="Salva online la tua collezione" close={close}><p className="mut">Senza account quello che hai aggiunto si perde chiudendo il sito.</p><AuthForm first="new" close={close} /></Dialog> : null}
+      {c.ask && !c.user ? <Dialog title="Salvataggio online" close={close}><p className="mut">Senza account le modifiche non vengono conservate.</p><AuthForm first="new" close={close} /></Dialog> : null}
       {c.rec && c.user ? <RecCode code={c.rec} name={c.user.name} /> : null}
-      {o && c.ph === "on" && !c.rec ? <div className="modal"><div role="dialog" aria-label="Dati in questo browser"><h3>Porto i tuoi dati nell'account?</h3><p className="mut">In questo browser ci sono {what} non ancora nel tuo account.</p><div className="rb"><Btn onClick={forgetOld}>Non ora</Btn><Btn pri onClick={importOld}>Aggiungi all'account</Btn></div></div></div> : null}
+      {o && c.ph === "on" && !c.rec ? <div className="modal"><div role="dialog" aria-label="Dati in questo browser"><h3>Aggiungere i dati all'account?</h3><p className="mut">Nel browser sono presenti {what} non ancora nell'account.</p><div className="rb"><Btn onClick={forgetOld}>Non ora</Btn><Btn pri onClick={importOld}>Aggiungi all'account</Btn></div></div></div> : null}
       {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate"}</span>{warn ? <button onClick={retry}>Riprova</button> : <button onClick={() => askLogin(true)}>Accedi</button>}</div> : null}
     </div>
   );
@@ -118,9 +118,9 @@ function Phone({ title, children }: any) {
 function Body() {
   const c = useCloud(); useStore();
   const [ask, setAsk] = useState<"" | "pass" | "code" | "del">("");
-  if (c.ph === "load" && !c.user) return <p className="mut lead">{c.err ? "Non riesco a collegarmi: riprovo da solo." : "Controllo l'accesso…"}</p>;
+  if (c.ph === "load" && !c.user) return <p className="mut lead">{c.err ? "Connessione assente. Nuovo tentativo in corso." : "Verifica dell'accesso…"}</p>;
   if (!c.user) return (
-    <section className="acb"><h2>Salva online mazzi e collezione</h2><AuthForm /></section>
+    <section className="acb"><h2>Salvataggio online</h2><p className="mut lead">Collezione, preferite e mazzi su ogni dispositivo. Accesso gratuito, senza email.</p><AuthForm /></section>
   );
   const [k, l] = status(c), s = collStats();
   return (
@@ -128,7 +128,7 @@ function Body() {
       <div className="acw"><span className="av big">{letter(c.user)}</span><h2>{c.user.name}</h2></div>
       <p className={cx("acs", k)}><I n={k === "ok" ? "check" : k ? "info" : "up"} s={18} />{l}</p>
       <div className="acn"><button onClick={() => router.navigate("/collezione")}><b>{it(s.copies)}</b><span>carte</span></button><button onClick={() => router.navigate("/mazzi")}><b>{it(DATA.decks.length)}</b><span>mazzi</span></button><button onClick={() => router.navigate("/collezione")}><b>{it(favCount())}</b><span>preferite</span></button></div>
-      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i tuoi dati</Btn><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn><Btn onClick={logout}>Esci</Btn></div>
+      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i dati</Btn><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn><Btn onClick={logout}>Esci</Btn></div>
       <div className="acd"><button className="lk del" onClick={() => setAsk("del")}>Elimina account</button><button className="lk" onClick={() => go("/privacy")}>Privacy</button></div>
       {ask ? <Confirm key={ask} kind={ask} close={() => setAsk("")} /> : null}
     </section>

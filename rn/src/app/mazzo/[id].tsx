@@ -120,7 +120,7 @@ export default function Mazzo() {
   const groups = dkGroups(d);
   const curve = deckCurve(d);
   const cmax = Math.max(1, ...curve.map((b) => b[1]));
-  const others = st.problems.filter((x) => !/^Il mazzo principale deve avere esattamente 50 carte: ora ne mancano/.test(x));
+  const others = st.problems.filter((x) => !/^Mazzo principale: 50 carte richieste, \d+ mancant/.test(x));
   // posizione di un gruppo nel mazzo (dentro il riquadro delle pile, che parte da __base)
   const yOf = (g: string) => (pos.current.__base || 0) + pos.current[g] - 64;
   const goTo = (g: string) => pos.current[g] != null && scroll.current?.scrollTo({ y: yOf(g), animated: true });
@@ -351,7 +351,7 @@ export default function Mazzo() {
             })}
             {!groups.length ? (
               <View style={{ paddingVertical: 36, paddingHorizontal: 8, alignItems: "center", gap: 16 }}>
-                <Text style={{ color: t.ink2, textAlign: "center" }}>Il mazzo è vuoto.</Text>
+                <Text style={{ color: t.ink2, textAlign: "center" }}>Mazzo vuoto.</Text>
                 <Btn label="Aggiungi carte" pri icon={ICO_PLUS} onPress={() => openAdd()} />
               </View>
             ) : null}
@@ -409,7 +409,7 @@ export default function Mazzo() {
       <ConfirmBox
         visible={cfm === "empty"}
         title={["Svuotare il mazzo ", d.name, "?"]}
-        text="Tutte le carte inserite verranno rimosse dalla lista."
+        text="Tutte le carte saranno rimosse."
         ok="Svuota"
         onClose={() => setCfm("")}
         onOk={() => {
@@ -421,7 +421,7 @@ export default function Mazzo() {
       <ConfirmBox
         visible={cfm === "del"}
         title={["Eliminare il mazzo ", d.name, "?"]}
-        text="Il mazzo verrà cancellato definitivamente."
+        text="L'operazione è definitiva."
         ok="Elimina"
         onClose={() => setCfm("")}
         onOk={() => {
@@ -709,7 +709,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
         {!filt ? (
           <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Nome, codice o parola dell'effetto</Text>
         ) : !list.length ? (
-          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta corrisponde alla ricerca.</Text>
+          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessun risultato.</Text>
         ) : (
           rows.map((r) => (
             <View
@@ -805,18 +805,18 @@ function Stats({ d }: { d: any }) {
       )}
       <Panel title="Dalla tua collezione">
         {av.required === 0 ? (
-          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Il mazzo è vuoto.</Text>
+          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Mazzo vuoto.</Text>
         ) : (
           <View style={{ gap: 14 }}>
-            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} />
-            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} />
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi stampa" />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le stampe del mazzo" />
             {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
             <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
               <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
                 <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
                 <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-                  {av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
+                  {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
                 </Text>
               </View>
             ) : null}
@@ -829,15 +829,16 @@ function Stats({ d }: { d: any }) {
 }
 
 // riga della disponibilità: etichetta, "h / n", barra e spiegazione
-function AvailRow({ label, h, n, color }: { label: string; h: number; n: number; color: string }) {
+function AvailRow({ label, h, n, color, note }: { label: string; h: number; n: number; color: string; note: string }) {
   const t = useTheme();
   return (
-    <View accessible accessibilityLabel={label + ": " + h + " su " + n}>
+    <View accessible accessibilityLabel={label + ": " + h + " su " + n + ". " + note}>
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }}>{label}</Text>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6, fontVariant: ["tabular-nums"] }}>{h + " / " + n}</Text>
       </View>
       <Progress h={h} n={n} color={color} style={{ marginTop: 6 }} />
+      <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 4 }}>{note}</Text>
     </View>
   );
 }
@@ -870,7 +871,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, flexShrink: 1 }}>
         <SheetScrollView contentContainerStyle={{ padding: 16 }}>
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Modifica copertina mazzo</Text>
-          <View style={{ height: 12 }} />
+          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Selezionare una carta" : "Mazzo vuoto."}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             <Item c={ac} label="Automatica" on={auto} onPress={() => pick()} />
             {seen.map((c) => (

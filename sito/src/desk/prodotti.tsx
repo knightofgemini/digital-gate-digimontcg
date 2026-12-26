@@ -54,7 +54,7 @@ export default function Prodotti() {
       <Head title="Prodotti" sub={it(n) + " prodotti" + (ns ? " · " + ns + " in arrivo" : "")}><Field q={q} setQ={setQ} ph="Cerca per set, codice o Digimon…" /><Seg v={ord} set={pick} opts={[["date", <><I n="cal" s={17} />Per anno</>], ["type", <><I n="grid" s={17} />Per tipo</>]]} /></Head>
       <div className="chips">{CH.map(([k, l]) => <button key={k} className={cx("chip", ty === k && "on")} onClick={() => setTy(k)}>{l}</button>)}</div>
       {groups.map(([l, a]) => <section className="yr" key={l}><h2>{l}<small>{a.length}</small></h2><div className="pgrid">{a.map((x) => <PTile key={x.s.id} {...x} />)}</div></section>)}
-      {!groups.length ? <p className="mut c">Nessun set corrisponde ai filtri.</p> : null}
+      {!groups.length ? <p className="mut c">Nessun risultato.</p> : null}
     </div>
   );
 }

@@ -82,7 +82,7 @@ export default function Mazzi() {
             <Svg width={30} height={30} viewBox="0 0 24 24">
               <Path d={ICO_PLUS} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
             </Svg>
-            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.3 }}>{decks.length ? "Nuovo mazzo" : "Il tuo primo mazzo"}</Text>
+            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.3 }}>{decks.length ? "Nuovo mazzo" : "Nuovo mazzo"}</Text>
           </Pressable>
         </View>
         <BanNote />

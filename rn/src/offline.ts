@@ -255,7 +255,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
           R.row++;
           if (Date.now() - lastOk > 20 * 60e3) {
             R.stop = true;
-            R.err = "Connessione assente da molto tempo: lo scaricamento si è fermato. Puoi riprenderlo più tardi.";
+            R.err = "Scaricamento interrotto: connessione assente.";
             break;
           }
           if (R.row < 3) await sleep(1000);

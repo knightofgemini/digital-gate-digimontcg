@@ -178,7 +178,7 @@ function Bell({ color }: { color: string }) {
   return (
     <Pressable
       onPress={() => {
-        if (!openLastNews()) toast("Nessuna novità per ora.");
+        if (!openLastNews()) toast("Nessuna novità.");
       }}
       accessibilityRole="button"
       accessibilityLabel={unseen ? "Novità: ci sono carte nuove da vedere" : "Novità: ultime carte arrivate"}

@@ -61,7 +61,7 @@ export default function ShoppingList() {
       await Clipboard.setStringAsync(listText(d.name, mode, lines, av.unresolved, est));
       toast("Lista copiata negli appunti.");
     } catch (e) {
-      toast("Non è stato possibile copiare la lista.");
+      toast("Copia non riuscita.");
     }
   };
   const dates = [cmDate() !== "—" ? "Cardmarket " + cmDate() : "", ctDate() !== "—" ? "CardTrader " + ctDate() : ""].filter(Boolean).join(", ");
@@ -87,16 +87,18 @@ export default function ShoppingList() {
           })}
         </View>
 
+        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi stampa" : "Copie mancanti nelle stampe scelte"}</Text>
+
         {missing === 0 ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{mode === "play" ? "Hai già tutte le copie per giocare questo mazzo." : "Hai già tutte le versioni scelte."}</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{mode === "play" ? "Mazzo completo." : "Versioni scelte complete."}</Text>
           </View>
         ) : (
           <View style={{ marginTop: 14 }}>
             <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{missing === 1 ? "1 copia da cercare" : missing + " copie da cercare"}</Text>
             {mode === "play"
               ? play.map((x) => (
-                  <Row key={x.code} c={x.c} onPress={x.c ? () => openCard(x.c!, navList) : undefined} title={x.c ? x.c.name : x.code} sub={x.code + (x.have ? " · ne hai " + x.have + " di " + x.need : "")} n={x.missing} />
+                  <Row key={x.code} c={x.c} onPress={x.c ? () => openCard(x.c!, navList) : undefined} title={x.c ? x.c.name : x.code} sub={x.code + (x.have ? " · possedute " + x.have + " di " + x.need : "")} n={x.missing} />
                 ))
               : exact.map((x) => (
                   <Row key={x.k} c={x.c} onPress={() => openCard(x.c, navList)} title={x.c.name} sub={x.code + " · " + verName(x.c)} n={x.missing}>
@@ -118,7 +120,7 @@ export default function ShoppingList() {
                     <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 20, fontVariant: ["tabular-nums"] }}>{centsText(est.cents)}</Text>
                   </View>
                 )}
-                {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? "1 copia senza quotazione, non conteggiata." : est.unpriced + " copie senza quotazione, non conteggiate."}</Text> : null}
+                {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? "1 copia senza quotazione, esclusa dal totale." : est.unpriced + " copie senza quotazione, escluse dal totale."}</Text> : null}
                 <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Spedizioni escluse" + (dates ? " · " + dates : "")}</Text>
               </View>
             ) : null}
@@ -129,7 +131,7 @@ export default function ShoppingList() {
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-              {av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
+              {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
             </Text>
           </View>
         ) : null}

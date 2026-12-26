@@ -86,7 +86,7 @@ let tm: any = 0, run: Promise<void> | null = null, wait = 0, seen = 0;
 // sessione scaduta o chiusa: ciò che non è salvato resta nella pagina e si invita ad accedere di nuovo
 async function expired() {
   if (!S.user) return;
-  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast("L'accesso è scaduto: accedi di nuovo.", undefined, 5000); return; }
+  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast("Sessione scaduta. Accedere di nuovo.", undefined, 5000); return; }
   clearTimeout(tm); flag(false); KS.forEach((k) => (ver[k] = 0)); lost = S.user.uid;
   put({ user: null, ph: "guest", err: "", old: null, ask: true });
 }
@@ -141,8 +141,8 @@ function onUser(u: User | null, got?: any) {
     loadStore();
   }
 }
-const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Questo nome è già preso: provane un altro.", attesa: "Troppi tentativi: aspetta un quarto d'ora e riprova.", limite: "Il servizio è al limite per oggi: riprova domani." };
-const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Non riesco a collegarmi. Controlla la connessione e riprova." : "Qualcosa non ha funzionato. Riprova fra poco.");
+const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Nome utente non disponibile.", attesa: "Troppi tentativi. Riprovare tra 15 minuti.", limite: "Limite giornaliero raggiunto. Riprovare domani." };
+const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Connessione non riuscita. Riprovare." : "Operazione non riuscita. Riprovare più tardi.");
 let tabs: BroadcastChannel | null = null;
 const entered = async (rec = "") => { if (rec) put({ rec }); await enter(); try { tabs && tabs.postMessage("ok"); } catch {} };
 // rispondono "" se è andato tutto bene, altrimenti la frase da mostrare
@@ -155,9 +155,9 @@ export async function register(n: string, pass: string): Promise<string> {
 export async function recover(n: string, c: string, pass: string): Promise<string> {
   try { const x = await call("recupera", { n: n.trim(), c, p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e: any) { return e.why === "credenziali" ? "Nome utente o codice non corretti." : why(e); }
 }
-const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "L'accesso è scaduto: accedi di nuovo." : why(e));
+const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "Sessione scaduta. Accedere di nuovo." : why(e));
 export async function changePass(a: string, b: string): Promise<string> {
-  try { await call("password", { v: await old(a), p: await old(b) }); toast("Password cambiata. Gli altri dispositivi dovranno accedere di nuovo.", undefined, 6000); return ""; } catch (e) { return wrong(e); }
+  try { await call("password", { v: await old(a), p: await old(b) }); toast("Password modificata. Gli altri dispositivi sono stati disconnessi.", undefined, 6000); return ""; } catch (e) { return wrong(e); }
 }
 export async function newCode(a: string): Promise<string> {
   try { const x = await call("codice", { v: await old(a) }); put({ rec: x.rec }); return ""; } catch (e) { return wrong(e); }
@@ -175,9 +175,9 @@ function enter(): Promise<void> {
 export const retry = () => (S.user ? sync(S.ph !== "on") : enter());
 export async function logout() {
   await sync();
-  if (S.dirty) return toast("Ci sono modifiche non ancora salvate: aspetta di avere internet, poi esci.", undefined, 5000);
-  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast("Non sono riuscito a uscire: controlla la connessione e riprova.", undefined, 5000); }
-  onUser(null); toast("Sei uscito dall'account.");
+  if (S.dirty) return toast("Modifiche non salvate. Uscire dopo il ripristino della connessione.", undefined, 5000);
+  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast("Uscita non riuscita. Verificare la connessione.", undefined, 5000); }
+  onUser(null); toast("Disconnessione effettuata.");
 }
 // dati rimasti nel browser da prima degli account: si aggiungono (per ogni versione il numero più alto) e si tolgono da lì
 export async function importOld() {
@@ -185,9 +185,9 @@ export async function importOld() {
   if (!o || S.ph !== "on") return;
   if (!importText(JSON.stringify(o), false).ok) return;
   await sync();
-  if (S.dirty) return toast("Non sono riuscito a salvarli online: restano anche nel browser.", undefined, 5000);
+  if (S.dirty) return toast("Salvataggio non riuscito. I dati restano nel browser.", undefined, 5000);
   try { KS.forEach((k) => localStorage.removeItem(KEY[k])); } catch {}
-  put({ old: null }); toast("Collezione e mazzi sono nel tuo account.");
+  put({ old: null }); toast("Dati aggiunti all'account.");
 }
 export async function removeAccount(pass: string): Promise<string> {
   try {

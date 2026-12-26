@@ -1,4 +1,4 @@
-// Informazioni (come renderInfo dell'app attuale sul telefono): riquadro "Backup dei tuoi dati" e sezioni che si aprono.
+// Informazioni (come renderInfo dell'app attuale sul telefono): riquadro "Backup dei dati" e sezioni che si aprono.
 // Nella nuova app il riquadro ha anche "Importa": serve a incollare il backup copiato dall'app attuale.
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -35,8 +35,8 @@ export default function Info() {
   const bar = useBarState();
   const [imp, setImp] = useState(false);
   const secs: [string, string, boolean?][] = [
-    ["Dove sono salvati i miei dati?", "Solo su questo dispositivo: disinstallando l'app si perdono. Per conservarli fai un backup."],
-    ["Da dove arrivano i dati", "Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game."],
+    ["Conservazione dei dati", "Solo su questo dispositivo. La disinstallazione li elimina: si consiglia un backup."],
+    ["Fonti dei dati", "Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game."],
     ["Regole e lista ban", "50 carte, 0–5 Digi-Egg, massimo 4 copie per numero. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate, " + BAN.pairs.length + " coppie vietate."],
     ["Crediti e marchi", "App non ufficiale, non affiliata a Bandai. Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation."],
   ];
@@ -44,7 +44,8 @@ export default function Info() {
     <Screen bs={bar} title="Informazioni">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 }}>
         <View style={{ marginTop: 8, marginBottom: 20 }}>
-          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Backup dei tuoi dati</Text>
+          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Backup dei dati</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 6, marginBottom: 4 }}>Collezione, preferite e mazzi</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
             <Btn
               label="Copia backup"

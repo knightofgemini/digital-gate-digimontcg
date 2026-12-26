@@ -247,7 +247,7 @@ export default function Prodotti() {
           <OrdBtn kind="type" on={pord === "type"} onPress={() => pickOrd("type")} />
         </View>
       </View>
-      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun set corrisponde ai filtri.</Text> : null}
+      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun risultato.</Text> : null}
     </>
   );
 

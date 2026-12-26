@@ -30,7 +30,7 @@ export function Bell() {
           <div className="nl">{n.groups.map((g) => <section key={g.id}><button className="ng" onClick={() => { close(); SETBY[g.id] && openSet(g.id); }}><b>{g.code}</b><span>{g.name}</span><I n="right" s={16} /></button>
             {g.cards.slice(0, MAX).map((x) => { const c = BYKEY[x.k]; return <button key={x.k} onClick={() => open(g, x.k)}>{c ? <Img c={c} w={42} /> : <img className="ci" src={x.u} alt="" />}<span><b>{x.name}</b><small>{x.code} {x.mark}{x.what ? " · " + x.what : ""}</small></span><em className={x.kind}>{x.kind === "n" ? "Nuova" : x.kind === "c" ? "Corretta" : "Immagine"}</em></button>; })}
             {g.cards.length > MAX ? <p className="mut">e altre {g.cards.length - MAX} nella pagina del prodotto</p> : null}</section>)}</div></>
-          : <p className="mut em">Nessuna novità per ora.</p>}
+          : <p className="mut em">Nessuna novità.</p>}
       </div></> : null}
     </div>
   );

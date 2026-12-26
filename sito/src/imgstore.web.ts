@@ -29,7 +29,7 @@ export async function saveImg(u: string): Promise<"ok" | "miss" | "net"> {
     HAVE.add(f);
     return "ok";
   } catch (e: any) {
-    if (e && e.name === "QuotaExceededError" && !full) { full = true; import("./offline").then((o) => o.pause()); import("./toast").then((t) => t.toast("Lo spazio del browser è finito: lo scaricamento si è fermato.")); }
+    if (e && e.name === "QuotaExceededError" && !full) { full = true; import("./offline").then((o) => o.pause()); import("./toast").then((t) => t.toast("Scaricamento interrotto: spazio del browser esaurito.")); }
     return "net";
   }
 }

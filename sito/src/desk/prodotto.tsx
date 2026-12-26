@@ -71,8 +71,8 @@ export default function Prodotto() {
             {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
             <Active f={f} setF={setF} lockExp extra={miss ? <button onClick={() => setMiss(false)}>Mancanti<b>✕</b></button> : null} />
             {gs.map(([t, l]) => <section key={t} className="grp"><h3>{t}<small>{it(l.length)}</small></h3><Grid list={l} own={own} step={48} kn={"n" + t} /></section>)}
-            {!flat.length ? <p className="mut c">{miss && !q && !anyFlt(f) ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</p> : null}
-          </> : <p className="mut c">{up0!.note}<br />Ancora nessuna carta svelata.</p>}
+            {!flat.length ? <p className="mut c">{miss && !q && !anyFlt(f) ? "Prodotto completo." : "Nessun risultato."}</p> : null}
+          </> : <p className="mut c">{up0!.note}<br />Nessuna carta svelata.</p>}
         </div>
       </div>
     </div>

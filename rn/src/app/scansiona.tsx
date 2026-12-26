@@ -52,7 +52,7 @@ export default function Scansiona() {
       if (ok.length) setPicSize(ok[0]);
     } catch (e) {}
   }
-  const [status, setStatus] = useState("Avvio la fotocamera…");
+  const [status, setStatus] = useState("Avvio della fotocamera…");
   const [warn, setWarn] = useState(false);
   const [ready, setReady] = useState(false); // riconoscimento pronto
   const [camOk, setCamOk] = useState(false);
@@ -83,14 +83,14 @@ export default function Scansiona() {
   useEffect(() => {
     live.current = true;
     loadHistory();
-    setProgress((p) => setStatus("Preparo il riconoscimento… " + Math.round(p * 100) + "%"));
+    setProgress((p) => setStatus("Preparazione del riconoscimento… " + Math.round(p * 100) + "%"));
     warm().then(
       () => {
         setReady(true);
         setProgress(null);
       },
       () => {
-        setStatus("Non riesco a preparare il riconoscimento: chiudi e riapri la scansione.");
+        setStatus("Riconoscimento non disponibile. Riaprire la scansione.");
         setWarn(true);
       }
     );
@@ -102,7 +102,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (perm && !perm.granted && perm.canAskAgain) askPerm();
     if (perm && !perm.granted && !perm.canAskAgain) {
-      setStatus("Permesso per la fotocamera negato. Puoi consentirlo nelle impostazioni del telefono, oppure usare una foto.");
+      setStatus("Accesso alla fotocamera negato. Consentirlo nelle impostazioni o usare una foto.");
       setWarn(true);
     }
   }, [perm]);
@@ -111,7 +111,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (!ready || camOk) return;
     const tm = setTimeout(() => {
-      setStatus(perm && !perm.granted ? "Permesso per la fotocamera negato. Puoi consentirlo nelle impostazioni del telefono, oppure usare una foto." : "Non riesco ad aprire la fotocamera: puoi usare una foto della carta.");
+      setStatus(perm && !perm.granted ? "Accesso alla fotocamera negato. Consentirlo nelle impostazioni o usare una foto." : "Fotocamera non disponibile. Usare una foto.");
       setWarn(true);
     }, 3500);
     return () => clearTimeout(tm);
@@ -134,7 +134,7 @@ export default function Scansiona() {
       if (stop || !live.current) return;
       // una lettura ancora in corso (es. tornando dalla cronologia): si riprova poco dopo invece di fermare il giro
       if (busy.current) return void setTimeout(loop, 250);
-      setStatus(tries.current >= 4 ? "Avvicina la carta, tienila ferma e con buona luce" : "Inquadra la carta dentro la cornice");
+      setStatus(tries.current >= 4 ? "Avvicinare la carta, ferma e ben illuminata" : "Inquadrare la carta nella cornice");
       setWarn(tries.current >= 4);
       busy.current = true;
       try {
@@ -177,18 +177,18 @@ export default function Scansiona() {
     if (p.canceled || !p.assets[0]) return;
     const a = p.assets[0];
     const img = a.uri.startsWith("data:") ? a.uri : "data:image/jpeg;base64," + a.base64;
-    setStatus("Leggo la foto…");
+    setStatus("Lettura della foto…");
     setWarn(false);
     try {
       await warm();
       const r = await readPhoto(img, null, 0);
       if (r) show(r);
       else {
-        setStatus("Non ho riconosciuto la carta in questa foto. Prova con una foto più vicina e nitida.");
+        setStatus("Carta non riconosciuta. Usare una foto più vicina e nitida.");
         setWarn(true);
       }
     } catch (e) {
-      setStatus("Non riesco a preparare il riconoscimento: chiudi e riapri la scansione.");
+      setStatus("Riconoscimento non disponibile. Riaprire la scansione.");
       setWarn(true);
     }
   }
@@ -429,7 +429,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <ScIco name={r.sure ? "ok" : "q"} color={okc} size={18} />
         <Text style={{ flex: 1, minWidth: 0, color: okc, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.8, letterSpacing: 1.2, textTransform: "uppercase" }}>
-          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta" : "Riconosciuta dal nome: controlla"}
+          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta" : "Riconosciuta dal nome: da verificare"}
         </Text>
         <Pressable onPress={toHist} style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 32, paddingLeft: 9, paddingRight: 11, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
           <ScIco name={fromHist ? "back" : "hist"} color={t.ink} size={16} />
@@ -491,7 +491,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
           </View>
         </>
       )}
-      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Tocca quella che hai in mano" : ""} />
+      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Selezionare la versione corretta" : ""} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -2 }} contentContainerStyle={{ gap: 10, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 4 }}>
         {vers.map(({ a }) => {
           const on = !!sel && sel.k === a.k;
@@ -571,6 +571,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
         <View style={{ alignItems: "center", paddingTop: 22, paddingHorizontal: 12, paddingBottom: 10 }}>
           <ScIco name="cam" color={t.accent} size={38} />
           <Text style={{ marginTop: 8, marginBottom: 4, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>Nessuna scansione</Text>
+          <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 20.4, textAlign: "center" }}>Le carte riconosciute vengono elencate qui.</Text>
         </View>
       ) : (
         <>
@@ -654,7 +655,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
       <ConfirmBox
         visible={cfm}
         title={["Svuotare la cronologia delle scansioni?"]}
-        text="La cronologia di tutte le scansioni effettuate verrà cancellata definitivamente."
+        text="L'operazione è definitiva."
         ok="Svuota"
         onOk={() => {
           setHistory([]);

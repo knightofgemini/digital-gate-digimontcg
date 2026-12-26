@@ -618,8 +618,8 @@ function StartCollection() {
             <Icon name="coll" color={t.cyan} size={22} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>La prima carta inizia da qui</Text>
-            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Tocca + sotto una carta per segnare le copie che hai.</Text>
+            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>Nessuna carta in collezione</Text>
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Selezionare + sotto una carta per registrarne le copie.</Text>
           </View>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
@@ -766,7 +766,7 @@ function NewDeckCard({ w, first }: { w: number; first?: boolean }) {
         </Svg>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>Il tuo primo mazzo</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>Nuovo mazzo</Text>
       </View>
       <Arrow color={t.accent} size={18} />
     </Pressable>

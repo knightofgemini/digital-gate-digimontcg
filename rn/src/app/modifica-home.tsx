@@ -97,6 +97,8 @@ export default function ModificaHome() {
   return (
     <Screen bs={bar} title="Modifica Home" back={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
       <ScrollView scrollEnabled={!drag} onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 32 }}>
+        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>Trascinare per riordinare. L'occhio nasconde la sezione.</Text>
+
         <Pressable
           onPress={() => setHomeOrder({ ...o, auto: !o.auto })}
           accessibilityRole="switch"
@@ -105,6 +107,7 @@ export default function ModificaHome() {
         >
           <View style={{ flex: 1 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Ordine automatico</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>Priorità a mazzi e set in corso</Text>
           </View>
           <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: o.auto ? t.accent : t.line, alignItems: o.auto ? "flex-end" : "flex-start" }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" }} />
@@ -171,6 +174,7 @@ export default function ModificaHome() {
         >
           <Text style={{ color: t.cyan, fontWeight: "600", fontSize: FS.md }}>Ripristina ordine predefinito</Text>
         </Pressable>
+        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 18, marginTop: 10 }}>Le sezioni vuote non vengono mostrate.</Text>
       </ScrollView>
     </Screen>
   );
