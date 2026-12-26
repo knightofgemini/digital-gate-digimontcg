@@ -33,6 +33,7 @@ jobs:
         with: { name: usa-e-getta, path: /tmp/k }
       - run: |
           gh release download latest --repo "${{ github.repository }}" -p DigimonSetTracker.apk
+          rm -f android-keys/chiave-nuova.sha256   # qui la chiave è usa e getta, non quella vera
           export ANDROID_KEY="$(cat /tmp/k/ANDROID_KEY.txt)" ANDROID_KEY_PASSWORD="$(cat /tmp/k/ANDROID_KEY_PASSWORD.txt)"
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); mkdir out
           echo "== APK pubblicato intero"; tools/firma_apk.sh DigimonSetTracker.apk /tmp/intero.apk; ls -l DigimonSetTracker.apk /tmp/intero.apk
