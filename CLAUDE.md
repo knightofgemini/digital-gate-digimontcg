@@ -756,8 +756,8 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   ancora da raw.githubusercontent.com. Prova locale: `npx wrangler pages dev www`.
 - **Account e salvataggio online (26 dicembre 2026, ramo `sito-account`, richieste dell'utente: dati degli utenti online e non nel
   browser, gratis; prima Firebase, poi "vai su Cloudflare", poi "registrazione classica per ora")**: **nome utente e password**, dati nel
-  database **D1** di Cloudflare (sede UE). Niente email: senza un dominio nostro non si possono mandare messaggi, quindi chi dimentica
-  la password usa il **codice di recupero** (20 caratteri, mostrato una volta alla registrazione, rinnovabile da Account). La versione con
+  database **D1** di Cloudflare (sede UE). Acceso il 26 dicembre 2026 su digitalgate.app (contatto info@digitalgate.app, Email Routing). Per ora niente
+  recupero via email (idea: Resend, con email facoltativa): chi dimentica la password usa il **codice di recupero** (20 caratteri, mostrato una volta alla registrazione, rinnovabile da Account). La versione con
   "Accedi con Google" (completa e provata) è nel commit `8e81606`. Acceso solo con `"attivo": true` in `sito/account.json`
   (`contatto` = email mostrata in Privacy) e **solo su Cloudflare**: su GitHub Pages non c'è un server e il sito salva nel browser.
   **Server** `sito/server/_worker.js` (solo `/api/*`, `_routes.json`; il resto sono file, senza consumare le 100.000 richieste gratuite
