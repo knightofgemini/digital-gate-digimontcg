@@ -753,3 +753,13 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (caratteri mancanti); `_headers` = durata delle immagini, `_redirects` = carte, mazzi e liste. Limiti gratuiti: 20.000 file,
   25 MB l'uno. **GitHub Pages deve restare**: i telefoni prendono da lì carte e immagini. Tagli, diciture e prezzi arrivano
   ancora da raw.githubusercontent.com. Prova locale: `npx wrangler pages dev www`.
+- **Account e salvataggio online (26 dicembre 2026, ramo `sito-account`, richieste dell'utente: dati degli utenti online e non nel
+  browser, gratis)**: Firebase (piano Spark), accesso con Google. Acceso solo se `sito/account.json` ha `apiKey` (dati pubblici
+  del progetto Firebase + `contatto`, l'email mostrata in Privacy); vuoto = sito come prima, dati nel browser.
+  `sito/src/cloud.ts` prende il posto di AsyncStorage **solo in `store.ts`, solo nella copia di lavoro** (`account()` in
+  `sito/build.py`, che aggiunge anche la voce nel menu Altro del telefono): nessuna modifica a `rn/`. Tre documenti per utente
+  `u/{uid}/d/{qty|fav|decks}` = `{j: JSON, t}`, letti e scritti via REST con controllo di `updateTime`; se un altro dispositivo ha
+  scritto nel frattempo si unisce (`cloudMerge.ts`: le copie si sommano). Senza accesso le modifiche restano nella pagina e si
+  invita ad accedere; i dati di prima nel browser si offrono all'account. Firebase si carica solo per accedere. Regole:
+  `sito/firestore.rules` (si incollano nella console). Pagine `/account` e `/privacy` (`desk/account.tsx`): **se cambiano i dati
+  raccolti o i servizi usati, aggiornare la Privacy**. Prove: `account-prova.yml` (emulatori di Firebase, `sito/prove/`).
