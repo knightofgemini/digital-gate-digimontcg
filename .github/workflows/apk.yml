@@ -1,8 +1,9 @@
 name: APK (costruzione)
 # Costruisce l'APK dell'app (React Native/Expo, cartella rn/) e lo lascia nell'artifact "apk" (DigimonSetTracker.apk).
 # Non pubblica niente: lo usano build.yml (release "latest") e apk-prova.yml (release "rn-prova").
-# Stesso pacchetto (app.digimon.settracker) e stessa chiave (android-keys/debug.keystore) di sempre: ogni versione si
-# installa sopra la precedente, anche sopra la vecchia app. NON cambiare la chiave.
+# Stesso pacchetto (app.digimon.settracker) di sempre; firma con il passaggio dalla chiave vecchia (android-keys/
+# debug.keystore) a quella nuova dei segreti (tools/firma_apk.sh): ogni versione si installa sopra la precedente, anche
+# sopra la vecchia app. NON cambiare la chiave nuova.
 # tipo "latest": versionCode e numero di build = numero di run di build.yml (la release "latest" si chiama "… build N",
 #   l'app lo confronta con il suo per proporre l'aggiornamento); dati delle carte di questo commit.
 # tipo "prova": versionCode = numero della release "latest" (si installa sopra e si torna indietro senza disinstallare),
@@ -135,13 +136,16 @@ jobs:
             unzip -l DigimonSetTracker.apk "assets/ocr/$f" | grep -q "assets/ocr/$f" || { echo "motore della scansione: manca assets/ocr/$f" | tee -a /tmp/gradle.txt; exit 1; }
           done
           ls -la DigimonSetTracker.apk
-      - name: Controllo firma (deve essere sempre la stessa chiave, altrimenti l'aggiornamento non si installa)
+      # Gradle firma con la chiave vecchia (pubblica); qui l'APK passa a quella nuova, che sta solo nei segreti
+      # ANDROID_KEY e ANDROID_KEY_PASSWORD. Senza i segreti ci si ferma: dopo il passaggio i telefoni rifiutano un APK
+      # firmato con la sola chiave vecchia. I controlli della firma sono dentro lo script.
+      - name: Firma con la chiave nuova
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          tools/firma_apk.sh DigimonSetTracker.apk firmato.apk && mv firmato.apk DigimonSetTracker.apk && chmod 644 DigimonSetTracker.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          GOT=$($BT/apksigner verify --print-certs DigimonSetTracker.apk | grep -m1 "certificate SHA-256 digest" | awk '{print $NF}')
-          WANT=$(keytool -list -v -keystore android-keys/debug.keystore -storepass android -alias androiddebugkey | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
-          echo "firma APK: $GOT"; echo "chiave:     $WANT"
-          test -n "$GOT" && test "$GOT" = "$WANT"
           $BT/aapt dump badging DigimonSetTracker.apk | head -3
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: DigimonSetTracker.apk, retention-days: 7 }
