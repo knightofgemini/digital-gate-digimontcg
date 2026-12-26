@@ -17,7 +17,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, cardSrc, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
-import { banEffective, banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
+import { banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
 import { openCard } from "../../nav";
@@ -243,7 +243,7 @@ export default function Mazzo() {
           ))}
           {st.main > 0 ? (
             <View style={{ width: "100%", marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: t.line }}>
-              <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 6 }}>{view === "deck" ? "Curva · tocca un livello per andarci" : "Curva dei livelli"}</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 6 }}>{"Curva dei livelli"}</Text>
               <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6, height: 74 }}>
                 {curve.map(([g, n]) => (
                   <Pressable key={g} disabled={!n || view !== "deck"} onPress={() => goTo(g)} accessibilityLabel={"Vai a " + g} style={{ flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 3 }}>
@@ -257,7 +257,7 @@ export default function Mazzo() {
           ) : null}
           {!st.problems.length ? (
             <View style={{ width: "100%", borderRadius: R.chip, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: "rgba(74,222,128,.14)" }}>
-              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>✓ Mazzo valido secondo le regole e la lista ban in vigore dal {banEffective()}.</Text>
+              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>✓ Mazzo valido</Text>
             </View>
           ) : (
             <>
@@ -351,7 +351,7 @@ export default function Mazzo() {
             })}
             {!groups.length ? (
               <View style={{ paddingVertical: 36, paddingHorizontal: 8, alignItems: "center", gap: 16 }}>
-                <Text style={{ color: t.ink2, textAlign: "center" }}>Il mazzo è vuoto: cerca le carte e aggiungile con +, oppure importa una lista dalla freccia in alto.</Text>
+                <Text style={{ color: t.ink2, textAlign: "center" }}>Il mazzo è vuoto.</Text>
                 <Btn label="Aggiungi carte" pri icon={ICO_PLUS} onPress={() => openAdd()} />
               </View>
             ) : null}
@@ -707,7 +707,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.2, letterSpacing: 1.35, textTransform: "uppercase" }}>{!filt ? "Cerca una carta" : list.length + (list.length === 1 ? " carta trovata" : " carte trovate")}</Text>
         </View>
         {!filt ? (
-          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Scrivi un nome, un codice o una parola dell'effetto, oppure utilizza i filtri.</Text>
+          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Nome, codice o parola dell'effetto</Text>
         ) : !list.length ? (
           <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta corrisponde alla ricerca.</Text>
         ) : (
@@ -772,7 +772,6 @@ function Stats({ d }: { d: any }) {
     (code) => (BYCODE[code] || []).map((c) => c.k),
     (k) => S.qty[k] || 0
   );
-  const eggs = comp["Digi-Egg"];
   const cols = deckColors(d);
   const totc = cols.reduce((m, x) => m + x[1], 0) || 1;
   return (
@@ -806,26 +805,18 @@ function Stats({ d }: { d: any }) {
       )}
       <Panel title="Dalla tua collezione">
         {av.required === 0 ? (
-          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Il mazzo è vuoto: aggiungi delle carte per vedere quante ne hai già nella collezione.</Text>
+          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Il mazzo è vuoto.</Text>
         ) : (
           <View style={{ gap: 14 }}>
-            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Conta tutte le stampe dello stesso numero di carta." />
-            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Conta solo le stampe scelte nel mazzo." />
-            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }}>
-              {"Su " + av.required + (av.required === 1 ? " copia del mazzo" : " copie del mazzo") + (eggs || av.unknown ? ", comprese " + [eggs ? eggs + " Digi-Egg" : "", av.unknown ? av.unknown + " da verificare" : ""].filter(Boolean).join(" e ") : "") + (eggs ? "" : " (nessuna Digi-Egg)") + ". "}
-              {av.unknown
-                ? ""
-                : av.playable === av.required
-                  ? "Hai tutte le copie per giocarlo" + (av.exact < av.required ? "; nelle versioni scelte " + (av.required - av.exact === 1 ? "ne manca 1." : "ne mancano " + (av.required - av.exact) + ".") : ", anche nelle versioni scelte.")
-                  : "Per giocare ti " + (av.required - av.playable === 1 ? "manca 1 copia." : "mancano " + (av.required - av.playable) + " copie.")}
-            </Text>
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} />
             {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
             <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
               <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
                 <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
                 <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-                  {"Il catalogo non riconosce " + (av.unresolved.length === 1 ? "questa carta: " : "queste carte: ") + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + ". Restano nel totale e non sono contate come possedute."}
+                  {av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
                 </Text>
               </View>
             ) : null}
@@ -838,16 +829,15 @@ function Stats({ d }: { d: any }) {
 }
 
 // riga della disponibilità: etichetta, "h / n", barra e spiegazione
-function AvailRow({ label, h, n, color, note }: { label: string; h: number; n: number; color: string; note: string }) {
+function AvailRow({ label, h, n, color }: { label: string; h: number; n: number; color: string }) {
   const t = useTheme();
   return (
-    <View accessible accessibilityLabel={label + ": " + h + " su " + n + ". " + note}>
+    <View accessible accessibilityLabel={label + ": " + h + " su " + n}>
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }}>{label}</Text>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6, fontVariant: ["tabular-nums"] }}>{h + " / " + n}</Text>
       </View>
       <Progress h={h} n={n} color={color} style={{ marginTop: 6 }} />
-      <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 4 }}>{note}</Text>
     </View>
   );
 }
@@ -880,7 +870,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, flexShrink: 1 }}>
         <SheetScrollView contentContainerStyle={{ padding: 16 }}>
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Modifica copertina mazzo</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Tocca la carta da usare come copertina del mazzo." : "Il mazzo è vuoto: aggiungi delle carte per sceglierne una come copertina."}</Text>
+          <View style={{ height: 12 }} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             <Item c={ac} label="Automatica" on={auto} onPress={() => pick()} />
             {seen.map((c) => (

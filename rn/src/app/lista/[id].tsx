@@ -86,11 +86,6 @@ export default function ShoppingList() {
             );
           })}
         </View>
-        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>
-          {mode === "play"
-            ? "Copie che ti servono per giocare il mazzo: va bene qualsiasi stampa dello stesso numero di carta, quelle che hai già contano. La stampa da comprare la scegli tu."
-            : "Copie che ti mancano nelle stampe precise scelte nel mazzo, con una stima del prezzo."}
-        </Text>
 
         {missing === 0 ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
@@ -124,7 +119,7 @@ export default function ShoppingList() {
                   </View>
                 )}
                 {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? "1 copia senza quotazione, non conteggiata." : est.unpriced + " copie senza quotazione, non conteggiate."}</Text> : null}
-                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Stima senza spedizioni, al prezzo più basso tra Cardmarket e CardTrader" + (dates ? " (" + dates + ")." : ".")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Spedizioni escluse" + (dates ? " · " + dates : "")}</Text>
               </View>
             ) : null}
           </View>
@@ -134,7 +129,7 @@ export default function ShoppingList() {
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-              {"Il catalogo non riconosce " + (av.unresolved.length === 1 ? "questa carta: " : "queste carte: ") + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + ". Non sono nella lista né nella stima."}
+              {av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
             </Text>
           </View>
         ) : null}

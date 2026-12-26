@@ -155,9 +155,9 @@ function MovingName({ motion, id, text, ace, width }: NameProps & { motion: Moti
 }
 
 const modes = [
-  ["compact", "Compatta", "Una riga. Il nome scorre solo se non ci sta."],
-  ["extended", "Estesa", "Fino a due righe, sempre ferme."],
-  ["ellipsis", "Essenziale", "Una riga con i puntini finali."],
+  ["compact", "Compatta", "Una riga, scorre"],
+  ["extended", "Estesa", "Due righe"],
+  ["ellipsis", "Essenziale", "Una riga, con i puntini"],
 ] as const;
 
 // le tre scelte per la pagina Personalizzazione; ogni cambio vale subito per tutte le griglie e resta dopo il riavvio

@@ -478,7 +478,6 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                 dei nomi nella griglia */}
             <FitText text={c.name} size={FS.page} minSize={18} lines={3} wrap display ace={isAce(c)} boxStyle={{ alignSelf: "stretch" }} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", textAlign: "center" }} />
             <HeadLine c={c} rr={rr} tail={vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""} />
-            {isAce(c) && <Text style={{ color: t.ink2, fontSize: 11.8, marginTop: 6, textAlign: "center" }}>* ACE è il simbolo stampato accanto al nome delle carte Digimon ACE: non fa parte del nome della carta.</Text>}
           </View>
 
           {/* una riga di dati */}
@@ -574,7 +573,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   shop="cm"
                   title="Cardmarket"
                   rows={cmOf(c) ? [["Trend", eur(cmOf(c)![0])], ["Media 1 g", eur(cmOf(c)![2])], ["Media 7 g", eur(cmOf(c)![3])], ["Media 30 g", eur(cmOf(c)![4])]] : []}
-                  note={cmOf(c) ? "Prezzi aggiornati al: " + cmDate() + ".\nSi intendono dati medi di tutte le vendite, che non distinguono lingua o condizioni della carta." : "Questa versione non è stata abbinata con certezza al prodotto giusto su Cardmarket."}
+                  note={cmOf(c) ? "Aggiornati al " + cmDate() + " · tutte le lingue e condizioni" : "Prezzo non disponibile per questa versione."}
                 />
               )}
               {ctOpen && ctCovered(c) && (
@@ -582,7 +581,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   shop="ct"
                   title="CardTrader"
                   rows={[["Lingua", "Inglese"], ["Condizione", "Near Mint"]].concat(ctOf(c) && ctOf(c)![0] != null && ctOf(c)!.length > 3 ? [["Venditore", countryName(ctOf(c)![3])], ["CardTrader Zero", ctOf(c)![4] ? "Sì" : "No"]] : [])}
-                  note={(ctVal(c) == null ? "Al momento su CardTrader non c'è nessuna offerta per questa carta in inglese in condizione Near Mint.\n" : "") + "Prezzi aggiornati al: " + ctDate() + "."}
+                  note={(ctVal(c) == null ? "Nessuna offerta al momento.\n" : "") + "Aggiornati al " + ctDate()}
                 />
               )}
             </View>
@@ -592,7 +591,6 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {hasErrata(c) && (
             <View style={{ marginBottom: 16 }}>
               <Text style={H3(t)}>Pre errata</Text>
-              <Text style={{ color: t.ink2, fontSize: 13, marginBottom: 8 }}>Versione stampata prima dell'errata ufficiale</Text>
               <Image source={preUrl(c)} style={{ width: "60%", aspectRatio: 0.716, borderRadius: 10 }} contentFit="contain" cachePolicy="disk" />
             </View>
           )}

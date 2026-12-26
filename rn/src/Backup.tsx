@@ -25,7 +25,6 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, flexShrink: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Backup</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, lineHeight: 20 }}>Collezione, preferite, liste e mazzi in un testo da conservare o da incollare su un altro telefono (anche dall'app attuale di Digital Gate).</Text>
 
           <Text style={{ color: t.accent, fontWeight: "800", marginTop: 16 }}>Esporta</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
@@ -33,7 +32,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
               onPress={async () => {
                 try {
                   await Clipboard.setStringAsync(exportText());
-                  setMsg("Backup copiato: incollalo dove vuoi conservarlo.");
+                  setMsg("Backup copiato.");
                 } catch (e) {
                   setMsg("Non è stato possibile copiare il backup: prova con Condividi.");
                 }
@@ -86,7 +85,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
               <Text style={{ color: confirm ? "#fff" : t.ink, fontWeight: "800" }}>{confirm ? "Sicuro?" : "Sostituisci"}</Text>
             </Pressable>
           </View>
-          <Text style={{ color: t.ink2, fontSize: 12, marginTop: 6, lineHeight: 17 }}>Unisci aggiunge i dati a quelli che hai (per ogni carta tiene il numero di copie più alto). Sostituisci cancella i dati di questo telefono e mette quelli del backup.</Text>
+          {confirm ? <Text style={{ color: t.ink2, fontSize: 12, marginTop: 6, lineHeight: 17 }}>I dati di adesso verranno cancellati.</Text> : null}
           {!!msg && <Text style={{ color: t.ink, fontWeight: "700", marginTop: 10 }}>{msg}</Text>}
         </ScrollView>
         <Pressable onPress={onClose} style={{ margin: 16, marginTop: 4, backgroundColor: t.surface2, borderRadius: R.btn, paddingVertical: 14, alignItems: "center" }}>

@@ -110,7 +110,6 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 20 }}>Avviso di prezzo</Text>
-                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>Segnalato nella Wishlist quando il prezzo più basso scende sotto la soglia</Text>
               </View>
               <Pressable
                 accessibilityRole="switch"

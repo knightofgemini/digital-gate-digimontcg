@@ -571,7 +571,6 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
         <View style={{ alignItems: "center", paddingTop: 22, paddingHorizontal: 12, paddingBottom: 10 }}>
           <ScIco name="cam" color={t.accent} size={38} />
           <Text style={{ marginTop: 8, marginBottom: 4, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>Nessuna scansione</Text>
-          <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 20.4, textAlign: "center" }}>Le carte che scansioni compaiono qui, così puoi rivederle e aggiungerle alla collezione quando vuoi. Restano salvate solo su questo dispositivo.</Text>
         </View>
       ) : (
         <>

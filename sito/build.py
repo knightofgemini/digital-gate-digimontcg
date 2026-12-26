@@ -45,7 +45,7 @@ def account(app):
     ed("chrome.tsx", 'marginBottom: 8 }}>Altro</Text>', 'marginBottom: 8 }}>Altro</Text>\n        <AccRow go={go} />')
     f = s / "chrome.tsx"; f.write_text('import { AccRow } from "./desk/account";\n' + f.read_text(encoding="utf-8"), encoding="utf-8")
     x = (s / "app" / "info.tsx").read_text(encoding="utf-8")
-    y = re.sub(r'(\["Dove sono salvati i miei dati\?", )"(?:[^"\\\\]|\\\\.)*"', lambda m: m[1] + json.dumps("Se accedi, le copie della collezione, le preferite e i mazzi sono salvati online nel tuo account e li ritrovi su ogni dispositivo. Senza accesso si perdono chiudendo il sito. L'app Android tiene ancora i dati nel telefono: per portarli qui usa il backup.", ensure_ascii=False), x)
+    y = re.sub(r'(\["Dove sono salvati i miei dati\?", )"(?:[^"\\\\]|\\\\.)*"', lambda m: m[1] + json.dumps("Online, nel tuo account. Senza accesso si perdono chiudendo il sito. L'app Android li tiene nel telefono: per portarli qui usa il backup.", ensure_ascii=False), x)
     if x == y: sys.exit("account: testo di Informazioni non trovato")
     (s / "app" / "info.tsx").write_text(y, encoding="utf-8")
 

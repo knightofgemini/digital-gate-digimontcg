@@ -24,6 +24,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   **Niente messaggi intermedi** ("è partita", "sto aspettando"): rispondere solo a lavoro finito (scelta dell'utente,
   11 novembre 2026).
 - Spiegazioni semplici, senza gergo tecnico; l'utente non è uno sviluppatore.
+- **Niente testi di spiegazione nell'app e nel sito** (scelta dell'utente, 26 dicembre 2026, ramo `testi-puliti`): titoli, valori e
+  pulsanti bastano. Niente frasi sotto i titoli o sotto le opzioni che raccontano a cosa servono. Restano, in poche parole: errori,
+  conferme di ciò che si cancella, codice di recupero, Privacy, crediti e fonti dei dati.
 - L'utente non può fare test qui: chiedere conferma quando qualcosa va provato su telefono (aggiornamento, gesti, scansione).
 - Obiettivo dell'utente: **app autonoma**. Catalogo dentro l'APK; da internet solo ciò che è troppo pesante o cambia
   spesso (immagini HD, carte nuove, prezzi), e **solo dal suo GitHub**: niente siti esterni (scelta del 3 novembre 2026).

@@ -136,7 +136,7 @@ export default function Collezione() {
   if (view === "all") {
     if (!anyQty)
       body = (
-        <Empty eyebrow="La tua collezione" title="La prima carta inizia da qui" text="Cerca una carta o apri un prodotto e tocca + per segnare le copie che hai. Restano salvate su questo dispositivo.">
+        <Empty eyebrow="La tua collezione" title="La prima carta inizia da qui" text="Tocca + sotto una carta per segnare le copie che hai.">
           <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
           <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
         </Empty>
@@ -154,7 +154,7 @@ export default function Collezione() {
     }
   } else if (!favCount())
     body = (
-      <Empty eyebrow="Preferite" heart title="Ancora nessuna preferita" text="Tocca il cuore su una carta (nella ricerca, in un prodotto o nella sua scheda) per ritrovarla qui. Quelle che non hai ancora finiscono nella Wishlist, con quanto costa completarle.">
+      <Empty eyebrow="Preferite" heart title="Ancora nessuna preferita" text="Tocca il cuore su una carta per ritrovarla qui.">
         <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
         <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
       </Empty>
@@ -177,7 +177,7 @@ export default function Collezione() {
         </Pressable>
       </View>
     );
-    empty = wish ? (scope.length ? "Nessuna carta della wishlist corrisponde ai filtri." : "Hai già tutte le tue preferite. Complimenti!") : L0 && !scope.length ? "Questa lista è vuota: apri una carta, tocca il cuore e scegli “Liste e avviso”." : "Nessuna preferita corrisponde ai filtri.";
+    empty = wish ? (scope.length ? "Nessuna carta della wishlist corrisponde ai filtri." : "Hai già tutte le tue preferite.") : L0 && !scope.length ? "Questa lista è vuota." : "Nessuna preferita corrisponde ai filtri.";
   }
   const noList = (view === "all" && !anyQty) || (fav && !favCount());
 
@@ -235,25 +235,24 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
   });
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
   const f = (n: number) => n.toLocaleString("it-IT");
-  const tiles: [string, string, string, string][] = [
-    ["Versioni diverse", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa una volta: Alternative Art, SP, ristampe e Pre-release comprese"],
-    ["Copie totali", f(cc.copies), "", "Tutte le copie, varianti e doppioni compresi"],
-    ["Codici diversi", f(cc.codes), "/ " + f(cc.codesTotal), "Numeri di carta, qualunque stampa"],
-    ["Con doppioni", f(cc.dup), "", "Versioni con più di una copia"],
-    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti che hai iniziato"],
+  const tiles: [string, string, string][] = [
+    ["Versioni diverse", f(cc.versions), "/ " + f(cc.versionsTotal)],
+    ["Copie totali", f(cc.copies), ""],
+    ["Codici diversi", f(cc.codes), "/ " + f(cc.codesTotal)],
+    ["Con doppioni", f(cc.dup), ""],
+    ["Prodotti completi", f(done), "/ " + f(started.length)],
   ];
   const lim = 4;
   return (
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-        {tiles.map(([l, v, sub, note]) => (
+        {tiles.map(([l, v, sub]) => (
           <View key={l} style={{ width: "48.6%", borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
             <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{l}</Text>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>
               {v}
               {sub ? <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15.2 }}>{" " + sub}</Text> : null}
             </Text>
-            <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 4, lineHeight: 18 }}>{note}</Text>
           </View>
         ))}
       </View>
@@ -345,7 +344,6 @@ function ListDel({ L0, onDone }: { L0: { id: string; n: string }; onDone: () => 
       >
         <Text style={{ color: del ? t.accent : t.ink2, fontWeight: del ? "600" : "500", fontSize: 12.8, textDecorationLine: "underline" }}>{del ? "Tocca ancora per eliminare “" + L0.n + "”" : "Elimina la lista “" + L0.n + "”"}</Text>
       </Pressable>
-      <Text style={{ color: t.ink2, fontSize: 12.5 }}>Le carte restano nelle preferite</Text>
     </View>
   );
 }
@@ -392,10 +390,10 @@ function WishStats({ list }: { list: Card[] }) {
         ))}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-        <Text style={{ color: t.ink2, fontSize: 13.6 }}>Al prezzo più basso tra i due</Text>
+        <Text style={{ color: t.ink2, fontSize: 13.6 }}>Prezzo più basso</Text>
         <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>{eurT(tb)}</Text>
       </View>
-      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)} in entrambi i negozi, non conteggiate</Text> : null}
+      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}, non conteggiate</Text> : null}
     </View>
   );
 }

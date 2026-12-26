@@ -70,10 +70,6 @@ export default function Offline() {
   return (
     <Screen bs={bar} title="Immagini offline">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 + 24 }}>
-        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>
-          {"Scarica le immagini nel dispositivo: compaiono subito e funzionano anche senza internet. Restano salvate anche quando aggiorni l'app." + (BGD ? " Lo scaricamento continua anche con l'app in sottofondo." : " Lo scaricamento continua finché l'app resta aperta, anche se cambi schermata.")}
-        </Text>
-
         {/* stato */}
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginBottom: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
@@ -88,13 +84,12 @@ export default function Offline() {
                 <Text style={{ color: t.ink2, fontSize: 13.6, fontVariant: ["tabular-nums"] }}>{num(R.done) + " di " + num(R.total) + " · " + pc + "%"}</Text>
               </View>
               <Progress h={R.done} n={Math.max(1, R.total)} style={{ marginTop: 8 }} />
-              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>Puoi uscire dall'app: l'avanzamento resta nella notifica.</Text> : null}
               {R.err ? (
                 <Text style={{ color: t.accent, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{R.err}</Text>
               ) : R.wait && running ? (
                 <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>In attesa della connessione…</Text>
               ) : R.end && !R.stop && R.fail ? (
-                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? " immagine non è disponibile" : " immagini non sono disponibili") + " sul sito: verranno riprovate la prossima volta."}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? " immagine non è disponibile" : " immagini non sono disponibili")}</Text>
               ) : null}
               {running ? <Btn label="Metti in pausa" onPress={pause} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
             </View>
@@ -109,7 +104,7 @@ export default function Offline() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderLeftWidth: 3, borderColor: t.accent, paddingVertical: 10, paddingLeft: 14, paddingRight: 4, marginBottom: 10 }}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento a schermo spento</Text>
-              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico di Android può interromperlo. Consenti all'app di funzionare in sottofondo senza limiti.</Text>
+              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può interromperlo.</Text>
             </View>
             <Btn label="Consenti" onPress={() => BGD && BGD.askBattery()} />
           </View>
@@ -118,8 +113,8 @@ export default function Offline() {
         <H>Cosa scaricare</H>
         {(
           [
-            ["t", "Solo miniature", "Ogni carta compare subito in piccolo, anche offline; quella nitida arriva quando c'è internet."],
-            ["hd", "Tutto in HD", "Carte grandi, miniature, banner e confezioni: l'app non scarica più nessuna immagine."],
+            ["t", "Solo miniature", "Tutte le carte in piccolo"],
+            ["hd", "Tutto in HD", "Carte grandi, miniature, banner e confezioni"],
           ] as ["t" | "hd", string, string][]
         ).map(([sc, title, text]) => {
           const L = items(sc),
@@ -136,7 +131,7 @@ export default function Offline() {
                 <Text style={{ color: t.ink2, fontSize: 13.6 }}>{"circa " + mb(L.w || 0)}</Text>
               </View>
               <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 21, marginTop: 6, marginBottom: 12 }}>
-                {text + (sc === "hd" && cur && OFF.x.length ? " Esclusi i prodotti che hai eliminato (" + OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ") + ")." : "")}
+                {text + (sc === "hd" && cur && OFF.x.length ? " · esclusi " + OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ") : "")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <Text style={{ flexShrink: 1, color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 13.1 }}>{all ? "✓ Tutte salvate" + (nm ? " · " + nm + " non disponibili" : "") : num(have) + " di " + num(L.length) + " salvate"}</Text>
@@ -150,8 +145,8 @@ export default function Offline() {
                       onPress={() =>
                         setAsk(
                           sc === "t"
-                            ? { title: ["Eliminare tutte le miniature?"], text: "Le miniature verranno riscaricate da internet quando le guardi.", ok: "Elimina", go: () => deleteKind("t") }
-                            : { title: ["Eliminare le immagini in HD?"], text: "Carte grandi, banner e confezioni verranno riscaricati da internet quando li guardi. Le miniature restano.", ok: "Elimina", go: () => deleteKind("hd") }
+                            ? { title: ["Eliminare tutte le miniature?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: () => deleteKind("t") }
+                            : { title: ["Eliminare le immagini in HD?"], text: "Le miniature restano.", ok: "Elimina", go: () => deleteKind("hd") }
                         )
                       }
                     />
@@ -178,13 +173,12 @@ export default function Offline() {
             ) : null}
           </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scarica in sottofondo le immagini nuove e aggiornate</Text>
-            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>All'uscita di carte nuove o quando vengono aggiornate le immagini (es. le ufficiali al posto delle anteprime degli spoiler, artwork e banner aggiornati), per la scelta qui sopra e per i prodotti che hai scaricato. Anche con i dati mobili.</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento automatico delle immagini nuove</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con i dati mobili</Text>
           </View>
         </Pressable>
 
         <H>Per prodotto</H>
-        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Solo i prodotti che ti interessano, in HD. Il cestino elimina le immagini di quel prodotto.</Text>
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
           {sets.map((x, i) => {
             const L = items(x.id),
@@ -211,7 +205,7 @@ export default function Offline() {
                     color={t.ink2}
                     disabled={running}
                     label={"Elimina le immagini di " + x.code}
-                    onPress={() => setAsk({ title: ["Eliminare le immagini di ", x.code, "?"], text: "Le immagini di questo prodotto verranno riscaricate da internet quando le guardi.", ok: "Elimina", go: () => deleteSet(x.id) })}
+                    onPress={() => setAsk({ title: ["Eliminare le immagini di ", x.code, "?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: () => deleteSet(x.id) })}
                   />
                 ) : null}
                 {!all ? <SmallBtn icon={ICO_DL} color={t.accent} disabled={running} label={"Scarica " + x.code} onPress={() => start(x.id)} /> : null}
@@ -220,7 +214,7 @@ export default function Offline() {
           })}
         </View>
         <Pressable
-          onPress={off(() => setAsk({ title: ["Eliminare tutte le immagini salvate?"], text: "Miniature, carte grandi, banner e confezioni verranno riscaricati da internet quando li guardi.", ok: "Elimina", go: deleteAll }))}
+          onPress={off(() => setAsk({ title: ["Eliminare tutte le immagini salvate?"], text: "Potrai riscaricarle quando vuoi.", ok: "Elimina", go: deleteAll }))}
           disabled={running}
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 18, minHeight: 48, borderRadius: RR.btn, borderWidth: 1, borderColor: t.dark ? "#6e3a44" : "#e6a3a1", opacity: running ? 0.5 : 1 }}
         >

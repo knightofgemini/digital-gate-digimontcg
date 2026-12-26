@@ -123,7 +123,7 @@ export default function Prodotto() {
               </View>
               <ProdBox code={up.code} type={type} kind={up.kind || ""} fallback={null} />
               {up.note ? <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 12 }}>{up.note}</Text> : null}
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Le carte saranno aggiunte al catalogo dopo l'uscita.</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Ancora nessuna carta svelata.</Text>
             </View>
           }
         />
@@ -184,7 +184,7 @@ export default function Prodotto() {
             {(() => {
               const nS = spoilerN(s.id),
                 nAlt = cardsOfSet(s.id).length - nS;
-              return "Spoiler: " + nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate finora, con le immagini di anteprima ufficiali (con la scritta SAMPLE). Le altre arriveranno man mano che vengono annunciate.";
+              return nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate";
             })()}
           </Text>
         </View>
@@ -206,7 +206,7 @@ export default function Prodotto() {
           <View>
             {head}
             {!all.length ? (
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Questo prodotto non contiene carte: solo accessori (playmat, bustine, box).</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta: solo accessori.</Text>
             ) : !n ? (
               <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</Text>
             ) : (
@@ -355,7 +355,7 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 8 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Dati ufficiali Bandai · prezzo consigliato USA" : "Dati ufficiali Bandai"}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA" : ""}</Text>
         <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
           <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
         </Pressable>
@@ -474,7 +474,7 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 12 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Dati ufficiali Bandai · prezzo consigliato USA" : "Dati ufficiali Bandai"}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA" : ""}</Text>
         {p.url ? (
           <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
             <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>

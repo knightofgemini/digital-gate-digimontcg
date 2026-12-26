@@ -13,14 +13,14 @@ import { Screen, useBarState } from "../chrome";
 import { setHomeOrder, useHomeOrder } from "../homeOrder";
 import { DEFAULT_ORDER, EDIT_SECTIONS, type EditSection, moveSection } from "../homeLogic";
 
-const NAMES: Record<EditSection, [string, string]> = {
-  collection: ["Carte e mazzi", "Capsule con le carte possedute e i mazzi"],
-  recent: ["Ultime uscite", "Copertine dei prodotti appena usciti"],
-  deck: ["Riprendi il mazzo", "I tuoi mazzi, dal più recente"],
-  goal: ["Set da completare", "Set iniziati, dal più vicino al completamento"],
-  alerts: ["Soglia raggiunta", "Preferite sotto la tua soglia di prezzo"],
-  spoilers: ["Ultimi spoiler", "Carte nuove dei prodotti in arrivo"],
-  horizon: ["All’orizzonte", "Prodotti annunciati con la data"],
+const NAMES: Record<EditSection, string> = {
+  collection: "Carte e mazzi",
+  recent: "Ultime uscite",
+  deck: "Riprendi il mazzo",
+  goal: "Set da completare",
+  alerts: "Soglia raggiunta",
+  spoilers: "Ultimi spoiler",
+  horizon: "All’orizzonte",
 };
 const ROW = 60;
 const PITCH = ROW + 8;
@@ -97,10 +97,6 @@ export default function ModificaHome() {
   return (
     <Screen bs={bar} title="Modifica Home" back={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
       <ScrollView scrollEnabled={!drag} onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 32 }}>
-        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>
-          Tieni premuta la maniglia <Text style={{ color: t.ink, fontWeight: "700" }}>⋮⋮</Text> e trascina una sezione sopra o sotto. L'occhio la nasconde.
-        </Text>
-
         <Pressable
           onPress={() => setHomeOrder({ ...o, auto: !o.auto })}
           accessibilityRole="switch"
@@ -109,7 +105,6 @@ export default function ModificaHome() {
         >
           <View style={{ flex: 1 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Ordine automatico</Text>
-            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>Porta in alto mazzi e set su cui stai lavorando</Text>
           </View>
           <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: o.auto ? t.accent : t.line, alignItems: o.auto ? "flex-end" : "flex-start" }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" }} />
@@ -131,7 +126,7 @@ export default function ModificaHome() {
           {order.map((id) => {
             const dr = drag === id;
             const hid = o.hidden.indexOf(id) >= 0;
-            const [name, desc] = NAMES[id];
+            const name = NAMES[id];
             return (
               <View
                 key={id}
@@ -156,9 +151,7 @@ export default function ModificaHome() {
                   <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }} numberOfLines={1}>
                     {name}
                   </Text>
-                  <Text style={{ color: t.ink2, fontSize: FS.sm }} numberOfLines={1}>
-                    {hid ? "Nascosta" : desc}
-                  </Text>
+                  {hid ? <Text style={{ color: t.ink2, fontSize: FS.sm }}>Nascosta</Text> : null}
                 </View>
                 <Pressable onPress={() => toggleHidden(id)} accessibilityRole="button" accessibilityLabel={(hid ? "Mostra " : "Nascondi ") + name} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
                   <Eye color={hid ? t.ink2 : t.cyan} off={hid} />
@@ -178,9 +171,6 @@ export default function ModificaHome() {
         >
           <Text style={{ color: t.cyan, fontWeight: "600", fontSize: FS.md }}>Ripristina ordine predefinito</Text>
         </Pressable>
-        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 18, marginTop: 10, fontFamily: undefined }}>
-          Una sezione senza contenuto (per esempio Soglia raggiunta senza avvisi) non compare, ma tiene il suo posto per quando torna.
-        </Text>
       </ScrollView>
     </Screen>
   );

@@ -60,20 +60,19 @@ export default function Prodotto() {
       <div className="ban"><div className="bg" style={{ backgroundImage: "url(" + wideArt(code) + ")" }} /><div className="art">{wideSrc(code) || !cut ? <img src={wideArt(code) || packUrl(code) || ""} alt="" /> : <Cut code={code} sec="prod" />}</div><div className="fade" />
         <div className="wrap"><button className="bk" onClick={back}><I n="left" s={18} />Prodotti</button>
           <div className="tl"><span className="tag c">{TYPES[type]}</span><span className="tag">{code}</span></div><h1>{name}</h1>
-          {up ? <p className="soon"><b>In arrivo · {upWhen(up)}</b><span>{upBadge(up)}{s ? " · " + nS + " carte svelate" : ""}</span></p> : null}
+          {up ? <p className="soon"><b>In arrivo · {upWhen(up)}</b><span>{upBadge(up)}{s ? " · " + nS + " carte" + (cardsOfSet(s.id).length - nS ? " e " + (cardsOfSet(s.id).length - nS) + " alternative art" : "") + " svelate" : ""}</span></p> : null}
           {!up && st.n ? <div className="own"><Line h={st.h} n={st.n} s={6} c={st.h === st.n ? "var(--ok)" : col} /><p><span><b>{st.h}</b> / {st.n} carte · {Math.floor((st.h / st.n) * 100)}%</span>{st.h < st.n ? <button className="lk" style={{ color: col }} onClick={() => setMiss(!miss)}>{miss ? "Mostra tutte" : "Vedi le " + (st.n - st.h) + " mancanti →"}</button> : <b className="okc">Completo</b>}</p></div> : null}
         </div>{lg && !up ? <img className="lg" src={lg} alt="" /> : null}</div>
       <div className="wrap side r">
         <Info code={code} type={type} col={col} />
         <div>
           {s ? <>
-            {up ? <p className="note">Spoiler: {nS} carte{cardsOfSet(s.id).length - nS ? " e " + (cardsOfSet(s.id).length - nS) + " alternative art" : ""} svelate finora, con le immagini di anteprima ufficiali (con la scritta SAMPLE). Le altre arriveranno man mano che vengono annunciate.</p> : null}
             <div className="tb"><Field q={q} setQ={setQ} ph={"Cerca in " + code + ", es. Agumon"} /><Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, "Tutte"], [true, "Possedute"]]} /></div>
             {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
             <Active f={f} setF={setF} lockExp extra={miss ? <button onClick={() => setMiss(false)}>Mancanti<b>✕</b></button> : null} />
             {gs.map(([t, l]) => <section key={t} className="grp"><h3>{t}<small>{it(l.length)}</small></h3><Grid list={l} own={own} step={48} kn={"n" + t} /></section>)}
             {!flat.length ? <p className="mut c">{miss && !q && !anyFlt(f) ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</p> : null}
-          </> : <p className="mut c">{up0!.note}<br />Le carte saranno aggiunte al catalogo dopo l'uscita.</p>}
+          </> : <p className="mut c">{up0!.note}<br />Ancora nessuna carta svelata.</p>}
         </div>
       </div>
     </div>

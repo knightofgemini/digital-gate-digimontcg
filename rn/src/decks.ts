@@ -229,13 +229,13 @@ export function banEffective() {
   return p.length === 3 ? +p[2] + " " + MONTHS[+p[1] - 1] + " " + p[0] : s;
 }
 export const banNote = () =>
-  "Regole ufficiali: mazzo principale di esattamente 50 carte, mazzo Digi-Egg da 0 a 5 carte, al massimo 4 copie per numero di carta (anche con illustrazioni diverse). Lista ban e restrizioni in vigore dal " +
+  "Lista ban in vigore dal " +
   banEffective() +
   ": " +
   ((BAN && BAN.banned.length) || 0) +
-  " carte bandite, " +
+  " bandite, " +
   ((BAN && BAN.restricted.length) || 0) +
-  " limitate a 1 copia, " +
+  " limitate, " +
   ((BAN && BAN.pairs.length) || 0) +
   " coppie vietate.";
 export const banSource = () => (BAN && BAN.source) || "https://world.digimoncard.com/rule/restriction_card/";
