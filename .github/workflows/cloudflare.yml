@@ -1,5 +1,5 @@
-name: Sito su Cloudflare (prova)
-# Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto di prova.
+name: Sito su Cloudflare
+# Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto "digitalgate-app" (dominio digitalgate.app).
 # Parte a ogni invio sul ramo "cloudflare" o a mano. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
 # e immagini resta su GitHub Pages.
 # Segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permessi "Cloudflare Pages: Edit" e "D1: Edit") e CLOUDFLARE_ACCOUNT_ID.
@@ -15,9 +15,9 @@ concurrency:
   group: cloudflare
   cancel-in-progress: false
 env:
-  PROGETTO: digital-gate-prova
-  DATABASE: digital-gate-prova
-  SITO_URL: https://digital-gate-prova.pages.dev
+  PROGETTO: digitalgate-app
+  DATABASE: digital-gate
+  SITO_URL: https://digitalgate.app
   SITO_PROVA: "1"   # fuori dai motori di ricerca finché è una prova
 jobs:
   sito:
@@ -68,6 +68,6 @@ jobs:
           $W pages deploy www --project-name "$PROGETTO" --branch main --commit-dirty=true | tee /tmp/esito.txt
           echo "::notice title=Cloudflare::pubblicato: $(grep -oE 'https://[^ ]+pages\.dev' /tmp/esito.txt | tail -1)"
           if [ -f www/_worker.js ]; then
-            for i in 1 2 3 4 5 6; do C=$(curl -s -o /dev/null -w '%{http_code}' "$SITO_URL/api/dati"); L=$(curl -s -X POST -H "Origin: $SITO_URL" -H 'Content-Type: application/json' -d '{"n":"-","p":""}' "$SITO_URL/api/entra"); [ "$C" = 401 ] && break; sleep 10; done
+            for i in 1 2 3 4 5 6; do C=$(curl -s -o /dev/null -w '%{http_code}' "https://$PROGETTO.pages.dev/api/dati"); L=$(curl -s -X POST -H "Origin: https://$PROGETTO.pages.dev" -H 'Content-Type: application/json' -d '{"n":"-","p":""}' "https://$PROGETTO.pages.dev/api/entra"); [ "$C" = 401 ] && break; sleep 10; done
             case "$C $L" in '401 {"e":"credenziali"}') echo "::notice title=Account::server e database rispondono";; *) echo "::error title=Account::il server degli account non risponde come dovrebbe ($C)"; exit 1;; esac
           fi
