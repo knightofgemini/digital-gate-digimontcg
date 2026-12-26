@@ -22,7 +22,7 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - run: node --experimental-strip-types --test sito/prove/cloud-merge.test.mjs
       - run: pip install pillow numpy playwright && playwright install --with-deps chromium
-      - run: mkdir -p /tmp/fb && cd /tmp/fb && npm init -y > /dev/null && npm i --no-audit --no-fund firebase-tools@16.0.1 @firebase/rules-unit-testing firebase@13.5.1 wrangler@4.177.0
+      - run: mkdir -p /tmp/fb && cd /tmp/fb && npm init -y > /dev/null && npm i --no-audit --no-fund firebase-tools@16.0.1 @firebase/rules-unit-testing@5.0.2 firebase@12 wrangler@4.177.0
       - run: node rn/scripts/ocr-files.js
       - run: SITO_ACCOUNT=$PWD/sito/prove/account-prova.json SITO_URL=https://digital-gate-prova.pages.dev python3 tools/build.py && test -f www/account.html
       - name: Emulatori, regole e prova nel browser
