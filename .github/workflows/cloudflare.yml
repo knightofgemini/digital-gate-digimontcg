@@ -1,5 +1,5 @@
-name: Sito su Cloudflare (prova)
-# Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto di prova.
+name: Sito su Cloudflare
+# Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto "digitalgate-app" (dominio digitalgate.app).
 # Parte a ogni invio sul ramo "cloudflare" o a mano. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
 # e immagini resta su GitHub Pages.
 # Servono due segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permesso "Cloudflare Pages: Edit") e
@@ -14,8 +14,8 @@ concurrency:
   group: cloudflare
   cancel-in-progress: false
 env:
-  PROGETTO: digital-gate-prova
-  SITO_URL: https://digital-gate-prova.pages.dev
+  PROGETTO: digitalgate-app
+  SITO_URL: https://digitalgate.app
   SITO_PROVA: "1"   # fuori dai motori di ricerca finché è una prova
 jobs:
   sito:

@@ -746,7 +746,8 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 - Prova: `python3 sito/build.py`, poi `www/` servito all'indirizzo vero (server locale + `--host-resolver-rules` di Chrome).
   In Actions, senza pubblicare: `build.yml` a mano sul ramo con "prova".
 - **Cloudflare Pages (26 dicembre 2026, ramo `cloudflare`, scelta dell'utente: sito gratuito con più spazio di GitHub Pages)**:
-  `cloudflare.yml` costruisce lo stesso sito con `SITO_URL` e lo carica nel progetto di prova `digital-gate-prova` (segreti
+  `cloudflare.yml` costruisce lo stesso sito con `SITO_URL` e lo carica nel progetto `digitalgate-app`, dominio **digitalgate.app** (scelto dall'utente il 26 dicembre 2026; il primo progetto
+  si chiamava `digital-gate-prova`) (segreti
   `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`; senza, costruisce soltanto). `sito/build.py` → `addresses` riscrive gli
   indirizzi **solo nella copia di lavoro** (`location.origin`, quindi vale per qualunque nome o anteprima) e si ferma se ne
   resta uno di GitHub Pages; `assets/node_modules` diventa `assets/nm` perché wrangler salta le cartelle `node_modules`
