@@ -6,13 +6,20 @@ Il sito è l'app di rn/ con sopra i file di sito/: su telefono si vedono le pagi
 file di sito/ non fanno partire una build dell'APK (build.yml guarda solo rn/, android-res/, android-keys/).
 Passi: copia di rn/ in una cartella di lavoro, file di sito/ sopra, dati, illustrazioni larghe (art.py), `expo export`,
 pagine .html per gli indirizzi (GitHub Pages apre prodotti.html come /prodotti; 404.html per tutti gli altri), sw.js.
-Lo lancia tools/build.py. A mano: python3 sito/build.py [--work CARTELLA] [--senza-npm]"""
-import hashlib, html, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.request
+Lo lancia tools/build.py. A mano: python3 sito/build.py [--work CARTELLA] [--senza-npm]
+
+SITO_URL (variabile d'ambiente) = indirizzo a cui si pubblica, se non è quello di GitHub Pages (es. Cloudflare Pages,
+cloudflare.yml). In quel caso gli indirizzi si riscrivono nella copia di lavoro (`addresses`): immagini, dati e pagine si
+prendono dallo stesso sito, qualunque nome abbia (anche le anteprime), e si aggiungono `_headers` e `_redirects`. I sorgenti non cambiano.
+SITO_PROVA=1: chiede ai motori di ricerca di non mostrare il sito."""
+import hashlib, html, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sito, www = root / "sito", root / "www"
-BASE = "/digital-gate-digimontcg"
-URL = "https://knightofgemini.github.io" + BASE
+GH_BASE = "/digital-gate-digimontcg"
+GH = "https://knightofgemini.github.io" + GH_BASE
+URL = (os.environ.get("SITO_URL") or GH).rstrip("/")
+BASE = urllib.parse.urlparse(URL).path
 RAW = "https://raw.githubusercontent.com/knightofgemini/digital-gate-digimontcg/"
 args = sys.argv[1:]
 work = pathlib.Path(args[args.index("--work") + 1]) if "--work" in args else root / ".sito-build"
@@ -20,6 +27,52 @@ work = pathlib.Path(args[args.index("--work") + 1]) if "--work" in args else roo
 def run(cmd, **k):
     print("$", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, **k)
+
+def addresses(app):
+    """Indirizzi del sito nella copia di lavoro, quando non si pubblica su GitHub Pages."""
+    here = 'location.origin + "' + BASE + "/"
+    rx = r"/^https:\/\/knightofgemini\.github\.io\/digital-gate-digimontcg\//"
+    n = 0
+    for f in sorted([*(app / "src").rglob("*"), *(app / "public").rglob("*")]):
+        if f.suffix not in (".ts", ".tsx", ".css", ".html", ".webmanifest") or not f.is_file() or f.parent.name == "editor": continue
+        a = s = f.read_text(encoding="utf-8")
+        if f.suffix in (".ts", ".tsx"):
+            s = s.replace(rx, 'new RegExp("^" + (location.origin + "' + BASE + '/").replace(/[.]/g, "\\\\."))')
+            s = s.replace('"' + GH + "/", here)
+        elif f.suffix == ".css": s = s.replace(GH + "/", BASE + "/")
+        else: s = s.replace(GH + "/", URL + "/")   # anteprime dei collegamenti condivisi: serve l'indirizzo intero
+        s = s.replace('"' + GH_BASE + "/", '"' + BASE + "/")
+        if "knightofgemini.github.io" in s or '"' + GH_BASE + "/" in s or "github\\.io" in s: sys.exit("indirizzo di GitHub Pages rimasto in " + str(f))
+        if s != a: f.write_text(s, encoding="utf-8"); n += 1
+    print("indirizzi riscritti per", URL, "in", n, "file")
+
+# Cloudflare Pages: quanto il browser tiene i file prima di richiederli. Le immagini cambiate hanno un indirizzo nuovo
+# (?v= da img/v.json), i file del sito l'impronta nel nome; pagine, dati e sw.js si ricontrollano sempre (come di base).
+HEADERS = """/img/t/*
+  Cache-Control: public, max-age=2592000
+/img/f/*
+  Cache-Control: public, max-age=2592000
+/img/pre/*
+  Cache-Control: public, max-age=2592000
+/prod/*
+  Cache-Control: public, max-age=86400
+/banners/*
+  Cache-Control: public, max-age=86400
+/site/*
+  Cache-Control: public, max-age=86400
+/ocr/*
+  Cache-Control: public, max-age=86400
+/_expo/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+"""
+
+# carte, mazzi e liste non hanno un file loro: si apre la pagina del sito (con GitHub Pages passano da 404.html)
+REDIRECTS = "/carta/* / 200\n/mazzo/* / 200\n/lista/* / 200\n"
 
 def main():
     app = work / "rn"
@@ -40,6 +93,7 @@ def main():
     except Exception as e:
         print("prezzi del giorno non disponibili, restano quelli del progetto:", e)
 
+    if URL != GH: addresses(app)
     j = json.loads((app / "app.json").read_text(encoding="utf-8")); x = j["expo"]
     x["experiments"] = {**x.get("experiments", {}), "baseUrl": BASE}
     x["web"] = {**x.get("web", {}), "output": "single", "bundler": "metro"}
@@ -59,6 +113,18 @@ def main():
     run(["node", "scripts/sync-data.js"], cwd=app, env=env)
     dist = work / "dist"; shutil.rmtree(dist, ignore_errors=True)
     run(["npx", "expo", "export", "--platform", "web", "--output-dir", str(dist)], cwd=app, env=env)
+    if URL != GH:
+        # il caricamento su Cloudflare salta le cartelle "node_modules": i caratteri e le icone di Expo stanno lì
+        nm = dist / "assets" / "node_modules"
+        if nm.exists():
+            nm.rename(dist / "assets" / "nm")
+            for f in dist.rglob("*"):
+                if f.is_file() and f.suffix in (".js", ".css", ".html"):
+                    a = f.read_text(encoding="utf-8")
+                    if "assets/node_modules/" in a: f.write_text(a.replace("assets/node_modules/", "assets/nm/"), encoding="utf-8")
+        www.mkdir(exist_ok=True)
+        (www / "_headers").write_text(HEADERS + ("  X-Robots-Tag: noindex\n" if os.environ.get("SITO_PROVA") else ""), encoding="utf-8")
+        (www / "_redirects").write_text(REDIRECTS, encoding="utf-8")
     pages(dist)
 
 def pages(dist):

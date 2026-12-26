@@ -1,0 +1,58 @@
+name: Sito su Cloudflare (prova)
+# Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto di prova.
+# Parte a ogni invio sul ramo "cloudflare" o a mano. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
+# e immagini resta su GitHub Pages.
+# Servono due segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permesso "Cloudflare Pages: Edit") e
+# CLOUDFLARE_ACCOUNT_ID. Finché mancano costruisce e controlla il sito senza caricarlo.
+on:
+  push:
+    branches: [cloudflare]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false
+env:
+  PROGETTO: digital-gate-prova
+  SITO_URL: https://digital-gate-prova.pages.dev
+  SITO_PROVA: "1"   # fuori dai motori di ricerca finché è una prova
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # solo lettura: le immagini le conserva build.yml (salvarle anche qui toglierebbe spazio alla sua cache)
+      - uses: actions/cache/restore@v4
+        with:
+          path: www/img
+          key: img-v1-nessuna
+          restore-keys: img-v1-
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install pillow numpy
+      - run: node rn/scripts/ocr-files.js
+      - run: python3 tools/build.py
+      - run: python3 tools/fetch_images.py
+      - run: python3 tools/fetch_banners.py
+      - run: python3 tools/fetch_product_images.py
+      - run: python3 tools/apply_errata_images.py
+      - run: python3 tools/img_versions.py
+      - name: Controlli (limiti gratuiti di Cloudflare, sito completo)
+        run: |
+          test -f www/_headers && test -f www/_redirects && test -d www/_expo || { echo "::error::il sito non è stato costruito"; exit 1; }
+          N=$(find www -type f | wc -l); G=$(find www -type f -size +25600k | wc -l); M=$(find www -path '*node_modules*' -type f | wc -l)
+          echo "::notice title=Sito::$N file su 20000, $(du -sh www | cut -f1), il più grande $(find www -type f -printf '%s %P\n' | sort -n | tail -1 | awk '{printf "%.1f MB %s", $1/1048576, $2}')"
+          if [ $N -gt 20000 ] || [ $G -gt 0 ] || [ $M -gt 0 ]; then echo "::error::oltre i limiti: $N file, $G oltre 25 MB, $M in node_modules"; exit 1; fi
+      - name: Caricamento su Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning title=Cloudflare::mancano i segreti CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID: sito costruito e controllato, non caricato"; exit 0
+          fi
+          W="npx --yes wrangler@4.177.0"
+          $W pages project list | grep -q "$PROGETTO" || $W pages project create "$PROGETTO" --production-branch main
+          $W pages deploy www --project-name "$PROGETTO" --branch main --commit-dirty=true | tee /tmp/esito.txt
+          echo "::notice title=Cloudflare::pubblicato: $(grep -oE 'https://[^ ]+pages\.dev' /tmp/esito.txt | tail -1)"
