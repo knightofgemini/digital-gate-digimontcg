@@ -1,0 +1,14 @@
+name: Controllo del token di Cloudflare
+# Solo lettura: dice se il token salvato nei segreti può usare Pages e D1. Ramo di servizio, da non unire.
+on: { push: { branches: [prova-token] } }
+permissions: {}
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
+    steps:
+      - run: |
+          for x in pages/projects d1/database; do
+            C=$(curl -s -o /tmp/r.json -w '%{http_code}' -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/$x")
+            echo "::notice title=$x::$C $(jq -c '{success, errori: [.errors[]?.message], nomi: [.result[]?.name]}' /tmp/r.json)"
+          done
