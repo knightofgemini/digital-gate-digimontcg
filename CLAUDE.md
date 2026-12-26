@@ -733,6 +733,14 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   scheda si disegna **prima** che il router cambi indirizzo, e il suo `replaceState` riscriveva l'indirizzo della pagina di
   partenza. Regola: `history.replaceState` solo da un'azione dell'utente (frecce della scheda), mai in un effetto all'apertura.
   Le prove di navigazione vanno fatte aprendo **più carte di fila** nella stessa visita, non una per pagina caricata.
+- **Menu a tendina e filtri (26 dicembre 2026, ramo `sito-filtri`, richiesta dell'utente: filtri coerenti, su tablet uscivano le
+  tendine del dispositivo e i tipi erano solo 8 esempi)**: su computer e tablet in orizzontale **un solo menu a tendina**,
+  `desk/drop.tsx` (`Drop`), con l'aspetto di quelli del foglio Filtri dell'app: **mai `<select>`**. Ricerca nell'elenco (`find`),
+  scelta multipla (`multi`), numeri a griglia (`grid`), una riga per le barre (`line`). `flt.tsx`: `FDrop` = una voce dei filtri
+  (tutti i tipi, espansioni con il nome, rarità per esteso), `Colors` = pallini; usati in Ricerca carte, Collezione, prodotti e
+  nella ricerca del mazzo (che ora ha tutti i filtri, con "Altri filtri"). Livello sempre a vista (`fix`), spento se non c'è.
+  L'elenco si apre in fondo a `.dg` (`createPortal`): dentro la colonna dei filtri verrebbe tagliato. Prima di dare un nome a una classe di
+  `desk.css` controllare che non esista già (`.dd` e `.op` c'erano).
 - Non ci sono: Diciture e Tagli della Home (servono alla gestione, restano nell'app). Collezione e mazzi passano tra telefono e
   computer con il **backup** (niente account).
 - Prova: `python3 sito/build.py`, poi `www/` servito all'indirizzo vero (server locale + `--host-resolver-rules` di Chrome).

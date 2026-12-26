@@ -1,49 +1,57 @@
-// Filtri sempre a vista, nella colonna di sinistra (nell'app sono nel foglio "Filtri"): stesse voci e stesse regole
-import React, { ReactNode, useMemo, useState } from "react";
-import { COLORS } from "../data";
-import { EMPTY, Filters, Kind, ddFix, ddOptions, ddValues, fl } from "../filters";
+// Filtri: colonna sempre a vista in Ricerca carte, riquadro in Collezione e nei prodotti, colonna del mazzo. Stesse voci e
+// stesse regole del foglio "Filtri" dell'app: colori a pallini, tutto il resto menu a tendina uguali (drop.tsx)
+import React, { ReactNode, useMemo } from "react";
+import { COLORS, RARITY, SETBY, useData } from "../data";
+import { CARDTYPES, DDN, EMPTY, Filters, Kind, MARKV, MULTI, ddFix, ddOptions, ddShown, ddValues, fl } from "../filters";
 import { CardSortT, SORT_KEYS, SORT_NAMES } from "../cardSort";
 import { useTheme } from "../theme";
-import { I, Seg, cx } from "./kit";
+import { Drop, Opt } from "./drop";
+import { I, RARC, Seg, cx } from "./kit";
 
-function G({ t, children, n }: { t: string; children: ReactNode; n?: number }) {
-  return <section className="fg"><h5>{t}{n ? <i>{n}</i> : null}</h5>{children}</section>;
+// come nell'app, ma il livello si può scegliere anche senza la tipologia (come già nella ricerca del mazzo)
+export const fix = (f: Filters): Filters => { const n = ddFix(f); return f.lv && ddValues("lv", f).includes(f.lv) ? { ...n, lv: f.lv } : n; };
+export const cnt = (f: Filters, lockExp?: boolean) => (["color", "ct", "lv", "cost", "attr", "sp", "rar"] as Kind[]).reduce((n, k) => n + fl(f, k).length, 0) + (f.qm ? 1 : 0) + (!lockExp && f.exp ? 1 : 0);
+const ALL: Partial<Record<Kind, string>> = { ct: "Tutte le tipologie", lv: "Tutti i livelli", cost: "Tutti i costi", rar: "Tutte le rarità", exp: "Tutte le espansioni" };
+const FIND: Partial<Record<Kind, string>> = { sp: "Cerca un tipo, es. Royal Knight", exp: "Cerca per codice o nome" };
+
+export function Colors({ f, setF }: { f: Filters; setF: (f: Filters) => void }) {
+  const th = useTheme(), a = fl(f, "color");
+  return <div className="cl" role="group" aria-label="Colore">{Object.keys(COLORS).map((x) => <button key={x} title={x} aria-label={x} aria-pressed={a.includes(x)} className={cx(a.includes(x) && "on")} onClick={() => setF({ ...f, color: (a.includes(x) ? a.filter((y) => y !== x) : a.concat(x)).join("|") })}><i style={{ background: th.cards[x] }} /></button>)}</div>;
 }
-export function Filt({ f, setF, sort, setSort, lockExp, n }: { f: Filters; setF: (f: Filters) => void; sort?: CardSortT; setSort?: (s: CardSortT) => void; lockExp?: boolean; n: number }) {
-  const th = useTheme();
-  const [tq, setTq] = useState("");
-  const up = (p: Partial<Filters>) => setF(ddFix({ ...f, ...p }));
-  const one = (k: Kind, v: string) => up({ [k]: f[k] === v ? "" : v } as any);
-  const many = (k: Kind, v: string) => { const a = fl(f, k); up({ [k]: (a.includes(v) ? a.filter((x) => x !== v) : a.concat(v)).join("|") } as any); };
-  const vals = (k: Kind) => useMemo(() => ddValues(k, f), [f.ct]);
-  const cost = vals("cost"), rar = vals("rar"), attr = vals("attr"), sp = vals("sp"), lv = vals("lv");
-  const exp = useMemo(() => ddOptions("exp", f), []);
-  const any = (Object.keys(f) as Kind[]).some((k) => f[k] && k !== "exp") || (!lockExp && f.exp);
-  const spSel = fl(f, "sp"), spL = sp.filter((x) => (tq ? x.toLowerCase().includes(tq.toLowerCase()) : ["Royal Knight", "X Antibody", "DATA SQUAD", "CS", "ADVENTURE", "TS", "Dragonkin", "Chronicle"].includes(x)) && !spSel.includes(x)).slice(0, 8);
-  const C = ({ k, v, m, l }: { k: Kind; v: string; m?: boolean; l?: ReactNode }) => <button className={cx("fc", (m ? fl(f, k).includes(v) : f[k] === v) && "on")} onClick={() => (m ? many(k, v) : one(k, v))}>{l || v}</button>;
+export function FDrop({ k, f, setF }: { k: Kind; f: Filters; setF: (f: Filters) => void }) {
+  const dv = useData(), multi = !!MULTI[k], sel = fl(f, k);
+  const opts = useMemo<Opt[]>(() => {
+    if (k === "exp") { let g = ""; return ddOptions("exp", f).flatMap(([v, l]) => (v == null ? ((g = l), []) : v ? [{ v, l, g, sub: SETBY[v].name }] : [])); }
+    if (k === "ct") return CARDTYPES.map((v) => ({ v, l: v }));
+    if (k === "rar") { const l = ddValues(k, f), a = l.filter((v) => MARKV[v] == null), b = l.filter((v) => MARKV[v] != null); return a.map((v) => ({ v, l: RARITY[v] || v, g: "Rarità", pre: <em style={{ color: RARC[v] }}>{v}</em> }) as Opt).concat(b.map((v) => ({ v, l: v, g: "Alternative Art" }))); }
+    return ddValues(k, f).map((v) => ({ v, l: v }));
+  }, [k, f.ct, dv]);
+  const put = (v: string) => setF(fix({ ...f, [k]: multi ? (sel.includes(v) ? sel.filter((x) => x !== v) : sel.concat(v)).join("|") : v }));
+  // niente livello per Tamer e Option: la casella resta al suo posto, spenta
+  if (!opts.length) return <div className="drp no" aria-disabled><span><small>{DDN[k]}</small><b>—</b></span></div>;
+  return <Drop label={DDN[k]} opts={opts} sel={sel} pick={put} shown={k === "rar" ? RARITY[f.rar] || f.rar || "Tutte" : ddShown(k, f)} multi={multi} clear={() => setF(fix({ ...f, [k]: "" }))} all={ALL[k]} find={FIND[k]} grid={k === "lv" || k === "cost"} />;
+}
+export function Filt({ f, setF, lockExp }: { f: Filters; setF: (f: Filters) => void; lockExp?: boolean }) {
+  const ks: Kind[] = ["ct", "lv", "cost", "rar", "attr", "sp"];
+  if (!lockExp) ks.push("exp");
   return (
     <aside className="flt">
-      <div className="fh"><h3><I n="filter" s={18} />Filtri</h3>{any ? <button className="lk" onClick={() => setF({ ...EMPTY, exp: lockExp ? f.exp : "" })}>Azzera</button> : null}</div>
-      <G t="Colore" n={fl(f, "color").length}><div className="cl">{Object.keys(COLORS).map((x) => <button key={x} title={x} className={cx(fl(f, "color").includes(x) && "on")} onClick={() => many("color", x)}><i style={{ background: th.cards[x] }} /></button>)}</div></G>
-      <G t="Tipologia"><div className="fw">{["Digimon", "Digi-Egg", "Tamer", "Option", "Digimon/Option"].map((x) => <C key={x} k="ct" v={x} />)}</div></G>
-      {/^Digimon/.test(f.ct) ? <G t="Livello"><div className="fw">{lv.map((x) => <C key={x} k="lv" v={x} />)}</div></G> : null}
-      <G t="Costo"><div className="fw nm">{cost.map((x) => <C key={x} k="cost" v={x} />)}</div></G>
-      <G t="Rarità"><div className="fw">{rar.map((x) => <C key={x} k="rar" v={x} />)}</div></G>
-      <G t="Attributo" n={fl(f, "attr").length}><div className="fw">{attr.map((x) => <C key={x} k="attr" v={x} m />)}</div></G>
-      <G t="Tipo" n={spSel.length}><input className="inp" value={tq} onChange={(e) => setTq(e.target.value)} placeholder="Cerca un tipo, es. Royal Knight" /><div className="fw">{spSel.concat(spL).map((x) => <C key={x} k="sp" v={x} m />)}</div></G>
-      {!lockExp ? <G t="Espansione"><select className="inp" value={f.exp} onChange={(e) => up({ exp: e.target.value })}>{exp.map(([v, l], i) => (v == null ? <option key={i} disabled>— {l} —</option> : <option key={i} value={v}>{l}</option>))}</select></G> : null}
-      <G t="Cerca in"><Seg v={f.qm || "all"} set={(v) => up({ qm: v === "all" ? "" : v })} opts={[["all", "Tutto"], ["name", "Nome"], ["text", "Testo"]]} /></G>
-      {n < 0 && sort && setSort ? null : null}
+      <div className="fh"><h3><I n="filter" s={18} />Filtri</h3>{cnt(f, lockExp) ? <button className="lk" onClick={() => setF({ ...EMPTY, exp: lockExp ? f.exp : "" })}>Azzera</button> : null}</div>
+      <section className="fg"><h5>Colore</h5><Colors f={f} setF={setF} /></section>
+      <section className="fg"><h5>Cerca in</h5><Seg v={f.qm || "all"} set={(v) => setF({ ...f, qm: v === "all" ? "" : v })} opts={[["all", "Tutto"], ["name", "Nome"], ["text", "Testo"]]} /></section>
+      <div className="fds">{ks.map((k) => <FDrop key={k} k={k} f={f} setF={setF} />)}</div>
     </aside>
   );
 }
 export function Sort({ s, set }: { s: CardSortT; set: (s: CardSortT) => void }) {
-  return <label className="srt"><span>Ordina per</span><select value={s.k} onChange={(e) => set({ k: e.target.value as any, d: 1 })}>{SORT_KEYS.map((k) => <option key={k} value={k}>{SORT_NAMES[k]}</option>)}</select><I n="down" s={16} /></label>;
+  return <Drop line label="Ordina per" opts={SORT_KEYS.map((k) => ({ v: k, l: SORT_NAMES[k] }))} sel={[s.k]} pick={(v) => set({ k: v as any, d: 1 })} />;
 }
-export function Active({ f, setF, extra }: { f: Filters; setF: (f: Filters) => void; extra?: ReactNode }) {
+// filtri scelti, da togliere uno per uno
+export function Active({ f, setF, extra, lockExp }: { f: Filters; setF: (f: Filters) => void; extra?: ReactNode; lockExp?: boolean }) {
   const th = useTheme();
   const l: [Kind, string][] = [];
-  (["color", "ct", "lv", "cost", "attr", "sp", "rar"] as Kind[]).forEach((k) => fl(f, k).forEach((v) => l.push([k, v])));
+  (["color", "ct", "lv", "cost", "rar", "attr", "sp"] as Kind[]).forEach((k) => fl(f, k).forEach((v) => l.push([k, v])));
+  if (!lockExp && f.exp && SETBY[f.exp]) l.push(["exp", f.exp]);
   if (!l.length && !extra) return null;
-  return <div className="act">{extra}{l.map(([k, v]) => <button key={k + v} onClick={() => setF(ddFix({ ...f, [k]: fl(f, k).filter((x) => x !== v).join("|") }))}>{k === "color" ? <i style={{ background: th.cards[v] }} /> : null}{k === "cost" ? "Costo " + v : v}<b>✕</b></button>)}</div>;
+  return <div className="act">{extra}{l.map(([k, v]) => <button key={k + v} onClick={() => setF(fix({ ...f, [k]: fl(f, k).filter((x) => x !== v).join("|") }))}>{k === "color" ? <i style={{ background: th.cards[v] }} /> : null}{k === "cost" ? "Costo " + v : k === "exp" ? SETBY[v].code : k === "rar" ? RARITY[v] || v : v}<b>✕</b></button>)}</div>;
 }

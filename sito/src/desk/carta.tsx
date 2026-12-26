@@ -11,6 +11,7 @@ import { CmMark, CtMark } from "../shops";
 import { S, owned, setQty, useStore } from "../store";
 import { useTheme } from "../theme";
 import { toast } from "../toast";
+import { Drop } from "./drop";
 import { goBack, Fav, I, Img, Qty, RARC, cx, mkOf, useKept } from "./kit";
 
 export default function Carta() {
@@ -47,7 +48,7 @@ export default function Carta() {
             <div className="fan">{list[i - 1] ? <button className="pv" onClick={() => mv(-1)} aria-label="Carta precedente"><Img c={list[i - 1]} /></button> : null}{list[i + 1] ? <button className="nx" onClick={() => mv(1)} aria-label="Carta successiva"><Img c={list[i + 1]} /></button> : null}<div className="mn"><Img c={c} w={400} /></div>
               {i ? <button className="ar l" onClick={() => mv(-1)} aria-label="Precedente"><I n="left" /></button> : null}{i < list.length - 1 ? <button className="ar r" onClick={() => mv(1)} aria-label="Successiva"><I n="right" /></button> : null}</div>
             <div className="mine"><div className="q1"><span><b>Copie possedute</b><small>{verName(c)}{vs.length > 1 ? " · " + tot + " in tutto" : ""}</small></span><Qty big v={owned(c)} set={(n) => setQty(c, n)} /></div>
-              {deckable(c) && S.decks.length ? <div className="q1"><span><b>Nel mazzo</b><select value={dk} onChange={(e) => setDk(e.target.value)}>{S.decks.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></span><Qty big v={inDeck(d, c)} set={(n) => { if (!d) return; if (n < inDeck(d, c)) deckSet(d, c, n); else { const e = deckAdd(d, c, n - inDeck(d, c)); if (!e.a && e.er) toast(e.er); } }} /></div> : null}
+              {deckable(c) && S.decks.length ? <div className="q1"><Drop className="q1d" label="Nel mazzo" opts={S.decks.map((x) => ({ v: x.id, l: x.name }))} sel={[dk]} on={false} pick={setDk} find={S.decks.length > 8 ? "Cerca un mazzo" : undefined} /><Qty big v={inDeck(d, c)} set={(n) => { if (!d) return; if (n < inDeck(d, c)) deckSet(d, c, n); else { const e = deckAdd(d, c, n - inDeck(d, c)); if (!e.a && e.er) toast(e.er); } }} /></div> : null}
               <div className="q2"><Fav c={c} /><span>Preferita</span><button className="btn" onClick={() => setFl(c)}><I n="list" s={18} />Liste e avviso</button></div></div>
           </div>
           <div className="mid">

@@ -7,7 +7,8 @@ import { openSet } from "../nav";
 import { bestVal, cmVal, ctVal, eurN, eurT, usePrices } from "../prices";
 import { CmMark, CtMark } from "../shops";
 import { S, collStats, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../store";
-import { Active, Filt } from "./flt";
+import { Drop } from "./drop";
+import { Active, Filt, cnt } from "./flt";
 import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit";
 
 const FS: [string, string][] = [["recent", "Aggiunte di recente"], ["price", "Prezzo più alto"], ["cheap", "Prezzo più basso"], ["name", "Nome"], ["num", "Numero"]];
@@ -71,9 +72,9 @@ export default function Collezione() {
       <div className="side l">
         {view === "all" ? <PerSet exp={f.exp} set={(e) => setF({ ...f, exp: e })} /> : view === "fav" ? <Lists v={fl} set={setFl} /> : <Wish list={scope} />}
         <div>
-          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : "Le tue carte") : view === "wish" ? "Da trovare" : L ? L.n : "Preferite"}<small>{it(list.length)}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? "Cerca nella collezione…" : view === "fav" ? "Cerca nelle preferite…" : "Cerca nella wishlist…"} />{view !== "all" ? <label className="srt"><span>Ordina per</span><select value={sort} onChange={(e) => setSo(e.target.value)}>{FS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><I n="down" s={16} /></label> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri</Btn></div>
-          {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp n={list.length} /></div> : null}
-          <Active f={f} setF={setF} extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
+          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : "Le tue carte") : view === "wish" ? "Da trovare" : L ? L.n : "Preferite"}<small>{it(list.length)}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? "Cerca nella collezione…" : view === "fav" ? "Cerca nelle preferite…" : "Cerca nella wishlist…"} />{view !== "all" ? <Drop line label="Ordina per" opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn></div>
+          {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
+          <Active f={f} setF={setF} lockExp extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
           {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? "Nessuna carta corrisponde ai filtri." : "Ancora niente qui. Aggiungi una carta con il cuore."}</p> : <div className="emp"><h3>Inizia la collezione</h3><p className="mut">Segna le copie con + sotto ogni carta. Se usi già l'app sul telefono, porta qui collezione, preferite e mazzi con il backup: nell'app apri ⋯, Informazioni, Copia backup.</p><div><Btn pri icon="search" onClick={() => go("/carte")}>Cerca le carte</Btn><Btn icon="up" onClick={() => go("/info")}>Importa il backup</Btn></div></div>}
         </div>
       </div>

@@ -9,6 +9,7 @@ import { Engine } from "../scan/Engine";
 import { SCH, ScanItem, ScanResult, loadHistory, rankVers, readPhoto, saveHistory, schEntry, scVers, setHistory, warm } from "../scan/recognize";
 import { owned, setQty, useStore } from "../store";
 import { toast } from "../toast";
+import { Drop } from "./drop";
 import { Btn, Head, I, Img, Qty, Seg, cx, pl } from "./kit";
 
 const CODES = new Map<number, string[]>(); // letture incerte: le altre carte possibili ("Forse era")
@@ -94,7 +95,7 @@ export function Scansiona() {
   const drop = { onDragOver: (e: any) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e: any) => { e.preventDefault(); setOver(false); photos([...e.dataTransfer.files]); } };
   return (
     <div className="wrap pg-scan" {...drop}><Engine />
-      <Head title="Scansiona" sub="Con la webcam o da una foto">{on && devs.length > 1 ? <label className="srt"><select aria-label="Webcam" value={dev} onChange={(e) => start(e.target.value)}>{devs.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || "Webcam " + (i + 1)}</option>)}</select><I n="down" s={16} /></label> : null}<Seg v={mode} set={(m) => { setMode(m); if (m === "foto") { stop(); setCam("off"); say(""); } }} opts={[["cam", "Webcam"], ["foto", "Foto"]]} /></Head>
+      <Head title="Scansiona" sub="Con la webcam o da una foto">{on && devs.length > 1 ? <Drop line label="Webcam" opts={devs.map((d, i) => ({ v: d.deviceId, l: d.label || "Webcam " + (i + 1) }))} sel={[dev]} pick={(v) => start(v)} /> : null}<Seg v={mode} set={(m) => { setMode(m); if (m === "foto") { stop(); setCam("off"); say(""); } }} opts={[["cam", "Webcam"], ["foto", "Foto"]]} /></Head>
       <div className="side r2"><div className="view">
         {mode === "cam" ? <div className={cx("cam", on && "live")} ref={box}>{on ? <video ref={vid} muted playsInline /> : null}
           <div className={cx("fr", flash && Date.now() - flash < 900 && "ok")} key={flash}><i /><i /><i /><i />{on && !warn ? <u /> : null}{on ? null : <div className="ct"><I n="cam" s={44} w={1.6} />{cam === "ask" ? <p>Consenti l'uso della webcam nel browser</p> : <Btn pri onClick={() => start()}>{cam === "err" ? "Riprova" : "Accendi la webcam"}</Btn>}</div>}</div>

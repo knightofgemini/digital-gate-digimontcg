@@ -28,7 +28,7 @@ export default function Carte() {
   }, [q, f, dv, sort, sort.k === "own" || sort.k === "miss" ? sv : 0]);
   return (
     <div className="wrap side">
-      <Filt f={f} setF={setF} n={list.length} />
+      <Filt f={f} setF={setF} />
       <div>
         <Head title="Ricerca carte" sub={it(list.length) + (list.length === 1 ? " carta" : " carte")}><Btn icon="cam" onClick={() => go("/scansiona")}>Scansiona</Btn></Head>
         <div className="tb"><Field q={q} setQ={setQ} ph={qmHolder(f.qm)} /><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, "Tutte"], [true, "Possedute"]]} /></div>

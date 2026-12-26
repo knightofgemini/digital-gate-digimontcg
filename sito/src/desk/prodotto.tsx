@@ -6,7 +6,7 @@ import { EMPTY, Filters, anyFlt, cardMatches } from "../filters";
 import { heroTint } from "../heroPalette";
 import { owned, setStats, useStore } from "../store";
 import { dateOf, qtyOf } from "./carte";
-import { Active, Filt, Sort } from "./flt";
+import { Active, Filt, Sort, cnt } from "./flt";
 import { goBack, Btn, Cut, Field, Grid, I, Line, Seg, cx, hasCut, it, useKept, wideArt, wideSrc } from "./kit";
 
 const REG: Record<string, string> = { Europe: "Europa", "North America": "Nord America", "Latin America": "America Latina", Oceania: "Oceania", "United States": "Stati Uniti", "Other regions": "Altre regioni" };
@@ -68,9 +68,9 @@ export default function Prodotto() {
         <div>
           {s ? <>
             {up ? <p className="note">Spoiler: {nS} carte{cardsOfSet(s.id).length - nS ? " e " + (cardsOfSet(s.id).length - nS) + " alternative art" : ""} svelate finora, con le immagini di anteprima ufficiali (con la scritta SAMPLE). Le altre arriveranno man mano che vengono annunciate.</p> : null}
-            <div className="tb"><Field q={q} setQ={setQ} ph={"Cerca in " + code + ", es. Agumon"} /><Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri</Btn><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, "Tutte"], [true, "Possedute"]]} /></div>
-            {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp n={flat.length} /></div> : null}
-            <Active f={f} setF={setF} extra={miss ? <button onClick={() => setMiss(false)}>Mancanti<b>✕</b></button> : null} />
+            <div className="tb"><Field q={q} setQ={setQ} ph={"Cerca in " + code + ", es. Agumon"} /><Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, "Tutte"], [true, "Possedute"]]} /></div>
+            {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
+            <Active f={f} setF={setF} lockExp extra={miss ? <button onClick={() => setMiss(false)}>Mancanti<b>✕</b></button> : null} />
             {gs.map(([t, l]) => <section key={t} className="grp"><h3>{t}<small>{it(l.length)}</small></h3><Grid list={l} own={own} step={48} kn={"n" + t} /></section>)}
             {!flat.length ? <p className="mut c">{miss && !q && !anyFlt(f) ? "Hai tutte le carte di questo prodotto." : "Nessuna carta corrisponde ai filtri."}</p> : null}
           </> : <p className="mut c">{up0!.note}<br />Le carte saranno aggiunte al catalogo dopo l'uscita.</p>}
