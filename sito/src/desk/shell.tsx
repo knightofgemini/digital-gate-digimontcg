@@ -7,6 +7,8 @@ import { decksTodo } from "../decks";
 import { useNameMode } from "../gridNamePref";
 import { useHomePreset } from "../homePreset";
 import { NEWS_HOOK } from "../offline";
+import { CLOUD } from "../cloud";
+import { AccBtn } from "./account";
 import { Bell, deskNews } from "./news";
 import { openCard, openSet } from "../nav";
 import { collStats, useStore } from "../store";
@@ -63,7 +65,7 @@ function More() {
     <div className="mw">
       <button className="ib" aria-label="Altro" onClick={() => setOn(!on)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
       {on ? <><div className="veil" onClick={() => setOn(false)} /><div className="pop more">
-        <R i="filter" l="Personalizzazione" p="/personalizzazione" /><R i="dl" l="Immagini offline" p="/offline" /><R i="book" l="Regole" p="/regole" /><R i="info" l="Informazioni e backup" p="/info" /><R i="phone" l="App per Android" p="/scarica" />
+        <R i="filter" l="Personalizzazione" p="/personalizzazione" /><R i="dl" l="Immagini offline" p="/offline" /><R i="book" l="Regole" p="/regole" /><R i="info" l="Informazioni e backup" p="/info" />{CLOUD ? <R i="user" l="Account" p="/account" /> : null}<R i="phone" l="App per Android" p="/scarica" />
         <R i={t.dark ? "sun" : "moon"} l={t.dark ? "Tema chiaro" : "Tema scuro"} p={() => setThemePref(t.dark ? "light" : "dark")} />
         <div className="prg"><p><b>{it(c.versions)}</b> / {it(c.versionsTotal)} versioni</p><Line h={c.versions} n={c.versionsTotal} c="var(--accent)" /></div></div></> : null}
     </div>
@@ -81,7 +83,7 @@ function Bar({ over }: { over: boolean }) {
         <button className="brand" onClick={() => router.navigate("/")} aria-label="Digital Gate, vai alla Home"><DgMark size={32} /><b>Digital Gate</b></button>
         <nav>{NAV.map(([h, l]) => <button key={h} className={cx(p === h && "on")} onClick={() => router.navigate(h as any)}>{l}{h === "/mazzi" && todo ? <i>{todo}</i> : null}</button>)}</nav>
         {noS ? <span className="sp1" /> : <Search />}
-        <button className="ib" aria-label="Scansiona una carta" onClick={() => go("/scansiona")}><I n="cam" /></button><Bell /><More />
+        <button className="ib" aria-label="Scansiona una carta" onClick={() => go("/scansiona")}><I n="cam" /></button><Bell /><More /><AccBtn />
       </div>
     </div>
   );
@@ -108,7 +110,7 @@ export function DeskRoot() {
     <div className={cx("dg", t.dark ? "dk" : "lt", "nm-" + nm)} style={v}>
       <Bar over={p === "/" && hp !== "gallery"} />
       <main className={cx(p === "/" && "home")}><Slot /></main>
-      <footer className="foot"><div><span><b>Digital Gate</b> · catalogo non ufficiale del Digimon Card Game</span><nav><button onClick={() => go("/regole")}>Regole</button><button onClick={() => go("/info")}>Informazioni</button><button onClick={() => go("/scarica")}>App per Android</button></nav><small>Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</small></div></footer>
+      <footer className="foot"><div><span><b>Digital Gate</b> · catalogo non ufficiale del Digimon Card Game</span><nav><button onClick={() => go("/regole")}>Regole</button><button onClick={() => go("/info")}>Informazioni</button><button onClick={() => go("/scarica")}>App per Android</button>{CLOUD ? <button onClick={() => go("/privacy")}>Privacy</button> : null}</nav><small>Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</small></div></footer>
       <ToastHost /><FavSheetHost />
     </div>
   );

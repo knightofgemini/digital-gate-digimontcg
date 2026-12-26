@@ -12,6 +12,8 @@ import { exportText, importText } from "../store";
 import { useTheme } from "../theme";
 import { toast } from "../toast";
 import { DgMark } from "../chrome";
+import { CLOUD } from "../cloud";
+import { AccountBody, PrivacyBody } from "./account";
 import { haveStats } from "../imgstore";
 import { AVG, OFF, PAGE, RUN, choose, count, deleteAll, deleteKind, deleteSet, items, label, mb, missing, pause, setAuto, start, useOffline } from "../offline";
 import { APK, Ask, Btn, Field, Head, I, Line, cx, go, it, pl } from "./kit";
@@ -32,11 +34,13 @@ export function Regole() {
   );
 }
 // ---- impostazioni: le quattro pagine del menu ⋯ con le voci sempre a sinistra
-const SN: [string, string, string][] = [["/personalizzazione", "Personalizzazione", "filter"], ["/modifica-home", "Modifica Home", "eye"], ["/offline", "Immagini offline", "dl"], ["/info", "Informazioni e backup", "info"], ["/scarica", "App per Android", "phone"]];
+const SN: [string, string, string][] = [...(CLOUD ? [["/account", "Account", "user"] as [string, string, string]] : []), ["/personalizzazione", "Personalizzazione", "filter"], ["/modifica-home", "Modifica Home", "eye"], ["/offline", "Immagini offline", "dl"], ["/info", "Informazioni e backup", "info"], ["/scarica", "App per Android", "phone"]];
 function Set1({ title, children }: any) {
   const p = usePathname();
   return <div className="wrap pg-set1"><div className="side l"><aside className="pset ls"><h3>Impostazioni</h3>{SN.map(([h, l, i]) => <button key={h} className={cx("lsr", p === h && "on")} onClick={() => router.navigate(h as any)}><I n={i} s={18} />{l}</button>)}</aside><div><Head title={title} />{children}</div></div></div>;
 }
+export const Account = () => <Set1 title="Account"><AccountBody /></Set1>;
+export const Privacy = () => <Set1 title="Privacy"><PrivacyBody /></Set1>;
 const PR: any = { immersive: ["Immersiva", "Illustrazione a tutta altezza, titolo grande."], gallery: ["Galleria", "Le espansioni come schede affiancate."], compact: ["Compatta", "Banner basso, contenuti subito in vista."] };
 export function Pers() {
   const s = useHomePreset(), n = useGridNamePref();
@@ -81,7 +85,7 @@ export function Offline() {
 }
 export function Info() {
   const [imp, setImp] = useState(false), [tx, setTx] = useState("");
-  const L: [string, string][] = [["Dove sono salvati i miei dati?", "Le copie della collezione, le preferite e i mazzi restano salvati in questo browser. Per portarli dal telefono al computer (e viceversa) usa il backup qui sopra."], ["Cos'è Digital Gate", "Un catalogo non ufficiale del Digimon Card Game in inglese: tutti i prodotti usciti, le carte (con ristampe e alternative art), la tua collezione e i tuoi mazzi. Le prossime uscite sono nella Home e in Prodotti."], ["Da dove arrivano i dati", "Carte dal database pubblico TakaOtaku (Digimon Card App) e dal sito ufficiale Bandai; date e materiali promozionali dal sito ufficiale Digimon Card Game. Il testo delle carte resta in inglese, come stampato."], ["Regole e lista ban", "Mazzo principale di 50 carte, 0–5 Digi-Egg, massimo 4 copie per numero di carta. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate."], ["Crediti e marchi", "Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation. Questo progetto non è affiliato a Bandai."]];
+  const L: [string, string][] = [["Dove sono salvati i miei dati?", CLOUD ? "Se accedi, le copie della collezione, le preferite e i mazzi sono salvati online nel tuo account e li ritrovi su ogni dispositivo. Senza accesso si perdono chiudendo il sito. L'app Android tiene ancora i dati nel telefono: per portarli qui usa il backup." : "Le copie della collezione, le preferite e i mazzi restano salvati in questo browser. Per portarli dal telefono al computer (e viceversa) usa il backup qui sopra."], ["Cos'è Digital Gate", "Un catalogo non ufficiale del Digimon Card Game in inglese: tutti i prodotti usciti, le carte (con ristampe e alternative art), la tua collezione e i tuoi mazzi. Le prossime uscite sono nella Home e in Prodotti."], ["Da dove arrivano i dati", "Carte dal database pubblico TakaOtaku (Digimon Card App) e dal sito ufficiale Bandai; date e materiali promozionali dal sito ufficiale Digimon Card Game. Il testo delle carte resta in inglese, come stampato."], ["Regole e lista ban", "Mazzo principale di 50 carte, 0–5 Digi-Egg, massimo 4 copie per numero di carta. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate."], ["Crediti e marchi", "Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation. Questo progetto non è affiliato a Bandai."]];
   const dl = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "digital-gate-backup.json"; a.click(); };
   return (
     <Set1 title="Informazioni"><section className="bk1"><div><h2>Backup dei tuoi dati</h2><p className="mut">Collezione, preferite (con liste e avvisi) e mazzi. È lo stesso formato dell'app: il backup del telefono si apre qui, e viceversa.</p></div><div className="rb"><Btn pri icon="dl" onClick={dl}>Scarica backup</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(exportText()); toast("Backup copiato negli appunti."); }}>Copia</Btn><Btn icon="up" onClick={() => setImp(true)}>Importa</Btn></div></section>

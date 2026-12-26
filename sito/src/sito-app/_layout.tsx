@@ -21,12 +21,14 @@ import { startOffline } from "../offline";
 import { refreshPrices } from "../prices";
 import { BYKEY, SETBY } from "../data";
 import { deckById } from "../decks";
+import { startCloud } from "../cloud";
+import { AccHost } from "../desk/account";
 import { AndroidTip } from "../desk/altro";
 import { DESK_MIN, useDesk } from "../desk/kit";
 import { deskNews } from "../desk/news";
 import { DeskRoot } from "../desk/shell";
 
-const TITLES: Record<string, string> = { "/prodotti": "Prodotti", "/carte": "Ricerca carte", "/collezione": "La mia collezione", "/mazzi": "Deckbuilding", "/regole": "Regole", "/scansiona": "Scansiona", "/personalizzazione": "Personalizzazione", "/modifica-home": "Modifica Home", "/offline": "Immagini offline", "/info": "Informazioni", "/scarica": "App per Android" };
+const TITLES: Record<string, string> = { "/prodotti": "Prodotti", "/carte": "Ricerca carte", "/collezione": "La mia collezione", "/mazzi": "Deckbuilding", "/regole": "Regole", "/scansiona": "Scansiona", "/personalizzazione": "Personalizzazione", "/modifica-home": "Modifica Home", "/offline": "Immagini offline", "/info": "Informazioni", "/scarica": "App per Android", "/account": "Account", "/privacy": "Privacy" };
 function titleOf(p: string) {
   const [, a, b] = p.split("/");
   let id = b || "";
@@ -71,7 +73,7 @@ function Root() {
   const p = usePathname(), t = useTheme();
   useEffect(() => { const x = titleOf(p); document.title = (x ? x + " · " : "") + "Digital Gate" + (x ? "" : " · Digimon TCG"); }, [p]);
   useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); m && m.setAttribute("content", t.bg); document.body.style.background = t.bg; }, [t]);
-  return useDesk() ? <DeskRoot /> : <PhoneRoot />;
+  return <>{useDesk() ? <DeskRoot /> : <PhoneRoot />}<AccHost /></>;
 }
 export default function RootLayout() {
   const t = useTheme();
@@ -80,6 +82,7 @@ export default function RootLayout() {
   useEffect(() => {
     Promise.all([loadStore(), loadThemePref()]).finally(() => {
       setReady(true);
+      startCloud();
       startOffline();
       refreshPrices();
       startArt(window.innerWidth >= DESK_MIN ? (f: any) => f() : whenIntroDone);
