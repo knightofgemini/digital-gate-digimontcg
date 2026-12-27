@@ -140,11 +140,11 @@ export function ProgLine({ h, n, size = 11.8, style }: { h: number; n: number; s
 }
 
 // pulsante (.btn, .btn.pri)
-export function Btn({ label, pri, icon, onPress, style, height = 42, fs = 14.1 }: { label: string; pri?: boolean; icon?: string; onPress: () => void; style?: ViewStyle; height?: number; fs?: number }) {
+export function Btn({ label, pri, danger, icon, onPress, style, height = 42, fs = 14.1 }: { label: string; pri?: boolean; danger?: boolean; icon?: string; onPress: () => void; style?: ViewStyle; height?: number; fs?: number }) {
   const t = useTheme();
-  const ink = pri ? t.accentInk : t.ink;
+  const ink = pri ? t.accentInk : danger ? t.cards.Red : t.ink;
   return (
-    <Pressable onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height, paddingHorizontal: 16, borderRadius: R.btn, borderWidth: 1, borderColor: pri ? t.accent : t.line, backgroundColor: pri ? t.accent : "transparent" }, style]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height, paddingHorizontal: 16, borderRadius: R.btn, borderWidth: 1, borderColor: pri ? t.accent : danger ? t.cards.Red : t.line, backgroundColor: pri ? t.accent : "transparent" }, style]}>
       {icon ? (
         <Svg width={16} height={16} viewBox="0 0 24 24">
           <Path {...stroke(ink, 2.2)} d={icon} />

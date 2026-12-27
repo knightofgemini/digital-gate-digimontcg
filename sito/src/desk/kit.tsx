@@ -84,6 +84,8 @@ export const P: Record<string, string> = {
   user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5",
   crop: "M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14",
   check: "M5 12.5l4.5 4.5L19 7",
+  priv: "M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8zM8.8 12l2.3 2.3 4.2-4.5",
+  out: "M10 4H5.5v16H10M15 8l4 4-4 4M19 12H9.5",
 };
 export function I({ n, s = 20, w = 2, c, fill }: { n: string; s?: number; w?: number; c?: string; fill?: boolean }) {
   return (

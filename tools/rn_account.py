@@ -6,7 +6,8 @@
 import http.client, json, os, re, ssl, subprocess, sys, time, urllib.parse, urllib.request
 import websocket
 
-OUT, PKG, U = sys.argv[1], "app.digimon.settracker", "https://localhost:8788"
+PLAY = bool(os.environ.get("PLAY"))  # versione Play Store (rn/scripts/play.js): codice interno e collegamenti suoi
+OUT, PKG, SCH, U = sys.argv[1], "app.digitalgate" if PLAY else "app.digimon.settracker", "app.digitalgate" if PLAY else "digitalgate", "https://localhost:8788"
 os.makedirs(OUT, exist_ok=True)
 LOG, FAILS = open(os.path.join(OUT, "account_esito.txt"), "w"), []
 
@@ -56,7 +57,7 @@ def tap(p, which=0, tries=8):
 
 
 def link(p, wait=6):
-    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'digitalgate://" + p + "'", PKG); time.sleep(wait)
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'" + SCH + "://" + p + "'", PKG); time.sleep(wait)
 
 
 def bt27():  # pagina del prodotto, fino alla prima carta della griglia
@@ -73,7 +74,7 @@ def piu(b):
 
 
 def casa(foto=""):  # Home; con foto anche l'ordine dei pulsanti in alto
-    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'digitalgate:///'", PKG); time.sleep(6)
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'" + SCH + ":///'", PKG); time.sleep(6)
     if not foto: return
     l = sorted((n[2][0], n[1]) for n in nodes() if n[2][1] < 320 and re.match("Accedi$|Account |Impostazioni$|Novità", n[1]))
     shot(foto); ok([re.match("Imp|Nov", b) and b[:3] or "omino" for a, b in l] == ["omino", "Imp", "Nov"], "Home: omino, ingranaggio, campanella %s" % l)
@@ -163,7 +164,7 @@ def copie():
     if ok(b, "prima carta di BT27"): piu(b); piu(b)
     ok(find("^2$", 3), "2 copie aggiunte senza account"); shot("a0_copie")
     link("account")
-    ok(find("^Continua con Google$"), "pagina Account senza accesso"); shot("a1_senza_account")
+    ok(find("^Continua con Google$"), "pagina Account senza accesso"); ok(find("^Privacy$", 2), "pulsante Privacy"); shot("a1_senza_account")
 
 
 # Google
@@ -175,6 +176,7 @@ def google():
         auto = bool(find(r"^(Dati salvati nell'account\.|Ada Prova)$", 10)); log("   ritorno da solo nell'app:", auto)
         if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
+    h = {x: [n[2][3] - n[2][1] for n in nodes() if x in (n[0], n[1])] for x in ("Gestisci account", "Privacy", "Esci", "Elimina account")}; ok(all(h.values()), "quattro pulsanti %s" % h)
     W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
     adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4")
 

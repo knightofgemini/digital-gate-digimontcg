@@ -2,6 +2,7 @@ package expo.modules.bgdownload
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -68,6 +69,8 @@ class BgDownloadModule : Module() {
 
     Function("askBattery") {
       try {
+        // versione Play Store: senza il permesso diretto (scripts/play.js) si apre l'elenco di Android
+        check(ctx.checkSelfPermission("android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS") == PackageManager.PERMISSION_GRANTED)
         val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName))
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(i)

@@ -22,11 +22,14 @@ const Para = ({ children }: { children: any }) => {
   const t = useTheme();
   return <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 6 }}>{children}</Text>;
 };
-const Link = ({ label, color, onPress }: { label: string; color: string; onPress: () => void }) => (
-  <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={{ paddingVertical: 10 }}>
-    <Text style={{ color, fontWeight: "600", fontSize: 14 }}>{label}</Text>
-  </Pressable>
-);
+// disegni dei pulsanti (24 × 24, solo contorno)
+const IC = {
+  user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5",
+  priv: "M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8zM8.8 12l2.3 2.3 4.2-4.5",
+  out: "M10 4H5.5v16H10M15 8l4 4-4 4M19 12H9.5",
+  del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+};
+const Privacy = () => <Btn label="Privacy" icon={IC.priv} height={H} style={{ marginTop: 10 }} onPress={() => openSite("/privacy")} />;
 const open = (f: () => Promise<any>) => f().catch(() => toast("Accesso non riuscito. Riprova."));
 
 function Guest() {
@@ -47,10 +50,8 @@ function Guest() {
       </Pressable>
       <Btn label="Nome utente e password" height={H} style={{ marginTop: 10 }} onPress={() => open(() => startLogin(false))} />
       {a.msg ? <Text accessibilityRole="alert" style={{ color: t.accent, fontSize: FS.md, lineHeight: 22, marginTop: 12 }}>{a.msg}</Text> : null}
-      <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 20, marginTop: 14 }}>
-        Continuando accetti l'informativa{" "}
-        <Text onPress={() => openSite("/privacy")} accessibilityRole="link" style={{ color: t.cyan, fontWeight: "600" }}>Privacy</Text>.
-      </Text>
+      <Privacy />
+      <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 20, marginTop: 14 }}>Continuando accetti l'informativa sulla privacy.</Text>
     </>
   );
 }
@@ -102,12 +103,10 @@ function User() {
           </Pressable>
         ))}
       </View>
-      <Btn label="Gestisci account" height={H} onPress={() => openSite("/account")} />
-      <Btn label="Esci" height={H} style={{ marginTop: 10 }} onPress={() => logout()} />
-      <View style={{ flexDirection: "row", gap: 26, marginTop: 24 }}>
-        <Link label="Elimina account" color={t.cards.Red} onPress={() => openSite("/account?elimina=1")} />
-        <Link label="Privacy" color={t.cyan} onPress={() => openSite("/privacy")} />
-      </View>
+      <Btn label="Gestisci account" icon={IC.user} height={H} onPress={() => openSite("/account")} />
+      <Privacy />
+      <Btn label="Esci" icon={IC.out} height={H} style={{ marginTop: 10 }} onPress={() => logout()} />
+      <Btn label="Elimina account" icon={IC.del} danger height={H} style={{ marginTop: 10 }} onPress={() => openSite("/account?elimina=1")} />
     </>
   );
 }

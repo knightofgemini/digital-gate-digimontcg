@@ -149,8 +149,7 @@ function Body() {
       <div className="acw"><span className="av big">{letter(c.user)}</span><div><h2>{c.user.name}</h2>{c.user.g ? <p className="mut sm">Google · {c.user.g}</p> : null}</div></div>
       <p className={cx("acs", k)}><I n={k === "ok" ? "check" : k ? "info" : "up"} s={18} />{l}</p>
       <div className="acn"><button onClick={() => router.navigate("/collezione")}><b>{it(s.copies)}</b><span>carte</span></button><button onClick={() => router.navigate("/mazzi")}><b>{it(DATA.decks.length)}</b><span>mazzi</span></button><button onClick={() => router.navigate("/collezione")}><b>{it(favCount())}</b><span>preferite</span></button></div>
-      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i dati</Btn>{c.user.pw ? <><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn>{c.user.g ? <Btn onClick={() => setAsk("unlink")}>Scollega Google</Btn> : GOOGLE ? <Btn onClick={() => setAsk("link")}>Collega Google</Btn> : null}</> : null}<Btn onClick={logout}>Esci</Btn></div>
-      <div className="acd"><button className="lk del" onClick={() => setAsk("del")}>Elimina account</button><button className="lk" onClick={() => go("/privacy")}>Privacy</button></div>
+      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i dati</Btn>{c.user.pw ? <><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn>{c.user.g ? <Btn onClick={() => setAsk("unlink")}>Scollega Google</Btn> : GOOGLE ? <Btn onClick={() => setAsk("link")}>Collega Google</Btn> : null}</> : null}<Btn icon="priv" onClick={() => go("/privacy")}>Privacy</Btn><Btn icon="out" onClick={logout}>Esci</Btn><Btn icon="trash" className="del" onClick={() => setAsk("del")}>Elimina account</Btn></div>
       {ask ? <Confirm key={ask} kind={ask} close={() => setAsk("")} /> : null}
     </section>
   );

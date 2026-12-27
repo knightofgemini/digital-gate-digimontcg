@@ -275,7 +275,8 @@ export async function startLogin(google: boolean) {
   const v = secret(), stato = secret();
   await SecureStore.setItemAsync(GIRO, JSON.stringify({ v, stato, at: Date.now() }));
   const s = b64u(await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, v, { encoding: Crypto.CryptoEncoding.BASE64 }));
-  await openSite((google ? "/api/entra?scopo=app&s=" : "/account?app=") + s + "&stato=" + stato);
+  // la versione Play Store ha collegamenti suoi (scripts/play.js): il sito deve sapere a quale app tornare
+  await openSite((google ? "/api/entra?scopo=app&s=" : "/account?app=") + s + "&stato=" + stato + ((Constants.expoConfig?.extra as any)?.play ? "&da=play" : ""));
 }
 const NO = "Accesso non riuscito. Riprova.";
 // ritorno dal browser: +native-intent.tsx, anche ad app chiusa nel frattempo

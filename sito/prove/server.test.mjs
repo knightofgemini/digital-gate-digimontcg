@@ -131,9 +131,10 @@ test("app: codici rubati, ripetuti o falsi", async () => {
   const t = await c(); await post("elimina", { v: K("uno") }, a.jar); assert.equal((await go("/api/dati", { h: A(s.s) })).s, 401, "account eliminato: fuori anche l'app"); await ritira(t, v).then(async (r) => r.s === 200 && assert.equal((await go("/api/dati", { h: A(r.j.s) })).s, 401));
 });
 test("app con Google: si torna nell'app con il codice", async () => {
-  const v = K("g" + giro), stato = K("stato" + giro), via = "/api/entra?scopo=app&s=" + hash(v) + "&stato=" + stato, giroG = async (chi, jar = new Map()) => { const a = await go(via, { jar }), b = await go(a.h.location + "&chi=" + chi); return { jar, r: await go(b.h.location, { jar, h: casa() }) }; };
+  const v = K("g" + giro), stato = K("stato" + giro), via = "/api/entra?scopo=app&s=" + hash(v) + "&stato=" + stato, giroG = async (chi, jar = new Map(), da = "") => { const a = await go(via + da, { jar }), b = await go(a.h.location + "&chi=" + chi); return { jar, r: await go(b.h.location, { jar, h: casa() }) }; };
   const { jar, r } = await giroG("app" + giro), l = /href="(digitalgate:[^"]+)"/.exec(r.t)[1]; assert.equal(r.s, 200); assert.ok(l.endsWith("&stato=" + stato)); const c = /codice=([\w-]{43})&/.exec(l)[1];
   assert.ok(!r.t.includes("BroadcastChannel")); assert.equal((await get(jar)).s, 200, "anche il browser è dentro"); const t = await ritira(c, v); assert.equal((await go("/api/dati", { h: A(t.j.s) })).j.u.uid, (await get(jar)).j.u.uid);
+  const pl = (await giroG("app" + giro, new Map(), "&da=play")).r, strano = (await giroG("app" + giro, new Map(), "&da=altro")).r; assert.match(pl.t, /href="app\.digitalgate:\/\/accesso\?codice=/, "versione Play Store"); assert.match(strano.t, /href="digitalgate:\/\/accesso\?codice=/);
   const no = (await giroG("no")).r; assert.match(no.t, /digitalgate:\/\/accesso\?esito=annullato&stato=/); assert.ok(!no.t.includes("codice="));
   for (const x of ["/api/entra?scopo=app", "/api/entra?scopo=app&s=" + hash(v) + "&stato=%22><script>", "/api/entra?scopo=app&s=x&stato=" + stato]) { const z = await go(x); assert.equal(esito(z), "errore"); assert.ok(!z.t.includes("digitalgate:")); }
 });

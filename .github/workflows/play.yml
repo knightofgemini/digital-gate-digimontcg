@@ -1,0 +1,97 @@
+name: Versione Play Store
+# File .aab da caricare nella Play Console (27 dicembre 2026, richiesta dell'utente). Non pubblica niente: il file resta negli allegati
+# dell'esecuzione ("play", DigitalGate.aab). Cosa cambia rispetto all'APK: rn/scripts/play.js. L'APK di GitHub (apk.yml) resta com'è.
+# Firmato con la chiave dei segreti (ANDROID_KEY), che per Google è la "chiave di caricamento": quella finale la crea e la tiene Google.
+# versionCode = numero di esecuzione di questo flusso: non cambiare nome al file dopo il primo caricamento, ripartirebbe da 1.
+on:
+  push:
+    branches: [play-store]
+    paths: [".github/workflows/play.yml", "rn/play/**", "rn/scripts/play.js", "rn/src/UpdatePlay.tsx", "rn/app.json", "rn/package*.json", "rn/modules/**", "rn/plugins/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: play-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: rn/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: git fetch -q --depth=1 origin prezzi && git show FETCH_HEAD:prices.json > /tmp/p.json && mv /tmp/p.json src/prices.json || echo "ramo prezzi non disponibile"
+      - run: npm ci
+        working-directory: rn
+      # dati delle carte di main (con la loro data, come in apk.yml)
+      - run: |
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:src/data.json > src/data.json
+          git show FETCH_HEAD:src/products.json > src/products.json
+          echo "DATA_T=$(git log -1 --format=%ct FETCH_HEAD)" >> $GITHUB_ENV
+      - run: node scripts/sync-data.js && node scripts/ocr-files.js && node scripts/play.js && npx tsc --noEmit
+        working-directory: rn
+      - name: Numero di versione
+        working-directory: rn
+        env: { VC: "${{ github.run_number }}" }
+        run: |
+          node -e 'const fs = require("fs"), j = JSON.parse(fs.readFileSync("app.json", "utf8")); j.expo.android.versionCode = +process.env.VC; j.expo.version = "2.1." + process.env.VC; fs.writeFileSync("app.json", JSON.stringify(j, null, 2)); console.log(j.expo.android, j.expo.version);'
+      - run: npx expo prebuild --platform android --clean --no-install
+        working-directory: rn
+      - working-directory: rn
+        run: |
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.webp
+          cp -r ../android-res/. android/app/src/main/res/
+          cp ../android-keys/debug.keystore android/app/debug.keystore
+          printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\norg.gradle.caching=true\nreactNativeArchitectures=arm64-v8a,armeabi-v7a\n' >> android/gradle.properties
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-arm-${{ hashFiles('rn/package-lock.json') }}-play-${{ github.run_id }}
+          restore-keys: |
+            gradle-arm-${{ hashFiles('rn/package-lock.json') }}-
+            gradle-arm-
+      - working-directory: rn/android
+        run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon 2>&1 | tail -60 && test -f app/build/outputs/bundle/release/app-release.aab
+      # Gradle firma con la chiave vecchia (pubblica): si toglie quella firma e si mette la chiave nuova
+      - name: Firma
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEY" && test -n "$ANDROID_KEY_PASSWORD"
+          cp rn/android/app/build/outputs/bundle/release/app-release.aab DigitalGate.aab
+          zip -q -d DigitalGate.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' META-INF/MANIFEST.MF || true
+          T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; umask 077
+          printf '%s' "$ANDROID_KEY" | tr -d ' \r\n' | base64 -d > "$T/k.pfx"
+          export P; P=$(printf '%s' "$ANDROID_KEY_PASSWORD" | tr -d ' \r\n')
+          A=$(keytool -list -v -keystore "$T/k.pfx" -storetype PKCS12 -storepass:env P 2>/dev/null | sed -n 's/^Alias name: //p' | head -1)
+          jarsigner -keystore "$T/k.pfx" -storetype PKCS12 -storepass:env P -sigalg SHA256withRSA -digestalg SHA-256 DigitalGate.aab "$A" > /dev/null
+          jarsigner -verify DigitalGate.aab | grep -q "jar verified"
+          N=$(keytool -printcert -jarfile DigitalGate.aab | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          F=android-keys/chiave-nuova.sha256; if [ -f $F ]; then test "$(tr -d ' \r\n' < $F)" = "$N"; fi; echo "firma: $N"
+          chmod 644 DigitalGate.aab
+      # quello che Google leggerà: codice interno, permessi, versione di Android
+      - name: Controllo
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release download --repo google/bundletool -p 'bundletool-all-*.jar' -O /tmp/bt.jar
+          java -jar /tmp/bt.jar validate --bundle DigitalGate.aab > /dev/null
+          java -jar /tmp/bt.jar dump manifest --bundle DigitalGate.aab > /tmp/m.xml
+          grep -oE 'package="[^"]+"|versionCode="[^"]+"|versionName="[^"]+"|targetSdkVersion="[^"]+"|uses-permission[^>]*name="[^"]+"|android:scheme="[^"]+"' /tmp/m.xml | sort -u
+          grep -q 'package="app.digitalgate"' /tmp/m.xml
+          echo "-- «digimon» nel manifesto:"; ! grep -i "digimon" /tmp/m.xml
+          ! grep -qE "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY" /tmp/m.xml
+          unzip -q -o DigitalGate.aab 'base/dex/*' 'base/assets/index.android.bundle' -d /tmp/x
+          grep -a -q "PlayUpdateModule" /tmp/x/base/dex/*.dex
+          ! grep -a -q "DigimonSetTracker" /tmp/x/base/assets/index.android.bundle
+          ls -la DigitalGate.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: play, path: DigitalGate.aab, retention-days: 30 }
