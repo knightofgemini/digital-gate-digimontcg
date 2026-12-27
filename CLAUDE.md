@@ -772,7 +772,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   sommano). Senza accesso le modifiche restano nella pagina e si invita ad accedere; i dati di prima nel browser si offrono
   all'account. Moduli e pagine `/account` e `/privacy` in `desk/account.tsx`: **se cambiano i dati raccolti o i servizi usati, aggiornare la
   Privacy**. Prove: `account-prova.yml`; in locale `sito/prove/avvia.sh`, `server.test.mjs`, `account_e2e.py`.
-- **Continua con Google (27 dicembre 2026, ramo `google-login`, richiesta dell'utente; non ancora pubblicato)**: accanto a nome utente e password, che
+- **Continua con Google (27 dicembre 2026, ramo `google-login`, pubblicato sul sito il 27 dicembre dal ramo `google-sito`, senza i testi nuovi di `testi-puliti`)**: accanto a nome utente e password, che
   restano. Segreti `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` creati dall'utente (**mai chiederli in chat**), ritorno su
   `https://digitalgate.app/api/google`; `sito/prove/google_vero.sh` controlla che Google li accetti senza mostrarli (flusso `google-prova.yml`: accettati
   il 27 dicembre). Il pulsante compare solo se i segreti ci sono (`SITO_GOOGLE` in `cloudflare.yml` → `google` in `account.json` → `GOOGLE`
