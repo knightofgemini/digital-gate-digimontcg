@@ -87,11 +87,18 @@ jobs:
           java -jar /tmp/bt.jar dump manifest --bundle DigitalGate.aab > /tmp/m.xml
           grep -oE 'package="[^"]+"|versionCode="[^"]+"|versionName="[^"]+"|targetSdkVersion="[^"]+"|uses-permission[^>]*name="[^"]+"|android:scheme="[^"]+"' /tmp/m.xml | sort -u
           grep -q 'package="app.digitalgate"' /tmp/m.xml
-          echo "-- «digimon» nel manifesto:"; ! grep -i "digimon" /tmp/m.xml
-          ! grep -qE "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY" /tmp/m.xml
+          no() { if grep -aqiE "$1" "${@:2}"; then echo "::error::trovato «$1»: non deve esserci"; exit 1; fi; echo "assente: $1"; }
+          si() { grep -aq "$1" "${@:2}" || { echo "::error::manca «$1»"; exit 1; }; echo "presente: $1"; }
+          no digimon /tmp/m.xml
+          no "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY" /tmp/m.xml
           unzip -q -o DigitalGate.aab 'base/dex/*' 'base/assets/index.android.bundle' -d /tmp/x
-          grep -a -q "PlayUpdateModule" /tmp/x/base/dex/*.dex
-          ! grep -a -q "DigimonSetTracker" /tmp/x/base/assets/index.android.bundle
+          # R8 può cambiare il nome delle classi: si cerca il nome con cui il modulo si presenta all'app
+          si PlayUpdate /tmp/x/base/dex/*.dex
+          si PlayUpdate /tmp/x/base/assets/index.android.bundle
+          no DigimonSetTracker /tmp/x/base/assets/index.android.bundle
           ls -la DigitalGate.aab
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with: { name: play-da-controllare, path: DigitalGate.aab, retention-days: 3, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: play, path: DigitalGate.aab, retention-days: 30 }
