@@ -3,15 +3,14 @@
 // (stesse multiGet e setItem), solo se in sito/account.json gli account sono attivi. Altrimenti il sito resta com'era.
 // Senza accesso le modifiche restano nella pagina finché è aperta e si propone di accedere.
 // Tre righe per utente (qty, fav, decks), ognuna con la sua versione. Si scrive solo se la versione è ancora quella letta;
-// se no si rilegge, si unisce (cloudMerge.ts) e si riprova. Il server è sito/server/_worker.js.
+// se no si rilegge, si unisce (cloudMerge.ts: ogni voce ha la sua data, vince la modifica più recente) e si riprova. Il server è sito/server/_worker.js.
 import { useSyncExternalStore } from "react";
 import CFG from "./account.json";
-import { mergeDecks, mergeFav, mergeQty, same } from "./cloudMerge";
+import { type Doc, type K, addGuest, edit, join, none, pack, same, shift, toDoc, unpack } from "./cloudMerge";
 import { passKey } from "./cloudKey";
 import { exportText, importText, loadStore } from "./store";
 import { toast } from "./toast";
 
-type K = "qty" | "fav" | "decks";
 type Data = { qty: Record<string, number>; fav: any; decks: any[] };
 // pw = ha nome utente e password; g = email dell'account Google collegato ("" = nessuno)
 export type User = { uid: string; name: string; pw: boolean; g: string };
@@ -22,11 +21,13 @@ export const GOOGLE = CLOUD && !!C.google;
 export const CONTACT: string = C.contatto || "";
 const KS: K[] = ["qty", "fav", "decks"], KEY: Record<K, string> = { qty: "dgm-qty", fav: "dg-fav", decks: "dgm-decks" }, FLAG = "dg-account";
 const empty = (): Data => ({ qty: {}, fav: { f: {}, l: [], a: {} }, decks: [] });
-const MERGE: Record<K, (b: any, l: any, r: any) => any> = { qty: mergeQty, fav: mergeFav, decks: mergeDecks };
 const parse = (s: any, d: any) => { try { const v = JSON.parse(s || "null"); return v && typeof v === "object" ? v : d; } catch { return d; } };
 const fix = (k: K, v: any) => (k === "decks" ? (Array.isArray(v) ? v.filter((d) => d && d.id && d.cards) : []) : k === "fav" ? { f: v.f || {}, l: Array.isArray(v.l) ? v.l : [], a: v.a || {} } : v);
 
-let cur = empty(), base = empty();
+// cur = quello che c'è qui, base = l'ultima versione uguale a quella del server
+const clean = (): Record<K, Doc> => ({ qty: none(), fav: none(), decks: none() });
+let cur = clean(), base = clean(), off = 0, guest = true; // off = ora del server meno ora di qui; guest = niente ancora letto da un account
+const now = () => Date.now() + off;
 const ver: Record<K, number> = { qty: 0, fav: 0, decks: 0 };
 let S: Cloud = { ph: "guest", user: null, dirty: false, err: "", at: 0, ask: false, old: null, rec: "" }, asked = false;
 const subs = new Set<() => void>();
@@ -40,11 +41,11 @@ const dirtyKeys = () => KS.filter((k) => !same(cur[k], base[k]));
 
 // ---- al posto di AsyncStorage (solo per store.ts)
 export default {
-  multiGet: async (ks: string[]): Promise<[string, string | null][]> => ks.map((x) => { const k = KS.find((y) => KEY[y] === x); return [x, k ? JSON.stringify(cur[k]) : null]; }),
+  multiGet: async (ks: string[]): Promise<[string, string | null][]> => ks.map((x) => { const k = KS.find((y) => KEY[y] === x); return [x, k ? JSON.stringify(unpack(k, cur[k].d)) : null]; }),
   setItem: async (x: string, s: string) => {
     const k = KS.find((y) => KEY[y] === x);
     if (!k) return;
-    cur[k] = fix(k, parse(s, empty()[k]));
+    cur[k] = edit(k, cur[k], pack(k, fix(k, parse(s, empty()[k]))), now());
     const d = dirtyKeys().length > 0;
     if (d !== S.dirty) put({ dirty: d });
     if (!d) return;
@@ -62,9 +63,12 @@ async function call(path: string, body?: any): Promise<any> {
   const why = await r.json().then((x) => String(x.e || ""), () => "");
   throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no", why);
 }
-async function read(): Promise<{ u: User; d: Data; v: Record<K, number> }> {
-  const x = await call("dati"), d: any = {}, v: any = {};
-  KS.forEach((k) => { const y = x.d[k]; v[k] = y ? y.v : 0; d[k] = fix(k, parse(y && y.j, empty()[k])); });
+type Got = { u: User; d: Record<K, Doc>; v: Record<K, number> };
+async function read(): Promise<Got> {
+  const a = Date.now(), x = await call("dati"), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off, d: any = {}, v: any = {};
+  KS.forEach((k) => { const y = x.d[k]; v[k] = y ? y.v : 0; d[k] = toDoc(k, parse(y && y.j, null)); });
+  // sotto i 2 secondi è il tempo della rete, non un orologio sbagliato
+  if (Math.abs(o - off) > 2000) { KS.forEach((k) => (cur[k] = shift(cur[k], base[k], o - off))); off = o; }
   return { u: x.u, d, v };
 }
 async function write(ks: K[]) {
@@ -76,13 +80,15 @@ async function write(ks: K[]) {
   if (r.vecchi.length) throw new Fail("old");
 }
 // legge, unisce a quello che c'è qui e ridisegna
-async function pull(x?: { d: Data; v: Record<K, number> }) {
+async function pull(x?: Got) {
   const uid = S.user!.uid, r = x || (await read());
   if (!S.user || S.user.uid !== uid) return;
   if ((r as any).u && (r as any).u.uid !== uid) throw new Fail("out"); // in un'altra scheda è entrato un altro account
   if ((r as any).u && !same((r as any).u, S.user)) put({ user: (r as any).u });
   let ch = false;
-  KS.forEach((k) => { const m = MERGE[k](base[k], cur[k], r.d[k]); ch = ch || !same(m, cur[k]); (cur as any)[k] = m; (base as any)[k] = r.d[k]; ver[k] = r.v[k]; });
+  if (guest) cur.qty = addGuest(cur.qty, r.d.qty, now());
+  ch = guest; guest = false;
+  KS.forEach((k) => { const m = join(cur[k], r.d[k]); ch = ch || !same(m.d, cur[k].d); cur[k] = m; base[k] = r.d[k]; ver[k] = r.v[k]; });
   if (ch) await loadStore();
 }
 let tm: any = 0, run: Promise<void> | null = null, wait = 0, seen = 0;
@@ -132,14 +138,14 @@ function onUser(u: User | null, got?: any) {
   if ((u && u.uid) === (S.user && S.user.uid)) return;
   KS.forEach((k) => (ver[k] = 0));
   if (u) {
-    // quello che si è toccato prima di accedere si somma a quello che c'è nell'account
-    // (dopo un accesso scaduto si confronta ancora con l'ultima versione letta; se entra un altro account si riparte da zero)
-    if (lost !== u.uid) { base = empty(); if (lost) { cur = empty(); loadStore(); } }
+    // le copie segnate prima di accedere si aggiungono a quelle dell'account
+    // (dopo un accesso scaduto valgono le date come fra due dispositivi; se entra un altro account si riparte da zero)
+    if (lost !== u.uid) { base = clean(); guest = true; if (lost) { cur = clean(); loadStore(); } }
     lost = ""; flag(true);
     put({ user: u, ph: "load", ask: false, err: "", old: oldData() });
     sync(true, got);
   } else {
-    cur = empty(); base = empty(); lost = ""; clearTimeout(tm); flag(false);
+    cur = clean(); base = clean(); guest = true; lost = ""; clearTimeout(tm); flag(false);
     put({ user: null, ph: "guest", dirty: false, err: "", old: null, rec: "" });
     loadStore();
   }
@@ -239,7 +245,7 @@ export async function removeAccount(pass: string): Promise<string> {
     else if (Date.now() - sure > 240e3) { const e = await google("conferma"); if (e !== "confermato") return e === "annullato" ? "Conferma annullata." : ESITI[e] || ""; }
     clearTimeout(tm); if (run) await run;
     await call("elimina", { v });
-    cur = empty(); base = empty(); onUser(null);
+    cur = clean(); base = clean(); onUser(null);
     toast("Account e dati eliminati."); return "";
   } catch (e) { if (S.user) sync(true); return wrong(e); }
 }
@@ -260,7 +266,7 @@ export function startCloud() {
   if (esito) {
     try {
       const h = parse(sessionStorage.getItem(HOLD), null); sessionStorage.removeItem(HOLD);
-      if (h && h.cur) { KS.forEach((k) => ((cur as any)[k] = fix(k, h.cur[k] || empty()[k]))); lost = h.uid || ""; if (lost) base = empty(); put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
+      if (h && h.cur) { KS.forEach((k) => (cur[k] = toDoc(k, h.cur[k]))); lost = h.uid || ""; if (lost) { base = clean(); guest = false; } put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
     } catch {}
     // l'indirizzo si pulisce dopo che il router ha finito di aprire la pagina, che altrimenti ce lo rimette
     const pulisci = (n: number) => setTimeout(() => { if (/[?&]accesso=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); if (n) pulisci(n - 1); } }, 800);

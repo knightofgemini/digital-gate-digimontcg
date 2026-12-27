@@ -111,3 +111,22 @@ test("eliminare un account senza password", async () => {
   assert.equal(esito(await via(a.jar, chi, { scopo: "conferma" })), "confermato"); assert.equal((await post("elimina", {}, b.jar)).s, 403, "vale solo per quel dispositivo"); assert.equal((await post("elimina", {}, a.jar)).s, 200);
   assert.equal((await get(b.jar)).s, 401); const c = await conG(chi); assert.notEqual(c.u.uid, a.u.uid); assert.deepEqual((await get(c.jar)).j.d, {}, "chi torna riparte da zero");
 });
+// ---- accesso dell'app: codice consegnato dalla pagina, sessione nell'intestazione Authorization
+const hash = (x) => createHash("sha256").update(x).digest("base64url"), A = (s) => ({ Authorization: "Bearer " + s, Origin: "" });
+const ritira = (c, v) => go("/api/ritira", { m: "POST", body: { c, v }, h: { Origin: "" } });
+const app = async (jar) => { const v = K("segreto" + Math.random()), c = (await post("consegna", { s: hash(v) }, jar)).j.c, r = await ritira(c, v); assert.equal(r.s, 200, r.t); return { s: r.j.s, c, v }; };
+test("app: consegna, dati in comune con il sito, uscita", async () => {
+  const a = await nuovo("ape"), x = await app(a.jar), d = await go("/api/dati", { h: A(x.s) }); assert.equal(d.s, 200); assert.equal(d.j.u.uid, a.u); assert.ok(Math.abs(d.j.ora - Date.now()) < 5000); assert.equal(d.h["set-cookie"], undefined);
+  assert.deepEqual((await go("/api/dati", { m: "POST", body: { u: a.u, d: q({ x: 1 }, 0) }, h: A(x.s) })).j.v, { qty: 1 }); assert.equal((await get(a.jar)).j.d.qty.j, '{"x":1}');
+  assert.equal((await go("/api/esci", { m: "POST", body: {}, h: A(x.s) })).s, 200); assert.equal((await go("/api/dati", { h: A(x.s) })).s, 401); assert.equal((await get(a.jar)).s, 200, "il browser resta dentro");
+});
+test("app: codici rubati, ripetuti o falsi", async () => {
+  const a = await nuovo("asa"), v = K("v" + giro), c = async () => (await post("consegna", { s: hash(v) }, a.jar)).j.c, x = await c();
+  assert.equal((await ritira(x, K("altro"))).s, 403, "senza il segreto del telefono non serve"); assert.equal((await ritira(x, v)).s, 403, "e dopo un tentativo sbagliato è bruciato");
+  const y = await c(); assert.equal((await ritira(y, v)).s, 200); assert.equal((await ritira(y, v)).s, 403, "vale una volta"); assert.equal((await ritira(K("inventato"), v)).s, 403); assert.equal((await ritira("", v)).s, 400);
+  const z = await c(), g = await Promise.all([1, 2, 3].map(() => ritira(z, v))); assert.equal(g.filter((r) => r.s === 200).length, 1, "tre insieme, uno solo");
+  assert.equal((await post("consegna", { s: hash(v) }, new Map())).s, 401); assert.equal((await post("consegna", { s: "corta" }, a.jar)).s, 400); assert.equal((await post("consegna", { s: hash(v) }, a.jar, { Origin: "https://altro.it" })).j.e, "origine");
+  const s = await app(a.jar); assert.equal((await go("/api/consegna", { m: "POST", body: { s: hash(v) }, h: A(s.s) })).s, 403, "l'app non apre altre app");
+  assert.equal((await post("dati", { u: a.u, d: q({ x: 1 }, 0) }, a.jar, { Origin: "https://altro.it", Authorization: "Bearer " + "a".repeat(43) })).s, 401, "un codice falso non fa valere il cookie");
+  const t = await c(); await post("elimina", { v: K("uno") }, a.jar); assert.equal((await go("/api/dati", { h: A(s.s) })).s, 401, "account eliminato: fuori anche l'app"); await ritira(t, v).then(async (r) => r.s === 200 && assert.equal((await go("/api/dati", { h: A(r.j.s) })).s, 401));
+});

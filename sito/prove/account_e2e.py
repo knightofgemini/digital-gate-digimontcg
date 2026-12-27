@@ -59,7 +59,7 @@ async def main():
     ok(n>0,'pulsanti + sul telefono ('+str(n)+')')
     if n:
       await asyncio.gather(hp.nth(0).click(),plus.nth(0).click()); await p.wait_for_timeout(6000)
-      await p.goto(U+'/prodotto/bt27'); await p.wait_for_timeout(6000); v=await p.locator('article .qty b').nth(0).inner_text(); ok(v=='4','+1 da due dispositivi insieme: 2 → '+v)
+      await p.goto(U+'/prodotto/bt27'); await p.wait_for_timeout(6000); v=await p.locator('article .qty b').nth(0).inner_text(); ok(v=='3','+1 da due dispositivi insieme, vince il più recente: 2 → '+v)
     # mazzo
     await p.goto(U+'/mazzi'); await p.wait_for_timeout(4000)
     # senza rete e poi di nuovo

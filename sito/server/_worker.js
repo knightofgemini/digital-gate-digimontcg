@@ -16,11 +16,13 @@ const read = (q, n) => { for (const x of (q.headers.get("Cookie") || "").split(/
 const BASE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { ...BASE, "Content-Type": "application/json", ...h } });
 
+// sito: cookie che la pagina non legge. App: lo stesso codice nell'intestazione Authorization (mai tutti e due)
+const bearer = (q) => { const m = /^Bearer ([\w-]{43})$/.exec(q.headers.get("Authorization") || ""); return m ? m[1] : ""; };
 async function session(q, env) {
-  const c = read(q, SESS);
+  const app = bearer(q), c = app || read(q, SESS);
   if (!/^[\w-]{43}$/.test(c)) return null;
   const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
-  return s ? { ...s, c } : null;
+  return s ? { ...s, c, app: !!app } : null;
 }
 
 // ---- accesso
@@ -164,13 +166,31 @@ async function fromGoogle(q, env, u) {
   return end(u, "ok", mode, await open(q, env, x.uid));
 }
 
+// ---- accesso dell'app: si entra nella pagina del sito aperta nel browser, che consegna all'app un codice da usare una volta entro 2 minuti.
+// L'app ha mandato prima una sfida (impronta di un segreto che resta nel telefono): chi intercettasse il codice non saprebbe usarlo
+async function handOver(env, s, o) {
+  if (s.app) return json({ e: "origine" }, 403);
+  if (!KEY.test(o.s || "")) return json({ e: "dati" }, 400);
+  const c = rnd();
+  await env.DB.batch([env.DB.prepare("DELETE FROM consegne WHERE fine < ?").bind(now()), env.DB.prepare("INSERT INTO consegne (k, uid, sfida, fine) VALUES (?, ?, ?, ?)").bind(await sha(c), s.id, o.s, now() + 120)]);
+  return json({ c });
+}
+async function takeOver(q, env, o) {
+  if (!KEY.test(o.c || "") || !KEY.test(o.v || "")) return json({ e: "dati" }, 400);
+  const x = await env.DB.prepare("DELETE FROM consegne WHERE k = ? RETURNING uid, sfida, fine").bind(await sha(o.c)).first();
+  if (!x || x.fine <= now() || !eq(await sha(o.v), x.sfida)) return json({ e: "credenziali" }, 403);
+  const c = rnd();
+  await env.DB.batch([env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(now()), env.DB.prepare("INSERT INTO sessioni (h, uid, scade) SELECT ?, id, ? FROM utenti WHERE id = ?").bind(await sha(c), now() + LUNGA, x.uid)]);
+  return json({ s: c });
+}
+
 // ---- dati
 async function load(env, s) {
   const { results } = await env.DB.prepare("SELECT k, j, v FROM dati WHERE uid = ?").bind(s.id).all(), d = {};
   results.forEach((x) => (d[x.k] = { j: x.j, v: x.v }));
   const h = {};
-  if (s.scade < now() + LUNGA - 30 * DAY) { await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE h = ?").bind(now() + LUNGA, s.sh).run(); h["Set-Cookie"] = cookie(SESS, s.c, LUNGA); }
-  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "" }, d }, 200, h);
+  if (s.scade < now() + LUNGA - 30 * DAY) { await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE h = ?").bind(now() + LUNGA, s.sh).run(); if (!s.app) h["Set-Cookie"] = cookie(SESS, s.c, LUNGA); }
+  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "" }, d, ora: Date.now() }, 200, h);
 }
 // v = versione letta dalla pagina: se nel frattempo ha salvato un altro dispositivo non si scrive e il nome torna in "vecchi"
 async function save(env, s, o) {
@@ -190,22 +210,24 @@ async function save(env, s, o) {
   return json({ v, vecchi });
 }
 async function api(q, env, u) {
-  const p = u.pathname, m = q.method, free = { "/api/registra": register, "/api/entra": enter, "/api/recupera": recover };
+  const p = u.pathname, m = q.method, free = { "/api/registra": register, "/api/entra": enter, "/api/recupera": recover, "/api/ritira": takeOver };
   if (m === "GET" && p === "/api/dati") { const s = await session(q, env); return s ? load(env, s) : json({ e: "accesso" }, 401); }
   if (m === "GET" && p === "/api/entra") return toGoogle(env, u);
   if (m === "GET" && p === "/api/google") return fromGoogle(q, env, u);
-  if (m !== "POST" || !(free[p] || ["/api/dati", "/api/esci", "/api/password", "/api/codice", "/api/collega", "/api/scollega", "/api/elimina"].includes(p))) return json({ e: "indirizzo" }, 404);
-  // le modifiche si accettano solo dalle pagine di questo sito
-  if (q.headers.get("Origin") !== u.origin || !(q.headers.get("Content-Type") || "").startsWith("application/json")) return json({ e: "origine" }, 403);
+  if (m !== "POST" || !(free[p] || ["/api/dati", "/api/esci", "/api/password", "/api/codice", "/api/collega", "/api/scollega", "/api/consegna", "/api/elimina"].includes(p))) return json({ e: "indirizzo" }, 404);
+  // le modifiche si accettano solo dalle pagine di questo sito, o dall'app: un altro sito non può mandare il suo codice
+  const app = !!bearer(q) || p === "/api/ritira";
+  if ((!app && q.headers.get("Origin") !== u.origin) || !(q.headers.get("Content-Type") || "").startsWith("application/json")) return json({ e: "origine" }, 403);
   const t = await q.text();
   if (t.length > (p === "/api/dati" ? MAX * 3 + 1000 : 2000)) return json({ e: "grande" }, 413);
   let o; try { o = JSON.parse(t); } catch {}
   if (!o || typeof o !== "object") return json({ e: "dati" }, 400);
-  for (const k of ["n", "p", "v", "c"]) if (o[k] !== undefined && typeof o[k] !== "string") return json({ e: "dati" }, 400);
+  for (const k of ["n", "p", "v", "c", "s"]) if (o[k] !== undefined && typeof o[k] !== "string") return json({ e: "dati" }, 400);
   if (free[p]) return free[p](q, env, o);
   const s = await session(q, env);
   if (!s) return json({ e: "accesso" }, 401);
   if (p === "/api/dati") return save(env, s, o);
+  if (p === "/api/consegna") return handOver(env, s, o);
   if (p !== "/api/esci") return guarded(q, env, s, p, o);
   await env.DB.prepare("DELETE FROM sessioni WHERE h = ?").bind(s.sh).run();
   return json({}, 200, { "Set-Cookie": cookie(SESS, "", 0) });

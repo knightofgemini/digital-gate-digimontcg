@@ -790,3 +790,12 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   conferma a Google. Google si apre in una finestra e avvisa con `BroadcastChannel`; dal sito sulla schermata Home passa dalla stessa pagina
   (`/account?accesso=…`). Un primo accesso con Google crea un profilo nuovo: chi ha già un nome utente deve prima entrare con quello e premere «Collega
   Google». Marchio ufficiale in `sito/public/site/google.png` (da `tools/probe_google_button.py`). Prove con Google finto: `server.test.mjs`, `google_e2e.py`.
+- **Account anche nell'app: preparazione (27 dicembre 2026, ramo `app-account`, non pubblicato; decisioni dell'utente)**: account facoltativo, lo
+  stesso del sito; **fra dispositivi vince la modifica con la data più recente**, voce per voce, eliminazioni comprese (niente somma delle copie,
+  niente copia dei mazzi scartati). Regola in `sito/src/cloudMerge.ts` (`Doc` = `{d: valori, t: date}`; `edit` dà la data, `join` unisce, `shift` corregge le
+  date non ancora salvate se l'orologio del dispositivo è sbagliato, con `ora` di `GET /api/dati`). Una sola data per voce, sostituita e mai accumulata: con
+  tutto il catalogo circa 330.000 caratteri su 900.000. Unica eccezione: le copie segnate **sul sito prima di accedere** si aggiungono (`addGuest`).
+  Server: sessione dell'app in `Authorization: Bearer`; la pagina del sito chiede un codice (`/api/consegna`, con la sfida dell'app), l'app lo cambia con la sua
+  sessione (`/api/ritira`, una volta, entro 2 minuti, tabella `consegne`). **Da fare**: pulsante «Continua nell'app» nella pagina Account aperta dall'app (serve un
+  tocco dell'utente), parte in `rn/` (dati nel telefono sempre, invio quando c'è rete, voce Account in Altro, eliminazione), `cloudMerge.ts` da spostare in
+  `rn/src`, poi Google con un tocco (Credential Manager; registrare solo l'impronta della chiave nuova, mai quella vecchia, che è pubblica).
