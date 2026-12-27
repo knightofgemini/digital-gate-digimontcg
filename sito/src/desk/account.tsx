@@ -2,7 +2,7 @@
 // Compare solo se gli account sono attivi (CLOUD in cloud.ts, cioè "attivo" in sito/account.json).
 import React, { useId, useState } from "react";
 import { router, usePathname } from "expo-router";
-import { CLOUD, CONTACT, askLogin, changePass, forgetOld, forgetRec, importOld, login, logout, newCode, recover, register, removeAccount, retry, saveCopy, useCloud } from "../cloud";
+import { CLOUD, CONTACT, GOOGLE, askLogin, changePass, forgetOld, forgetRec, googleLogin, importOld, linkGoogle, unlinkGoogle, login, logout, newCode, recover, register, removeAccount, retry, saveCopy, useCloud } from "../cloud";
 import { PASS_MIN, badName, badPass } from "../cloudKey";
 import { FS, useTheme } from "../theme";
 import { collStats, favCount, S as DATA, useStore } from "../store";
@@ -34,6 +34,12 @@ function useForm(check: () => Record<string, string>, send: () => Promise<string
   return { er, msg, busy, submit, clear: () => { setEr({}); setMsg(""); } };
 }
 const Foot = ({ f, ok, wait }: any) => <>{f.msg ? <p className="acm" role="alert">{f.msg}</p> : null}<button type="submit" className="btn pri w" disabled={f.busy}>{f.busy ? wait : ok}</button></>;
+// marchio e colori del pulsante: quelli ufficiali di Google (developers.google.com/identity/branding-guidelines)
+function GoogleBtn({ close }: { close?: () => void }) {
+  const [msg, setMsg] = useState("");
+  if (!GOOGLE) return null;
+  return <div className="gob"><button type="button" className="goo" onClick={async () => { setMsg(""); setMsg(await googleLogin()); }}><img src="/site/google.png" alt="" width={20} height={20} />Continua con Google</button>{msg ? <p className="acm" role="alert">{msg}</p> : null}<Priv close={close} /><p className="oppure"><span>oppure</span></p></div>;
+}
 type Mode = "in" | "new" | "rec";
 export function AuthForm({ first = "in", close }: { first?: Mode; close?: () => void }) {
   const [m, setM] = useState<Mode>(first), [n, setN] = useState(""), [p, setP] = useState(""), [c, setC] = useState("");
@@ -41,13 +47,14 @@ export function AuthForm({ first = "in", close }: { first?: Mode; close?: () => 
   const to = (x: Mode) => { setM(x); setP(""); f.clear(); };
   return (
     <form className="acfm" onSubmit={f.submit} noValidate>
+      {m === "rec" ? null : <GoogleBtn close={close} />}
       {m === "rec" ? <p className="mut">Usa il codice di recupero che hai salvato quando hai creato l'account, e scegli una password nuova.</p> : <div className="actb" role="tablist"><button type="button" role="tab" aria-selected={m === "in"} onClick={() => to("in")}>Accedi</button><button type="button" role="tab" aria-selected={m === "new"} onClick={() => to("new")}>Registrati</button></div>}
       <Field label="Nome utente" name="username" autoComplete="username" value={n} onChange={(e: any) => setN(e.target.value)} err={f.er.n} hint={m === "new" ? "Lo vedi solo tu. Da 3 a 20 lettere e numeri." : ""} />
       {m === "rec" ? <Field label="Codice di recupero" name="codice" autoComplete="off" value={c} onChange={(e: any) => setC(e.target.value)} err={f.er.c} /> : null}
       <Field key={m} pass label={m === "rec" ? "Password nuova" : "Password"} name="password" autoComplete={m === "in" ? "current-password" : "new-password"} value={p} onChange={(e: any) => setP(e.target.value)} err={f.er.p} hint={m === "in" ? "" : "Almeno " + PASS_MIN + " caratteri, diversa da quelle che usi altrove."} />
       <Foot f={f} ok={m === "in" ? "Accedi" : m === "new" ? "Crea account" : "Cambia password e accedi"} wait="Un momento…" />
       {m === "in" ? <button type="button" className="lk" onClick={() => to("rec")}>Password dimenticata?</button> : m === "rec" ? <button type="button" className="lk" onClick={() => to("in")}>Torna all'accesso</button> : null}
-      {m === "new" ? <Priv close={close} /> : null}
+      {m === "new" && !GOOGLE ? <Priv close={close} /> : null}
     </form>
   );
 }
@@ -58,12 +65,13 @@ function RecCode({ code, name }: { code: string; name: string }) {
   const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Digital Gate - codice di recupero\r\n\r\nNome utente: " + name + "\r\nCodice: " + code + "\r\n\r\nServe per scegliere una password nuova se dimentichi la tua. Non darlo a nessuno.\r\n"], { type: "text/plain" })); a.download = "digital-gate-codice.txt"; a.click(); };
   return <Dialog title="Salva il codice di recupero"><p className="mut">È l'unico modo per rientrare se dimentichi la password: non abbiamo la tua email e non possiamo rimandartelo. Si vede solo adesso.</p><p className="accd" aria-label="Codice di recupero">{code}</p><div className="rb l"><Btn icon="copy" onClick={() => navigator.clipboard.writeText(code).then(() => toast("Codice copiato."), () => toast("Non riesco a copiare: scrivilo o scaricalo."))}>Copia</Btn><Btn icon="dl" onClick={save}>Scarica</Btn></div><button type="button" className="btn pri w" onClick={forgetRec}>L'ho salvato</button></Dialog>;
 }
-// conferma con la password: cambio password, codice nuovo, eliminazione
-function Confirm({ kind, close }: { kind: "pass" | "code" | "del"; close: () => void }) {
-  const c = useCloud(), name = c.user ? c.user.name : "", [a, setA] = useState(""), [b, setB] = useState("");
-  const f = useForm(() => ({ a: a ? "" : "Scrivi la password.", b: kind !== "pass" ? "" : a === b ? "È uguale a quella di adesso." : badPass(b, name) }), () => (kind === "pass" ? changePass(a, b) : kind === "code" ? newCode(a) : removeAccount(a)), close);
-  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Quello di prima non varrà più.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi verranno cancellati per sempre da tutti i dispositivi. Se vuoi conservarli, prima scarica i tuoi dati.", "Elimina tutto"] }[kind];
-  return <Dialog title={T[0]} close={close}><form className="acfm" onSubmit={f.submit} noValidate>{T[1] ? <p className="mut">{T[1]}</p> : null}<input type="text" name="username" autoComplete="username" value={name} readOnly hidden /><Field pass label="Password di adesso" name="password" autoComplete="current-password" value={a} onChange={(e: any) => setA(e.target.value)} err={f.er.a} />{kind === "pass" ? <Field pass label="Password nuova" name="new-password" autoComplete="new-password" value={b} onChange={(e: any) => setB(e.target.value)} err={f.er.b} hint={"Almeno " + PASS_MIN + " caratteri."} /> : null}<Foot f={f} ok={T[2]} wait="Un momento…" /></form></Dialog>;
+// conferma con la password: cambio password, codice nuovo, Google, eliminazione (senza password conferma Google)
+type Ask = "pass" | "code" | "del" | "link" | "unlink";
+function Confirm({ kind, close }: { kind: Ask; close: () => void }) {
+  const c = useCloud(), name = c.user ? c.user.name : "", pw = !c.user || c.user.pw, [a, setA] = useState(""), [b, setB] = useState("");
+  const f = useForm(() => ({ a: a || !pw ? "" : "Scrivi la password.", b: kind !== "pass" ? "" : a === b ? "È uguale a quella di adesso." : badPass(b, name) }), () => (kind === "pass" ? changePass(a, b) : kind === "code" ? newCode(a) : kind === "link" ? linkGoogle(a) : kind === "unlink" ? unlinkGoogle(a) : removeAccount(a)), close);
+  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Quello di prima non varrà più.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi verranno cancellati per sempre da tutti i dispositivi. Se vuoi conservarli, prima scarica i tuoi dati." + (pw ? "" : " Google ti chiederà di confermare chi sei."), "Elimina tutto"], link: ["Collega Google", "L'accesso con nome utente e password resta attivo.", "Continua con Google"], unlink: ["Scollegare Google?", "L'accesso resta possibile con nome utente e password.", "Scollega"] }[kind];
+  return <Dialog title={T[0]} close={close}><form className="acfm" onSubmit={f.submit} noValidate>{T[1] ? <p className="mut">{T[1]}</p> : null}<input type="text" name="username" autoComplete="username" value={name} readOnly hidden />{pw ? <Field pass label="Password di adesso" name="password" autoComplete="current-password" value={a} onChange={(e: any) => setA(e.target.value)} err={f.er.a} /> : null}{kind === "pass" ? <Field pass label="Password nuova" name="new-password" autoComplete="new-password" value={b} onChange={(e: any) => setB(e.target.value)} err={f.er.b} hint={"Almeno " + PASS_MIN + " caratteri."} /> : null}<Foot f={f} ok={T[2]} wait="Un momento…" /></form></Dialog>;
 }
 function status(c: ReturnType<typeof useCloud>): [string, string] {
   if (c.err === "full") return ["warn", "Salvataggio online al limite per oggi: riprovo da solo. Tieni aperta la pagina."];
@@ -117,18 +125,18 @@ function Phone({ title, children }: any) {
 }
 function Body() {
   const c = useCloud(); useStore();
-  const [ask, setAsk] = useState<"" | "pass" | "code" | "del">("");
+  const [ask, setAsk] = useState<"" | Ask>("");
   if (c.ph === "load" && !c.user) return <p className="mut lead">{c.err ? "Non riesco a collegarmi: riprovo da solo." : "Controllo l'accesso…"}</p>;
   if (!c.user) return (
-    <section className="acb"><h2>Salva online mazzi e collezione</h2><p className="mut lead">Con un account li ritrovi su telefono e computer, sempre aggiornati. È gratis, non chiede l'email e per guardare le carte non serve.</p><AuthForm /></section>
+    <section className="acb"><h2>Salva online mazzi e collezione</h2><p className="mut lead">Con un account li ritrovi su telefono e computer, sempre aggiornati. {GOOGLE ? "È gratis e per guardare le carte non serve." : "È gratis, non chiede l'email e per guardare le carte non serve."}</p><AuthForm /></section>
   );
   const [k, l] = status(c), s = collStats();
   return (
     <section className="acb">
-      <div className="acw"><span className="av big">{letter(c.user)}</span><h2>{c.user.name}</h2></div>
+      <div className="acw"><span className="av big">{letter(c.user)}</span><div><h2>{c.user.name}</h2>{c.user.g ? <p className="mut sm">Google · {c.user.g}</p> : null}</div></div>
       <p className={cx("acs", k)}><I n={k === "ok" ? "check" : k ? "info" : "up"} s={18} />{l}</p>
       <div className="acn"><button onClick={() => router.navigate("/collezione")}><b>{it(s.copies)}</b><span>carte</span></button><button onClick={() => router.navigate("/mazzi")}><b>{it(DATA.decks.length)}</b><span>mazzi</span></button><button onClick={() => router.navigate("/collezione")}><b>{it(favCount())}</b><span>preferite</span></button></div>
-      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i tuoi dati</Btn><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn><Btn onClick={logout}>Esci</Btn></div>
+      <div className="rb l"><Btn icon="dl" onClick={saveCopy}>Scarica i tuoi dati</Btn>{c.user.pw ? <><Btn onClick={() => setAsk("pass")}>Cambia password</Btn><Btn onClick={() => setAsk("code")}>Nuovo codice di recupero</Btn>{c.user.g ? <Btn onClick={() => setAsk("unlink")}>Scollega Google</Btn> : GOOGLE ? <Btn onClick={() => setAsk("link")}>Collega Google</Btn> : null}</> : null}<Btn onClick={logout}>Esci</Btn></div>
       <p className="mut sm">Aspetto, Home e immagini offline restano impostati per ogni dispositivo.</p>
       <div className="acd"><button className="lk del" onClick={() => setAsk("del")}>Elimina account</button><button className="lk" onClick={() => go("/privacy")}>Privacy</button></div>
       {ask ? <Confirm key={ask} kind={ask} close={() => setAsk("")} /> : null}
@@ -140,12 +148,12 @@ export const AccountBody = Body;
 
 const PRIV: [string, string[]][] = [
   ["Se non accedi", ["Puoi usare il catalogo senza account. Nel browser restano solo impostazioni come il tema, le immagini che scegli di scaricare e i file del sito per aprirlo più in fretta. Niente pubblicità e niente statistiche sulle visite."]],
-  ["Se crei un account", ["Salviamo il nome utente che scegli, le copie che possiedi, le preferite con liste e soglie di prezzo, e i mazzi. Servono solo a farteli ritrovare su ogni dispositivo: non li vendiamo e non li usiamo per altro. Non chiediamo nome, email o altri dati personali.", "La password non arriva mai al sito: il tuo browser la trasforma in un codice, e ne conserviamo solo un'impronta. Vale lo stesso per il codice di recupero. Per questo non possiamo dirti né l'una né l'altro.", "Per ricordare che sei entrato usiamo un cookie tecnico, che dura al massimo 180 giorni dall'ultimo rinnovo e si cancella quando esci. Per fermare chi prova password a caso annotiamo per poco tempo un'impronta dell'indirizzo IP di chi tenta di entrare o si registra."]],
-  ["Dove stanno i dati", ["Il sito e il database sono su Cloudflare, e il database è conservato nell'Unione Europea. Alcune immagini e i prezzi arrivano da GitHub. Come per ogni sito, questi servizi vedono l'indirizzo IP di chi si collega, e possono trattare alcuni dati tecnici anche fuori dall'Unione Europea."]],
+  ["Se crei un account", ["Con nome utente e password salviamo il nome utente che scegli, senza chiedere nome, email o altri dati personali. Salviamo poi le copie che possiedi, le preferite con liste e soglie di prezzo, e i mazzi. Servono solo a farteli ritrovare su ogni dispositivo: non li vendiamo e non li usiamo per altro.", "Se accedi con Google, riceviamo e salviamo il tuo nome, il tuo indirizzo email e un codice che identifica l'account. Google ci manda anche l'indirizzo della foto del profilo, che non conserviamo. Usiamo questi dati solo per farti entrare e mostrarti con quale account sei entrato: non vediamo la password di Google e non leggiamo altro del tuo account. Se scolleghi Google, email e codice si cancellano subito.", "La password che scegli qui non arriva mai al sito: il tuo browser la trasforma in un codice, e ne conserviamo solo un'impronta. Vale lo stesso per il codice di recupero. Per questo non possiamo dirti né l'una né l'altro.", "Per ricordare che sei entrato usiamo un cookie tecnico, che dura al massimo 180 giorni dall'ultimo rinnovo e si cancella quando esci. Per fermare chi prova password a caso annotiamo per poco tempo un'impronta dell'indirizzo IP di chi tenta di entrare o si registra."]],
+  ["Dove stanno i dati", ["Il sito e il database sono su Cloudflare, e il database è conservato nell'Unione Europea. Google interviene solo se scegli di accedere con Google. Alcune immagini e i prezzi arrivano da GitHub. Come per ogni sito, questi servizi vedono l'indirizzo IP di chi si collega, e possono trattare alcuni dati tecnici anche fuori dall'Unione Europea."]],
   ["Per quanto tempo", ["Finché hai l'account. Da Account > Elimina account cancelli subito dati e accesso. Le copie tecniche dei fornitori spariscono nei loro tempi."]],
   ["I tuoi diritti", ["Puoi vedere, correggere, scaricare ed eliminare i tuoi dati dal sito. Puoi anche scriverci per qualsiasi richiesta, e rivolgerti al Garante per la protezione dei dati personali.", "Per creare un account devi avere almeno 14 anni."]],
 ];
 export function PrivacyBody() {
-  return <section className="acb pv1"><p className="mut lead">Digital Gate è un progetto amatoriale, non affiliato a Bandai. Qui c'è scritto quali dati usa il sito e perché.</p>{PRIV.map(([h, l]) => <div key={h}><h2>{h}</h2>{l.map((x) => <p key={x}>{x}</p>)}</div>)}{CONTACT ? <div><h2>Contatti</h2><p>Responsabile del sito: <a href={"mailto:" + CONTACT}>{CONTACT}</a></p></div> : null}<p className="mut sm">Ultimo aggiornamento: 26 dicembre 2026.</p></section>;
+  return <section className="acb pv1"><p className="mut lead">Digital Gate è un progetto amatoriale, non affiliato a Bandai. Qui c'è scritto quali dati usa il sito e perché.</p>{PRIV.map(([h, l]) => <div key={h}><h2>{h}</h2>{l.map((x) => <p key={x}>{x}</p>)}</div>)}{CONTACT ? <div><h2>Contatti</h2><p>Responsabile del sito: <a href={"mailto:" + CONTACT}>{CONTACT}</a></p></div> : null}<p className="mut sm">Ultimo aggiornamento: 27 dicembre 2026.</p></section>;
 }
 export const PrivacyPhone = () => <Phone title="Privacy"><PrivacyBody /></Phone>;

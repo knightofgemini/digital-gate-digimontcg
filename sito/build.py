@@ -25,6 +25,8 @@ args = sys.argv[1:]
 # account: "attivo" (solo su Cloudflare: GitHub Pages non ha un server, lì il sito salva nel browser) e "contatto", l'email mostrata in
 # Privacy. SITO_ACCOUNT = altro file (prove)
 ACCOUNT = json.loads(pathlib.Path(os.environ.get("SITO_ACCOUNT") or sito / "account.json").read_text(encoding="utf-8"))
+# il pulsante di Google compare solo se le sue chiavi ci sono (cloudflare.yml: SITO_GOOGLE)
+if os.environ.get("SITO_GOOGLE"): ACCOUNT = {**ACCOUNT, "google": True}
 if URL == GH: ACCOUNT = {**ACCOUNT, "attivo": False}
 work = pathlib.Path(args[args.index("--work") + 1]) if "--work" in args else root / ".sito-build"
 

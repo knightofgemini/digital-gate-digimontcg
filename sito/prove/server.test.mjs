@@ -19,8 +19,8 @@ const nuovo = async (n, p = "uno") => { const jar = new Map(), r = await post("r
 const entra = async (n, p = "uno", h = casa()) => { const jar = new Map(), r = await post("entra", { n, p: K(p) }, jar, h); return { jar, ...r }; };
 
 test("senza accesso non si legge e non si scrive", async () => {
-  assert.equal((await go("/api/dati")).s, 401); for (const p of ["dati", "esci", "password", "codice", "elimina"]) assert.equal((await post(p, { u: "x", d: q({ a: 1 }, 0), v: K("uno") }, new Map())).s, 401, p);
-  assert.equal((await go("/api/dati", { jar: new Map([["__Host-dg-s", "a".repeat(43)]]) })).s, 401); assert.equal((await go("/api/altro")).s, 404); assert.equal((await go("/api/entra")).s, 404);
+  assert.equal((await go("/api/dati")).s, 401); for (const p of ["dati", "esci", "password", "codice", "collega", "scollega", "elimina"]) assert.equal((await post(p, { u: "x", d: q({ a: 1 }, 0), v: K("uno") }, new Map())).s, 401, p);
+  assert.equal((await go("/api/dati", { jar: new Map([["__Host-dg-s", "a".repeat(43)]]) })).s, 401); assert.equal((await go("/api/altro")).s, 404); 
 });
 test("registrazione", async () => {
   const a = await nuovo("Ada"); assert.match(a.rec, /^([2-9A-Z]{4}-){4}[2-9A-Z]{4}$/);
@@ -49,7 +49,7 @@ test("salvataggio, versioni e due dispositivi", async () => {
 test("ognuno vede e scrive solo i suoi dati", async () => {
   const a = await nuovo("uno"), b = await nuovo("bob"); assert.notEqual(a.u, b.u);
   await put(a.jar, a.u, q({ x: 1 }, 0)); assert.deepEqual((await get(b.jar)).j.d, {}); assert.equal((await put(b.jar, a.u, q({ x: 9 }, 1))).s, 401); assert.equal((await get(a.jar)).j.d.qty.j, '{"x":1}');
-  assert.deepEqual(Object.keys((await get(a.jar)).j.u).sort(), ["name", "uid"], "niente impronte alla pagina");
+  assert.deepEqual(Object.keys((await get(a.jar)).j.u).sort(), ["g", "name", "pw", "uid"], "niente impronte alla pagina");
 });
 test("richieste sbagliate o da altri siti", async () => {
   const { jar: a, u, n } = await nuovo("teo"), B = { u, d: q({ x: 1 }, 0) };
@@ -73,4 +73,41 @@ test("uscita ed eliminazione", async () => {
   const c = (await entra(a.n)).jar; assert.equal((await post("elimina", {}, a.jar)).s, 403, "serve la password"); assert.equal((await post("elimina", { v: K("no") }, a.jar)).s, 403); assert.equal((await post("elimina", { v: K("uno") }, a.jar)).s, 200);
   assert.equal((await get(c)).s, 401, "chiuso su tutti i dispositivi"); assert.equal((await put(c, a.u, q({ x: 5 }, 1))).s, 401); assert.equal((await entra(a.n)).s, 403);
   const d = new Map(); assert.equal((await post("registra", { n: a.n, p: K("x") }, d, casa())).s, 200); assert.deepEqual((await get(d)).j.d, {}, "chi riprende il nome non trova niente");
+});
+
+// ---- Google (finto_google.mjs): si seguono i passaggi della finestra
+const F = "http://127.0.0.1:9099", esito = (r) => (/postMessage\("(\w+)"\)/.exec(r.t) || [])[1];
+const via = async (jar, chi, { scopo = "accesso", come = "finestra", h = casa(), cambia } = {}) => {
+  const a = await go("/api/entra?scopo=" + scopo + "&come=" + come, { jar }); assert.equal(a.s, 302); assert.ok(a.h.location.startsWith(F + "/auth?"));
+  const b = await go(a.h.location + "&chi=" + chi); let l = b.h.location; if (cambia) l = cambia(l); return go(l, { jar, h });
+};
+const conG = async (chi, o) => { const jar = new Map(), r = await via(jar, chi, o); return { jar, e: esito(r), u: ((await get(jar)).j || {}).u }; };
+test("Google: accesso, stesso account al ritorno, niente password", async () => {
+  const a = await conG("ada" + giro); assert.equal(a.e, "ok"); assert.equal(a.u.pw, false); assert.match(a.u.g, /@example\.com$/); await put(a.jar, a.u.uid, q({ x: 1 }, 0));
+  const b = await conG("ada" + giro); assert.equal(b.u.uid, a.u.uid); assert.equal((await get(b.jar)).j.d.qty.j, '{"x":1}'); assert.notEqual((await conG("bob" + giro)).u.uid, a.u.uid);
+  const n = "g:" + a.u.uid; for (const p of ["", K("x"), K("")]) assert.equal((await post("entra", { n, p }, new Map(), casa())).s, 403, "nessuno entra con una password vuota"); assert.equal((await post("recupera", { n, c: "", p: K("x") }, new Map(), casa())).s, 403);
+  for (const p of ["password", "codice", "collega", "scollega"]) assert.equal((await post(p, { v: K("x"), p: K("y") }, a.jar)).s, 403, p);
+  const r = await Promise.all([1, 2, 3].map(() => conG("gara" + giro))); assert.equal(new Set(r.map((x) => x.u && x.u.uid)).size, 1, "tre finestre insieme, un account");
+});
+test("Google: ritorni falsi o sbagliati", async () => {
+  for (const cambia of [(l) => l.replace(/state=[^&]+/, "state=altro"), (l) => l.replace(/state=[^&]+/, "state="), (l) => l.replace(/code=[^&]+/, "code=inventato")]) { const x = await conG("eva" + giro, { cambia }); assert.equal(x.e, "errore"); assert.equal(x.u, undefined); }
+  for (const k of ["aud", "iss", "exp", "nonce"]) { await go(F + "/storto/" + k); const x = await conG("eva" + giro); assert.equal(x.e, "errore", k); assert.equal(x.u, undefined); }
+  assert.equal((await conG("no")).e, "annullato"); assert.equal(esito(await go("/api/google?code=x&state=y")), "errore", "senza essere partiti da qui");
+  // il codice di un altro nel browser della vittima: manca il suo state
+  const l = []; await via(new Map(), "ladro" + giro, { cambia: (x) => (l.push(x), x) }); assert.equal(esito(await go(l[0], { jar: new Map() })), "errore");
+  const jar = new Map(), p = await via(jar, "pag" + giro, { come: "pagina" }); assert.equal(p.h.location, O + "/account?accesso=ok"); assert.equal((await get(jar)).s, 200);
+});
+test("Google collegato a nome utente e password", async () => {
+  const a = await nuovo("gea"), chi = "gea" + giro; await put(a.jar, a.u, q({ x: 1 }, 0));
+  assert.equal(esito(await via(a.jar, chi, { scopo: "collega" })), "errore", "serve la password"); assert.equal((await post("collega", { v: K("no") }, a.jar)).s, 403); assert.equal((await get(a.jar)).j.u.g, "");
+  assert.equal((await post("collega", { v: K("uno") }, a.jar)).s, 200); assert.equal(esito(await via(a.jar, chi, { scopo: "collega" })), "collegato"); assert.equal(esito(await via(a.jar, "altro" + giro, { scopo: "collega" })), "errore", "la conferma vale una volta");
+  const g = await conG(chi); assert.equal(g.u.uid, a.u); assert.equal(g.u.name, a.n, "tiene il nome utente"); assert.equal(g.u.pw, true); assert.equal((await entra(a.n)).s, 200, "la password vale ancora");
+  const b = await nuovo("gil"); await post("collega", { v: K("uno") }, b.jar); assert.equal(esito(await via(b.jar, chi, { scopo: "collega" })), "occupato"); assert.equal((await get(b.jar)).j.u.g, "");
+  assert.equal((await post("scollega", { v: K("no") }, a.jar)).s, 403); assert.equal((await post("scollega", { v: K("uno") }, a.jar)).s, 200); assert.equal((await get(a.jar)).j.u.g, ""); assert.notEqual((await conG(chi)).u.uid, a.u, "scollegato: con Google non si entra più lì");
+});
+test("eliminare un account senza password", async () => {
+  const chi = "ezio" + giro, a = await conG(chi), b = await conG(chi); await put(a.jar, a.u.uid, q({ x: 1 }, 0));
+  assert.equal((await post("elimina", {}, a.jar)).j.e, "conferma"); assert.equal(esito(await via(a.jar, "estraneo" + giro, { scopo: "conferma" })), "altro"); assert.equal((await post("elimina", {}, a.jar)).s, 403);
+  assert.equal(esito(await via(a.jar, chi, { scopo: "conferma" })), "confermato"); assert.equal((await post("elimina", {}, b.jar)).s, 403, "vale solo per quel dispositivo"); assert.equal((await post("elimina", {}, a.jar)).s, 200);
+  assert.equal((await get(b.jar)).s, 401); const c = await conG(chi); assert.notEqual(c.u.uid, a.u.uid); assert.deepEqual((await get(c.jar)).j.d, {}, "chi torna riparte da zero");
 });

@@ -772,3 +772,12 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   sommano). Senza accesso le modifiche restano nella pagina e si invita ad accedere; i dati di prima nel browser si offrono
   all'account. Moduli e pagine `/account` e `/privacy` in `desk/account.tsx`: **se cambiano i dati raccolti o i servizi usati, aggiornare la
   Privacy**. Prove: `account-prova.yml`; in locale `sito/prove/avvia.sh`, `server.test.mjs`, `account_e2e.py`.
+- **Continua con Google (27 dicembre 2026, ramo `google-login`, richiesta dell'utente; non ancora pubblicato)**: accanto a nome utente e password, che
+  restano. Segreti `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` creati dall'utente (**mai chiederli in chat**), ritorno su
+  `https://digitalgate.app/api/google`; `sito/prove/google_vero.sh` controlla che Google li accetti senza mostrarli (flusso `google-prova.yml`: accettati
+  il 27 dicembre). Il pulsante compare solo se i segreti ci sono (`SITO_GOOGLE` in `cloudflare.yml` → `google` in `account.json` → `GOOGLE`
+  in `cloud.ts`). Database: tabelle `google` (codice di Google → utente, email) e `conferme` (permessi di pochi minuti legati a una sessione). Chi entra solo con
+  Google ha in `utenti` chiave `g:…` e password vuota. Collegare e scollegare Google chiedono la password; eliminare un account senza password chiede la
+  conferma a Google. Google si apre in una finestra e avvisa con `BroadcastChannel`; dal sito sulla schermata Home passa dalla stessa pagina
+  (`/account?accesso=…`). Un primo accesso con Google crea un profilo nuovo: chi ha già un nome utente deve prima entrare con quello e premere «Collega
+  Google». Marchio ufficiale in `sito/public/site/google.png` (da `tools/probe_google_button.py`). Prove con Google finto: `server.test.mjs`, `google_e2e.py`.

@@ -1,10 +1,11 @@
-// Account del sito su Cloudflare Pages: nome utente e password, e salvataggio di collezione, preferite e mazzi nel database D1.
+// Account del sito su Cloudflare Pages: nome utente e password oppure Google, e salvataggio di collezione, preferite e mazzi nel database D1.
 // Passano di qui solo gli indirizzi /api/* (_routes.json); il resto del sito sono file e non consuma richieste.
-// Impostazioni (cloudflare.yml): DB = database D1. Nessuna email e nessun servizio esterno: chi dimentica la password usa il codice di recupero.
+// Impostazioni (cloudflare.yml): DB = database D1, GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET = segreti (senza, l'accesso con Google risponde
+// "errore"). GOOGLE_PROVA solo nelle prove. Chi dimentica la password usa il codice di recupero.
 // Password: il browser manda "p" = PBKDF2 con 600.000 giri (sito/src/cloudKey.ts), perché il piano gratuito dà 10 ms di calcolo a
 // richiesta; qui se ne salva solo l'impronta con un sale diverso per ognuno. La password vera non arriva mai al server.
 // Regole: l'utente si ricava SEMPRE dalla sessione, mai da quello che manda la pagina; ogni query filtra per uid.
-const SESS = "__Host-dg-s", DAY = 86400, LUNGA = 180 * DAY, KS = ["qty", "fav", "decks"], MAX = 900000;
+const SESS = "__Host-dg-s", GIRO = "__Host-dg-g", DAY = 86400, LUNGA = 180 * DAY, KS = ["qty", "fav", "decks"], MAX = 900000;
 const enc = new TextEncoder(), now = () => Math.floor(Date.now() / 1000);
 const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const rnd = () => b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -18,7 +19,7 @@ const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { stat
 async function session(q, env) {
   const c = read(q, SESS);
   if (!/^[\w-]{43}$/.test(c)) return null;
-  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.* FROM sessioni s JOIN utenti u ON u.id = s.uid WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
+  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
   return s ? { ...s, c } : null;
 }
 
@@ -29,7 +30,8 @@ const ABC = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 const code = () => { let s = ""; while (s.length < 20) for (const b of crypto.getRandomValues(new Uint8Array(32))) if (b < 240 && s.length < 20) s += ABC[b % 30]; return s; };
 const show = (c) => c.match(/.{4}/g).join("-");
 const pass = async (p) => { const sale = rnd().slice(0, 22); return { sale, h: await sha(sale + "." + p) }; };
-const right = async (u, p) => KEY.test(p || "") && eq(await sha(u.sale + "." + p), u.h);
+// chi è entrato solo con Google non ha password: h e rec sono vuoti e non corrispondono a niente
+const right = async (u, p) => !!u.h && KEY.test(p || "") && eq(await sha(u.sale + "." + p), u.h);
 
 // un tentativo in più per ogni chiave [nome, quanti, in quanti secondi]; false se uno dei limiti è superato
 const who = (q) => { const a = q.headers.get("CF-Connecting-IP") || "-"; return a.includes(":") ? a.split(":").slice(0, 4).join(":") : a; };
@@ -71,7 +73,7 @@ async function recover(q, env, o) {
   const ch = String(o.n || "").toLowerCase().slice(0, 40), b = await brake(env, tries(q, ch));
   if (!b.ok) return json({ e: "attesa" }, 403);
   const u = await env.DB.prepare("SELECT * FROM utenti WHERE chiave = ?").bind(ch).first(), old = await sha(String(o.c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""));
-  if (!u || !eq(old, u.rec)) return json({ e: "credenziali" }, 403);
+  if (!u || !u.rec || !eq(old, u.rec)) return json({ e: "credenziali" }, 403);
   if (!KEY.test(o.p || "")) return json({ e: "dati" }, 400);
   const x = await pass(o.p), c = code();
   const r = await env.DB.prepare("UPDATE utenti SET sale = ?, h = ?, rec = ? WHERE id = ? AND rec = ?").bind(x.sale, x.h, await sha(c), u.id, old).run();
@@ -79,14 +81,23 @@ async function recover(q, env, o) {
   const h = await open(q, env, u.id, [env.DB.prepare("DELETE FROM sessioni WHERE uid = ?").bind(u.id)]); await b.undo();
   return json({ rec: show(c) }, 200, h);
 }
-// password, codice nuovo ed eliminazione: sempre con la password di adesso (o.v)
+// conferme che durano pochi minuti e valgono per una sessione sola: "l" = può collegare Google (ha dato la password), "c" = Google ha
+// confermato chi è (per eliminare un account senza password)
+const grant = async (env, s, cosa, sec) => env.DB.batch([env.DB.prepare("DELETE FROM conferme WHERE fine < ?").bind(now()), env.DB.prepare("INSERT INTO conferme (k, fine) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET fine = excluded.fine").bind(await sha(cosa + "|" + s.sh), now() + sec)]);
+const granted = async (env, s, cosa) => !!(await env.DB.prepare("DELETE FROM conferme WHERE k = ? AND fine > ?").bind(await sha(cosa + "|" + s.sh), now()).run()).meta.changes;
+// password, codice nuovo, Google ed eliminazione: sempre con la password di adesso (o.v)
 async function guarded(q, env, s, p, o) {
-  const b = await brake(env, tries(q, s.chiave));
-  if (!b.ok) return json({ e: "attesa" }, 403);
-  if (!(await right(s, o.v))) return json({ e: "credenziali" }, 403);
-  await b.undo();
+  if (!s.h) { if (p !== "/api/elimina" || !(await granted(env, s, "c"))) return json({ e: "conferma" }, 403); }
+  else {
+    const b = await brake(env, tries(q, s.chiave));
+    if (!b.ok) return json({ e: "attesa" }, 403);
+    if (!(await right(s, o.v))) return json({ e: "credenziali" }, 403);
+    await b.undo();
+  }
+  if (p === "/api/collega") { await grant(env, s, "l", 600); return json({}); }
+  if (p === "/api/scollega") { await env.DB.prepare("DELETE FROM google WHERE uid = ?").bind(s.id).run(); return json({}); }
   if (p === "/api/elimina") {
-    await env.DB.batch(["DELETE FROM sessioni WHERE uid = ?", "DELETE FROM dati WHERE uid = ?", "DELETE FROM utenti WHERE id = ?"].map((x) => env.DB.prepare(x).bind(s.id)));
+    await env.DB.batch(["DELETE FROM sessioni WHERE uid = ?", "DELETE FROM dati WHERE uid = ?", "DELETE FROM google WHERE uid = ?", "DELETE FROM utenti WHERE id = ?"].map((x) => env.DB.prepare(x).bind(s.id)));
     return json({}, 200, { "Set-Cookie": cookie(SESS, "", 0) });
   }
   if (p === "/api/codice") { const c = code(); await env.DB.prepare("UPDATE utenti SET rec = ? WHERE id = ?").bind(await sha(c), s.id).run(); return json({ rec: show(c) }); }
@@ -96,13 +107,70 @@ async function guarded(q, env, s, p, o) {
   return json({});
 }
 
+// ---- accesso con Google: la sua pagina in una finestra, ritorno su /api/google. modo = scopo (a accesso, l collegamento, c conferma)
+// + dove (f finestra, p nella pagina stessa)
+const google = (env) => (env.GOOGLE_PROVA ? { auth: env.GOOGLE_PROVA + "/auth", token: env.GOOGLE_PROVA + "/token" } : { auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token" });
+async function toGoogle(env, u) {
+  const mode = ({ collega: "l", conferma: "c" }[u.searchParams.get("scopo")] || "a") + (u.searchParams.get("come") === "pagina" ? "p" : "f");
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return end(u, "errore", mode);
+  const state = rnd(), ver = rnd(), nonce = rnd(), g = new URL(google(env).auth);
+  for (const [k, v] of Object.entries({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: u.origin + "/api/google", response_type: "code", scope: "openid email profile", state, nonce, code_challenge: await sha(ver), code_challenge_method: "S256", prompt: "select_account", hl: "it" })) g.searchParams.set(k, v);
+  return new Response(null, { status: 302, headers: { ...BASE, Location: g.href, "Set-Cookie": cookie(GIRO, [state, ver, nonce, mode].join("."), 600) } });
+}
+// la finestra avvisa la pagina e si chiude; se l'accesso è nella pagina stessa (sito sulla schermata Home) si torna ad Account
+const ESITI = { ok: "Accesso effettuato", collegato: "Google collegato", confermato: "Identità confermata", altro: "Account Google diverso", occupato: "Account Google già in uso", attesa: "Troppi tentativi. Riprovare più tardi.", annullato: "Accesso annullato", errore: "Accesso non riuscito" };
+function end(u, esito, mode, set = {}) {
+  const h = new Headers({ ...BASE, "Set-Cookie": cookie(GIRO, "", 0) });
+  if (set["Set-Cookie"]) h.append("Set-Cookie", set["Set-Cookie"]);
+  if (mode[1] === "p") { h.set("Location", u.origin + "/account?accesso=" + esito); return new Response(null, { status: 302, headers: h }); }
+  const n = rnd();
+  h.set("Content-Type", "text/html; charset=utf-8");
+  h.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-" + n + "'; frame-ancestors 'none'");
+  return new Response('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Digital Gate</title><style>body{font:16px system-ui;background:#0b1120;color:#e8edf7;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#ff7d3c}</style><div><p>' + ESITI[esito] + '</p><p><a href="/account">Torna a Digital Gate</a></p></div><script nonce="' + n + '">try{new BroadcastChannel("dg-accesso").postMessage(' + JSON.stringify(esito) + ')}catch(e){}setTimeout(()=>close(),150)</script></html>', { headers: h });
+}
+async function fromGoogle(q, env, u) {
+  const [state, ver, nonce, mode] = read(q, GIRO).split("."), code = u.searchParams.get("code");
+  if (!state || !/^[alc][fp]$/.test(mode || "") || !eq(u.searchParams.get("state") || "", state)) return end(u, "errore", "af");
+  if (!code) return end(u, u.searchParams.get("error") === "access_denied" ? "annullato" : "errore", mode);
+  const r = await fetch(google(env).token, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: u.origin + "/api/google", grant_type: "authorization_code", code_verifier: ver }) });
+  if (!r.ok) { console.log("google token", r.status); return end(u, "errore", mode); }
+  // il documento d'identità arriva direttamente da Google su connessione protetta: si controllano destinatario, origine, scadenza e nonce
+  let p;
+  try { p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((await r.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))); } catch { return end(u, "errore", mode); }
+  if (!p || p.aud !== env.GOOGLE_CLIENT_ID || !["https://accounts.google.com", "accounts.google.com"].includes(p.iss) || !(p.exp > now()) || p.nonce !== nonce || !p.sub) return end(u, "errore", mode);
+  const sub = String(p.sub), mail = String(p.email || "").slice(0, 200), nome = String(p.name || p.email || "Account").trim().slice(0, 60) || "Account";
+  const find = () => env.DB.prepare("SELECT g.uid, u.h FROM google g JOIN utenti u ON u.id = g.uid WHERE g.sub = ?").bind(sub).first();
+  if (mode[0] !== "a") {
+    const s = await session(q, env);
+    if (!s) return end(u, "errore", mode);
+    if (mode[0] === "c") { if (s.gsub !== sub) return end(u, "altro", mode); await grant(env, s, "c", 300); return end(u, "confermato", mode); }
+    if (!(await granted(env, s, "l"))) return end(u, "errore", mode);
+    await env.DB.prepare("INSERT INTO google (sub, uid, mail) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").bind(sub, s.id, mail).run();
+    const x = await find();
+    return end(u, x && x.uid === s.id ? "collegato" : "occupato", mode);
+  }
+  let x = await find();
+  if (x) {
+    const l = [env.DB.prepare("UPDATE google SET mail = ? WHERE sub = ?").bind(mail, sub)];
+    if (!x.h) l.push(env.DB.prepare("UPDATE utenti SET nome = ? WHERE id = ?").bind(nome, x.uid)); // chi ha un nome utente tiene il suo
+    await env.DB.batch(l);
+  } else {
+    if (!(await brake(env, [["r|" + who(q), 10, 3600]])).ok) return end(u, "attesa", mode);
+    // "g:" non può stare in un nome utente: la chiave non si scontra con nessuno. Le due righe entrano insieme o nessuna
+    const id = rnd().slice(0, 22);
+    try { await env.DB.batch([env.DB.prepare("INSERT INTO utenti (id, nome, chiave, sale, h, rec, creato) VALUES (?, ?, ?, '', '', '', ?)").bind(id, nome, "g:" + id, now()), env.DB.prepare("INSERT INTO google (sub, uid, mail) VALUES (?, ?, ?)").bind(sub, id, mail)]); x = { uid: id }; }
+    catch (e) { x = await find(); if (!x) throw e; } // due finestre insieme: l'altra è arrivata prima
+  }
+  return end(u, "ok", mode, await open(q, env, x.uid));
+}
+
 // ---- dati
 async function load(env, s) {
   const { results } = await env.DB.prepare("SELECT k, j, v FROM dati WHERE uid = ?").bind(s.id).all(), d = {};
   results.forEach((x) => (d[x.k] = { j: x.j, v: x.v }));
   const h = {};
   if (s.scade < now() + LUNGA - 30 * DAY) { await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE h = ?").bind(now() + LUNGA, s.sh).run(); h["Set-Cookie"] = cookie(SESS, s.c, LUNGA); }
-  return json({ u: { uid: s.id, name: s.nome }, d }, 200, h);
+  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "" }, d }, 200, h);
 }
 // v = versione letta dalla pagina: se nel frattempo ha salvato un altro dispositivo non si scrive e il nome torna in "vecchi"
 async function save(env, s, o) {
@@ -124,7 +192,9 @@ async function save(env, s, o) {
 async function api(q, env, u) {
   const p = u.pathname, m = q.method, free = { "/api/registra": register, "/api/entra": enter, "/api/recupera": recover };
   if (m === "GET" && p === "/api/dati") { const s = await session(q, env); return s ? load(env, s) : json({ e: "accesso" }, 401); }
-  if (m !== "POST" || !(free[p] || ["/api/dati", "/api/esci", "/api/password", "/api/codice", "/api/elimina"].includes(p))) return json({ e: "indirizzo" }, 404);
+  if (m === "GET" && p === "/api/entra") return toGoogle(env, u);
+  if (m === "GET" && p === "/api/google") return fromGoogle(q, env, u);
+  if (m !== "POST" || !(free[p] || ["/api/dati", "/api/esci", "/api/password", "/api/codice", "/api/collega", "/api/scollega", "/api/elimina"].includes(p))) return json({ e: "indirizzo" }, 404);
   // le modifiche si accettano solo dalle pagine di questo sito
   if (q.headers.get("Origin") !== u.origin || !(q.headers.get("Content-Type") || "").startsWith("application/json")) return json({ e: "origine" }, 403);
   const t = await q.text();
@@ -146,6 +216,7 @@ export default {
     if (!u.pathname.startsWith("/api/")) return env.ASSETS.fetch(q);
     try { return await api(q, env, u); } catch (e) {
       const t = String((e && e.message) || e); console.error(t);
+      if (u.pathname === "/api/google") return end(u, "errore", /^[alc][fp]$/.test(read(q, GIRO).split(".")[3] || "") ? read(q, GIRO).split(".")[3] : "af");
       return /limit|exceeded|quota/i.test(t) ? json({ e: "limite" }, 429) : json({ e: "server" }, 503);
     }
   },

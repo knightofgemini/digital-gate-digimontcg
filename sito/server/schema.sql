@@ -8,3 +8,8 @@ CREATE INDEX IF NOT EXISTS sessioni_uid ON sessioni (uid);
 CREATE TABLE IF NOT EXISTS dati (uid TEXT NOT NULL, k TEXT NOT NULL, j TEXT NOT NULL, v INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, k)) WITHOUT ROWID;
 -- freno a chi prova password o crea account a raffica: impronta di indirizzo e nome, quanti tentativi, fino a quando contano
 CREATE TABLE IF NOT EXISTS tentativi (k TEXT PRIMARY KEY, n INTEGER NOT NULL, fine INTEGER NOT NULL) WITHOUT ROWID;
+-- account Google collegato a un utente (uno solo): sub = codice di Google, mail = per mostrare quale. Chi entra solo con Google ha in utenti
+-- chiave "g:…" e sale, h e rec vuoti (nessuna password)
+CREATE TABLE IF NOT EXISTS google (sub TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE, mail TEXT NOT NULL) WITHOUT ROWID;
+-- conferme di pochi minuti legate a una sessione (collegare Google, eliminare un account senza password)
+CREATE TABLE IF NOT EXISTS conferme (k TEXT PRIMARY KEY, fine INTEGER NOT NULL) WITHOUT ROWID;
