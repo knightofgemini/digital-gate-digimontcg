@@ -141,7 +141,11 @@ adb("shell", "am", "set-debug-app", "--persistent", "com.android.chrome")
 adb("shell", "echo '_ --ignore-certificate-errors --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
 log("Chrome:", adb("shell", "dumpsys package com.android.chrome | grep -m1 versionName").strip())
 adb("shell", "cmd", "uimode", "night", "yes")
-adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+def pulita():  # app come appena installata (l'emulatore salvato può contenere i dati di una prova precedente)
+    adb("shell", "pm", "clear", PKG); adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+
+
+pulita()
 link("account", 30); adb("shell", "input", "tap", "540", "1200"); time.sleep(4)
 
 K, W = "", None
@@ -211,6 +215,7 @@ def eliminazione():
 
 # la Home per ultima: sull'emulatore, senza scheda grafica, a volte lo spegne (limite noto, CLAUDE.md)
 def home():
+    adb("shell", "am", "force-stop", "com.android.chrome"); pulita(); link("regole", 30); adb("shell", "input", "tap", "540", "1200"); time.sleep(4)  # profilo vuoto: è la Home più leggera
     casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
     casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
     link("account"); tap("^Continua con Google$"); p = page("9099"); js(p, "document.getElementById('ada').click()"); ok(find("^Ada Prova$", 12), "di nuovo dentro")
