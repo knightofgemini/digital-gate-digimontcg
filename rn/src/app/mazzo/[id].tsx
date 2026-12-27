@@ -803,13 +803,13 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
-      <Panel title="Dalla tua collezione">
+      <Panel title="Copie in collezione">
         {av.required === 0 ? (
           <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Mazzo vuoto.</Text>
         ) : (
           <View style={{ gap: 14 }}>
-            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi stampa" />
-            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le stampe del mazzo" />
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi versione" />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le versioni del mazzo" />
             {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
             <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
@@ -871,7 +871,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, flexShrink: 1 }}>
         <SheetScrollView contentContainerStyle={{ padding: 16 }}>
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Modifica copertina mazzo</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Selezionare una carta" : "Mazzo vuoto."}</Text>
+          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Scegli una carta" : "Mazzo vuoto."}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             <Item c={ac} label="Automatica" on={auto} onPress={() => pick()} />
             {seen.map((c) => (

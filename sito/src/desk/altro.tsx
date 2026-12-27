@@ -49,11 +49,11 @@ export function Pers() {
       <section className="o"><h2>Nomi delle carte</h2><p className="mut">Visualizzazione nelle griglie</p><div className="ops">{NAMES_MODES.map(([v, l, c]) => <button key={v} className={cx("op", n === v && "on")} onClick={() => setGridNamePref(v)}><div className={"nmx " + v}><i /><b>{v === "ellipsis" ? "Alphamon: Ou…" : v === "compact" ? "phamon: Ouryu" : "Alphamon: Ouryuken"}</b></div><b>{l}</b><small>{c}</small></button>)}</div></section></Set1>
   );
 }
-const EN: any = { collection: "La tua collezione", recent: "Ultime uscite", deck: "Riprendi il mazzo", goal: "Set da completare", alerts: "Soglia raggiunta", spoilers: "Ultimi spoiler", horizon: "All'orizzonte" };
+const EN: any = { collection: "Collezione", recent: "Ultime uscite", deck: "Riprendi il mazzo", goal: "Set da completare", alerts: "Soglia raggiunta", spoilers: "Ultimi spoiler", horizon: "All'orizzonte" };
 export function ModHome() {
   const o = useHomeOrder(), [dr, setDr] = useState<any>(null), upd = (x: any) => setHomeOrder({ ...o, ...x });
   return (
-    <Set1 title="Modifica Home"><div className="mh"><div><p className="mut">Trascinare per riordinare. L'occhio nasconde la sezione.</p><label className="sw"><span><b>Ordine automatico</b><small>Priorità a mazzi e set in corso</small></span><input type="checkbox" checked={o.auto} onChange={() => upd({ auto: !o.auto })} /><i /></label>
+    <Set1 title="Modifica Home"><div className="mh"><div><p className="mut">Trascina per riordinare. L'occhio nasconde la sezione.</p><label className="sw"><span><b>Ordine automatico</b><small>Priorità a mazzi e set in corso</small></span><input type="checkbox" checked={o.auto} onChange={() => upd({ auto: !o.auto })} /><i /></label>
       <div className="mhr fix"><I n="grid" s={18} c="var(--ink2)" /><span><b>In evidenza</b><small>Sempre in cima</small></span></div>
       {o.order.map((k, i) => { const h = o.hidden.includes(k); return <div key={k} className={cx("mhr", h && "hid", dr === k && "dr")} draggable onDragStart={() => setDr(k)} onDragEnd={() => setDr(null)} onDragOver={(e) => { e.preventDefault(); if (dr && dr !== k) upd({ auto: false, order: moveSection(o.order, dr, i) }); }}><em>⋮⋮</em><span><b>{EN[k]}</b></span><button className="ib" aria-label={h ? "Mostra" : "Nascondi"} onClick={() => upd({ hidden: h ? o.hidden.filter((x) => x !== k) : o.hidden.concat(k) })}><I n="eye" c={h ? "var(--line)" : "var(--cyan)"} /></button></div>; })}
       <button className="lk" onClick={() => setHomeOrder({ auto: true, order: EDIT_SECTIONS.slice(), hidden: [] })}>Ripristina ordine predefinito</button></div>
@@ -83,7 +83,7 @@ export function Offline() {
 }
 export function Info() {
   const [imp, setImp] = useState(false), [tx, setTx] = useState("");
-  const L: [string, string][] = [["Conservazione dei dati", CLOUD ? "Online, nell'account. Senza accesso non vengono conservati. I dati dell'app Android si trasferiscono con il backup." : "In questo browser. Il trasferimento su altri dispositivi avviene con il backup."], ["Fonti dei dati", "Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game."], ["Regole e lista ban", "50 carte, 0–5 Digi-Egg, massimo 4 copie per numero. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate."], ["Crediti e marchi", "Sito non ufficiale, non affiliato a Bandai. Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation."]];
+  const L: [string, string][] = [["Conservazione dei dati", CLOUD ? "Online, nell'account. Senza accesso si perdono chiudendo il sito. Per portare qui i dati dell'app Android usa il backup." : "Solo in questo browser. Per portarli su un altro dispositivo usa il backup."], ["Fonti dei dati", "Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game."], ["Regole e lista ban", "50 carte, 0–5 Digi-Egg, massimo 4 copie per numero. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate."], ["Crediti e marchi", "Sito non ufficiale, non affiliato a Bandai. Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation."]];
   const dl = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "digital-gate-backup.json"; a.click(); };
   return (
     <Set1 title="Informazioni"><section className="bk1"><div><h2>Backup dei dati</h2><p className="mut">Collezione, preferite e mazzi</p></div><div className="rb"><Btn pri icon="dl" onClick={dl}>Scarica backup</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(exportText()); toast("Backup copiato negli appunti."); }}>Copia</Btn><Btn icon="up" onClick={() => setImp(true)}>Importa</Btn></div></section>
@@ -93,7 +93,7 @@ export function Info() {
 }
 export function Scarica() {
   return (
-    <Set1 title="App per Android"><section className="apk"><div><DgMark size={96} /><h2>Digital Gate sul telefono</h2><p className="mut">Scansione, notifiche e immagini offline</p><a className="btn pri" href={APK}><I n="dl" s={18} w={2.2} />Scarica l'app per Android</a><ol><li>Scaricare il file dal telefono.</li><li>Aprirlo e consentire l'installazione dal browser.</li></ol></div><div className="ph2"><img src="/digital-gate-digimontcg/site/app-home.webp" alt="" /><img src="/digital-gate-digimontcg/site/app-carta.webp" alt="" /></div></section></Set1>
+    <Set1 title="App per Android"><section className="apk"><div><DgMark size={96} /><h2>Digital Gate sul telefono</h2><p className="mut">Scansione, notifiche e immagini offline</p><a className="btn pri" href={APK}><I n="dl" s={18} w={2.2} />Scarica l'app per Android</a><ol><li>Scarica il file dal telefono.</li><li>Aprilo e consenti l'installazione dal browser.</li></ol></div><div className="ph2"><img src="/digital-gate-digimontcg/site/app-home.webp" alt="" /><img src="/digital-gate-digimontcg/site/app-carta.webp" alt="" /></div></section></Set1>
   );
 }
 // la stessa pagina su telefono, e l'invito che compare aprendo il sito da Android
@@ -101,7 +101,7 @@ export function ScaricaPhone() {
   const t = useTheme();
   return (
     <div className="scph" style={{ background: t.bg, color: t.ink, "--ink2": t.ink2, "--accent": t.accent, "--accentInk": t.accentInk, "--line": t.line } as any}><button className="bkp" onClick={() => (router.canGoBack() ? router.back() : router.replace("/"))} aria-label="Indietro"><I n="left" s={24} /></button>
-      <DgMark size={84} /><h1>Digital Gate per Android</h1><p>Scansione, notifiche e immagini offline</p><a href={APK}><I n="dl" s={19} w={2.2} />Scarica l'app</a><ol><li>Aprire il file scaricato.</li><li>Se richiesto, consentire l'installazione dal browser.</li></ol></div>
+      <DgMark size={84} /><h1>Digital Gate per Android</h1><p>Scansione, notifiche e immagini offline</p><a href={APK}><I n="dl" s={19} w={2.2} />Scarica l'app</a><ol><li>Apri il file scaricato.</li><li>Se richiesto, consenti l'installazione dal browser.</li></ol></div>
   );
 }
 export function AndroidTip() {

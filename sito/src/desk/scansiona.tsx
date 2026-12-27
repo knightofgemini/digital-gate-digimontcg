@@ -56,14 +56,14 @@ export function Scansiona() {
       str.current = s; setCam("on");
       setDevs((await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === "videoinput")); setDev(s.getVideoTracks()[0].getSettings().deviceId || "");
     } catch (e: any) {
-      setCam("err"); say(e && e.name === "NotAllowedError" ? "Accesso alla webcam negato. Consentirlo dall'icona accanto all'indirizzo o usare una foto." : "Webcam non trovata. Usare una foto.", true); return;
+      setCam("err"); say(e && e.name === "NotAllowedError" ? "Accesso alla webcam negato. Consentilo dall'icona accanto all'indirizzo o usa una foto." : "Webcam non trovata. Usa una foto.", true); return;
     }
-    try { await ready(); } catch (e) { return say("Riconoscimento non disponibile. Ricaricare la pagina.", true); }
+    try { await ready(); } catch (e) { return say("Riconoscimento non disponibile. Ricarica la pagina.", true); }
     const c = document.createElement("canvas"); let miss = 0;
     while (me === run.current) {
       const v = vid.current, b = box.current;
       if (v && b && v.videoWidth && !document.hidden && !busy.current) {
-        say(miss >= 4 ? "Avvicinare la carta, ferma e ben illuminata" : "Inquadrare la carta nella cornice, con il numero leggibile", miss >= 4);
+        say(miss >= 4 ? "Avvicina la carta e tienila ferma, con buona luce" : "Inquadra la carta nella cornice, con il numero leggibile", miss >= 4);
         const k = Math.min(1, 1600 / v.videoWidth); c.width = v.videoWidth * k; c.height = v.videoHeight * k; c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
         const f = b.querySelector(".fr")!.getBoundingClientRect(), o = b.getBoundingClientRect();
         try { const r = await readPhoto(c.toDataURL("image/jpeg", 0.8), { vw: o.width, vh: o.height, fx: f.left - o.left, fy: f.top - o.top, fw: f.width, fh: f.height }, 0.5); if (me !== run.current) return; if (r) { miss = 0; await found(r, true); } else miss++; } catch (e) { miss++; }
@@ -85,8 +85,8 @@ export function Scansiona() {
         say("Lettura della foto" + (tot > 1 ? " " + n + " di " + tot : "") + "…");
         try { const r = await readPhoto(await picture(f), null, 0); r ? await found(r, false) : bad++; } catch (e) { bad++; }
       }
-      say(bad ? (n === 1 ? "Carta non riconosciuta. Usare una foto più vicina e nitida." : pl(n - bad, "carta riconosciuta", "carte riconosciute") + ". " + pl(bad, "foto non letta", "foto non lette") + ": avvicinare la carta.") : pl(n, "carta riconosciuta", "carte riconosciute") + ".", !!bad);
-    } catch (e) { say("Riconoscimento non disponibile. Ricaricare la pagina.", true); q.current = []; }
+      say(bad ? (n === 1 ? "Carta non riconosciuta. Prova con una foto più vicina e nitida." : pl(n - bad, "carta riconosciuta", "carte riconosciute") + ". " + pl(bad, "foto non letta", "foto non lette") + ": avvicina la carta.") : pl(n, "carta riconosciuta", "carte riconosciute") + ".", !!bad);
+    } catch (e) { say("Riconoscimento non disponibile. Ricarica la pagina.", true); q.current = []; }
     busy.current = false; setWork(false);
   }
   useEffect(() => { const f = (e: ClipboardEvent) => { const l = [...(e.clipboardData ? e.clipboardData.files : [])]; if (l.length) photos(l); }; addEventListener("paste", f); return () => removeEventListener("paste", f); }, []);
@@ -98,9 +98,9 @@ export function Scansiona() {
       <Head title="Scansiona">{on && devs.length > 1 ? <Drop line label="Webcam" opts={devs.map((d, i) => ({ v: d.deviceId, l: d.label || "Webcam " + (i + 1) }))} sel={[dev]} pick={(v) => start(v)} /> : null}<Seg v={mode} set={(m) => { setMode(m); if (m === "foto") { stop(); setCam("off"); say(""); } }} opts={[["cam", "Webcam"], ["foto", "Foto"]]} /></Head>
       <div className="side r2"><div className="view">
         {mode === "cam" ? <div className={cx("cam", on && "live")} ref={box}>{on ? <video ref={vid} muted playsInline /> : null}
-          <div className={cx("fr", flash && Date.now() - flash < 900 && "ok")} key={flash}><i /><i /><i /><i />{on && !warn ? <u /> : null}{on ? null : <div className="ct"><I n="cam" s={44} w={1.6} />{cam === "ask" ? <p>Consentire l'uso della webcam</p> : <Btn pri onClick={() => start()}>{cam === "err" ? "Riprova" : "Accendi la webcam"}</Btn>}</div>}</div>
+          <div className={cx("fr", flash && Date.now() - flash < 900 && "ok")} key={flash}><i /><i /><i /><i />{on && !warn ? <u /> : null}{on ? null : <div className="ct"><I n="cam" s={44} w={1.6} />{cam === "ask" ? <p>Consenti l'uso della webcam</p> : <Btn pri onClick={() => start()}>{cam === "err" ? "Riprova" : "Accendi la webcam"}</Btn>}</div>}</div>
           {msg ? <p className={cx("ms", warn && "wr")} role="status">{msg}</p> : null}</div> : null}
-        <div className={cx("drop", mode === "foto" && "big", over && "ov")}><I n="img" s={mode === "foto" ? 40 : 22} w={1.8} c="var(--accent)" /><span><b>{over ? "Rilasciare le foto" : "Trascinare qui le foto"}</b><small>Le foto non vengono inviate né salvate.</small></span><Btn onClick={() => file.current!.click()} className={cx(work && "dis")}>Scegli foto</Btn><input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { photos([...(e.target.files || [])]); e.target.value = ""; }} /></div>
+        <div className={cx("drop", mode === "foto" && "big", over && "ov")}><I n="img" s={mode === "foto" ? 40 : 22} w={1.8} c="var(--accent)" /><span><b>{over ? "Rilascia le foto" : "Trascina qui le foto"}</b><small>Le foto non vengono inviate né salvate.</small></span><Btn onClick={() => file.current!.click()} className={cx(work && "dis")}>Scegli foto</Btn><input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { photos([...(e.target.files || [])]); e.target.value = ""; }} /></div>
         {mode === "foto" && msg ? <p className={cx("ms st2", warn && "wr")} role="status">{msg}</p> : null}</div>
         <aside className="pset hist">{cur && c ? <><small className={cur.sure ? "okc" : "ac"}>{cur.sure ? "Riconosciuta" : "Forse è questa"}</small><div className="hit"><Img c={c} w={120} /><span><b>{c.name}</b><small>{c.code} · {verName(c)}</small><Qty v={owned(c)} set={(v) => { setQty(c, v); cur.add = 1; saveHistory(); re(); }} /><button className="lk" onClick={() => openCard(c)}>Apri la scheda →</button></span></div>
           {vs.length > 1 ? <div className="vst"><h5>Versione</h5><div>{vs.map((v) => <button key={v.k} className={cx(v.k === c.k && "on")} aria-label={verName(v)} title={verName(v)} onClick={() => { cur.k = v.k; saveHistory(); re(); }}><Img c={v} w={58} /></button>)}</div></div> : null}

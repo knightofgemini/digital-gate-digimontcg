@@ -34,7 +34,7 @@ function Seg({ view, setView, miss }: { view: string; setView: (v: "all" | "fav"
     <View style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2, marginTop: 6, marginBottom: 14 }}>
       {(
         [
-          ["all", "Tutte"],
+          ["all", "Possedute"],
           ["fav", "Preferite"],
           ["wish", "Wishlist" + (miss ? " · " + miss : "")],
         ] as ["all" | "fav" | "wish", string][]
@@ -51,11 +51,10 @@ function Seg({ view, setView, miss }: { view: string; setView: (v: "all" | "fav"
 }
 
 // riquadro "vuoto" (.panel.cempty)
-function Empty({ eyebrow, title, text, heart, children }: { eyebrow: string; title: string; text: string; heart?: boolean; children: ReactNode }) {
+function Empty({ title, text, heart, children }: { title: string; text: string; heart?: boolean; children: ReactNode }) {
   const t = useTheme();
   return (
     <View style={{ paddingVertical: 36, paddingHorizontal: 8, alignItems: "center" }}>
-      <Text style={{ color: t.ink2, fontSize: FS.sm }}>{eyebrow}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 6 }}>
         {heart ? <Heart on size={20} color={t.accent} /> : null}
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, textAlign: "center" }}>{title}</Text>
@@ -136,7 +135,7 @@ export default function Collezione() {
   if (view === "all") {
     if (!anyQty)
       body = (
-        <Empty eyebrow="La tua collezione" title="Nessuna carta in collezione" text="Selezionare + sotto una carta per registrarne le copie.">
+        <Empty title="Nessuna carta in collezione" text="Cerca una carta o apri un prodotto e tocca + per segnare le copie che hai.">
           <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
           <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
         </Empty>
@@ -146,15 +145,15 @@ export default function Collezione() {
         body = (
           <>
             <Summary allSets={allSets} setAllSets={setAllSets} />
-            <SecHead title="Le tue carte" />
+            <SecHead title="Carte possedute" />
           </>
         );
-      count = list.length ? <CountRow n={list.length} top={search ? 4 : 0} /> : null;
+      count = list.length ? <CountRow n={list.length} l={["versione", "versioni"]} top={search ? 4 : 0} /> : null;
       empty = "Nessun risultato.";
     }
   } else if (!favCount())
     body = (
-      <Empty eyebrow="Preferite" heart title="Nessuna carta preferita" text="Selezionare il cuore su una carta per aggiungerla.">
+      <Empty heart title="Nessuna carta preferita" text="Tocca il cuore su una carta per aggiungerla.">
         <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
         <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
       </Empty>
@@ -177,12 +176,12 @@ export default function Collezione() {
         </Pressable>
       </View>
     );
-    empty = wish ? (scope.length ? "Nessun risultato." : "Tutte le preferite sono in collezione.") : L0 && !scope.length ? "Lista vuota." : "Nessun risultato.";
+    empty = wish ? (scope.length ? "Nessun risultato." : "Nessuna preferita mancante.") : L0 && !scope.length ? "Lista vuota." : "Nessun risultato.";
   }
   const noList = (view === "all" && !anyQty) || (fav && !favCount());
 
   return (
-    <Screen title="La mia collezione">
+    <Screen title="Collezione">
       <CardList
         list={noList ? [] : list}
         padBottom={BOTTOM_PAD + (nf ? 42 : 0)}
@@ -236,11 +235,11 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
   const f = (n: number) => n.toLocaleString("it-IT");
   const tiles: [string, string, string, string][] = [
-    ["Versioni diverse", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa contata una volta"],
-    ["Copie totali", f(cc.copies), "", "Varianti e doppioni inclusi"],
-    ["Codici diversi", f(cc.codes), "/ " + f(cc.codesTotal), "Qualsiasi stampa"],
-    ["Con doppioni", f(cc.dup), "", "Versioni in più copie"],
-    ["Prodotti completi", f(done), "/ " + f(started.length), "Tra i prodotti iniziati"],
+    ["Carte totali", f(cc.copies), "", "Doppioni inclusi"],
+    ["Carte diverse", f(cc.codes), "/ " + f(cc.codesTotal), "Una per codice, es. BT1-010"],
+    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa contata una volta: include Alternative Art, SP, ristampe e Pre-release."],
+    ["Doppioni", f(cc.dup), "", "Versioni con più di una copia"],
+    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti iniziati"],
   ];
   const lim = 4;
   return (
@@ -259,7 +258,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
       </View>
       {started.length ? (
         <>
-          <SecHead top={22} title="Per prodotto" link={started.length > lim ? (allSets ? "Mostra meno" : "Mostra tutti (" + started.length + ")") : undefined} onLink={() => setAllSets(!allSets)} />
+          <SecHead top={22} title="Prodotti iniziati" link={started.length > lim ? (allSets ? "Mostra meno" : "Mostra tutti (" + started.length + ")") : undefined} onLink={() => setAllSets(!allSets)} />
           <View style={{ gap: 0 }}>
             {(allSets ? started : started.slice(0, lim)).map((x) => {
               const st = stats[x.id];
@@ -373,7 +372,7 @@ function WishStats({ list }: { list: Card[] }) {
   const nN = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "");
   return (
     <View style={{ gap: 10, paddingVertical: 14, marginBottom: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
-      <Text style={{ color: t.ink2, fontSize: 13.6 }}>Costo delle preferite mancanti{list.length ? " (" + list.length + (list.length === 1 ? " carta)" : " carte)") : ""}</Text>
+      <Text style={{ color: t.ink2, fontSize: 13.6 }}>Preferite non possedute{list.length ? " · " + list.length + (list.length === 1 ? " carta" : " carte") : ""}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(
           [
@@ -392,10 +391,10 @@ function WishStats({ list }: { list: Card[] }) {
         ))}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-        <Text style={{ color: t.ink2, fontSize: 13.6 }}>Prezzo più basso</Text>
+        <Text style={{ color: t.ink2, fontSize: 13.6 }}>Totale al prezzo più basso</Text>
         <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>{eurT(tb)}</Text>
       </View>
-      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}, escluse dal totale</Text> : null}
+      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}{nop === 1 ? ", esclusa" : ", escluse"} dal totale</Text> : null}
     </View>
   );
 }
@@ -410,7 +409,7 @@ function AlertBadge({ c }: { c: Card }) {
   return (
     <View style={{ flexDirection: "row", marginTop: 4 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: hit ? t.cyanSoft : t.surface2 }}>
-        <Text style={{ color: hit ? t.cyan : t.ink2, fontWeight: "600", fontSize: 11.5 }}>{(hit ? "↓ Sotto " : "🔔 Avviso ") + eurN(a) + " €"}</Text>
+        <Text style={{ color: hit ? t.cyan : t.ink2, fontWeight: "600", fontSize: 11.5 }}>{(hit ? "↓ Sceso sotto " : "🔔 Avviso a ") + eurN(a) + " €"}</Text>
       </View>
     </View>
   );

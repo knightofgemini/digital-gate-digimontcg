@@ -97,7 +97,7 @@ export default function ModificaHome() {
   return (
     <Screen bs={bar} title="Modifica Home" back={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
       <ScrollView scrollEnabled={!drag} onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 32 }}>
-        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>Trascinare per riordinare. L'occhio nasconde la sezione.</Text>
+        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>Trascina per riordinare. L'occhio nasconde la sezione.</Text>
 
         <Pressable
           onPress={() => setHomeOrder({ ...o, auto: !o.auto })}

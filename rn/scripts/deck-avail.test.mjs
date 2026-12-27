@@ -169,7 +169,7 @@ test("due stampe dello stesso numero: per giocare una riga sola, versioni scelte
 });
 test("testo di Copia lista: mazzo, modalità, codici, quantità e carte da verificare", () => {
   const txt = listText("Draghi blu", "play", [{ n: 3, code: "BT5-086", name: "Omnimon" }], [{ k: "zz|ZZ-999", n: 2 }]);
-  assert.equal(txt, "Digital Gate · Lista degli acquisti\nMazzo: Draghi blu\nModalità: Per giocare (va bene qualsiasi stampa dello stesso numero)\n3× BT5-086 Omnimon\nDa verificare: zz|ZZ-999 ×2");
+  assert.equal(txt, "Digital Gate · Lista degli acquisti\nMazzo: Draghi blu\nModalità: Per giocare (qualsiasi versione)\n3× BT5-086 Omnimon\nDa verificare: zz|ZZ-999 ×2");
   const av = run({ [RB1]: 2, [PB21]: 1 }, {});
   const e = buyExact(av, (k) => (k === RB1 ? 115 : null));
   assert.match(listText("D", "exact", [], [], e), /Stima: 2,30 € senza spedizioni \(1 copia senza quotazione\)/);

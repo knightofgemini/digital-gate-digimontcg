@@ -87,7 +87,7 @@ export default function ShoppingList() {
           })}
         </View>
 
-        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi stampa" : "Copie mancanti nelle stampe scelte"}</Text>
+        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi versione" : "Copie mancanti nelle versioni scelte"}</Text>
 
         {missing === 0 ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>

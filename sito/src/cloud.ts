@@ -89,7 +89,7 @@ let tm: any = 0, run: Promise<void> | null = null, wait = 0, seen = 0;
 // sessione scaduta o chiusa: ciò che non è salvato resta nella pagina e si invita ad accedere di nuovo
 async function expired() {
   if (!S.user) return;
-  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast("Sessione scaduta. Accedere di nuovo.", undefined, 5000); return; }
+  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast("Sessione scaduta. Accedi di nuovo.", undefined, 5000); return; }
   clearTimeout(tm); flag(false); KS.forEach((k) => (ver[k] = 0)); lost = S.user.uid;
   put({ user: null, ph: "guest", err: "", old: null, ask: true });
 }
@@ -144,13 +144,13 @@ function onUser(u: User | null, got?: any) {
     loadStore();
   }
 }
-const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Nome utente non disponibile.", attesa: "Troppi tentativi. Riprovare tra 15 minuti.", limite: "Limite giornaliero raggiunto. Riprovare domani." };
-const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Connessione non riuscita. Riprovare." : "Operazione non riuscita. Riprovare più tardi.");
+const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Nome utente non disponibile. Scegline un altro.", attesa: "Troppi tentativi. Riprova tra 15 minuti.", limite: "Limite giornaliero raggiunto. Riprova domani." };
+const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Connessione non riuscita. Riprova." : "Operazione non riuscita. Riprova più tardi.");
 let tabs: BroadcastChannel | null = null;
 // ---- Google: la sua pagina si apre in una finestra e al ritorno (/api/google) avvisa questa pagina con BroadcastChannel
 type Scopo = "accesso" | "collega" | "conferma";
 const HOLD = "dg-attesa", ALONE = () => matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
-const ESITI: Record<string, string> = { errore: "Accesso con Google non riuscito. Riprovare.", altro: "L'account Google scelto non corrisponde.", occupato: "Account Google già usato da un altro profilo.", attesa: "Troppi tentativi. Riprovare più tardi." };
+const ESITI: Record<string, string> = { errore: "Accesso con Google non riuscito. Riprova.", altro: "L'account Google scelto non corrisponde.", occupato: "Account Google già usato da un altro profilo.", attesa: "Troppi tentativi. Riprova più tardi." };
 let win: Window | null = null, back: ((e: string) => void) | null = null, leaving = false, sure = 0;
 // risponde "ok" | "collegato" | "confermato" | "annullato" o uno di ESITI. prima = da fare prima di mandare a Google (la finestra si apre
 // subito, altrimenti il browser la blocca)
@@ -197,7 +197,7 @@ export async function register(n: string, pass: string): Promise<string> {
 export async function recover(n: string, c: string, pass: string): Promise<string> {
   try { const x = await call("recupera", { n: n.trim(), c, p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e: any) { return e.why === "credenziali" ? "Nome utente o codice non corretti." : why(e); }
 }
-const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "Sessione scaduta. Accedere di nuovo." : e.why === "conferma" ? "Conferma scaduta. Riprovare." : why(e));
+const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "Sessione scaduta. Accedi di nuovo." : e.why === "conferma" ? "Conferma scaduta. Riprova." : why(e));
 export async function changePass(a: string, b: string): Promise<string> {
   try { await call("password", { v: await old(a), p: await old(b) }); toast("Password modificata. Gli altri dispositivi sono stati disconnessi.", undefined, 6000); return ""; } catch (e) { return wrong(e); }
 }
@@ -217,8 +217,8 @@ function enter(): Promise<void> {
 export const retry = () => (S.user ? sync(S.ph !== "on") : enter());
 export async function logout() {
   await sync();
-  if (S.dirty) return toast("Modifiche non salvate. Uscire dopo il ripristino della connessione.", undefined, 5000);
-  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast("Uscita non riuscita. Verificare la connessione.", undefined, 5000); }
+  if (S.dirty) return toast("Modifiche non salvate. Esci quando torna la connessione.", undefined, 5000);
+  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast("Uscita non riuscita. Controlla la connessione.", undefined, 5000); }
   onUser(null); toast("Disconnessione effettuata.");
 }
 // dati rimasti nel browser da prima degli account: si aggiungono (per ogni versione il numero più alto) e si tolgono da lì
@@ -265,7 +265,7 @@ export function startCloud() {
     // l'indirizzo si pulisce dopo che il router ha finito di aprire la pagina, che altrimenti ce lo rimette
     const pulisci = (n: number) => setTimeout(() => { if (/[?&]accesso=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); if (n) pulisci(n - 1); } }, 800);
     pulisci(3);
-    if (esito === "confermato") { sure = Date.now(); toast("Identità confermata. Selezionare di nuovo Elimina account.", undefined, 6000); }
+    if (esito === "confermato") { sure = Date.now(); toast("Identità confermata. Premi di nuovo Elimina account.", undefined, 6000); }
     else if (esito === "collegato") toast("Account Google collegato."); else if (ESITI[esito]) toast(ESITI[esito], undefined, 5000);
   }
   let on = esito === "ok"; try { on = on || !!localStorage.getItem(FLAG); } catch {}

@@ -107,7 +107,7 @@ export default function Offline() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderLeftWidth: 3, borderColor: t.accent, paddingVertical: 10, paddingLeft: 14, paddingRight: 4, marginBottom: 10 }}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento a schermo spento</Text>
-              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può causarne l'interruzione.</Text>
+              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può interromperlo.</Text>
             </View>
             <Btn label="Consenti" onPress={() => BGD && BGD.askBattery()} />
           </View>

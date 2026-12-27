@@ -581,7 +581,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   shop="ct"
                   title="CardTrader"
                   rows={[["Lingua", "Inglese"], ["Condizione", "Near Mint"]].concat(ctOf(c) && ctOf(c)![0] != null && ctOf(c)!.length > 3 ? [["Venditore", countryName(ctOf(c)![3])], ["CardTrader Zero", ctOf(c)![4] ? "Sì" : "No"]] : [])}
-                  note={(ctVal(c) == null ? "Nessuna offerta disponibile.\n" : "") + "Aggiornati al " + ctDate()}
+                  note={(ctVal(c) == null ? "Nessuna offerta in inglese, Near Mint.\n" : "") + "Aggiornati al " + ctDate()}
                 />
               )}
             </View>

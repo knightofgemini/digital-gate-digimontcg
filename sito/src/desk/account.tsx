@@ -11,7 +11,7 @@ import { Btn, I, cx, go, it, pl, useDesk } from "./kit";
 
 const vars = (t: any) => ({ "--bg": t.bg, "--surface": t.surface, "--surface2": t.surface2, "--line": t.line, "--ink": t.ink, "--ink2": t.ink2, "--accent": t.accent, "--accentInk": t.accentInk, "--accentSoft": t.accentSoft, "--cyan": t.cyan, "--cyanSoft": t.cyanSoft, "--ok": t.ok, "--red": t.cards.Red, colorScheme: t.dark ? "dark" : "light" } as any);
 const letter = (u: { name: string }) => (u.name || "?").trim().charAt(0).toUpperCase();
-const Priv = ({ close }: { close?: () => void }) => <p className="mut sm">Proseguendo si accetta l'informativa <button type="button" className="lk" onClick={() => { close && close(); go("/privacy"); }}>Privacy</button>.</p>;
+const Priv = ({ close }: { close?: () => void }) => <p className="mut sm">Continuando accetti l'informativa <button type="button" className="lk" onClick={() => { close && close(); go("/privacy"); }}>Privacy</button>.</p>;
 
 // ---- moduli
 function Field({ label, hint, err, pass, ...p }: any) {
@@ -63,19 +63,19 @@ const Dialog = ({ title, close, children }: any) => <div className="modal" onCli
 // codice di recupero: si vede una volta sola, si chiude solo dicendo di averlo salvato
 function RecCode({ code, name }: { code: string; name: string }) {
   const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Digital Gate - codice di recupero\r\n\r\nNome utente: " + name + "\r\nCodice: " + code + "\r\n\r\nConsente di reimpostare la password. Non condividerlo.\r\n"], { type: "text/plain" })); a.download = "digital-gate-codice.txt"; a.click(); };
-  return <Dialog title="Salva il codice di recupero"><p className="mut">Unico modo per reimpostare la password. Non sarà più visibile.</p><p className="accd" aria-label="Codice di recupero">{code}</p><div className="rb l"><Btn icon="copy" onClick={() => navigator.clipboard.writeText(code).then(() => toast("Codice copiato."), () => toast("Copia non riuscita. Scaricare il codice."))}>Copia</Btn><Btn icon="dl" onClick={save}>Scarica</Btn></div><button type="button" className="btn pri w" onClick={forgetRec}>L'ho salvato</button></Dialog>;
+  return <Dialog title="Salva il codice di recupero"><p className="mut">Salvalo adesso: è l'unico modo per reimpostare la password e non sarà più visibile.</p><p className="accd" aria-label="Codice di recupero">{code}</p><div className="rb l"><Btn icon="copy" onClick={() => navigator.clipboard.writeText(code).then(() => toast("Codice copiato."), () => toast("Copia non riuscita. Scarica il codice."))}>Copia</Btn><Btn icon="dl" onClick={save}>Scarica</Btn></div><button type="button" className="btn pri w" onClick={forgetRec}>L'ho salvato</button></Dialog>;
 }
 // conferma con la password: cambio password, codice nuovo, Google, eliminazione (senza password conferma Google)
 type Ask = "pass" | "code" | "del" | "link" | "unlink";
 function Confirm({ kind, close }: { kind: Ask; close: () => void }) {
   const c = useCloud(), name = c.user ? c.user.name : "", pw = !c.user || c.user.pw, [a, setA] = useState(""), [b, setB] = useState("");
   const f = useForm(() => ({ a: a || !pw ? "" : "Password obbligatoria.", b: kind !== "pass" ? "" : a === b ? "Coincide con la password attuale." : badPass(b, name) }), () => (kind === "pass" ? changePass(a, b) : kind === "code" ? newCode(a) : kind === "link" ? linkGoogle(a) : kind === "unlink" ? unlinkGoogle(a) : removeAccount(a)), close);
-  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Il codice precedente non sarà più valido.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi saranno eliminati definitivamente." + (pw ? "" : " Google chiederà di confermare l'identità."), "Elimina tutto"], link: ["Collega Google", "L'accesso con nome utente e password resta attivo.", "Continua con Google"], unlink: ["Scollegare Google?", "L'accesso resta possibile con nome utente e password.", "Scollega"] }[kind];
+  const T = { pass: ["Cambia password", "", "Cambia password"], code: ["Nuovo codice di recupero", "Il codice precedente non sarà più valido.", "Crea il codice"], del: ["Eliminare l'account?", "Collezione, preferite e mazzi saranno eliminati definitivamente. Per conservarli, scarica prima i dati." + (pw ? "" : " Google chiederà di confermare l'identità."), "Elimina tutto"], link: ["Collega Google", "L'accesso con nome utente e password resta attivo.", "Continua con Google"], unlink: ["Scollegare Google?", "L'accesso resta possibile con nome utente e password.", "Scollega"] }[kind];
   return <Dialog title={T[0]} close={close}><form className="acfm" onSubmit={f.submit} noValidate>{T[1] ? <p className="mut">{T[1]}</p> : null}<input type="text" name="username" autoComplete="username" value={name} readOnly hidden />{pw ? <Field pass label="Password attuale" name="password" autoComplete="current-password" value={a} onChange={(e: any) => setA(e.target.value)} err={f.er.a} /> : null}{kind === "pass" ? <Field pass label="Password nuova" name="new-password" autoComplete="new-password" value={b} onChange={(e: any) => setB(e.target.value)} err={f.er.b} hint={"Almeno " + PASS_MIN + " caratteri."} /> : null}<Foot f={f} ok={T[2]} wait="Un momento…" /></form></Dialog>;
 }
 function status(c: ReturnType<typeof useCloud>): [string, string] {
   if (c.err === "full") return ["warn", "Limite giornaliero raggiunto. Nuovo tentativo automatico: non chiudere la pagina."];
-  if (c.err === "no") return ["warn", "Salvataggio non riuscito. Uscire e accedere di nuovo."];
+  if (c.err === "no") return ["warn", "Salvataggio non riuscito. Esci e accedi di nuovo."];
   if (c.err) return ["warn", c.dirty ? "Connessione assente. Salvataggio in attesa: non chiudere la pagina." : "Connessione assente."];
   if (c.ph === "load") return ["", "Caricamento…"];
   return c.dirty ? ["", "Salvataggio…"] : ["ok", "Dati salvati nell'account"];
@@ -110,7 +110,7 @@ export function AccHost() {
   const guest = c.ph === "guest" && c.dirty && !c.ask && p !== "/account", warn = c.ph !== "guest" && !!c.err && (c.dirty || c.ph === "load") && p !== "/account";
   return (
     <div className={cx("dg acc-h", t.dark ? "dk" : "lt")} style={vars(t)}>
-      {c.ask && !c.user ? <Dialog title="Salvataggio online" close={close}><p className="mut">Senza account le modifiche non vengono conservate.</p><AuthForm first="new" close={close} /></Dialog> : null}
+      {c.ask && !c.user ? <Dialog title="Salvataggio online" close={close}><p className="mut">Senza account le modifiche si perdono chiudendo il sito.</p><AuthForm first="new" close={close} /></Dialog> : null}
       {c.rec && c.user ? <RecCode code={c.rec} name={c.user.name} /> : null}
       {o && c.ph === "on" && !c.rec ? <div className="modal"><div role="dialog" aria-label="Dati in questo browser"><h3>Aggiungere i dati all'account?</h3><p className="mut">Nel browser sono presenti {what} non ancora nell'account.</p><div className="rb"><Btn onClick={forgetOld}>Non ora</Btn><Btn pri onClick={importOld}>Aggiungi all'account</Btn></div></div></div> : null}
       {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate"}</span>{warn ? <button onClick={retry}>Riprova</button> : <button onClick={() => askLogin(true)}>Accedi</button>}</div> : null}

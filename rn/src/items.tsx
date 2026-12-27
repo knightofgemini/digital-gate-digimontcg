@@ -361,11 +361,11 @@ export function OwnToggle({ on, set }: { on: boolean; set: (v: boolean) => void 
 }
 
 // numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
-export function CountRow({ n, top = 14, right }: { n: number; top?: number; right?: ReactNode }) {
+export function CountRow({ n, l = ["carta", "carte"], top = 14, right }: { n: number; l?: [string, string]; top?: number; right?: ReactNode }) {
   const t = useTheme();
   return (
     <View style={{ minHeight: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: top, marginBottom: 8 }}>
-      <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + (n === 1 ? " carta" : " carte")}</Text>
+      <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + " " + l[n === 1 ? 0 : 1]}</Text>
       {right}
     </View>
   );
