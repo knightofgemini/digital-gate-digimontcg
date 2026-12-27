@@ -310,7 +310,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
       if (n) {
         NEWS_HOOK.show!(n);
         shown = true;
-      } else toast(R.newN.toLocaleString("it-IT") + (R.newN === 1 ? " immagine nuova o aggiornata scaricata" : " immagini nuove o aggiornate scaricate"));
+      } else toast(R.newN.toLocaleString("it-IT") + (R.newN === 1 ? " immagine nuova o aggiornata scaricata." : " immagini nuove o aggiornate scaricate."));
     }
   }
   if (!shown) idle();

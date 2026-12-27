@@ -36,7 +36,7 @@ async def main():
     ok(await st(p,'Modifiche non salvate',2000),'avviso modifiche non salvate'); await p.screenshot(path=OUT+'/2-non-salvate.png')
     ok(await p.evaluate("!localStorage.getItem('dgm-qty')"),'niente collezione nel browser')
     await p.locator('.acpill button').click(); d=p.get_by_role('dialog')
-    await form(d,'a@b.it','corta','Registrati'); await p.wait_for_timeout(300); ok(await st(p,'email non ammesso',1500) and await st(p,'Almeno 10 caratteri.',1500),'nome e password controllati prima di mandarli'); await p.screenshot(path=OUT+'/2b-errori.png')
+    await form(d,'a@b.it','corta','Registrati'); await p.wait_for_timeout(300); ok(await st(p,'Scegli un nome',1500) and await st(p,'Almeno 10 caratteri.',1500),'nome e password controllati prima di mandarli'); await p.screenshot(path=OUT+'/2b-errori.png')
     sent=[]; p.on('request',lambda q:sent.append(q.post_data or '') if '/api/' in q.url else None)
     await form(d,ADA,PW); C1=await code(p); await p.wait_for_timeout(500); await p.screenshot(path=OUT+'/2c-codice.png'); ok(len(C1)==24,'codice di recupero mostrato')
     ok(not any(PW in x or 'cavalli' in x for x in sent),'la password non parte dal browser')

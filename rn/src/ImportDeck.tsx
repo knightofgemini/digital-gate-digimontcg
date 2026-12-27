@@ -20,7 +20,7 @@ export function ImportDeck({ visible, label, onClose, onDone }: { visible: boole
           value={txt}
           onChangeText={setTxt}
           multiline
-          placeholder={"Una carta per riga, es.\n4 Agumon BT1-010\n4 BT14-002"}
+          placeholder={"Una carta per riga, es. \"4 Agumon BT1-010\"."}
           placeholderTextColor={t.ink2}
           style={{ marginTop: 10, height: 170, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 10, padding: 10, color: t.ink, textAlignVertical: "top" }}
         />
@@ -34,7 +34,7 @@ export function ImportDeck({ visible, label, onClose, onDone }: { visible: boole
               }
               onDone(r.cards);
               setTxt("");
-              if (r.unknown.length) toast("Codici non riconosciuti: " + r.unknown.slice(0, 5).join(", ") + (r.unknown.length > 5 ? "…" : ""));
+              if (r.unknown.length) toast("Codici non riconosciuti: " + r.unknown.slice(0, 5).join(", ") + (r.unknown.length > 5 ? "…" : "."));
             }}
             style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 10, backgroundColor: t.accent }}
           >

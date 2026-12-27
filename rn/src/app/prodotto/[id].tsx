@@ -184,7 +184,7 @@ export default function Prodotto() {
             {(() => {
               const nS = spoilerN(s.id),
                 nAlt = cardsOfSet(s.id).length - nS;
-              return nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate";
+              return nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate.";
             })()}
           </Text>
         </View>
@@ -355,7 +355,7 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 8 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA" : ""}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA." : ""}</Text>
         <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
           <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
         </Pressable>
@@ -474,7 +474,7 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 12 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA" : ""}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA." : ""}</Text>
         {p.url ? (
           <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
             <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>

@@ -90,7 +90,7 @@ export const centsText = (c: number) => (c / 100).toFixed(2).replace(".", ",").r
 // testo di "Copia lista": nome del mazzo, modalità, codici e quantità (nomi delle carte in inglese come stampati)
 export type ListLine = { n: number; code: string; name: string; ver?: string; total?: number | null };
 export function listText(deck: string, mode: "play" | "exact", lines: ListLine[], unresolved: { k: string; n: number }[], est?: BuyEstimate): string {
-  const out = ["Digital Gate · Lista degli acquisti", "Mazzo: " + deck, "Modalità: " + (mode === "play" ? "Per giocare (va bene qualsiasi stampa dello stesso numero)" : "Versioni scelte (stampe precise del mazzo)")];
+  const out = ["Digital Gate · Lista degli acquisti", "Mazzo: " + deck, "Modalità: " + (mode === "play" ? "Per giocare (qualsiasi versione)" : "Versioni scelte (solo le versioni del mazzo)")];
   if (!lines.length) out.push(mode === "play" ? "Mazzo completo." : "Versioni scelte complete.");
   for (const l of lines) out.push(l.n + "× " + l.code + " " + l.name + (l.ver ? " · " + l.ver : "") + (mode === "exact" ? " · " + (l.total == null ? "N/D" : centsText(l.total)) : ""));
   if (mode === "exact" && est && est.missing) {

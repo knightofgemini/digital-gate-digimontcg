@@ -25,7 +25,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, flexShrink: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Backup</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, lineHeight: 20 }}>Collezione, preferite e mazzi</Text>
+          <Text style={{ color: t.ink2, marginTop: 4, lineHeight: 20 }}>Collezione, preferite e mazzi.</Text>
 
           <Text style={{ color: t.accent, fontWeight: "800", marginTop: 16 }}>Esporta</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
@@ -35,7 +35,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
                   await Clipboard.setStringAsync(exportText());
                   setMsg("Backup copiato.");
                 } catch (e) {
-                  setMsg("Copia non riuscita. Usare Condividi.");
+                  setMsg("Copia non riuscita. Usa Condividi.");
                 }
               }}
               style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 10, backgroundColor: t.accent }}
@@ -55,7 +55,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
               setMsg("");
               setConfirm(false);
             }}
-            placeholder="Testo del backup"
+            placeholder="Testo del backup."
             placeholderTextColor={t.ink2}
             multiline
             style={{ marginTop: 8, minHeight: 90, maxHeight: 160, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 10, padding: 10, color: t.ink, textAlignVertical: "top" }}
@@ -68,7 +68,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
                   if (v) setTxt(v);
                   else setMsg("Nessun testo negli appunti.");
                 } catch (e) {
-                  setMsg("Appunti non leggibili. Incollare il testo nel riquadro.");
+                  setMsg("Appunti non leggibili. Incolla il testo nel riquadro.");
                 }
               }}
               style={{ alignItems: "center", paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, backgroundColor: t.surface2 }}
@@ -86,7 +86,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
               <Text style={{ color: confirm ? "#fff" : t.ink, fontWeight: "800" }}>{confirm ? "Sicuro?" : "Sostituisci"}</Text>
             </Pressable>
           </View>
-          <Text style={{ color: t.ink2, fontSize: 12, marginTop: 6, lineHeight: 17 }}>Unisci aggiunge ai dati attuali. Sostituisci li elimina.</Text>
+          <Text style={{ color: t.ink2, fontSize: 12, marginTop: 6, lineHeight: 17 }}>Unisci aggiunge ai dati attuali. Sostituisci li cancella e usa il backup.</Text>
           {!!msg && <Text style={{ color: t.ink, fontWeight: "700", marginTop: 10 }}>{msg}</Text>}
         </ScrollView>
         <Pressable onPress={onClose} style={{ margin: 16, marginTop: 4, backgroundColor: t.surface2, borderRadius: R.btn, paddingVertical: 14, alignItems: "center" }}>

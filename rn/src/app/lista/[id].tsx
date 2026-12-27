@@ -87,7 +87,7 @@ export default function ShoppingList() {
           })}
         </View>
 
-        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi stampa" : "Copie mancanti nelle stampe scelte"}</Text>
+        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi versione." : "Copie mancanti nelle versioni scelte."}</Text>
 
         {missing === 0 ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
@@ -113,7 +113,7 @@ export default function ShoppingList() {
             {mode === "exact" ? (
               <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, gap: 4 }}>
                 {est.priced === 0 ? (
-                  <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>Stima non disponibile</Text>
+                  <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>Stima non disponibile.</Text>
                 ) : (
                   <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
                     <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{est.unpriced ? "Subtotale stimato" : "Stima"}</Text>
@@ -121,7 +121,7 @@ export default function ShoppingList() {
                   </View>
                 )}
                 {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? "1 copia senza quotazione, esclusa dal totale." : est.unpriced + " copie senza quotazione, escluse dal totale."}</Text> : null}
-                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Spedizioni escluse" + (dates ? " · " + dates : "")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Spedizioni escluse" + (dates ? " · " + dates : "") + "."}</Text>
               </View>
             ) : null}
           </View>
@@ -131,7 +131,7 @@ export default function ShoppingList() {
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-              {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
+              {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + "."}
             </Text>
           </View>
         ) : null}

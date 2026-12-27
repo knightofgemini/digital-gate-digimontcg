@@ -32,7 +32,7 @@ function Info({ code, type, col }: { code: string; type: string; col: string }) 
         {oth.length ? <><dt>Contenuto</dt><dd>{oth.map((x) => <p key={x}>{x}</p>)}</dd></> : null}
       </dl>
       {p.rar && p.rar.length ? <><h5>Rarità</h5><ul className="rar">{p.rar.slice().reverse().map((x: any, i: number) => <li key={x[0]}>{x[0]}<b style={{ color: i < 2 ? col : undefined }}>{x[1]}</b></li>)}</ul></> : null}
-      <p className="off"><small>Dati ufficiali Bandai{p.price && p.price[0] === "USD" ? " · prezzo consigliato USA" : ""}</small>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">Pagina ufficiale ↗</a> : null}</p>
+      <p className="off"><small>Dati ufficiali Bandai{p.price && p.price[0] === "USD" ? " · prezzo consigliato USA" : ""}.</small>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">Pagina ufficiale ↗</a> : null}</p>
     </aside>
   );
 }
@@ -60,7 +60,7 @@ export default function Prodotto() {
       <div className="ban"><div className="bg" style={{ backgroundImage: "url(" + wideArt(code) + ")" }} /><div className="art">{wideSrc(code) || !cut ? <img src={wideArt(code) || packUrl(code) || ""} alt="" /> : <Cut code={code} sec="prod" />}</div><div className="fade" />
         <div className="wrap"><button className="bk" onClick={back}><I n="left" s={18} />Prodotti</button>
           <div className="tl"><span className="tag c">{TYPES[type]}</span><span className="tag">{code}</span></div><h1>{name}</h1>
-          {up ? <p className="soon"><b>In arrivo · {upWhen(up)}</b><span>{upBadge(up)}{s ? " · " + nS + " carte" + (cardsOfSet(s.id).length - nS ? " e " + (cardsOfSet(s.id).length - nS) + " alternative art" : "") + " svelate" : ""}</span></p> : null}
+          {up ? <p className="soon"><b>In arrivo · {upWhen(up)}</b><span>{upBadge(up)}{s ? " · " + nS + " carte" + (cardsOfSet(s.id).length - nS ? " e " + (cardsOfSet(s.id).length - nS) + " alternative art" : "") + " svelate." : ""}</span></p> : null}
           {!up && st.n ? <div className="own"><Line h={st.h} n={st.n} s={6} c={st.h === st.n ? "var(--ok)" : col} /><p><span><b>{st.h}</b> / {st.n} carte · {Math.floor((st.h / st.n) * 100)}%</span>{st.h < st.n ? <button className="lk" style={{ color: col }} onClick={() => setMiss(!miss)}>{miss ? "Mostra tutte" : "Vedi le " + (st.n - st.h) + " mancanti →"}</button> : <b className="okc">Completo</b>}</p></div> : null}
         </div>{lg && !up ? <img className="lg" src={lg} alt="" /> : null}</div>
       <div className="wrap side r">

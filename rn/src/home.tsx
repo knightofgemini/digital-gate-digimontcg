@@ -619,7 +619,7 @@ function StartCollection() {
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>Nessuna carta in collezione</Text>
-            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Selezionare + sotto una carta per registrarne le copie.</Text>
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Tocca + sotto una carta per aggiungerla.</Text>
           </View>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
@@ -759,7 +759,7 @@ function NewDeckCard({ w, first }: { w: number; first?: boolean }) {
       </Pressable>
     );
   return (
-    <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Crea il tuo primo mazzo" style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+    <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Crea il primo mazzo" style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
       <View style={{ width: 46, height: 64, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
         <Svg width={22} height={22} viewBox="0 0 24 24">
           <Path d={ICO_PLUS} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />

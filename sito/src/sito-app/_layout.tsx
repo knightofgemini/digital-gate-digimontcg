@@ -28,7 +28,7 @@ import { DESK_MIN, useDesk } from "../desk/kit";
 import { deskNews } from "../desk/news";
 import { DeskRoot } from "../desk/shell";
 
-const TITLES: Record<string, string> = { "/prodotti": "Prodotti", "/carte": "Ricerca carte", "/collezione": "La mia collezione", "/mazzi": "Deckbuilding", "/regole": "Regole", "/scansiona": "Scansiona", "/personalizzazione": "Personalizzazione", "/modifica-home": "Modifica Home", "/offline": "Immagini offline", "/info": "Informazioni", "/scarica": "App per Android", "/account": "Account", "/privacy": "Privacy" };
+const TITLES: Record<string, string> = { "/prodotti": "Prodotti", "/carte": "Ricerca carte", "/collezione": "Collezione", "/mazzi": "Deckbuilding", "/regole": "Regole", "/scansiona": "Scansiona", "/personalizzazione": "Personalizzazione", "/modifica-home": "Modifica Home", "/offline": "Immagini offline", "/info": "Informazioni", "/scarica": "App per Android", "/account": "Account", "/privacy": "Privacy" };
 function titleOf(p: string) {
   const [, a, b] = p.split("/");
   let id = b || "";

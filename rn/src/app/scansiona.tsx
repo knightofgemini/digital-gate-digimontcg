@@ -90,7 +90,7 @@ export default function Scansiona() {
         setProgress(null);
       },
       () => {
-        setStatus("Riconoscimento non disponibile. Riaprire la scansione.");
+        setStatus("Riconoscimento non disponibile. Riapri la scansione.");
         setWarn(true);
       }
     );
@@ -102,7 +102,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (perm && !perm.granted && perm.canAskAgain) askPerm();
     if (perm && !perm.granted && !perm.canAskAgain) {
-      setStatus("Accesso alla fotocamera negato. Consentirlo nelle impostazioni o usare una foto.");
+      setStatus("Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto.");
       setWarn(true);
     }
   }, [perm]);
@@ -111,7 +111,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (!ready || camOk) return;
     const tm = setTimeout(() => {
-      setStatus(perm && !perm.granted ? "Accesso alla fotocamera negato. Consentirlo nelle impostazioni o usare una foto." : "Fotocamera non disponibile. Usare una foto.");
+      setStatus(perm && !perm.granted ? "Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto." : "Fotocamera non disponibile. Usa una foto.");
       setWarn(true);
     }, 3500);
     return () => clearTimeout(tm);
@@ -134,7 +134,7 @@ export default function Scansiona() {
       if (stop || !live.current) return;
       // una lettura ancora in corso (es. tornando dalla cronologia): si riprova poco dopo invece di fermare il giro
       if (busy.current) return void setTimeout(loop, 250);
-      setStatus(tries.current >= 4 ? "Avvicinare la carta, ferma e ben illuminata" : "Inquadrare la carta nella cornice");
+      setStatus(tries.current >= 4 ? "Avvicina la carta e tienila ferma, con buona luce." : "Inquadra la carta nella cornice.");
       setWarn(tries.current >= 4);
       busy.current = true;
       try {
@@ -184,11 +184,11 @@ export default function Scansiona() {
       const r = await readPhoto(img, null, 0);
       if (r) show(r);
       else {
-        setStatus("Carta non riconosciuta. Usare una foto più vicina e nitida.");
+        setStatus("Carta non riconosciuta. Prova con una foto più vicina e nitida.");
         setWarn(true);
       }
     } catch (e) {
-      setStatus("Riconoscimento non disponibile. Riaprire la scansione.");
+      setStatus("Riconoscimento non disponibile. Riapri la scansione.");
       setWarn(true);
     }
   }
@@ -429,7 +429,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <ScIco name={r.sure ? "ok" : "q"} color={okc} size={18} />
         <Text style={{ flex: 1, minWidth: 0, color: okc, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.8, letterSpacing: 1.2, textTransform: "uppercase" }}>
-          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta" : "Riconosciuta dal nome: da verificare"}
+          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta." : "Riconosciuta dal nome: da verificare."}
         </Text>
         <Pressable onPress={toHist} style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 32, paddingLeft: 9, paddingRight: 11, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
           <ScIco name={fromHist ? "back" : "hist"} color={t.ink} size={16} />
@@ -491,7 +491,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
           </View>
         </>
       )}
-      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Selezionare la versione corretta" : ""} />
+      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Scegli la versione." : ""} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -2 }} contentContainerStyle={{ gap: 10, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 4 }}>
         {vers.map(({ a }) => {
           const on = !!sel && sel.k === a.k;
@@ -590,7 +590,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
                   it.add = 1;
                 });
                 saveHistory();
-                toast(todo.length === 1 ? "1 carta aggiunta alla collezione" : todo.length + " carte aggiunte alla collezione");
+                toast(todo.length === 1 ? "1 carta aggiunta alla collezione." : todo.length + " carte aggiunte alla collezione.");
                 refresh();
               }}
             />

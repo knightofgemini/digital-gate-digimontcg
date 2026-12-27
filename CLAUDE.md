@@ -24,8 +24,11 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   **Niente messaggi intermedi** ("è partita", "sto aspettando"): rispondere solo a lavoro finito (scelta dell'utente,
   11 novembre 2026).
 - Spiegazioni semplici, senza gergo tecnico; l'utente non è uno sviluppatore.
-- **Testi sintetici e formali** (scelta dell'utente, 27 dicembre 2026): forma impersonale (infinito o nome: «Selezionare una carta», «Copia non
-  riuscita»), mai «tu» né «io», una riga sola, niente esclamazioni. I pulsanti restano come sono («Cerca carte», «Salva»).
+- **Testi: regola mista** (27 dicembre 2026, sostituisce la forma tutta impersonale; ramo `testi-chiari`): impersonale per titoli, etichette,
+  conferme e domande («Mazzo salvato», «Eliminare il mazzo?»); «tu» per istruzioni, errori da risolvere e dati a rischio («Riprova», «Usa una
+  foto»). Mai «io» né «voi», mai «mio/tuo» nei titoli, una riga quando possibile, niente esclamazioni. **Ogni frase finisce con il punto**
+  (descrizioni, avvisi, errori); non titoli, pulsanti, valori, domande e campi di ricerca. Parole fisse: **carta** = codice
+  (BT1-010), **versione** = una sua stampa (mai «stampa» nelle etichette), **copie** = pezzi posseduti; «possedute» / «mancanti».
 - **Niente testi di spiegazione nell'app e nel sito** (scelta dell'utente, 26 dicembre 2026, ramo `testi-puliti`): titoli, valori e
   pulsanti bastano. Niente frasi sotto i titoli o sotto le opzioni che raccontano a cosa servono. Restano, in poche parole: errori,
   conferme di ciò che si cancella, codice di recupero, Privacy, crediti e fonti dei dati.
