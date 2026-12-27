@@ -160,9 +160,6 @@ def copie():
     ok(find("^2$", 3), "2 copie aggiunte senza account"); shot("a0_copie")
     link("account")
     ok(find("^Continua con Google$"), "pagina Account senza accesso"); shot("a1_senza_account")
-    casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
-    casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
-    adb("shell", "wm", "density", "480"); time.sleep(3); casa("a1_home_360"); adb("shell", "wm", "density", "reset"); time.sleep(3); link("account")
 
 
 # Google
@@ -175,7 +172,7 @@ def google():
         if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
     W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
-    adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4"); casa("a5_home"); ok(find("^Account Ada Prova", 3), "iniziale in Home")
+    adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4")
 
 
 # da un altro dispositivo, poi senza rete
@@ -190,7 +187,7 @@ def altro_dispositivo():
 def riapertura():
     global K, W
     adb("shell", "am", "force-stop", PKG); link("account", 14); adb("shell", "input", "tap", "540", "300"); time.sleep(3); ok(find("^Ada Prova$"), "riaperta: ancora dentro")
-    tap("^Impostazioni$"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); link("account", 4); shot("a8_chiaro"); casa("a8_home_chiaro"); tap("^Impostazioni$"); tap("^Tema scuro"); adb("shell", "input", "keyevent", "4"); link("account", 4)
+    tap("^Impostazioni$"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); link("account", 4); shot("a8_chiaro"); tap("^Impostazioni$"); tap("^Tema scuro"); adb("shell", "input", "keyevent", "4"); link("account", 4)
 
 
 # uscita e accesso dal sito (nel browser si è già dentro: si tocca Continua nell'app)
@@ -212,6 +209,18 @@ def eliminazione():
     tap("Sincronizza ora"); ok(find("^Continua con Google$", 8), "account eliminato: l'app esce"); bt27(); ok(find("^6$", 3), "e tiene le copie")
 
 
-for f in (copie, google, altro_dispositivo, riapertura, uscita, eliminazione): log("--", f.__name__); passo(f)
+# la Home per ultima: sull'emulatore, senza scheda grafica, a volte lo spegne (limite noto, CLAUDE.md)
+def home():
+    casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
+    casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
+    link("account"); tap("^Continua con Google$"); p = page("9099"); js(p, "document.getElementById('ada').click()"); ok(find("^Ada Prova$", 12), "di nuovo dentro")
+    casa("a5_home"); ok(find("^Account Ada Prova", 3), "iniziale in Home"); tap("^Impostazioni$"); time.sleep(1); shot("a5_impostazioni"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); casa("a8_home_chiaro")
+    adb("shell", "wm", "density", "480"); time.sleep(3); casa("a1_home_360")
+
+
+for f in (copie, google, altro_dispositivo, riapertura, uscita, eliminazione, home):
+    log("--", f.__name__)
+    if ok("x" in adb("shell", "wm", "size", t=20), "emulatore acceso"): passo(f)
+    else: break
 LC.terminate(); e = open(os.path.join(OUT, "account_logcat.txt"), errors="replace").read(); ok("FATAL EXCEPTION" not in e.split(PKG, 1)[-1] or PKG not in "".join(re.findall(r"FATAL EXCEPTION[\s\S]{0,300}", e)), "nessuna chiusura improvvisa")
 log("ESITO", len(FAILS), FAILS); sys.exit(1 if FAILS else 0)
