@@ -35,7 +35,7 @@ export default function Info() {
   const bar = useBarState();
   const [imp, setImp] = useState(false);
   const secs: [string, string, boolean?][] = [
-    ["Conservazione dei dati", "Solo su questo dispositivo. Disinstallando l'app si perdono: fai prima un backup."],
+    ["Conservazione dei dati", "Su questo dispositivo e, con un account, anche online. Senza account, disinstallando l'app si perdono: fai prima un backup."],
     ["Fonti dei dati", "Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game."],
     ["Regole e lista ban", "50 carte, 0–5 Digi-Egg, massimo 4 copie per numero. Lista ban in vigore dal " + fmtDate(BAN.effective) + ": " + BAN.banned.length + " bandite, " + BAN.restricted.length + " limitate, " + BAN.pairs.length + " coppie vietate."],
     ["Crediti e marchi", "App non ufficiale, non affiliata a Bandai. Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation."],

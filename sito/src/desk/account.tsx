@@ -2,7 +2,7 @@
 // Compare solo se gli account sono attivi (CLOUD in cloud.ts, cioè "attivo" in sito/account.json).
 import React, { useId, useState } from "react";
 import { router, usePathname } from "expo-router";
-import { CLOUD, CONTACT, GOOGLE, askLogin, changePass, forgetOld, forgetRec, googleLogin, importOld, linkGoogle, unlinkGoogle, login, logout, newCode, recover, register, removeAccount, retry, saveCopy, useCloud } from "../cloud";
+import { APP, CLOUD, CONTACT, GOOGLE, askLogin, backToApp, changePass, forgetOld, forgetRec, googleLogin, importOld, linkGoogle, unlinkGoogle, login, logout, newCode, recover, register, removeAccount, retry, saveCopy, useCloud } from "../cloud";
 import { PASS_MIN, badName, badPass } from "../cloudKey";
 import { FS, useTheme } from "../theme";
 import { collStats, favCount, S as DATA, useStore } from "../store";
@@ -89,7 +89,7 @@ export function AccBtn() {
   const [k, l] = status(c);
   return <button className="ib acu" title={l} aria-label={"Account. " + l} onClick={() => go("/account")}><b>{c.user ? letter(c.user) : "…"}</b>{k === "warn" || c.dirty ? <u className={k} /> : null}</button>;
 }
-// voce nel menu Altro del telefono (messa in chrome.tsx da sito/build.py)
+// voce nel menu Altro del telefono (sito/src/AccRow.tsx)
 export function AccRow({ go: to }: { go: (h: any) => void }) {
   const t = useTheme(), c = useCloud();
   if (!CLOUD) return null;
@@ -123,9 +123,14 @@ function Phone({ title, children }: any) {
   const t = useTheme();
   return <div className={cx("dg acph", t.dark ? "dk" : "lt")} style={vars(t)}><header><button className="ib" aria-label="Indietro" onClick={() => (router.canGoBack() ? router.back() : router.replace("/"))}><I n="left" s={24} /></button><h1>{title}</h1></header>{children}</div>;
 }
+// pagina aperta dall'app: serve un tocco, così nessun'altra app può farsi dare l'accesso di nascosto
+function ToApp({ name }: { name: string }) {
+  const [msg, setMsg] = useState("");
+  return <div className="toapp"><h2>Accesso all'app</h2><p className="mut">Account «{name}».</p><button type="button" className="btn pri w" onClick={async () => { setMsg(""); setMsg(await backToApp()); }}>Continua nell'app</button>{msg ? <p className="acm" role="alert">{msg}</p> : null}</div>;
+}
 function Body() {
   const c = useCloud(); useStore();
-  const [ask, setAsk] = useState<"" | Ask>("");
+  const [ask, setAsk] = useState<"" | Ask>(() => (typeof location !== "undefined" && /[?&]elimina=1/.test(location.search) ? "del" : ""));
   if (c.ph === "load" && !c.user) return <p className="mut lead">{c.err ? "Connessione assente. Nuovo tentativo in corso." : "Verifica dell'accesso…"}</p>;
   if (!c.user) return (
     <section className="acb"><h2>Salvataggio online</h2><p className="mut lead">Collezione, preferite e mazzi su ogni dispositivo. {GOOGLE ? "Accesso gratuito con Google o nome utente." : "Accesso gratuito, senza email."}</p><AuthForm /></section>
@@ -133,6 +138,7 @@ function Body() {
   const [k, l] = status(c), s = collStats();
   return (
     <section className="acb">
+      {APP ? <ToApp name={c.user.name} /> : null}
       <div className="acw"><span className="av big">{letter(c.user)}</span><div><h2>{c.user.name}</h2>{c.user.g ? <p className="mut sm">Google · {c.user.g}</p> : null}</div></div>
       <p className={cx("acs", k)}><I n={k === "ok" ? "check" : k ? "info" : "up"} s={18} />{l}</p>
       <div className="acn"><button onClick={() => router.navigate("/collezione")}><b>{it(s.copies)}</b><span>carte</span></button><button onClick={() => router.navigate("/mazzi")}><b>{it(DATA.decks.length)}</b><span>mazzi</span></button><button onClick={() => router.navigate("/collezione")}><b>{it(favCount())}</b><span>preferite</span></button></div>
@@ -148,6 +154,7 @@ export const AccountBody = Body;
 const PRIV: [string, string[]][] = [
   ["Se non accedi", ["Puoi usare il catalogo senza account. Nel browser restano solo impostazioni come il tema, le immagini che scegli di scaricare e i file del sito per aprirlo più in fretta. Niente pubblicità e niente statistiche sulle visite."]],
   ["Se crei un account", ["Con nome utente e password salviamo il nome utente che scegli, senza chiedere nome, email o altri dati personali. Salviamo poi le copie che possiedi, le preferite con liste e soglie di prezzo, e i mazzi. Servono solo a farteli ritrovare su ogni dispositivo: non li vendiamo e non li usiamo per altro.", "Se accedi con Google, riceviamo e salviamo il tuo nome, il tuo indirizzo email e un codice che identifica l'account. Google ci manda anche l'indirizzo della foto del profilo, che non conserviamo. Usiamo questi dati solo per farti entrare e mostrarti con quale account sei entrato: non vediamo la password di Google e non leggiamo altro del tuo account. Se scolleghi Google, email e codice si cancellano subito.", "La password che scegli qui non arriva mai al sito: il tuo browser la trasforma in un codice, e ne conserviamo solo un'impronta. Vale lo stesso per il codice di recupero. Per questo non possiamo dirti né l'una né l'altro.", "Per ricordare che sei entrato usiamo un cookie tecnico, che dura al massimo 180 giorni dall'ultimo rinnovo e si cancella quando esci. Per fermare chi prova password a caso annotiamo per poco tempo un'impronta dell'indirizzo IP di chi tenta di entrare o si registra."]],
+  ["Se usi l'app Android", ["Senza account l'app tiene tutto nel telefono e non ci manda niente. Con l'account salva online le stesse cose del sito, con la data dell'ultima modifica di ogni voce: serve a tenere la più recente quando usi più dispositivi. L'accesso si fa in questo sito; il codice che ti tiene dentro resta nella memoria protetta del telefono e si cancella quando esci. Uscendo, i dati restano nel telefono."]],
   ["Dove stanno i dati", ["Il sito e il database sono su Cloudflare, e il database è conservato nell'Unione Europea. Google interviene solo se scegli di accedere con Google. Alcune immagini e i prezzi arrivano da GitHub. Come per ogni sito, questi servizi vedono l'indirizzo IP di chi si collega, e possono trattare alcuni dati tecnici anche fuori dall'Unione Europea."]],
   ["Per quanto tempo", ["Finché hai l'account. Da Account > Elimina account cancelli subito dati e accesso. Le copie tecniche dei fornitori spariscono nei loro tempi."]],
   ["I tuoi diritti", ["Puoi vedere, correggere, scaricare ed eliminare i tuoi dati dal sito. Puoi anche scriverci per qualsiasi richiesta, e rivolgerti al Garante per la protezione dei dati personali.", "Per creare un account devi avere almeno 14 anni."]],

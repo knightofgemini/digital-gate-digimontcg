@@ -112,37 +112,42 @@ async function guarded(q, env, s, p, o) {
 // ---- accesso con Google: la sua pagina in una finestra, ritorno su /api/google. modo = scopo (a accesso, l collegamento, c conferma)
 // + dove (f finestra, p nella pagina stessa)
 const google = (env) => (env.GOOGLE_PROVA ? { auth: env.GOOGLE_PROVA + "/auth", token: env.GOOGLE_PROVA + "/token" } : { auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token" });
+// scopo "app" (m): accesso chiesto dall'app nel browser; si torna nell'app con un codice (consegna) e il browser resta dentro
+const APP = "digitalgate://accesso?", MODE = /^([alc][fp]|mp)$/;
 async function toGoogle(env, u) {
-  const mode = ({ collega: "l", conferma: "c" }[u.searchParams.get("scopo")] || "a") + (u.searchParams.get("come") === "pagina" ? "p" : "f");
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return end(u, "errore", mode);
+  const sfida = u.searchParams.get("s") || "", stato = u.searchParams.get("stato") || "", app = u.searchParams.get("scopo") === "app";
+  if (app && (!KEY.test(sfida) || !KEY.test(stato))) return end(u, "errore", "af");
+  const mode = app ? "mp" : ({ collega: "l", conferma: "c" }[u.searchParams.get("scopo")] || "a") + (u.searchParams.get("come") === "pagina" ? "p" : "f");
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return end(u, "errore", mode, {}, stato);
   const state = rnd(), ver = rnd(), nonce = rnd(), g = new URL(google(env).auth);
   for (const [k, v] of Object.entries({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: u.origin + "/api/google", response_type: "code", scope: "openid email profile", state, nonce, code_challenge: await sha(ver), code_challenge_method: "S256", prompt: "select_account", hl: "it" })) g.searchParams.set(k, v);
-  return new Response(null, { status: 302, headers: { ...BASE, Location: g.href, "Set-Cookie": cookie(GIRO, [state, ver, nonce, mode].join("."), 600) } });
+  return new Response(null, { status: 302, headers: { ...BASE, Location: g.href, "Set-Cookie": cookie(GIRO, [state, ver, nonce, mode, ...(app ? [sfida, stato] : [])].join("."), 600) } });
 }
 // la finestra avvisa la pagina e si chiude; se l'accesso è nella pagina stessa (sito sulla schermata Home) si torna ad Account
 const ESITI = { ok: "Accesso effettuato", collegato: "Google collegato", confermato: "Identità confermata", altro: "Account Google diverso", occupato: "Account Google già in uso", attesa: "Troppi tentativi. Riprovare più tardi.", annullato: "Accesso annullato", errore: "Accesso non riuscito" };
-function end(u, esito, mode, set = {}) {
+function end(u, esito, mode, set = {}, stato = "", codice = "") {
   const h = new Headers({ ...BASE, "Set-Cookie": cookie(GIRO, "", 0) });
   if (set["Set-Cookie"]) h.append("Set-Cookie", set["Set-Cookie"]);
-  if (mode[1] === "p") { h.set("Location", u.origin + "/account?accesso=" + esito); return new Response(null, { status: 302, headers: h }); }
+  if (mode[1] === "p" && mode !== "mp") { h.set("Location", u.origin + "/account?accesso=" + esito); return new Response(null, { status: 302, headers: h }); }
   const n = rnd();
   h.set("Content-Type", "text/html; charset=utf-8");
+  const app = mode === "mp", to = app ? APP + (codice ? "codice=" + codice : "esito=" + esito) + "&stato=" + stato : "/account";
   h.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-" + n + "'; frame-ancestors 'none'");
-  return new Response('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Digital Gate</title><style>body{font:16px system-ui;background:#0b1120;color:#e8edf7;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#ff7d3c}</style><div><p>' + ESITI[esito] + '</p><p><a href="/account">Torna a Digital Gate</a></p></div><script nonce="' + n + '">try{new BroadcastChannel("dg-accesso").postMessage(' + JSON.stringify(esito) + ')}catch(e){}setTimeout(()=>close(),150)</script></html>', { headers: h });
+  return new Response('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Digital Gate</title><style>.b{display:inline-block;margin-top:8px;padding:14px 26px;border-radius:10px;background:#ff7d3c;color:#0b1120;font-weight:600;text-decoration:none}body{font:16px system-ui;background:#0b1120;color:#e8edf7;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#ff7d3c}</style><div><p>' + ESITI[esito] + '</p><p><a href="' + to + '"' + (app ? ' class="b"' : "") + '>' + (app ? "Torna nell'app" : "Torna a Digital Gate") + '</a></p></div><script nonce="' + n + '">' + (app ? "location.replace(" + JSON.stringify(to) + ")" : 'try{new BroadcastChannel("dg-accesso").postMessage(' + JSON.stringify(esito) + ')}catch(e){}setTimeout(()=>close(),150)') + '</script></html>', { headers: h });
 }
 async function fromGoogle(q, env, u) {
-  const [state, ver, nonce, mode] = read(q, GIRO).split("."), code = u.searchParams.get("code");
-  if (!state || !/^[alc][fp]$/.test(mode || "") || !eq(u.searchParams.get("state") || "", state)) return end(u, "errore", "af");
-  if (!code) return end(u, u.searchParams.get("error") === "access_denied" ? "annullato" : "errore", mode);
+  const [state, ver, nonce, mode, sfida, stato] = read(q, GIRO).split("."), code = u.searchParams.get("code");
+  if (!state || !MODE.test(mode || "") || !eq(u.searchParams.get("state") || "", state)) return end(u, "errore", "af");
+  if (!code) return end(u, u.searchParams.get("error") === "access_denied" ? "annullato" : "errore", mode, {}, stato);
   const r = await fetch(google(env).token, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: u.origin + "/api/google", grant_type: "authorization_code", code_verifier: ver }) });
-  if (!r.ok) { console.log("google token", r.status); return end(u, "errore", mode); }
+  if (!r.ok) { console.log("google token", r.status); return end(u, "errore", mode, {}, stato); }
   // il documento d'identità arriva direttamente da Google su connessione protetta: si controllano destinatario, origine, scadenza e nonce
   let p;
-  try { p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((await r.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))); } catch { return end(u, "errore", mode); }
-  if (!p || p.aud !== env.GOOGLE_CLIENT_ID || !["https://accounts.google.com", "accounts.google.com"].includes(p.iss) || !(p.exp > now()) || p.nonce !== nonce || !p.sub) return end(u, "errore", mode);
+  try { p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((await r.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))); } catch { return end(u, "errore", mode, {}, stato); }
+  if (!p || p.aud !== env.GOOGLE_CLIENT_ID || !["https://accounts.google.com", "accounts.google.com"].includes(p.iss) || !(p.exp > now()) || p.nonce !== nonce || !p.sub) return end(u, "errore", mode, {}, stato);
   const sub = String(p.sub), mail = String(p.email || "").slice(0, 200), nome = String(p.name || p.email || "Account").trim().slice(0, 60) || "Account";
   const find = () => env.DB.prepare("SELECT g.uid, u.h FROM google g JOIN utenti u ON u.id = g.uid WHERE g.sub = ?").bind(sub).first();
-  if (mode[0] !== "a") {
+  if (mode[0] !== "a" && mode !== "mp") {
     const s = await session(q, env);
     if (!s) return end(u, "errore", mode);
     if (mode[0] === "c") { if (s.gsub !== sub) return end(u, "altro", mode); await grant(env, s, "c", 300); return end(u, "confermato", mode); }
@@ -157,13 +162,13 @@ async function fromGoogle(q, env, u) {
     if (!x.h) l.push(env.DB.prepare("UPDATE utenti SET nome = ? WHERE id = ?").bind(nome, x.uid)); // chi ha un nome utente tiene il suo
     await env.DB.batch(l);
   } else {
-    if (!(await brake(env, [["r|" + who(q), 10, 3600]])).ok) return end(u, "attesa", mode);
+    if (!(await brake(env, [["r|" + who(q), 10, 3600]])).ok) return end(u, "attesa", mode, {}, stato);
     // "g:" non può stare in un nome utente: la chiave non si scontra con nessuno. Le due righe entrano insieme o nessuna
     const id = rnd().slice(0, 22);
     try { await env.DB.batch([env.DB.prepare("INSERT INTO utenti (id, nome, chiave, sale, h, rec, creato) VALUES (?, ?, ?, '', '', '', ?)").bind(id, nome, "g:" + id, now()), env.DB.prepare("INSERT INTO google (sub, uid, mail) VALUES (?, ?, ?)").bind(sub, id, mail)]); x = { uid: id }; }
     catch (e) { x = await find(); if (!x) throw e; } // due finestre insieme: l'altra è arrivata prima
   }
-  return end(u, "ok", mode, await open(q, env, x.uid));
+  return mode === "mp" ? end(u, "ok", mode, await open(q, env, x.uid), stato, await ticket(env, x.uid, sfida)) : end(u, "ok", mode, await open(q, env, x.uid));
 }
 
 // ---- accesso dell'app: si entra nella pagina del sito aperta nel browser, che consegna all'app un codice da usare una volta entro 2 minuti.
@@ -171,9 +176,12 @@ async function fromGoogle(q, env, u) {
 async function handOver(env, s, o) {
   if (s.app) return json({ e: "origine" }, 403);
   if (!KEY.test(o.s || "")) return json({ e: "dati" }, 400);
+  return json({ c: await ticket(env, s.id, o.s) });
+}
+async function ticket(env, uid, sfida) {
   const c = rnd();
-  await env.DB.batch([env.DB.prepare("DELETE FROM consegne WHERE fine < ?").bind(now()), env.DB.prepare("INSERT INTO consegne (k, uid, sfida, fine) VALUES (?, ?, ?, ?)").bind(await sha(c), s.id, o.s, now() + 120)]);
-  return json({ c });
+  await env.DB.batch([env.DB.prepare("DELETE FROM consegne WHERE fine < ?").bind(now()), env.DB.prepare("INSERT INTO consegne (k, uid, sfida, fine) VALUES (?, ?, ?, ?)").bind(await sha(c), uid, sfida, now() + 120)]);
+  return c;
 }
 async function takeOver(q, env, o) {
   if (!KEY.test(o.c || "") || !KEY.test(o.v || "")) return json({ e: "dati" }, 400);
@@ -238,7 +246,7 @@ export default {
     if (!u.pathname.startsWith("/api/")) return env.ASSETS.fetch(q);
     try { return await api(q, env, u); } catch (e) {
       const t = String((e && e.message) || e); console.error(t);
-      if (u.pathname === "/api/google") return end(u, "errore", /^[alc][fp]$/.test(read(q, GIRO).split(".")[3] || "") ? read(q, GIRO).split(".")[3] : "af");
+      if (u.pathname === "/api/google") { const g = read(q, GIRO).split("."); return end(u, "errore", MODE.test(g[3] || "") ? g[3] : "af", {}, g[5]); }
       return /limit|exceeded|quota/i.test(t) ? json({ e: "limite" }, 429) : json({ e: "server" }, 503);
     }
   },

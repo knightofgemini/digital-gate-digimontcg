@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS utenti (id TEXT PRIMARY KEY, nome TEXT NOT NULL, chia
 -- h = impronta SHA-256 del codice nel cookie (il codice vero non è salvato)
 CREATE TABLE IF NOT EXISTS sessioni (h TEXT PRIMARY KEY, uid TEXT NOT NULL, scade INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessioni_uid ON sessioni (uid);
--- k = qty (copie), fav (preferite), decks (mazzi), ognuno con la data di ogni voce (sito/src/cloudMerge.ts); v = versione, cresce a ogni salvataggio
+-- k = qty (copie), fav (preferite), decks (mazzi), ognuno con la data di ogni voce (rn/src/cloudMerge.ts); v = versione, cresce a ogni salvataggio
 CREATE TABLE IF NOT EXISTS dati (uid TEXT NOT NULL, k TEXT NOT NULL, j TEXT NOT NULL, v INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, k)) WITHOUT ROWID;
 -- freno a chi prova password o crea account a raffica: impronta di indirizzo e nome, quanti tentativi, fino a quando contano
 CREATE TABLE IF NOT EXISTS tentativi (k TEXT PRIMARY KEY, n INTEGER NOT NULL, fine INTEGER NOT NULL) WITHOUT ROWID;

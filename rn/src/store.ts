@@ -80,12 +80,47 @@ export async function loadStore() {
   }
   changed();
 }
-const saveQty = () => !LOAD_FAILED && AsyncStorage.setItem("dgm-qty", JSON.stringify(S.qty)).catch(() => {});
-const saveFav = () => !LOAD_FAILED && AsyncStorage.setItem("dg-fav", JSON.stringify(S.fav)).catch(() => {});
+// avviso a chi salva online (sync.ts, solo nell'app): qualcosa è cambiato
+export const STORE_HOOK: { saved: (k: "qty" | "fav" | "decks") => void } = { saved: () => {} };
+export const loadOk = () => !LOAD_FAILED;
+const saveQty = () => {
+  if (LOAD_FAILED) return;
+  AsyncStorage.setItem("dgm-qty", JSON.stringify(S.qty)).catch(() => {});
+  STORE_HOOK.saved("qty");
+};
+const saveFav = () => {
+  if (LOAD_FAILED) return;
+  AsyncStorage.setItem("dg-fav", JSON.stringify(S.fav)).catch(() => {});
+  STORE_HOOK.saved("fav");
+};
 export const saveDecks = () => {
-  if (!LOAD_FAILED) AsyncStorage.setItem("dgm-decks", JSON.stringify(S.decks)).catch(() => {});
+  if (!LOAD_FAILED) {
+    AsyncStorage.setItem("dgm-decks", JSON.stringify(S.decks)).catch(() => {});
+    STORE_HOOK.saved("decks");
+  }
   changed();
 };
+// dati arrivati da un altro dispositivo (sync.ts). Mazzi e liste già presenti si aggiornano senza cambiare oggetto: una pagina aperta
+// su un mazzo continua a lavorare su quello giusto
+function refill<T extends { id: string }>(old: T[], now: T[]): T[] {
+  const m = new Map(old.map((x) => [x.id, x]));
+  return now.map((x) => {
+    const o: any = m.get(x.id);
+    if (!o) return x;
+    Object.keys(o).forEach((k) => k in x || delete o[k]);
+    return Object.assign(o, x);
+  });
+}
+export function putStore(v: { qty?: any; fav?: any; decks?: any }) {
+  if (v.qty) (S.qty = okNum(v.qty)), saveQty();
+  if (v.fav) {
+    const f = okFav(v.fav);
+    S.fav = { ...f, l: refill(S.fav.l, f.l) };
+    saveFav();
+  }
+  if (v.decks) (S.decks = refill(S.decks, v.decks.filter(okDeck))), saveDecks();
+  changed();
+}
 
 // ---- copie possedute
 export const owned = (c: Card) => S.qty[c.k] || 0;

@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { loadStore } from "../store";
+import { startSync } from "../sync";
 import { ToastHost } from "../toast";
 import { startDataUpdates, whenFirstCheck } from "../dataupd";
 import { startQA } from "../qa";
@@ -44,6 +45,7 @@ function Root() {
         <Stack.Screen name="lista/[id]" />
         <Stack.Screen name="scansiona" options={{ animation: "fade", presentation: "fullScreenModal", contentStyle: { backgroundColor: "#000" } }} />
         <Stack.Screen name="offline" />
+        <Stack.Screen name="account" />
         <Stack.Screen name="info" />
         <Stack.Screen name="personalizzazione" />
         <Stack.Screen name="modifica-home" />
@@ -74,6 +76,8 @@ export default function RootLayout() {
       setMigr(m);
       setReady(true);
       if (!m) startOffline();
+      // account facoltativo: collezione, preferite e mazzi anche online (sync.ts)
+      if (!m) startSync();
       refreshPrices();
       // tagli della Home scelti nell'editor (ramo home-art) e chiave GitHub dell'editor, se c'è
       startArt(whenIntroDone);
@@ -101,6 +105,7 @@ export default function RootLayout() {
           onDone={() => {
             setMigr(false);
             startOffline();
+            startSync();
           }}
         />
       )}

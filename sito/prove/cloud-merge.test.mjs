@@ -1,6 +1,6 @@
 // node --experimental-strip-types --test sito/prove/cloud-merge.test.mjs
 import test from "node:test"; import assert from "node:assert/strict";
-import { addGuest, edit, join, none, pack, same, shift, toDoc, unpack } from "../src/cloudMerge.ts";
+import { addGuest, edit, join, none, pack, same, shift, toDoc, unpack } from "../../rn/src/cloudMerge.ts";
 const eq = assert.deepEqual, both = (a, b) => { const x = join(a, b); assert(same(x, join(b, a)), "stesso risultato da tutte e due le parti"); return x; };
 const Q = (o, d, t) => edit("qty", o, d, t), D = (o, l, t) => edit("decks", o, pack("decks", l), t), F = (o, v, t) => edit("fav", o, pack("fav", v), t), m = (id, n) => ({ id, name: n, cards: {}, upd: 1 });
 test("copie: vince la modifica più recente, voce per voce", () => {

@@ -1,11 +1,11 @@
 // Regole del backup automatico di Android: le immagini salvate (files/img, fino a ~500 MB) e i prezzi non vanno nel backup
 // su Google Drive (oltre 25 MB il backup dell'app fallisce del tutto, collezione compresa). Collezione, preferite e mazzi
-// (database di AsyncStorage) restano nel backup.
+// (database di AsyncStorage) restano nel backup. La sessione dell'account (SecureStore) no: su un altro telefono non si può leggere.
 const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins");
 const fs = require("fs");
 const path = require("path");
 
-const EXCL = '    <exclude domain="file" path="img/" />\n    <exclude domain="file" path="prices.json" />\n';
+const EXCL = '    <exclude domain="file" path="img/" />\n    <exclude domain="file" path="prices.json" />\n    <exclude domain="sharedpref" path="SecureStore" />\n    <exclude domain="sharedpref" path="SecureStore.xml" />\n';
 
 module.exports = function withBackupRules(config) {
   config = withDangerousMod(config, [

@@ -1,6 +1,7 @@
 // Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e il pulsante ⋯,
 // foglio "Altro" (Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
 // Le prossime uscite si vedono solo in Home ("All'orizzonte"), dal 13 dicembre 2026 (Fase 1.2).
+import { AccRow } from "./AccRow";
 import { ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, Keyboard, Platform, Pressable, View } from "react-native";
 import { Sheet, SheetScrollView } from "./Sheet";
@@ -94,6 +95,7 @@ export function MoreSheet() {
       <SheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
         <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
+        <AccRow go={go} />
         <Row
           icon={
             <Svg width={20} height={20} viewBox="0 0 24 24">

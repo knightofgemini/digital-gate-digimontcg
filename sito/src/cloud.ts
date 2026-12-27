@@ -158,6 +158,19 @@ type Scopo = "accesso" | "collega" | "conferma";
 const HOLD = "dg-attesa", ALONE = () => matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
 const ESITI: Record<string, string> = { errore: "Accesso con Google non riuscito. Riprova.", altro: "L'account Google scelto non corrisponde.", occupato: "Account Google già usato da un altro profilo.", attesa: "Troppi tentativi. Riprova più tardi." };
 let win: Window | null = null, back: ((e: string) => void) | null = null, leaving = false, sure = 0;
+// pagina aperta dall'app per accedere (rn/src/sync.ts): /account?app=SFIDA&stato=…. Dopo l'accesso si torna nell'app con un codice da usare una volta
+const KEY43 = /^[\w-]{43}$/;
+export const APP: { s: string; stato: string } | null = (() => {
+  if (typeof location === "undefined") return null;
+  try {
+    const q = new URLSearchParams(location.search), a = { s: q.get("app") || "", stato: q.get("stato") || "" };
+    if (KEY43.test(a.s) && KEY43.test(a.stato)) return a;
+  } catch {}
+  return null;
+})();
+export async function backToApp(): Promise<string> {
+  try { const x = await call("consegna", { s: APP!.s }); location.href = "digitalgate://accesso?codice=" + x.c + "&stato=" + APP!.stato; return ""; } catch (e) { return why(e); }
+}
 // risponde "ok" | "collegato" | "confermato" | "annullato" o uno di ESITI. prima = da fare prima di mandare a Google (la finestra si apre
 // subito, altrimenti il browser la blocca)
 async function google(scopo: Scopo, prima?: () => Promise<any>): Promise<string> {
@@ -178,6 +191,7 @@ async function google(scopo: Scopo, prima?: () => Promise<any>): Promise<string>
 }
 // rispondono "" se è andato tutto bene (o se la finestra è stata chiusa), altrimenti la frase da mostrare
 export async function googleLogin(): Promise<string> {
+  if (APP) { leaving = true; location.href = "/api/entra?scopo=app&s=" + APP.s + "&stato=" + APP.stato; return ""; }
   const e = await google("accesso");
   if (e === "ok") await entered();
   return ESITI[e] || "";

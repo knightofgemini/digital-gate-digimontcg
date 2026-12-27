@@ -3,8 +3,8 @@ name: Prova degli account del sito
 # Unione dei dati, server (sessioni, separazione fra utenti) e prova completa nel browser (due dispositivi, senza rete, eliminazione).
 on:
   push:
-    branches: [sito-account, google-login]
-    paths: ["sito/**", "rn/src/store.ts", ".github/workflows/account-prova.yml"]
+    branches: [app-account]
+    paths: ["sito/**", "rn/src/store.ts", "rn/src/sync.ts", "rn/src/cloudMerge.ts", ".github/workflows/account-prova.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,7 @@ jobs:
       - run: SITO_ACCOUNT=$PWD/sito/prove/account-prova.json SITO_URL=https://digital-gate-prova.pages.dev python3 tools/build.py && test -f www/account.html && test -f www/_worker.js
       - run: bash sito/prove/avvia.sh www /tmp/wr
       - run: node --test sito/prove/server.test.mjs
+      - run: node sito/prove/app-sync.mjs /tmp/wr
       - run: python3 sito/prove/account_e2e.py http://localhost:8788 /tmp/foto
       - run: python3 sito/prove/google_e2e.py http://localhost:8788 /tmp/foto/google
       - uses: actions/upload-artifact@v4

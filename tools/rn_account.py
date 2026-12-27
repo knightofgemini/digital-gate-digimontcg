@@ -1,0 +1,164 @@
+# Prova dell'account nell'app sull'emulatore (27 dicembre 2026): accesso con Google finto e dal sito, copie che passano da un dispositivo
+# all'altro, senza rete, riavvio, uscita. Server e Google finto girano sul computer (sito/prove/avvia.sh) e l'app li raggiunge con
+# "adb reverse"; l'APK di prova ha extra.sito = http://localhost:8788. Solo emulatore: cancella i dati dell'app.
+# Uso: python3 tools/rn_account.py OUT   Esito: 0 a posto, 1 controlli non superati.
+import http.client, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+import websocket
+
+OUT, PKG, U = sys.argv[1], "app.digimon.settracker", "http://localhost:8788"
+os.makedirs(OUT, exist_ok=True)
+LOG, FAILS = open(os.path.join(OUT, "account_esito.txt"), "w"), []
+
+
+def log(*a):
+    s = " ".join(map(str, a)); print(s, flush=True); LOG.write(s + "\n"); LOG.flush()
+
+
+def ok(c, m):
+    log("OK  " if c else "NO  ", m); c or FAILS.append(m); return bool(c)
+
+
+def adb(*a, t=60):
+    try: return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: log("adb lento:", a[:4]); return ""
+
+
+def shot(n):
+    open(os.path.join(OUT, n + ".png"), "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
+
+
+def nodes():
+    for _ in range(3):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml"); adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); x = adb("shell", "cat", "/sdcard/ui.xml")
+        if "<node" in x: break
+        time.sleep(1.5)
+    r = []
+    for s in re.findall(r"<node [^>]*>", x):
+        g = lambda k: (re.search(" " + k + r'="([^"]*)"', s) or [0, ""])[1]
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
+        if b: r.append((g("text"), g("content-desc"), tuple(map(int, b.groups()))))
+    return r
+
+
+def find(p, tries=8, wait=1.5):
+    for i in range(tries):
+        l = [n for n in nodes() if re.search(p, n[0].replace("&#39;", "'")) or re.search(p, n[1].replace("&#39;", "'"))]
+        if l: return l
+        time.sleep(wait)
+    return []
+
+
+def tap(p, which=0, tries=8):
+    l = find(p, tries)
+    if not l: log("   non trovato:", p, "·", [n[0] or n[1] for n in nodes()][:40]); return False
+    a, b, c, d = l[which][2]; adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2)); time.sleep(1.5); return True
+
+
+def link(p, wait=6):
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'digitalgate://" + p + "'", PKG); time.sleep(wait)
+
+
+# ---- Chrome dell'emulatore: le pagine si leggono e si toccano con gli strumenti per sviluppatori
+def page(rx, tries=25):
+    for i in range(tries):
+        try:
+            for p in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5)):
+                if p.get("type") == "page" and re.search(rx, p["url"]): return p
+        except Exception as e: last = e
+        time.sleep(1)
+    try: log("   pagine:", [p["url"][:90] for p in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5))])
+    except Exception as e: log("   Chrome non risponde:", e)
+    return None
+
+
+def js(p, code):
+    w = websocket.create_connection(p["webSocketDebuggerUrl"], timeout=20, suppress_origin=True)
+    w.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": code, "userGesture": True, "awaitPromise": True, "returnByValue": True}}))
+    try:
+        while True:
+            m = json.loads(w.recv())
+            if m.get("id") == 1: return m.get("result", {}).get("result", {}).get("value")
+    except Exception as e: return None
+    finally: w.close()
+
+
+def until(p, code, tries=20):
+    for i in range(tries):
+        if js(p, code): return True
+        time.sleep(1)
+    return False
+
+
+# ---- un secondo dispositivo: il sito, con lo stesso account Google finto
+class Web:
+    def __init__(s, chi):
+        s.ck = {}; l = s.get("/api/entra?scopo=accesso&come=pagina")[1]
+        c = http.client.HTTPConnection("127.0.0.1", 9099); c.request("GET", l.split("9099", 1)[1] + "&chi=" + chi); s.get(c.getresponse().getheader("Location").split("8788", 1)[1])
+
+    def get(s, p, body=None):
+        c = http.client.HTTPConnection("localhost", 8788); h = {"Cookie": "; ".join(k + "=" + v for k, v in s.ck.items())}
+        if body is not None: h.update({"Origin": U, "Content-Type": "application/json"})
+        c.request("POST" if body is not None else "GET", p, json.dumps(body) if body is not None else None, h); r = c.getresponse()
+        for k, v in r.getheaders():
+            if k.lower() == "set-cookie": a, b = v.split(";")[0].split("=", 1); s.ck[a] = b
+        return r.read().decode(), r.getheader("Location") or ""
+
+    def dati(s): return json.loads(s.get("/api/dati")[0])
+
+    def qty(s): d = s.dati()["d"].get("qty"); return json.loads(d["j"])["d"] if d else {}
+
+    def cambia(s, k, n):
+        x = s.dati(); d = json.loads(x["d"]["qty"]["j"]); d["d"][k] = n; d["t"][k] = x["ora"]
+        return s.get("/api/dati", {"u": x["u"]["uid"], "d": {"qty": {"j": json.dumps(d), "v": x["d"]["qty"]["v"]}}})[0]
+
+
+LC = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(os.path.join(OUT, "account_logcat.txt"), "w"), stderr=subprocess.DEVNULL)
+for p in ("8788", "9099"): adb("reverse", "tcp:" + p, "tcp:" + p)
+adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+adb("shell", "am", "set-debug-app", "--persistent", "com.android.chrome")
+adb("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
+log("Chrome:", adb("shell", "dumpsys package com.android.chrome | grep -m1 versionName").strip())
+adb("shell", "cmd", "uimode", "night", "yes")
+adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+link("account", 30); adb("shell", "input", "tap", "540", "1200"); time.sleep(4)
+
+# copie prima di accedere
+link("prodotto/bt27", 9)
+if ok(tap(r"^Una in più"), "copia aggiunta senza account"): tap(r"^Una in più")
+link("account")
+ok(find("^Continua con Google$"), "pagina Account senza accesso"); shot("a1_senza_account")
+
+# Google
+tap("^Continua con Google$"); p = page("9099")
+if ok(p, "si apre il browser sulla pagina di Google"):
+    shot("a2_google_finto"); js(p, "document.getElementById('ada').click()")
+    auto = bool(find(r"^(Dati salvati nell'account\.|Ada Prova)$", 10)); log("   ritorno da solo nell'app:", auto)
+    if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
+ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
+W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
+adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Altro"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nel menu Altro"); adb("shell", "input", "keyevent", "4")
+
+# da un altro dispositivo, poi senza rete
+log("   dal sito:", W.cambia(K, 5)); link("account"); tap("Sincronizza ora"); time.sleep(4); link("prodotto/bt27"); time.sleep(2); ok(find("^5$", 3), "nell'app le 5 copie segnate sul sito"); shot("a6_dal_sito")
+adb("reverse", "--remove", "tcp:8788"); tap(r"^Una in più"); time.sleep(4); link("account"); ok(find("salvate sul dispositivo", 6), "senza rete: avviso"); shot("a7_senza_rete")
+adb("reverse", "tcp:8788", "tcp:8788"); tap("Sincronizza ora"); time.sleep(5); ok(W.qty().get(K) == 6, "tornata la rete: 6 copie online"); ok(find(r"^Dati salvati nell'account\.", 6), "di nuovo tutto salvato")
+
+# chiusa e riaperta
+adb("shell", "am", "force-stop", PKG); link("account", 14); adb("shell", "input", "tap", "540", "300"); time.sleep(3); ok(find("^Ada Prova$"), "riaperta: ancora dentro")
+adb("shell", "cmd", "uimode", "night", "no"); time.sleep(4); shot("a8_chiaro"); adb("shell", "cmd", "uimode", "night", "yes"); time.sleep(3)
+
+# uscita e accesso dal sito (nel browser si è già dentro: si tocca Continua nell'app)
+tap("^Esci$"); ok(find("^Continua con Google$", 6), "uscita"); link("prodotto/bt27"); ok(find("^6$", 3), "le copie restano nel telefono")
+link("account"); tap("^Nome utente e password$"); p = page(r"/account\?app=")
+if ok(p, "si apre la pagina Account del sito"):
+    B = "[...document.querySelectorAll('button')].find((b)=>b.textContent==='Continua nell\\'app')"
+    ok(until(p, "!!" + B, 40), "pulsante Continua nell'app"); time.sleep(6); shot("a9_sito"); js(p, B + ".click()")
+ok(find("^Ada Prova$", 12), "rientrati dal sito"); ok(find(r"^Dati salvati nell'account\.", 8), "dati salvati"); shot("a10_rientrati")
+
+# account eliminato dal sito
+W.get("/api/entra?scopo=conferma&come=pagina"); l = W.get("/api/entra?scopo=conferma&come=pagina")[1]
+c = http.client.HTTPConnection("127.0.0.1", 9099); c.request("GET", l.split("9099", 1)[1] + "&chi=ada"); W.get(c.getresponse().getheader("Location").split("8788", 1)[1]); log("   eliminato:", W.get("/api/elimina", {})[0])
+tap("Sincronizza ora"); ok(find("^Continua con Google$", 8), "account eliminato: l'app esce"); link("prodotto/bt27"); ok(find("^6$", 3), "e tiene le copie")
+LC.terminate(); e = open(os.path.join(OUT, "account_logcat.txt"), errors="replace").read(); ok("FATAL EXCEPTION" not in e.split(PKG, 1)[-1] or PKG not in "".join(re.findall(r"FATAL EXCEPTION[\s\S]{0,300}", e)), "nessuna chiusura improvvisa")
+log("ESITO", len(FAILS), FAILS); sys.exit(1 if FAILS else 0)
