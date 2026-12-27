@@ -90,6 +90,16 @@ HEADERS = """/img/t/*
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/mazzo/*
+  X-Robots-Tag: noindex
+/lista/*
+  X-Robots-Tag: noindex
+/account
+  X-Robots-Tag: noindex
+https://:progetto.pages.dev/*
+  X-Robots-Tag: noindex
+https://:anteprima.:progetto.pages.dev/*
+  X-Robots-Tag: noindex
 """
 
 # carte, mazzi e liste non hanno un file loro: si apre la pagina del sito (con GitHub Pages passano da 404.html)
@@ -145,7 +155,7 @@ def main():
                     a = f.read_text(encoding="utf-8")
                     if "assets/node_modules/" in a: f.write_text(a.replace("assets/node_modules/", "assets/nm/"), encoding="utf-8")
         www.mkdir(exist_ok=True)
-        (www / "_headers").write_text(HEADERS + ("  X-Robots-Tag: noindex\n" if os.environ.get("SITO_PROVA") else ""), encoding="utf-8")
+        (www / "_headers").write_text(HEADERS + ("/*\n  X-Robots-Tag: noindex\n" if os.environ.get("SITO_PROVA") else ""), encoding="utf-8")
         (www / "_redirects").write_text(REDIRECTS, encoding="utf-8")
         # server degli account: solo /api/* passa dal programma, tutto il resto sono file (richieste gratuite e senza limite)
         for f in ("_worker.js", "_routes.json"): (www / f).unlink(missing_ok=True)
@@ -153,6 +163,13 @@ def main():
             shutil.copy(sito / "server" / "_worker.js", www / "_worker.js")
             (www / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
     pages(dist)
+
+def search(D):
+    """Per i motori di ricerca: robots.txt e mappa del sito (pagine pubbliche e una riga per prodotto)."""
+    P = ["", "prodotti", "carte", "regole", "scarica", "info"] + ["prodotto/" + urllib.parse.quote(s["id"]) for s in D["sets"]]
+    (www / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join("<url><loc>" + html.escape(URL + "/" + p) + "</loc></url>\n" for p in P) + "</urlset>\n", encoding="utf-8")
+    (www / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + URL + "/sitemap.xml\n", encoding="utf-8")
 
 def pages(dist):
     www.mkdir(exist_ok=True)
@@ -175,6 +192,7 @@ def pages(dist):
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
     for s in D["sets"]:
         page("prodotto/" + s["id"], s["code"] + " " + s["name"] + G, "Le carte di " + s["name"] + " (" + s["code"] + ") del Digimon Card Game: elenco, versioni, prezzi e avanzamento della collezione.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None)
+    if URL != GH: search(D)
     # service worker: elenco dei file del sito (per aprirlo senza rete) e impronta che cambia a ogni pubblicazione
     files = sorted(str(p.relative_to(www)).replace(os.sep, "/") for d in ("_expo", "assets") if (www / d).exists() for p in (www / d).rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".ttf", ".png", ".webp") and str(p.relative_to(www)).replace(os.sep, "/") in {str(q.relative_to(dist)).replace(os.sep, "/") for q in dist.rglob("*")})
     ver = hashlib.sha1((idx + "".join(files)).encode()).hexdigest()[:12]
