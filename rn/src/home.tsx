@@ -301,7 +301,7 @@ export function useHeroInView() {
 
 // carosello In evidenza: HomeHero in homeHero.tsx (Fase 2 del redesign immersivo)
 
-// ---- contatori sotto il banner: copie possedute (varianti e doppioni compresi, collStats come e Collezione) e
+// ---- contatori sotto il banner: copie possedute (varianti e doppioni compresi, collStats come Collezione) e
 // mazzi. 13 dicembre 2026 (Fase 2 del redesign immersivo): due riquadri affiancati con la freccia, ognuno porta alla
 // sua scheda (carte → Collezione, mazzi → Mazzi, anche con zero mazzi)
 export function CollectionRow() {
