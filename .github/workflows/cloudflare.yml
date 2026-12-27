@@ -19,7 +19,6 @@ env:
   PROGETTO: digitalgate-app
   DATABASE: digital-gate
   SITO_URL: https://digitalgate.app
-  SITO_PROVA: "1"   # fuori dai motori di ricerca finché è una prova
 jobs:
   sito:
     runs-on: ubuntu-latest
