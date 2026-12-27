@@ -1,7 +1,7 @@
 // Home (moduli in src/home.tsx). 6 novembre 2026, scelte dell'utente: titolo senza ricerca; "In evidenza" scorrevole
 // (prima il set con gli spoiler più recenti, poi un prodotto per tipo) con "La tua collezione" sotto; ultimi spoiler;
 // poi, ognuna a scorrimento: Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
-// Barra in alto, menu Altro e barra in basso sono quelli di sempre.
+// Barra in alto, Impostazioni e barra in basso sono quelli di sempre.
 // 12 dicembre 2026 (Fase 2 della rifinitura): l'ordine dipende da cosa c'è (homeSections): mazzi, set da completare e
 // "Soglia raggiunta" subito dopo la collezione; spoiler, uscite e arrivi dopo; inviti a cominciare in fondo.
 // 29 novembre 2026 (file dato dall'utente, provato sul ramo home-virtualizzata e poi portato qui): le sezioni sono le
@@ -10,7 +10,7 @@
 // mostrarla (vecchio collegamento ?hz=…, prodotto futuro aperto da un'altra pagina) la pagina scorre fino alla sezione.
 // Le pagine dei prodotti in arrivo si aprono solo toccando il prodotto in Home; nessun calendario.
 // 13 dicembre 2026 (Fase 2 del redesign immersivo): In evidenza da homeHero.tsx nelle tre personalizzazioni
-// (Immersiva, Galleria, Compatta: ⋯ > Personalizzazione > Home); la pagina arriva fino al bordo alto dello schermo, dietro
+// (Immersiva, Galleria, Compatta: Impostazioni > Personalizzazione > Home); la pagina arriva fino al bordo alto dello schermo, dietro
 // la barra di stato (Screen immersive), con logo e campanella sopra l'illustrazione. Scorrimento della pagina anche come
 // valore animato dal telefono (scrollY) per la parallasse del banner.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

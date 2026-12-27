@@ -1,5 +1,5 @@
 // Conteggi globali della collezione (13 dicembre 2026, correzione della Fase 1 della rifinitura).
-// Un solo calcolo per Home, Collezione e menu Altro, così le schermate usano gli stessi criteri.
+// Un solo calcolo per Home, e Collezione, così le schermate usano gli stessi criteri.
 // Nessun import: si prova con node (scripts/coll-count.test.mjs).
 //
 // - copie: tutte le copie salvate, varianti e doppioni compresi (somma delle quantità)

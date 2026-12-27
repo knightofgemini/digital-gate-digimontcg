@@ -1,4 +1,4 @@
-// Personalizzazione (⋯ > Personalizzazione, 13 dicembre 2026, Fase 1.2 della rifinitura): pagina per le scelte di aspetto.
+// Personalizzazione (Impostazioni > Personalizzazione, 13 dicembre 2026, Fase 1.2 della rifinitura): pagina per le scelte di aspetto.
 // Sezioni: "Home" (Immersiva / Galleria / Compatta, "dg-home-preset-v1", Fase 2 del redesign immersivo) e "Nomi delle
 // carte" (Compatta / Estesa / Essenziale, preferenza "dg-grid-names-v1");
 // le prossime impostazioni si aggiungono come altre sezioni con lo stesso titolo e la stessa spaziatura.

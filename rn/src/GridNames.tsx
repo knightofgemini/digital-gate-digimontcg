@@ -1,5 +1,5 @@
 // Nomi nella griglia a due colonne (Ricerca, Collezione, Preferite, Wishlist, prodotto e ricerca nel mazzo).
-// La scelta (Compatta / Estesa / Essenziale) si fa in ⋯ > Personalizzazione > Nomi delle carte (Fase 1.2).
+// La scelta (Compatta / Estesa / Essenziale) si fa in Impostazioni > Personalizzazione > Nomi delle carte (Fase 1.2).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, Platform, Pressable, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 import { useFocusEffect } from "expo-router";

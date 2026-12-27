@@ -459,7 +459,7 @@ function Pile({ c, q, on, isNew, onPress, onLayout }: { c: Card; q: number; on: 
 // foglio di ricerca dal basso (.dksheet dell'app attuale): a metà schermo (la maniglia lo allarga o lo riduce), sopra resta
 // visibile il mazzo; campo di ricerca, Filtri e "Fine", etichette dei filtri attivi, risultati con le copie nel mazzo
 // sempre in griglia a due colonne (Fase 1.2: tolta la vista a elenco e la sua preferenza "dg-dkview", che non si legge più),
-// con i nomi scelti in ⋯ > Personalizzazione. La carta appena aggiunta si vede nella sua pila sopra il foglio.
+// con i nomi scelti in Impostazioni > Personalizzazione. La carta appena aggiunta si vede nella sua pila sopra il foglio.
 // spazio del mazzo da lasciare libero sopra il foglio con la tastiera aperta: il gruppo portato in cima (64) con la sua
 // intestazione e una fila intera di pile
 const DK_SHOW = 228;

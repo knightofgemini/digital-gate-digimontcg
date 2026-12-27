@@ -89,7 +89,14 @@ export function AccBtn() {
   const [k, l] = status(c);
   return <button className="ib acu" title={l} aria-label={"Account. " + l} onClick={() => go("/account")}><b>{c.user ? letter(c.user) : "…"}</b>{k === "warn" || c.dirty ? <u className={k} /> : null}</button>;
 }
-// voce nel menu Altro del telefono (sito/src/AccRow.tsx)
+// omino nella barra della Home sul telefono (sito/src/AccRow.tsx)
+export function AccIcon({ color, go: to }: { color: string; go: (h: any) => void }) {
+  const t = useTheme(), c = useCloud();
+  if (!CLOUD) return null;
+  const [k, l] = c.user ? status(c) : ["", ""];
+  return <button className="acic" style={{ ...vars(t), color }} aria-label={c.user ? "Account " + c.user.name + ". " + l : "Accedi"} onClick={() => to("/account")}>{c.user ? <span className="av">{letter(c.user)}</span> : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>}{k === "warn" ? <u /> : null}</button>;
+}
+// voce nelle Impostazioni del telefono (sito/src/AccRow.tsx)
 export function AccRow({ go: to }: { go: (h: any) => void }) {
   const t = useTheme(), c = useCloud();
   if (!CLOUD) return null;

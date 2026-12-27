@@ -1,4 +1,4 @@
-// Account (da Altro): accesso dal browser con Google o nome utente, stato del salvataggio online, uscita, eliminazione. Password, codice di
+// Account (dalle Impostazioni): accesso dal browser con Google o nome utente, stato del salvataggio online, uscita, eliminazione. Password, codice di
 // recupero, collegamento di Google ed eliminazione si fanno nella pagina Account del sito. Logica in sync.ts.
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from "react-native";

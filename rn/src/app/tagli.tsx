@@ -1,5 +1,5 @@
 // Editor "Tagli della Home" dentro l'app (10 novembre 2026, richiesta dell'utente: centrare da sé le immagini dei
-// riquadri della Home senza passare da Claude). Si apre da Altro (voce visibile solo con la chiave, oppure tenendo
+// riquadri della Home senza passare da Claude). Si apre dalle Impostazioni (voce visibile solo con la chiave, oppure tenendo
 // premuta la riga del copyright). Senza chiave: guida per crearla su GitHub e campo per incollarla. Con la chiave: la
 // stessa pagina della versione su claude.ai (src/editor/tagli.html) in una WebView, che parla con l'app (ghArt.ts):
 // l'app le manda immagini e tagli e scrive su GitHub (ramo home-art) quello che si salva.

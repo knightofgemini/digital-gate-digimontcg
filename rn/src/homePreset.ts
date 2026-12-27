@@ -1,6 +1,6 @@
 // Personalizzazione della Home (Fase 2 del redesign immersivo, 13 dicembre 2026): Immersiva, Galleria o Compatta,
 // salvata nel telefono (dg-home-preset-v1), separata dai nomi della griglia e dal Backup. Si sceglie in
-// ⋯ > Personalizzazione > Home.
+// Impostazioni > Personalizzazione > Home.
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type HomePreset, readPreset } from "./homeLogic";

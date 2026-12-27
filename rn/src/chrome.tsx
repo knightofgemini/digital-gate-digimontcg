@@ -1,7 +1,7 @@
-// Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e il pulsante ⋯,
-// foglio "Altro" (Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
+// Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e l'ingranaggio,
+// foglio "Impostazioni" (fino al 27 dicembre 2026 "Altro", con i tre puntini: Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
 // Le prossime uscite si vedono solo in Home ("All'orizzonte"), dal 13 dicembre 2026 (Fase 1.2).
-import { AccRow } from "./AccRow";
+import { AccIcon, AccRow } from "./AccRow";
 import { ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, Keyboard, Platform, Pressable, View } from "react-native";
 import { Sheet, SheetScrollView } from "./Sheet";
@@ -10,7 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { Text, DISPLAY } from "./Text";
 import { decksTodo } from "./decks";
-import { collStats, useStore } from "./store";
+import { useStore } from "./store";
 import { R, FS, setThemePref, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { RUN, useOffline } from "./offline";
@@ -38,7 +38,9 @@ export function DgMark({ size = 30 }: { size?: number }) {
   );
 }
 
-// ---- foglio "Altro"
+// ---- foglio "Impostazioni"
+const GEAR =
+  "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
 let openMore: (o: boolean) => void = () => {};
 
 function ThemeIcon({ dark, color }: { dark: boolean; color: string }) {
@@ -68,15 +70,6 @@ export function MoreSheet() {
   const [, keyTick] = useState(0);
   useEffect(() => onKey(() => keyTick((n) => n + 1)), []);
   const offRun = RUN;
-  // contato solo con il menu aperto; in chiusura resta l'ultimo valore mentre il foglio scende
-  // 13 dicembre 2026 (correzione della Fase 1): versioni possedute su tutte le versioni del catalogo (collStats)
-  const uq = useRef({ v: 0, t: 1 });
-  if (open) {
-    const c = collStats();
-    uq.current = { v: c.versions, t: Math.max(1, c.versionsTotal) };
-  }
-  const uniq = uq.current.v,
-    allV = uq.current.t;
   // navigate: se la pagina è già aperta ci si torna invece di aprirne una seconda copia
   const go = (href: any) => {
     setOpen(false);
@@ -94,7 +87,7 @@ export function MoreSheet() {
       {/* scorre se le voci non ci stanno (testo grande del telefono) */}
       <SheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
-        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Altro</Text>
+        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Impostazioni</Text>
         <AccRow go={go} />
         <Row
           icon={
@@ -154,14 +147,6 @@ export function MoreSheet() {
         ) : null}
         <Row icon={<ThemeIcon dark={t.dark} color={t.ink2} />} label={t.dark ? "Tema chiaro" : "Tema scuro"} onPress={() => setThemePref(t.dark ? "light" : "dark")} />
         <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</Text>
-        <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderColor: t.line }}>
-          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6, marginBottom: 8 }}>
-            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "600" }}>{uniq.toLocaleString("it-IT")}</Text> / {allV.toLocaleString("it-IT")} versioni
-          </Text>
-          <View style={{ height: 4, backgroundColor: t.surface2, borderRadius: 2, overflow: "hidden" }}>
-            <View style={{ height: "100%", width: `${Math.min(100, (uniq / allV) * 100)}%`, backgroundColor: t.accent }} />
-          </View>
-        </View>
       </SheetScrollView>
     </Sheet>
   );
@@ -217,17 +202,19 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
         ) : (
           <Pressable onPress={() => goTab("home")} accessibilityLabel="Digital Gate - Digimon TCG, vai alla Home" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 4 }}>
             <DgMark size={28} />
-            <Text style={{ color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
+            <Text numberOfLines={1} style={{ flexShrink: 1, color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
           </Pressable>
         )}
-        {bell ? <Bell color={clear ? ink : t.ink2} /> : null}
-        <Pressable onPress={() => openMore(true)} accessibilityLabel="Altro: personalizzazione, immagini offline, regole, informazioni e tema" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill={clear ? ink : t.ink2}>
-            <Circle cx={5} cy={12} r={1.8} />
-            <Circle cx={12} cy={12} r={1.8} />
-            <Circle cx={19} cy={12} r={1.8} />
-          </Svg>
-        </Pressable>
+        {/* ordine scelto dall'utente (27 dicembre 2026): omino, ingranaggio, campanella; omino e campanella solo in Home */}
+        <View style={{ flexDirection: "row" }}>
+          {bell ? <AccIcon color={clear ? ink : t.ink2} go={(h) => router.navigate(h)} /> : null}
+          <Pressable onPress={() => openMore(true)} accessibilityRole="button" accessibilityLabel="Impostazioni" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+            <Svg width={21} height={21} viewBox="0 0 24 24">
+              <Path d={GEAR} stroke={clear ? ink : t.ink2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </Svg>
+          </Pressable>
+          {bell ? <Bell color={clear ? ink : t.ink2} /> : null}
+        </View>
       </View>
       {children}
     </View>

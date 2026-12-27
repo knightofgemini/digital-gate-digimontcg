@@ -11,11 +11,11 @@ import { CLOUD } from "../cloud";
 import { AccBtn } from "./account";
 import { Bell, deskNews } from "./news";
 import { openCard, openSet } from "../nav";
-import { collStats, useStore } from "../store";
+import { useStore } from "../store";
 import { setThemePref, useTheme } from "../theme";
 import { ToastHost } from "../toast";
 import { FavSheetHost } from "../FavSheet";
-import { Cover, HIST, I, Img, KEEP, Line, RARC, cx, go, it } from "./kit";
+import { Cover, HIST, I, Img, KEEP, RARC, cx, go, it } from "./kit";
 import "./desk.css";
 
 export const NAV: [string, string][] = [["/", "Home"], ["/prodotti", "Prodotti"], ["/carte", "Carte"], ["/collezione", "Collezione"], ["/mazzi", "Mazzi"]];
@@ -59,15 +59,13 @@ function Search() {
 function More() {
   const t = useTheme();
   const [on, setOn] = useState(false);
-  const c = collStats();
   const R = ({ i, l, p }: any) => <button onClick={() => { setOn(false); typeof p === "string" ? go(p) : p(); }}><I n={i} c="var(--ink2)" /><span>{l}</span></button>;
   return (
     <div className="mw">
-      <button className="ib" aria-label="Altro" onClick={() => setOn(!on)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
+      <button className="ib" aria-label="Impostazioni" aria-expanded={on} onClick={() => setOn(!on)}><I n="gear" /></button>
       {on ? <><div className="veil" onClick={() => setOn(false)} /><div className="pop more">
         <R i="filter" l="Personalizzazione" p="/personalizzazione" /><R i="dl" l="Immagini offline" p="/offline" /><R i="book" l="Regole" p="/regole" /><R i="info" l="Informazioni e backup" p="/info" />{CLOUD ? <R i="user" l="Account" p="/account" /> : null}<R i="phone" l="App per Android" p="/scarica" />
-        <R i={t.dark ? "sun" : "moon"} l={t.dark ? "Tema chiaro" : "Tema scuro"} p={() => setThemePref(t.dark ? "light" : "dark")} />
-        <div className="prg"><p><b>{it(c.versions)}</b> / {it(c.versionsTotal)} versioni</p><Line h={c.versions} n={c.versionsTotal} c="var(--accent)" /></div></div></> : null}
+        <R i={t.dark ? "sun" : "moon"} l={t.dark ? "Tema chiaro" : "Tema scuro"} p={() => setThemePref(t.dark ? "light" : "dark")} /></div></> : null}
     </div>
   );
 }
@@ -83,7 +81,7 @@ function Bar({ over }: { over: boolean }) {
         <button className="brand" onClick={() => router.navigate("/")} aria-label="Digital Gate, vai alla Home"><DgMark size={32} /><b>Digital Gate</b></button>
         <nav>{NAV.map(([h, l]) => <button key={h} className={cx(p === h && "on")} onClick={() => router.navigate(h as any)}>{l}{h === "/mazzi" && todo ? <i>{todo}</i> : null}</button>)}</nav>
         {noS ? <span className="sp1" /> : <Search />}
-        <button className="ib" aria-label="Scansiona una carta" onClick={() => go("/scansiona")}><I n="cam" /></button><Bell /><More /><AccBtn />
+        <button className="ib" aria-label="Scansiona una carta" onClick={() => go("/scansiona")}><I n="cam" /></button><AccBtn /><More /><Bell />
       </div>
     </div>
   );

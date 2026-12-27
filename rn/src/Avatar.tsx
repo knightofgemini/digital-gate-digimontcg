@@ -1,4 +1,4 @@
-// Tondo con l'iniziale dell'account (menu Altro e pagina Account).
+// Tondo con l'iniziale dell'account (Impostazioni e pagina Account).
 import { View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { DISPLAY, Text } from "./Text";

@@ -72,6 +72,13 @@ def piu(b):
     adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(1.5)
 
 
+def casa(foto=""):  # Home; con foto anche l'ordine dei pulsanti in alto
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'digitalgate:///'", PKG); time.sleep(6)
+    if not foto: return
+    l = sorted((n[2][0], n[1]) for n in nodes() if n[2][1] < 320 and re.match("Accedi$|Account |Impostazioni$|Novità", n[1]))
+    shot(foto); ok([re.match("Imp|Nov", b) and b[:3] or "omino" for a, b in l] == ["omino", "Imp", "Nov"], "Home: omino, ingranaggio, campanella %s" % l)
+
+
 # ---- Chrome dell'emulatore: le pagine si leggono e si toccano con gli strumenti per sviluppatori
 def page(rx, tries=25):
     for i in range(tries):
@@ -153,6 +160,9 @@ def copie():
     ok(find("^2$", 3), "2 copie aggiunte senza account"); shot("a0_copie")
     link("account")
     ok(find("^Continua con Google$"), "pagina Account senza accesso"); shot("a1_senza_account")
+    casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
+    casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
+    adb("shell", "wm", "density", "480"); time.sleep(3); casa("a1_home_360"); adb("shell", "wm", "density", "reset"); time.sleep(3); link("account")
 
 
 # Google
@@ -165,7 +175,7 @@ def google():
         if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
     W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
-    adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Altro"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nel menu Altro"); adb("shell", "input", "keyevent", "4")
+    adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4"); casa("a5_home"); ok(find("^Account Ada Prova", 3), "iniziale in Home")
 
 
 # da un altro dispositivo, poi senza rete
@@ -180,7 +190,7 @@ def altro_dispositivo():
 def riapertura():
     global K, W
     adb("shell", "am", "force-stop", PKG); link("account", 14); adb("shell", "input", "tap", "540", "300"); time.sleep(3); ok(find("^Ada Prova$"), "riaperta: ancora dentro")
-    tap("^Altro"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); link("account", 4); shot("a8_chiaro"); tap("^Altro"); tap("^Tema scuro"); adb("shell", "input", "keyevent", "4"); link("account", 4)
+    tap("^Impostazioni$"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); link("account", 4); shot("a8_chiaro"); casa("a8_home_chiaro"); tap("^Impostazioni$"); tap("^Tema scuro"); adb("shell", "input", "keyevent", "4"); link("account", 4)
 
 
 # uscita e accesso dal sito (nel browser si è già dentro: si tocca Continua nell'app)

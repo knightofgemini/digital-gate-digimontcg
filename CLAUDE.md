@@ -705,6 +705,10 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   `card_fixes.json`: BT26-025, EX12-014, BT4-017. Prove: `scripts/rich-lines.test.mjs`. Emulatore: la prima prova si è
   spenta aprendo la Home; riuscita con `-no-snapshot -memory 4096` e il primo avvio su `digitalgate://regole` (ramo
   `prova-righe`, da non unire).
+- **Impostazioni al posto di Altro (27 dicembre 2026, ramo `app-account`, richiesta dell'utente)**: i tre puntini sono un ingranaggio e il foglio
+  si chiama **Impostazioni**, senza la barra delle versioni possedute. In alto nella Home, in quest'ordine: **omino** (`AccIcon`: contorno senza account,
+  iniziale con l'account, pallino azzurro se qualcosa non è salvato online), **ingranaggio**, **campanella**; nelle altre pagine solo l'ingranaggio. Lo stesso
+  sul sito, telefono e computer. Dove queste note dicono "Altro" o "⋯" si intende Impostazioni.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

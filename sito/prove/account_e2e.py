@@ -67,7 +67,7 @@ async def main():
     ok(await st(p,'Connessione assente',3000),'avviso senza connessione'); await p.screenshot(path=OUT+'/6-senza-rete.png'); await c.set_offline(False); await p.wait_for_timeout(5000)
     ok(await p.locator('.acpill').count()==0,'salvato appena torna la rete')
     # menu e pagine
-    await h.goto(U+'/'); await h.wait_for_timeout(7000); await h.get_by_label('Altro').first.click(); await h.wait_for_timeout(1200); await h.screenshot(path=OUT+'/7-telefono-menu.png')
+    await h.goto(U+'/'); await h.wait_for_timeout(7000); await h.get_by_label('Impostazioni').first.click(); await h.wait_for_timeout(1200); await h.screenshot(path=OUT+'/7-telefono-menu.png')
     await p.goto(U+'/privacy'); await p.wait_for_timeout(3000); await p.screenshot(path=OUT+'/8-privacy.png')
     # dati vecchi nel browser
     o=await ctx(b); q=await o.new_page(); await q.goto(U+'/account'); await q.evaluate("localStorage.setItem('dgm-qty',JSON.stringify({'bt27|BT27-001':1,'bt27|BT27-010':4}));localStorage.setItem('dgm-decks',JSON.stringify([{id:'dvecchio',name:'Vecchio',cards:{},upd:1}]))"); await q.reload(); await q.wait_for_timeout(3000)

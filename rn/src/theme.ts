@@ -1,5 +1,5 @@
 // Colori presi da src/template.html (variabili CSS del tema chiaro e scuro).
-// Tema: segue il telefono finché l'utente non sceglie chiaro/scuro dal menu "Altro" (salvato in "dg-theme", come nel sito).
+// Tema: segue il telefono finché l'utente non sceglie chiaro/scuro dalle Impostazioni (salvato in "dg-theme", come nel sito).
 import { useSyncExternalStore } from "react";
 import { useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";

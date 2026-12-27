@@ -1,7 +1,7 @@
 // Sezione segreta "Diciture" (4 dicembre 2026, richiesta dell'utente): elenco delle diciture non ufficiali delle versioni
 // (quelle di TakaOtaku: "Foil - Rare", "Textured - Special Rare", "Box Topper"…) con le carte che le hanno, e decisioni
 // per dicitura o per singola versione: lasciarla, rinominarla, nasconderla; spunta "controllata" e nota.
-// Si apre da Altro, voce visibile solo con la chiave GitHub dell'editor (ghArt.ts). Le decisioni si salvano nel ramo
+// Si apre dalle Impostazioni, voce visibile solo con la chiave GitHub dell'editor (ghArt.ts). Le decisioni si salvano nel ramo
 // `diciture` (diciture.ts) e valgono per tutti i telefoni senza APK nuovo.
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, BackHandler, FlatList, Pressable, ScrollView, View } from "react-native";

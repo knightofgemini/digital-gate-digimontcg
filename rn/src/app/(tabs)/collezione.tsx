@@ -223,7 +223,7 @@ export default function Collezione() {
 // ---- Tutte: riepilogo (.cstats) e avanzamento per prodotto (.csets)
 function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: boolean) => void }) {
   const t = useTheme();
-  // 13 dicembre 2026 (correzione della Fase 1): conteggi da collStats (store.ts), gli stessi di Home e menu Altro
+  // 13 dicembre 2026 (correzione della Fase 1): conteggi da collStats (store.ts), gli stessi di Home e Impostazioni
   const cc = collStats();
   const stats = setStats();
   // prodotti già usciti (Fase 1.2: i prodotti in arrivo, con le sole carte spoiler, si vedono solo in Home)

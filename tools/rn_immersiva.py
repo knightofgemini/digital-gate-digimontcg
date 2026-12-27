@@ -271,12 +271,12 @@ try:
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(1.5)
             # l'altro tema (l'emulatore parte dal tema del sistema), poi si torna a quello di prima
-            if tap("^Altro: ", 2) and tap("^Tema (chiaro|scuro)$", 2.5):
+            if tap("^Impostazioni$", 2) and tap("^Tema (chiaro|scuro)$", 2.5):
                 anim(True)
                 time.sleep(2)
                 shot("immersiva_altro_tema")
                 anim(False)
-                if tap("^Altro: ", 2):
+                if tap("^Impostazioni$", 2):
                     tap("^Tema (chiaro|scuro)$", 2)
             anim(True)
 

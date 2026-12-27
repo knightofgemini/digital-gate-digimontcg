@@ -1,5 +1,5 @@
 // Modifica Home (16 dicembre 2026, Fase 3, richiesta dell'utente: "tutti i vari caroselli riordinabili sopra o sotto,
-// trascinandoli"). Si apre da ⋯ > Personalizzazione > Home o tenendo premuto il titolo di una sezione in Home.
+// trascinandoli"). Si apre da Impostazioni > Personalizzazione > Home o tenendo premuto il titolo di una sezione in Home.
 // In evidenza resta sempre in cima. Ogni sezione: maniglia ⋮⋮ da tenere premuta e trascinare, occhio per nasconderla.
 // "Ordine automatico" = Home secondo lo stato (homeSections, come prima); si spegne da solo appena si sposta una sezione.
 // Salvataggio nel telefono (homeOrder.ts, "dg-home-order-v1"), logica in homeLogic.ts (prove in home-logic.test.mjs).

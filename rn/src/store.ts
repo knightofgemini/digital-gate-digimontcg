@@ -202,7 +202,7 @@ export function setStats() {
   return STATS;
 }
 
-// ---- conteggi globali della collezione (copie, versioni, codici): stesso calcolo per Home, Collezione e menu Altro
+// ---- conteggi globali della collezione (copie, versioni, codici): stesso calcolo per Home, e Collezione
 let COLL: CollCounts | null = null;
 export function collStats(): CollCounts {
   if (!COLL) COLL = collectionCounts(S.qty, BYKEY);

@@ -346,7 +346,7 @@ try:
 
     if "menu" in PARTI:
         # 2) menu ⋯ (anche con testo grande)
-        tap("^Altro", 2)
+        tap("^Impostazioni$", 2)
         shot("m_menu")
         ns = nodes()
         if DOPO:
@@ -372,7 +372,7 @@ try:
             back()
         screen(412, 1.3)
         launch(18)
-        tap("^Altro", 2)
+        tap("^Impostazioni$", 2)
         shot("m_menu_testo130")
         if DOPO:
             swipe(H * 0.85, H * 0.5, 600)
