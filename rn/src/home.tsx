@@ -208,7 +208,7 @@ function spoilers(): Spoil[] {
 // conto alla rovescia di upBadge ("35 gg" → "tra 35 gg"; "Questo mese", "Oggi", "Data da definire" restano così)
 const upStatus = (u: Upcoming) => {
   const b = upBadge(u);
-  return /^\d/.test(b) ? "tra " + b : b;
+  return /^\d/.test(b) ? tx("tra {0}", b) : b;
 };
 // kind = categoria del prodotto ("Booster"…), meta = riga sotto il titolo (Fase 2 del redesign immersivo)
 export type HeroData = { key: string; code: string; name: string; badge: string; eyebrow: string; dp: ReturnType<typeof dateParts>; when: string; cta: string; go: () => void; spoil?: boolean; kind: string; meta: string };
