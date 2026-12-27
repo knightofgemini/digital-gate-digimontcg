@@ -48,7 +48,7 @@ function Guest() {
       <Btn label="Nome utente e password" height={H} style={{ marginTop: 10 }} onPress={() => open(() => startLogin(false))} />
       {a.msg ? <Text accessibilityRole="alert" style={{ color: t.accent, fontSize: FS.md, lineHeight: 22, marginTop: 12 }}>{a.msg}</Text> : null}
       <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 20, marginTop: 14 }}>
-        Proseguendo si accetta l'informativa{" "}
+        Continuando accetti l'informativa{" "}
         <Text onPress={() => openSite("/privacy")} accessibilityRole="link" style={{ color: t.cyan, fontWeight: "600" }}>Privacy</Text>.
       </Text>
     </>
