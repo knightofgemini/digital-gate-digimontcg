@@ -1,0 +1,18 @@
+name: Prova delle chiavi di Google
+# Controlla che Google accetti le chiavi salvate nei segreti (sito/prove/google_vero.sh). Non pubblica niente.
+on:
+  push:
+    branches: [google-login]
+    paths: [sito/prove/google_vero.sh, .github/workflows/google-prova.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chiavi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash sito/prove/google_vero.sh https://digitalgate.app
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
