@@ -72,12 +72,17 @@ jobs:
         working-directory: rn
       - name: Account, l'app usa il server di prova
         if: ${{ inputs.account }}
-        run: node -e 'const f="rn/app.json",fs=require("fs"),j=JSON.parse(fs.readFileSync(f));j.expo.extra.sito="http://localhost:8788";fs.writeFileSync(f,JSON.stringify(j,null,2))'
+        run: node -e 'const f="rn/app.json",fs=require("fs"),j=JSON.parse(fs.readFileSync(f));j.expo.extra.sito="https://localhost:8788";fs.writeFileSync(f,JSON.stringify(j,null,2))'
       - run: npx expo prebuild --platform android --clean --no-install
         working-directory: rn
-      - name: Account, indirizzi http consentiti solo in questa prova
+      - name: Account, certificato del server di prova (accettato solo da questo APK)
         if: ${{ inputs.account }}
-        run: sed -i 's/<application /<application android:usesCleartextTraffic="true" /' rn/android/app/src/main/AndroidManifest.xml && grep -c usesCleartextTraffic rn/android/app/src/main/AndroidManifest.xml
+        run: |
+          mkdir -p /tmp/cert && openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=localhost -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" -keyout /tmp/cert/key.pem -out /tmp/cert/cert.pem 2> /dev/null
+          R=rn/android/app/src/main; mkdir -p $R/res/raw $R/res/xml; cp /tmp/cert/cert.pem $R/res/raw/prova.pem
+          echo '<?xml version="1.0" encoding="utf-8"?><network-security-config><base-config><trust-anchors><certificates src="system"/><certificates src="@raw/prova"/></trust-anchors></base-config></network-security-config>' > $R/res/xml/prova_rete.xml
+          ! grep -q networkSecurityConfig $R/AndroidManifest.xml
+          sed -i 's/<application /<application android:networkSecurityConfig="@xml\/prova_rete" /' $R/AndroidManifest.xml; grep -c prova_rete $R/AndroidManifest.xml
       - name: Firma e architettura dell'emulatore
         working-directory: rn
         run: |
@@ -145,7 +150,7 @@ jobs:
           mkdir -p /tmp/wr && (cd /tmp/wr && npm init -y > /dev/null && npm i --no-audit --no-fund wrangler@4.177.0)
           git checkout rn/app.json
           SITO_ACCOUNT=$PWD/sito/prove/account-prova.json SITO_URL=https://digital-gate-prova.pages.dev python3 tools/build.py > /tmp/sito.txt 2>&1 || { tail -30 /tmp/sito.txt; exit 1; }
-          bash sito/prove/avvia.sh www /tmp/wr
+          bash sito/prove/avvia.sh www /tmp/wr 8788 /tmp/cert
       - name: KVM per l'emulatore
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
