@@ -2898,6 +2898,127 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8732,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-022",
+   "cardNumber": "EX14-022",
+   "name": {
+    "english": "Youkomon"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow/Purple",
+   "cardLv": "Lv.4",
+   "form": "Champion",
+   "attribute": "Data",
+   "type": "Mysterious Beast",
+   "dp": "4000",
+   "playCost": "4",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "3",
+     "level": "3"
+    },
+    {
+     "color": "Purple",
+     "cost": "3",
+     "level": "3"
+    }
+   ],
+   "effect": "＜Blocker＞ \n[On Play] [On Deletion] Give 1 of your opponent's Digimon ＜Security A. -1＞ and -3000 DP until their turn ends.",
+   "digivolveEffect": "[All Turns] (Once Per Turn) When your security stack is removed from, 1 of your opponent's Digimon gets -2000 DP for the turn.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.3 w/[Renamon] in name: Cost 2",
+   "rule": "[Rule] Name: Also treated as [Kyubimon].",
+   "block": [
+    "06"
+   ],
+   "rarity": "C",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8733,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-023",
+   "cardNumber": "EX14-023",
+   "name": {
+    "english": "Doumon"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow/Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Data",
+   "type": "Wizard",
+   "dp": "7000",
+   "playCost": "6",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "4",
+     "level": "4"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "4"
+    }
+   ],
+   "effect": "[When Digivolving] By trashing your top or bottom security card, you may use 1 [Onmyōjutsu] or [Plug-In] trait Option card from your hand or under your Tamers without paying the cost.\n[All Turns] (Once Per Turn) When your security stack is removed from, 1 of your opponent's Digimon gets -5000 DP for the turn.",
+   "digivolveEffect": "[End of Attack] (Once Per Turn) By trashing your top security card, 1 of your Digimon with [Sakuyamon] in its name unsuspends.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[Mysterious Beast] trait: Cost 3",
+   "rule": "[Rule] Name: Also treated as [Taomon].",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8734,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-024",
+   "cardNumber": "EX14-024",
+   "name": {
+    "english": "Kuzuhamon: Maid Mode"
+   },
+   "cardType": "Digimon",
+   "color": "Yellow/Purple",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Data",
+   "type": "Shaman",
+   "dp": "12000",
+   "playCost": "12",
+   "digivolveCondition": [
+    {
+     "color": "Yellow",
+     "cost": "4",
+     "level": "5"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "5"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [Counter] (Once Per Turn) By trashing your top or bottom security card, you may play 1 play cost 5 or lower [Renamon] or [Kyubimon] text card from your hand or trash without paying the cost.\n[All Turns] (Once Per Turn) When your security stack is removed from, you may use 1 [Onmyōjutsu] or [Plug-In] trait Option card from your trash or under your Tamers without paying the cost.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Kuzuhamon]/[Sakuyamon]: Cost 1",
+   "rule": "[Rule] Name: Also treated as [Sakuyamon: Maid Mode].",
+   "assembly": "[Assembly -5] Lv.5 x Lv.4 x Lv.3, all w/[Renamon]/[Kyubimon]/[Taomon] in name",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8735,
+   "_src": "telegram"
   }
  ]
 }
