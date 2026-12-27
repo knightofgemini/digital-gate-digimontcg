@@ -134,7 +134,7 @@ export default function Scansiona() {
       if (stop || !live.current) return;
       // una lettura ancora in corso (es. tornando dalla cronologia): si riprova poco dopo invece di fermare il giro
       if (busy.current) return void setTimeout(loop, 250);
-      setStatus(tries.current >= 4 ? "Avvicina la carta e tienila ferma, con buona luce" : "Inquadra la carta nella cornice");
+      setStatus(tries.current >= 4 ? "Avvicina la carta e tienila ferma, con buona luce." : "Inquadra la carta nella cornice.");
       setWarn(tries.current >= 4);
       busy.current = true;
       try {
@@ -429,7 +429,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <ScIco name={r.sure ? "ok" : "q"} color={okc} size={18} />
         <Text style={{ flex: 1, minWidth: 0, color: okc, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.8, letterSpacing: 1.2, textTransform: "uppercase" }}>
-          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta" : "Riconosciuta dal nome: da verificare"}
+          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta." : "Riconosciuta dal nome: da verificare."}
         </Text>
         <Pressable onPress={toHist} style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 32, paddingLeft: 9, paddingRight: 11, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
           <ScIco name={fromHist ? "back" : "hist"} color={t.ink} size={16} />
@@ -491,7 +491,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
           </View>
         </>
       )}
-      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Scegli la versione" : ""} />
+      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Scegli la versione." : ""} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -2 }} contentContainerStyle={{ gap: 10, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 4 }}>
         {vers.map(({ a }) => {
           const on = !!sel && sel.k === a.k;
@@ -590,7 +590,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
                   it.add = 1;
                 });
                 saveHistory();
-                toast(todo.length === 1 ? "1 carta aggiunta alla collezione" : todo.length + " carte aggiunte alla collezione");
+                toast(todo.length === 1 ? "1 carta aggiunta alla collezione." : todo.length + " carte aggiunte alla collezione.");
                 refresh();
               }}
             />

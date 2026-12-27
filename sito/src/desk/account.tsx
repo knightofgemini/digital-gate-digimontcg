@@ -78,7 +78,7 @@ function status(c: ReturnType<typeof useCloud>): [string, string] {
   if (c.err === "no") return ["warn", "Salvataggio non riuscito. Esci e accedi di nuovo."];
   if (c.err) return ["warn", c.dirty ? "Connessione assente. Salvataggio in attesa: non chiudere la pagina." : "Connessione assente."];
   if (c.ph === "load") return ["", "Caricamento…"];
-  return c.dirty ? ["", "Salvataggio…"] : ["ok", "Dati salvati nell'account"];
+  return c.dirty ? ["", "Salvataggio…"] : ["ok", "Dati salvati nell'account."];
 }
 
 // barra in alto su computer
@@ -93,7 +93,7 @@ export function AccBtn() {
 export function AccRow({ go: to }: { go: (h: any) => void }) {
   const t = useTheme(), c = useCloud();
   if (!CLOUD) return null;
-  const [k, l] = c.user || c.ph === "load" ? status(c) : ["", "Salvataggio online"];
+  const [k, l] = c.user || c.ph === "load" ? status(c) : ["", "Salvataggio online."];
   return (
     <button className="acrow" style={vars(t)} onClick={() => to("/account")}>
       <span className="av">{c.user ? letter(c.user) : <I n="user" s={18} />}</span><span><b style={{ fontSize: FS.lg }}>{c.user ? c.user.name || "Account" : "Accedi"}</b><small className={k}>{l}</small></span><I n="right" s={18} />
@@ -113,7 +113,7 @@ export function AccHost() {
       {c.ask && !c.user ? <Dialog title="Salvataggio online" close={close}><p className="mut">Senza account le modifiche si perdono chiudendo il sito.</p><AuthForm first="new" close={close} /></Dialog> : null}
       {c.rec && c.user ? <RecCode code={c.rec} name={c.user.name} /> : null}
       {o && c.ph === "on" && !c.rec ? <div className="modal"><div role="dialog" aria-label="Dati in questo browser"><h3>Aggiungere i dati all'account?</h3><p className="mut">Nel browser sono presenti {what} non ancora nell'account.</p><div className="rb"><Btn onClick={forgetOld}>Non ora</Btn><Btn pri onClick={importOld}>Aggiungi all'account</Btn></div></div></div> : null}
-      {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate"}</span>{warn ? <button onClick={retry}>Riprova</button> : <button onClick={() => askLogin(true)}>Accedi</button>}</div> : null}
+      {guest || warn ? <div className={cx("acpill", d && "d")} role="status"><I n={warn ? "info" : "up"} s={18} c="var(--accent)" /><span>{warn ? status(c)[1] : "Modifiche non salvate."}</span>{warn ? <button onClick={retry}>Riprova</button> : <button onClick={() => askLogin(true)}>Accedi</button>}</div> : null}
     </div>
   );
 }

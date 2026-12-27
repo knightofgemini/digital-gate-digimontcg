@@ -16,7 +16,7 @@ export function toast(msg: string, action?: Act, ms?: number) {
 // apertura del foglio "Salva in…" da qualunque pagina (registrata da FavSheetHost)
 export const favSheetRef: { open: (c: Card) => void } = { open: () => {} };
 export function favToast(c: Card, on: boolean) {
-  toast(on ? "Aggiunta alle preferite" : "Tolta dalle preferite", on ? { label: "Liste e avviso", onPress: () => favSheetRef.open(c) } : undefined);
+  toast(on ? "Aggiunta alle preferite." : "Tolta dalle preferite.", on ? { label: "Liste e avviso", onPress: () => favSheetRef.open(c) } : undefined);
 }
 export function ToastHost() {
   const t = useTheme();

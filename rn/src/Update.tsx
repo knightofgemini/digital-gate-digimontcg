@@ -55,7 +55,7 @@ export function UpdateCheck() {
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,.6)", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <View style={{ backgroundColor: t.surface, borderRadius: 16, padding: 20, width: "100%", maxWidth: 420 }}>
           <Text style={{ color: t.ink, fontSize: 19, fontWeight: "800" }}>Nuova versione disponibile</Text>
-          <Text style={{ color: t.ink2, marginTop: 8, lineHeight: 21 }}>{"Build " + upd.latest + " · installata " + APPBUILD}</Text>
+          <Text style={{ color: t.ink2, marginTop: 8, lineHeight: 21 }}>{"Build " + upd.latest + " · installata " + APPBUILD + "."}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
             <Pressable onPress={() => setUpd(null)} style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 10, backgroundColor: t.surface2 }}>
               <Text style={{ color: t.ink, fontWeight: "800" }}>Più tardi</Text>

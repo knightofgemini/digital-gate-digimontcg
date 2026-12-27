@@ -14,7 +14,7 @@ import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit
 const FS: [string, string][] = [["recent", "Aggiunte di recente"], ["price", "Prezzo più alto"], ["cheap", "Prezzo più basso"], ["name", "Nome"], ["num", "Numero"]];
 function Stats() {
   const c = collStats(), st = setStats(), str = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h), done = str.filter((x) => st[x.id].h === st[x.id].n).length;
-  const T: [string, string, string, string][] = [["Carte totali", it(c.copies), "", "Doppioni inclusi"], ["Carte diverse", it(c.codes), it(c.codesTotal), "Una per codice, es. BT1-010"], ["Versioni", it(c.versions), it(c.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse"], ["Doppioni", it(c.dup), "", "Versioni con più di una copia"], ["Prodotti completi", it(done), it(str.length), "Sui prodotti iniziati"]];
+  const T: [string, string, string, string][] = [["Carte totali", it(c.copies), "", "Doppioni inclusi."], ["Carte diverse", it(c.codes), it(c.codesTotal), "Una per codice, es. BT1-010."], ["Versioni", it(c.versions), it(c.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse."], ["Doppioni", it(c.dup), "", "Versioni con più di una copia."], ["Prodotti completi", it(done), it(str.length), "Sui prodotti iniziati."]];
   return <div className="stats">{T.map(([l, v, s, n]) => <div key={l}><p>{l}</p><b>{v}{s ? <i> / {s}</i> : null}</b><small>{n}</small></div>)}</div>;
 }
 function PerSet({ exp, set }: { exp: string; set: (s: string) => void }) {
@@ -45,8 +45,8 @@ function Wish({ list }: { list: Card[] }) {
   list.forEach((c) => { const x = cmVal(c), y = ctVal(c), z = bestVal(c); x != null ? (a += x) : na++; y != null ? (b += y) : nb++; z != null ? (m += z) : nm++; });
   const nn = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "");
   return (
-    <aside className="pset wi"><div className="fh"><h3>Costo totale</h3></div><p className="mut">{it(list.length)} {list.length === 1 ? "preferita non posseduta" : "preferite non possedute"}</p><strong className="tot">{eurT(m)}</strong><small className="mut">al prezzo più basso tra i due negozi</small>
-      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}{nm === 1 ? ", esclusa" : ", escluse"} dal totale</small> : null}</aside>
+    <aside className="pset wi"><div className="fh"><h3>Costo totale</h3></div><p className="mut">{it(list.length)} {list.length === 1 ? "preferita non posseduta" : "preferite non possedute"}</p><strong className="tot">{eurT(m)}</strong><small className="mut">Al prezzo più basso tra i due negozi.</small>
+      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}{nm === 1 ? ", esclusa" : ", escluse"} dal totale.</small> : null}</aside>
   );
 }
 export default function Collezione() {

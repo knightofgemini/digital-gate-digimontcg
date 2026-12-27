@@ -46,7 +46,7 @@ export function notifText(n: News): { title: string; body: string } {
 async function channel() {
   await Notifications.setNotificationChannelAsync(CHANNEL, {
     name: "Carte nuove",
-    description: "Avviso quando arrivano carte nuove o corrette (spoiler e prodotti in arrivo)",
+    description: "Avviso quando arrivano carte nuove o corrette (spoiler e prodotti in arrivo).",
     importance: Notifications.AndroidImportance.DEFAULT,
     lightColor: "#22d3ee",
   });

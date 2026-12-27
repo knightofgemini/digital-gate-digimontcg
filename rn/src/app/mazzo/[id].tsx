@@ -257,13 +257,13 @@ export default function Mazzo() {
           ) : null}
           {!st.problems.length ? (
             <View style={{ width: "100%", borderRadius: R.chip, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: "rgba(74,222,128,.14)" }}>
-              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>✓ Mazzo valido</Text>
+              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>✓ Mazzo valido.</Text>
             </View>
           ) : (
             <>
               {st.main < 50 ? (
                 <View style={{ width: "100%", borderRadius: R.chip, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: t.accentSoft }}>
-                  <Text style={{ color: t.accent, fontWeight: "600", fontSize: 13.6 }}>{"Bozza · " + (50 - st.main === 1 ? "manca 1 carta" : "mancano " + (50 - st.main) + " carte") + " al mazzo principale"}</Text>
+                  <Text style={{ color: t.accent, fontWeight: "600", fontSize: 13.6 }}>{"Bozza · " + (50 - st.main === 1 ? "manca 1 carta" : "mancano " + (50 - st.main) + " carte") + " al mazzo principale."}</Text>
                 </View>
               ) : null}
               {others.length ? (
@@ -707,7 +707,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.2, letterSpacing: 1.35, textTransform: "uppercase" }}>{!filt ? "Cerca una carta" : list.length + (list.length === 1 ? " carta trovata" : " carte trovate")}</Text>
         </View>
         {!filt ? (
-          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Nome, codice o parola dell'effetto</Text>
+          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Nome, codice o parola dell'effetto.</Text>
         ) : !list.length ? (
           <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessun risultato.</Text>
         ) : (
@@ -808,15 +808,15 @@ function Stats({ d }: { d: any }) {
           <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Mazzo vuoto.</Text>
         ) : (
           <View style={{ gap: 14 }}>
-            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi versione" />
-            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le versioni del mazzo" />
+            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi versione." />
+            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le versioni del mazzo." />
             {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
             <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
               <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
                 <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
                 <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-                  {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ")}
+                  {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + "."}
                 </Text>
               </View>
             ) : null}
@@ -871,7 +871,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, flexShrink: 1 }}>
         <SheetScrollView contentContainerStyle={{ padding: 16 }}>
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Modifica copertina mazzo</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Scegli una carta" : "Mazzo vuoto."}</Text>
+          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Scegli una carta." : "Mazzo vuoto."}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             <Item c={ac} label="Automatica" on={auto} onPress={() => pick()} />
             {seen.map((c) => (

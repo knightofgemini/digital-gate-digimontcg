@@ -25,7 +25,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, flexShrink: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Backup</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, lineHeight: 20 }}>Collezione, preferite e mazzi</Text>
+          <Text style={{ color: t.ink2, marginTop: 4, lineHeight: 20 }}>Collezione, preferite e mazzi.</Text>
 
           <Text style={{ color: t.accent, fontWeight: "800", marginTop: 16 }}>Esporta</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
@@ -55,7 +55,7 @@ export function Backup({ visible, onClose }: { visible: boolean; onClose: () => 
               setMsg("");
               setConfirm(false);
             }}
-            placeholder="Testo del backup"
+            placeholder="Testo del backup."
             placeholderTextColor={t.ink2}
             multiline
             style={{ marginTop: 8, minHeight: 90, maxHeight: 160, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 10, padding: 10, color: t.ink, textAlignVertical: "top" }}

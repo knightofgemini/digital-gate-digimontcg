@@ -235,11 +235,11 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
   const f = (n: number) => n.toLocaleString("it-IT");
   const tiles: [string, string, string, string][] = [
-    ["Carte totali", f(cc.copies), "", "Doppioni inclusi"],
-    ["Carte diverse", f(cc.codes), "/ " + f(cc.codesTotal), "Una per codice, es. BT1-010"],
-    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse"],
-    ["Doppioni", f(cc.dup), "", "Versioni con più di una copia"],
-    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti iniziati"],
+    ["Carte totali", f(cc.copies), "", "Doppioni inclusi."],
+    ["Carte diverse", f(cc.codes), "/ " + f(cc.codesTotal), "Una per codice, es. BT1-010."],
+    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse."],
+    ["Doppioni", f(cc.dup), "", "Versioni con più di una copia."],
+    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti iniziati."],
   ];
   const lim = 4;
   return (
@@ -344,7 +344,7 @@ function ListDel({ L0, onDone }: { L0: { id: string; n: string }; onDone: () => 
       >
         <Text style={{ color: del ? t.accent : t.ink2, fontWeight: del ? "600" : "500", fontSize: 12.8, textDecorationLine: "underline" }}>{del ? "Conferma: elimina la lista “" + L0.n + "”" : "Elimina la lista “" + L0.n + "”"}</Text>
       </Pressable>
-      <Text style={{ color: t.ink2, fontSize: 12.5 }}>Le carte restano tra le preferite</Text>
+      <Text style={{ color: t.ink2, fontSize: 12.5 }}>Le carte restano tra le preferite.</Text>
     </View>
   );
 }
@@ -394,7 +394,7 @@ function WishStats({ list }: { list: Card[] }) {
         <Text style={{ color: t.ink2, fontSize: 13.6 }}>Totale al prezzo più basso</Text>
         <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>{eurT(tb)}</Text>
       </View>
-      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}{nop === 1 ? ", esclusa" : ", escluse"} dal totale</Text> : null}
+      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}{nop === 1 ? ", esclusa" : ", escluse"} dal totale.</Text> : null}
     </View>
   );
 }

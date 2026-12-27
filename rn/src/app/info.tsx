@@ -45,7 +45,7 @@ export default function Info() {
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 }}>
         <View style={{ marginTop: 8, marginBottom: 20 }}>
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Backup dei dati</Text>
-          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 6, marginBottom: 4 }}>Collezione, preferite e mazzi</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 6, marginBottom: 4 }}>Collezione, preferite e mazzi.</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
             <Btn
               label="Copia backup"

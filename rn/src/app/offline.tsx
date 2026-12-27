@@ -86,13 +86,13 @@ export default function Offline() {
                 <Text style={{ color: t.ink2, fontSize: 13.6, fontVariant: ["tabular-nums"] }}>{num(R.done) + " di " + num(R.total) + " · " + pc + "%"}</Text>
               </View>
               <Progress h={R.done} n={Math.max(1, R.total)} style={{ marginTop: 8 }} />
-              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>Avanzamento visibile nella notifica</Text> : null}
+              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>Avanzamento visibile nella notifica.</Text> : null}
               {R.err ? (
                 <Text style={{ color: t.accent, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{R.err}</Text>
               ) : R.wait && running ? (
                 <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>In attesa della connessione…</Text>
               ) : R.end && !R.stop && R.fail ? (
-                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? " immagine non è disponibile" : " immagini non sono disponibili")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? " immagine non è disponibile." : " immagini non sono disponibili.")}</Text>
               ) : null}
               {running ? <Btn label="Metti in pausa" onPress={pause} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
             </View>
@@ -116,7 +116,7 @@ export default function Offline() {
         <H>Cosa scaricare</H>
         {(
           [
-            ["t", "Solo miniature", "Carte in formato ridotto"],
+            ["t", "Solo miniature", "Carte in formato ridotto."],
             ["hd", "Tutto in HD", "Carte grandi, miniature, banner e confezioni"],
           ] as ["t" | "hd", string, string][]
         ).map(([sc, title, text]) => {
@@ -134,7 +134,7 @@ export default function Offline() {
                 <Text style={{ color: t.ink2, fontSize: 13.6 }}>{"circa " + mb(L.w || 0)}</Text>
               </View>
               <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 21, marginTop: 6, marginBottom: 12 }}>
-                {text + (sc === "hd" && cur && OFF.x.length ? " · esclusi " + OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ") : "")}
+                {text + (sc === "hd" && cur && OFF.x.length ? " · esclusi " + OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ") + "." : sc === "hd" ? "." : "")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <Text style={{ flexShrink: 1, color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 13.1 }}>{all ? "✓ Tutte salvate" + (nm ? " · " + nm + " non disponibili" : "") : num(have) + " di " + num(L.length) + " salvate"}</Text>
@@ -177,12 +177,12 @@ export default function Offline() {
           </View>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento automatico delle immagini nuove</Text>
-            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con dati mobili</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con dati mobili.</Text>
           </View>
         </Pressable>
 
         <H>Per prodotto</H>
-        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Immagini in HD dei singoli prodotti</Text>
+        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Immagini in HD dei singoli prodotti.</Text>
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
           {sets.map((x, i) => {
             const L = items(x.id),

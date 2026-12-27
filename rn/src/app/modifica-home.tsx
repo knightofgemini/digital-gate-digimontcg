@@ -107,7 +107,7 @@ export default function ModificaHome() {
         >
           <View style={{ flex: 1 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Ordine automatico</Text>
-            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>Priorità a mazzi e set in corso</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>Priorità a mazzi e set in corso.</Text>
           </View>
           <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: o.auto ? t.accent : t.line, alignItems: o.auto ? "flex-end" : "flex-start" }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" }} />
@@ -117,7 +117,7 @@ export default function ModificaHome() {
         <View style={{ marginTop: 14, height: ROW, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderStyle: "dashed", borderColor: t.line }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>In evidenza</Text>
-            <Text style={{ color: t.ink2, fontSize: FS.sm }}>Sempre in cima</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm }}>Sempre in cima.</Text>
           </View>
           <Svg width={18} height={18} viewBox="0 0 24 24">
             <Rect x={5} y={11} width={14} height={10} rx={2} stroke={t.ink2} strokeWidth={2} fill="none" />
