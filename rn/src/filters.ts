@@ -1,11 +1,12 @@
 // Filtri della ricerca carte, con le stesse regole del sito (ddKinds, ddValues, cardMatches, srcCards).
+import { tx } from "./i18n";
 import { BYCODE, CARDS, COLORS, Card, SETBY, SETS, TYPES, cardsOfSet, fold, onData } from "./data";
 
 export type Filters = { qm: string; color: string; ct: string; lv: string; cost: string; attr: string; sp: string; rar: string; exp: string };
 export const EMPTY: Filters = { qm: "", color: "", ct: "", lv: "", cost: "", attr: "", sp: "", rar: "", exp: "" };
 export type Kind = keyof Filters;
 
-export const DDN: Record<Kind, string> = { qm: "Cerca in", color: "Colore", ct: "Tipologia", lv: "Livello", cost: "Costo", attr: "Attributo", sp: "Tipo", rar: "Rarità", exp: "Espansione" };
+export const DDN: Record<Kind, string> = { qm: tx("Cerca in"), color: tx("Colore"), ct: tx("Tipologia"), lv: tx("Livello"), cost: tx("Costo"), attr: tx("Attributo"), sp: tx("Tipo"), rar: tx("Rarità"), exp: tx("Espansione") };
 // scelta multipla: valori separati da "|", la carta va bene se ha almeno uno dei valori scelti
 export const MULTI: Partial<Record<Kind, 1>> = { color: 1, attr: 1, sp: 1 };
 export const CARDTYPES = ["Digimon", "Digi-Egg", "Tamer", "Option", "Digimon/Option"];
@@ -102,11 +103,11 @@ const numOf = (c: string) => {
 };
 // opzioni: [valore, etichetta, colore?]; valore null = titolo di gruppo
 export function ddOptions(kind: Kind, f: Filters): [string | null, string, string?][] {
-  if (kind === "qm") return [["", "Tutto (nome, codice e testo)"], ["name", "Solo nel nome"], ["text", "Solo nel testo"]];
-  if (kind === "color") return [["", "Tutti i colori"] as [string, string]].concat(Object.keys(COLORS).map((k) => [k, k, k] as any));
-  if (kind === "ct") return [["", "Tutte le tipologie"] as [string, string]].concat(CARDTYPES.map((k) => [k, k] as [string, string]));
+  if (kind === "qm") return [["", tx("Tutto (nome, codice e testo)")], ["name", tx("Solo nel nome")], ["text", tx("Solo nel testo")]];
+  if (kind === "color") return [["", tx("Tutti i colori")] as [string, string]].concat(Object.keys(COLORS).map((k) => [k, k, k] as any));
+  if (kind === "ct") return [["", tx("Tutte le tipologie")] as [string, string]].concat(CARDTYPES.map((k) => [k, k] as [string, string]));
   if (kind === "exp") {
-    const o: [string | null, string][] = [["", "Tutte le espansioni"]];
+    const o: [string | null, string][] = [["", tx("Tutte le espansioni")]];
     Object.keys(TYPES).forEach((t) => {
       const items = SETS.filter((x) => x.type === t).sort((a, b) => ((b.date || "") < (a.date || "") ? -1 : (b.date || "") > (a.date || "") ? 1 : 0) || numOf(b.code) - numOf(a.code));
       if (!items.length) return;
@@ -115,18 +116,18 @@ export function ddOptions(kind: Kind, f: Filters): [string | null, string, strin
     });
     return o;
   }
-  return [["", "Tutti"] as [string, string]].concat(ddValues(kind, f).map((v) => [v, v] as [string, string]));
+  return [["", tx("Tutti")] as [string, string]].concat(ddValues(kind, f).map((v) => [v, v] as [string, string]));
 }
 
 export function ddShown(kind: Kind, f: Filters) {
   const v = f[kind];
-  if (!v) return kind === "qm" ? "Tutto" : kind === "exp" || kind === "ct" ? "Tutte" : "Tutti";
+  if (!v) return kind === "qm" ? tx("Tutto") : kind === "exp" || kind === "ct" ? tx("Tutte") : tx("Tutti");
   if (kind === "exp") return SETBY[v] ? SETBY[v].code : v;
   if (MULTI[kind]) {
     const n = fl(f, kind).length;
-    if (n > 1) return n + (kind === "color" ? " colori" : kind === "attr" ? " attributi" : " tipi");
+    if (n > 1) return n + (kind === "color" ? tx(" colori") : kind === "attr" ? tx(" attributi") : tx(" tipi"));
   }
-  return kind === "qm" ? (v === "name" ? "Nome" : "Testo") : v;
+  return kind === "qm" ? (v === "name" ? tx("Nome") : tx("Testo")) : v;
 }
 
 // quando cambia la tipologia, livello, costo, attributo, tipo e rarità restano solo se ancora sensati
@@ -187,4 +188,4 @@ export function cardMatches(c: Card, q: string, f: Filters) {
 }
 
 // testo del campo di ricerca secondo "Cerca in" (come nell'app attuale)
-export const qmHolder = (qm: string) => (qm === "name" ? "Cerca per nome, es. Omnimon" : qm === "text" ? "Cerca nel testo un nome, keyword o parola, es. Omnimon, Barrier o draw" : "Cerca per nome, codice o testo, es. Agumon");
+export const qmHolder = (qm: string) => (qm === "name" ? tx("Cerca per nome, es. Omnimon") : qm === "text" ? tx("Cerca nel testo un nome, keyword o parola, es. Omnimon, Barrier o draw") : tx("Cerca per nome, codice o testo, es. Agumon"));

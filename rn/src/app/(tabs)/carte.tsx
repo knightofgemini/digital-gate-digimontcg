@@ -1,5 +1,6 @@
 // Ricerca carte (come l'app attuale sul telefono): titolo, "N carte" con la vista elenco/immagini, carte nell'ordine
 // dei dati (dalle più recenti svelate); ricerca, fotocamera e Filtri nella barra in basso, filtri attivi come etichette.
+import { tx } from "../../i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { CARDS, SETBY, normQ, relevance, useData } from "../../data";
@@ -69,7 +70,7 @@ export default function Carte() {
   }, [q, f, dv, sort, sort.k === "own" || sort.k === "miss" ? sv : 0]);
 
   return (
-    <Screen title="Ricerca carte">
+    <Screen title={tx("Ricerca carte")}>
       <CardList
         list={list}
         own={own}
@@ -79,7 +80,7 @@ export default function Carte() {
             {list.length ? <CountRow n={list.length} top={8} right={<OwnToggle on={own} set={setOwn} />} /> : null}
           </View>
         }
-        empty={q || anyFlt(f) || f.qm ? "Nessun risultato." : ""}
+        empty={q || anyFlt(f) || f.qm ? tx("Nessun risultato.") : ""}
       />
       <BottomBar q={q} setQ={setQ} placeholder={qmHolder(f.qm)} cam filter={{ n: nf, onPress: () => setOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} focus={kb} />
       <FilterSheet visible={open} f={f} setF={setF} onClose={() => setOpen(false)} count={list.length} sort={sort} setSort={setSort} sortDef={SORT0} />

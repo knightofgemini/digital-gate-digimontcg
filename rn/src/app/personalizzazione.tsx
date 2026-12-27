@@ -2,6 +2,7 @@
 // Sezioni: "Home" (Immersiva / Galleria / Compatta, "dg-home-preset-v1", Fase 2 del redesign immersivo) e "Nomi delle
 // carte" (Compatta / Estesa / Essenziale, preferenza "dg-grid-names-v1");
 // le prossime impostazioni si aggiungono come altre sezioni con lo stesso titolo e la stessa spaziatura.
+import { tx } from "../i18n";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { DISPLAY, Text } from "../Text";
@@ -13,9 +14,9 @@ import { NameModeOptions } from "../GridNames";
 
 // Home (Fase 2 del redesign immersivo, 13 dicembre 2026): tre aspetti del banner In evidenza, con un piccolo schema
 const PRESETS: [HomePreset, string, string][] = [
-  ["immersive", "Immersiva", "A tutta altezza."],
-  ["gallery", "Galleria", "Schede affiancate."],
-  ["compact", "Compatta", "Altezza ridotta."],
+  ["immersive", tx("Immersiva"), tx("A tutta altezza.")],
+  ["gallery", tx("Galleria"), tx("Schede affiancate.")],
+  ["compact", tx("Compatta"), tx("Altezza ridotta.")],
 ];
 function Mini({ p, on }: { p: HomePreset; on: boolean }) {
   const t = useTheme();
@@ -45,7 +46,7 @@ function HomeOptions() {
   const t = useTheme();
   const sel = useHomePreset();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Aspetto della Home" style={{ gap: 8 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={tx("Aspetto della Home")} style={{ gap: 8 }}>
       {PRESETS.map(([v, title, caption]) => {
         const on = sel === v;
         return (
@@ -74,23 +75,23 @@ export default function Personalizzazione() {
   const t = useTheme();
   const bar = useBarState();
   return (
-    <Screen bs={bar} title="Personalizzazione">
+    <Screen bs={bar} title={tx("Personalizzazione")}>
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 }}>
         <View style={{ marginTop: 8, gap: 12 }}>
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Home</Text>
-          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>Aspetto del banner In evidenza.</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>{tx("Aspetto del banner In evidenza.")}</Text>
           <HomeOptions />
           <Pressable onPress={() => router.push("/modifica-home")} accessibilityRole="button" style={{ marginTop: 8, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderColor: t.line }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: t.ink, fontSize: FS.md, fontWeight: "600" }}>Modifica le sezioni</Text>
-              <Text style={{ color: t.ink2, fontSize: FS.sm }}>Ordine e visibilità.</Text>
+              <Text style={{ color: t.ink, fontSize: FS.md, fontWeight: "600" }}>{tx("Modifica le sezioni")}</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Ordine e visibilità.")}</Text>
             </View>
             <Text style={{ color: t.cyan, fontSize: 18 }}>›</Text>
           </Pressable>
         </View>
         <View style={{ marginTop: 28, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>Nomi delle carte</Text>
-          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>Visualizzazione nelle griglie.</Text>
+          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{tx("Nomi delle carte")}</Text>
+          <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: -8 }}>{tx("Visualizzazione nelle griglie.")}</Text>
           <NameModeOptions />
         </View>
       </ScrollView>

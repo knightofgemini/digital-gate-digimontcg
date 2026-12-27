@@ -1,5 +1,6 @@
 // Avvisi brevi in basso (come toast() e favToast() dell'app attuale), es. "Massimo 4 copie per Agumon."
 // Con un'azione (es. "Liste e avviso" dopo aver toccato il cuore) l'avviso ha un pulsante arancione a destra.
+import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,7 +17,7 @@ export function toast(msg: string, action?: Act, ms?: number) {
 // apertura del foglio "Salva in…" da qualunque pagina (registrata da FavSheetHost)
 export const favSheetRef: { open: (c: Card) => void } = { open: () => {} };
 export function favToast(c: Card, on: boolean) {
-  toast(on ? "Aggiunta alle preferite." : "Tolta dalle preferite.", on ? { label: "Liste e avviso", onPress: () => favSheetRef.open(c) } : undefined);
+  toast(on ? tx("Aggiunta alle preferite.") : tx("Tolta dalle preferite."), on ? { label: tx("Liste e avviso"), onPress: () => favSheetRef.open(c) } : undefined);
 }
 export function ToastHost() {
   const t = useTheme();

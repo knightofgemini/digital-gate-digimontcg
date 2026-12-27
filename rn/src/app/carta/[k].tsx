@@ -1,6 +1,7 @@
 // Scheda carta (proposta "C - Carosello" dell'app attuale): con il dito a destra/sinistra la carta precedente/successiva
 // dell'elenco da cui è stata aperta; versioni come pulsanti; nome, codice e rarità; una riga di dati; tratti;
 // digievoluzioni ed effetti con le icone; prezzi; pre errata. Testi delle carte in inglese, etichette in italiano.
+import { tx, lang } from "../../i18n";
 import { ReactNode, createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, BackHandler, Easing, Linking, PanResponder, PixelRatio, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { DISPLAY, Text } from "../../Text";
@@ -345,7 +346,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
   const vers = carVers(c);
   const hs = SETBY[hostSet(c)];
   const num = parseInt(c.code.split("-")[1] || "", 10);
-  const nOf = hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? "Carta " + num + " di " + hs.n : "";
+  const nOf = hs && hs.n && num && c.code.split("-")[0] === hs.code && num <= hs.n ? tx("Carta {0} di {1}", num, hs.n) : "";
   const ex = splitExtra(c, iconClass);
   const rr = (c.rar || "").trim();
   const maxW = Math.min(width, 560);
@@ -370,16 +371,16 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
   });
   const side = c.x && c.x.d;
   const fx: [string, string, any?][] = [
-    ["Effetto", c.eff],
-    ["Effetto ereditato", c.inh],
-    ["Effetto di sicurezza", c.sec],
-    ["Effetto Option", side ? side.l.join("\n") : "", side],
-    ["Regole", ex.rule.join("\n")],
-    ["Regole Link", ex.link.join("\n")],
-    ["Regole Assembly", ex.asm.join("\n")],
-    ["Regole DigiXros", ex.xros.join("\n")],
-    ["Regole Ace Overflow", ace.join("\n")],
-    ["Altre regole", ex.other.join("\n")],
+    [tx("Effetto"), c.eff],
+    [tx("Effetto ereditato"), c.inh],
+    [tx("Effetto di sicurezza"), c.sec],
+    [tx("Effetto Option"), side ? side.l.join("\n") : "", side],
+    [tx("Regole"), ex.rule.join("\n")],
+    [tx("Regole Link"), ex.link.join("\n")],
+    [tx("Regole Assembly"), ex.asm.join("\n")],
+    [tx("Regole DigiXros"), ex.xros.join("\n")],
+    [tx("Regole Ace Overflow"), ace.join("\n")],
+    [tx("Altre regole"), ex.other.join("\n")],
   ];
   const evo = (c.evo || "")
     .split(";")
@@ -430,7 +431,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           </Text>
           {nOf ? <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 15 }}>{nOf}</Text> : null}
         </View>
-        <Pressable onPress={close} accessibilityLabel="Chiudi" style={headBtn(t)}>
+        <Pressable onPress={close} accessibilityLabel={tx("Chiudi")} style={headBtn(t)}>
           <Svg width={20} height={20} viewBox="0 0 24 24">
             <Path d="M6 6l12 12M18 6L6 18" stroke={t.ink} strokeWidth={2} strokeLinecap="round" />
           </Svg>
@@ -438,7 +439,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: "row", gap: 6 }}>
           <FavBig c={c} />
-          <Pressable onPress={() => setFavFor(c)} accessibilityLabel="Liste e avviso di prezzo" style={headBtn(t)}>
+          <Pressable onPress={() => setFavFor(c)} accessibilityLabel={tx("Liste e avviso di prezzo")} style={headBtn(t)}>
             <ListsIcon color={t.ink} size={20} />
           </Pressable>
         </View>
@@ -463,7 +464,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                   <Image source={cardSrc(a, 29)} placeholder={thumbUrl(a)} style={{ width: 29, height: 40, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="contain" cachePolicy="disk" />
                   <View>
                     <VerName a={a} fs={14.1} style={{ color: t.ink, fontWeight: "700", fontSize: 14.1, lineHeight: 17 }} />
-                    <Text style={{ color: t.ink2, fontSize: 12.2, lineHeight: 15 }}>{bv == null ? "N/D" : eurT(bv)}</Text>
+                    <Text style={{ color: t.ink2, fontSize: 12.2, lineHeight: 15 }}>{bv == null ? tx("N/D") : eurT(bv)}</Text>
                   </View>
                 </Pressable>
               );
@@ -477,16 +478,16 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
             {/* nome sempre intero (Fase 1.2): si rimpicciolisce un po' e poi va a capo, senza puntini, qualunque sia la scelta
                 dei nomi nella griglia */}
             <FitText text={c.name} size={FS.page} minSize={18} lines={3} wrap display ace={isAce(c)} boxStyle={{ alignSelf: "stretch" }} style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", textAlign: "center" }} />
-            <HeadLine c={c} rr={rr} tail={vers.length > 1 ? " · " + (copies === 1 ? "1 copia in tutto" : copies + " copie in tutto") : ""} />
+            <HeadLine c={c} rr={rr} tail={vers.length > 1 ? " · " + (copies === 1 ? tx("1 copia in tutto") : tx("{0} copie in tutto", copies)) : ""} />
           </View>
 
           {/* una riga di dati */}
           <View style={{ flexDirection: "row", marginBottom: 14 }}>
             {(
               [
-                ["Tipo", c.ct],
-                ["Livello", c.lv],
-                ["Costo", c.ct === "Digimon/Option" ? "" : c.play],
+                [tx("Tipo"), c.ct],
+                [tx("Livello"), c.lv],
+                [tx("Costo"), c.ct === "Digimon/Option" ? "" : c.play],
                 ["DP", c.dp],
               ] as [string, string][]
             )
@@ -501,7 +502,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
                     <View key={x} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.cards[x] }} />
                   ))}
                 </View>
-                <Text style={CDL(t)}>{c.colors.length === 1 ? c.colors[0] : "Colore"}</Text>
+                <Text style={CDL(t)}>{c.colors.length === 1 ? c.colors[0] : tx("Colore")}</Text>
               </View>
             )}
           </View>
@@ -526,11 +527,11 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
             <View style={{ marginTop: -4, marginBottom: 12, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
               <View style={{ backgroundColor: mx === 0 ? "#c8102e" : mx === 1 ? "#d9661f" : "#8a4bd8", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, maxWidth: "100%" }}>
                 <Text style={{ color: "#fff", fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.2, letterSpacing: 0.45, lineHeight: mx > 1 ? 18 : 15 }}>
-                  {mx === 0 ? "Bandita" : mx === 1 ? "Limitata" : "Coppia vietata con "}
+                  {mx === 0 ? tx("Bandita") : mx === 1 ? tx("Limitata") : tx("Coppia vietata con ")}
                   {mx > 1 &&
                     pairs!.map((o, i) => (
                       <Text key={o}>
-                        {i ? " o " : ""}
+                        {i ? tx(" o ") : ""}
                         <Text onPress={() => BYCODE[o] && openCard(BYCODE[o][0])} suppressHighlighting style={{ textDecorationLine: "underline" }}>
                           {o + " " + (BYCODE[o] ? BYCODE[o][0].name : "")}
                         </Text>
@@ -544,9 +545,9 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {/* digievoluzioni */}
           {evo.length > 0 || ex.alt.length > 0 || ex.spec.length > 0 ? (
             <View style={{ gap: 16, marginBottom: 16 }}>
-              {evo.length > 0 && <Evo key={c.k + "e1"} title="Digievoluzione" text={evo.join(" • ")} />}
-              {ex.alt.length > 0 && <Evo key={c.k + "e2"} title="Altra Digievoluzione" text={ex.alt.join(" • ")} />}
-              {ex.spec.length > 0 && <Evo key={c.k + "e3"} title="Digievoluzione speciale" text={ex.spec.join(" • ")} />}
+              {evo.length > 0 && <Evo key={c.k + "e1"} title={tx("Digievoluzione")} text={evo.join(" • ")} />}
+              {ex.alt.length > 0 && <Evo key={c.k + "e2"} title={tx("Altra Digievoluzione")} text={ex.alt.join(" • ")} />}
+              {ex.spec.length > 0 && <Evo key={c.k + "e3"} title={tx("Digievoluzione speciale")} text={ex.spec.join(" • ")} />}
             </View>
           ) : null}
 
@@ -554,7 +555,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {fx
             .filter(([, v]) => v)
             .map(([title, v, sd]) => (
-              <Box key={c.k + "|" + title} title={title} text={kwJoin(kwNoRem(v))} side={sd} ldp={title === "Regole Link" ? ex.ldp : ""} />
+              <Box key={c.k + "|" + title} title={title} text={kwJoin(kwNoRem(v))} side={sd} ldp={title === tx("Regole Link") ? ex.ldp : ""} />
             ))}
 
           {/* domande e risposte ufficiali di Bandai */}
@@ -563,25 +564,25 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {/* prezzi affiancati: il valore apre il negozio, il resto apre/chiude i dettagli */}
           {(cmCovered(c) || ctCovered(c)) && (
             <View style={{ marginBottom: 16 }}>
-              <Text style={H3(t)}>Prezzi</Text>
+              <Text style={H3(t)}>{tx("Prezzi")}</Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                {cmCovered(c) && <PriceBox shop="cm" name="Cardmarket" val={cv} tag={cmOf(c) && cmOf(c)![1] == null && cmOf(c)![0] != null ? "Trend" : "Minimo"} url={cmUrl(c)} low={low === "cm"} open={cmOpen} toggle={() => setCmOpen(!cmOpen)} />}
-                {ctCovered(c) && <PriceBox shop="ct" name="CardTrader" val={tv} tag="Minimo" url={ctUrl(c)} low={low === "ct"} open={ctOpen} toggle={() => setCtOpen(!ctOpen)} />}
+                {cmCovered(c) && <PriceBox shop="cm" name="Cardmarket" val={cv} tag={cmOf(c) && cmOf(c)![1] == null && cmOf(c)![0] != null ? "Trend" : tx("Minimo")} url={cmUrl(c)} low={low === "cm"} open={cmOpen} toggle={() => setCmOpen(!cmOpen)} />}
+                {ctCovered(c) && <PriceBox shop="ct" name="CardTrader" val={tv} tag={tx("Minimo")} url={ctUrl(c)} low={low === "ct"} open={ctOpen} toggle={() => setCtOpen(!ctOpen)} />}
               </View>
               {cmOpen && cmCovered(c) && (
                 <PriceDetails
                   shop="cm"
                   title="Cardmarket"
-                  rows={cmOf(c) ? [["Trend", eur(cmOf(c)![0])], ["Media 1 g", eur(cmOf(c)![2])], ["Media 7 g", eur(cmOf(c)![3])], ["Media 30 g", eur(cmOf(c)![4])]] : []}
-                  note={cmOf(c) ? "Aggiornati al " + cmDate() + " · tutte le lingue e condizioni." : "Prezzo non disponibile."}
+                  rows={cmOf(c) ? [["Trend", eur(cmOf(c)![0])], [tx("Media 1 g"), eur(cmOf(c)![2])], [tx("Media 7 g"), eur(cmOf(c)![3])], [tx("Media 30 g"), eur(cmOf(c)![4])]] : []}
+                  note={cmOf(c) ? tx("Aggiornati al {0} · tutte le lingue e condizioni.", cmDate()) : tx("Prezzo non disponibile.")}
                 />
               )}
               {ctOpen && ctCovered(c) && (
                 <PriceDetails
                   shop="ct"
                   title="CardTrader"
-                  rows={[["Lingua", "Inglese"], ["Condizione", "Near Mint"]].concat(ctOf(c) && ctOf(c)![0] != null && ctOf(c)!.length > 3 ? [["Venditore", countryName(ctOf(c)![3])], ["CardTrader Zero", ctOf(c)![4] ? "Sì" : "No"]] : [])}
-                  note={(ctVal(c) == null ? "Nessuna offerta in inglese, Near Mint.\n" : "") + "Aggiornati al " + ctDate() + "."}
+                  rows={[[tx("Lingua"), tx("Inglese")], [tx("Condizione"), "Near Mint"]].concat(ctOf(c) && ctOf(c)![0] != null && ctOf(c)!.length > 3 ? [[tx("Venditore"), countryName(ctOf(c)![3])], ["CardTrader Zero", ctOf(c)![4] ? tx("Sì") : "No"]] : [])}
+                  note={tx("{0}Aggiornati al {1}.", (ctVal(c) == null ? tx("Nessuna offerta in inglese, Near Mint.\n") : ""), ctDate())}
                 />
               )}
             </View>
@@ -591,7 +592,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {hasErrata(c) && (
             <View style={{ marginBottom: 16 }}>
               <Text style={H3(t)}>Pre errata</Text>
-              <Text style={{ color: t.ink2, fontSize: 13, marginBottom: 8 }}>Versione precedente all'errata.</Text>
+              <Text style={{ color: t.ink2, fontSize: 13, marginBottom: 8 }}>{tx("Versione precedente all'errata.")}</Text>
               <Image source={preUrl(c)} style={{ width: "60%", aspectRatio: 0.716, borderRadius: 10 }} contentFit="contain" cachePolicy="disk" />
             </View>
           )}
@@ -609,7 +610,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
       {dk && deckable(c) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
           <View style={{ flex: 1, paddingLeft: 2 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>Copie nel mazzo</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie nel mazzo")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} numberOfLines={1}>
               {dk.name}
             </Text>
@@ -619,11 +620,11 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
       )}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
         <View style={{ flex: 1, paddingLeft: 2 }}>
-          <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>Copie possedute</Text>
+          <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie possedute")}</Text>
           <VerName a={c} fs={12.8} style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} />
         </View>
         {dk && !unlocked ? (
-          <Pressable onPress={() => setUnlocked(true)} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: t.surface2 }} accessibilityLabel="Sblocca la modifica della collezione">
+          <Pressable onPress={() => setUnlocked(true)} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: t.surface2 }} accessibilityLabel={tx("Sblocca la modifica della collezione")}>
             <Lock color={t.ink2} />
             <Text style={{ color: t.ink, fontWeight: "800" }}>{owned(c)}</Text>
           </Pressable>
@@ -723,15 +724,15 @@ function VerName({ a, fs, style }: { a: Card; fs: number; style: any }) {
 }
 // nazioni dei venditori CardTrader (il motore JavaScript di Android non ha i nomi delle nazioni: si usa questa tabella)
 const NAZ: Record<string, string> = {
-  IT: "Italia", DE: "Germania", FR: "Francia", ES: "Spagna", NL: "Paesi Bassi", BE: "Belgio", AT: "Austria", PT: "Portogallo", GB: "Regno Unito", UK: "Regno Unito", IE: "Irlanda",
-  US: "Stati Uniti", CA: "Canada", JP: "Giappone", PL: "Polonia", CH: "Svizzera", LU: "Lussemburgo", DK: "Danimarca", SE: "Svezia", FI: "Finlandia", NO: "Norvegia",
-  CZ: "Repubblica Ceca", SK: "Slovacchia", SI: "Slovenia", HR: "Croazia", HU: "Ungheria", RO: "Romania", BG: "Bulgaria", GR: "Grecia", CY: "Cipro", MT: "Malta",
-  EE: "Estonia", LV: "Lettonia", LT: "Lituania", SG: "Singapore", HK: "Hong Kong", KR: "Corea del Sud", TW: "Taiwan", CN: "Cina", AU: "Australia", NZ: "Nuova Zelanda",
-  MX: "Messico", BR: "Brasile", SM: "San Marino", MC: "Monaco", LI: "Liechtenstein", IS: "Islanda", TH: "Thailandia", MY: "Malesia", PH: "Filippine", ID: "Indonesia",
+  IT: tx("Italia"), DE: tx("Germania"), FR: tx("Francia"), ES: tx("Spagna"), NL: tx("Paesi Bassi"), BE: tx("Belgio"), AT: "Austria", PT: tx("Portogallo"), GB: tx("Regno Unito"), UK: tx("Regno Unito"), IE: tx("Irlanda"),
+  US: tx("Stati Uniti"), CA: "Canada", JP: tx("Giappone"), PL: tx("Polonia"), CH: tx("Svizzera"), LU: tx("Lussemburgo"), DK: tx("Danimarca"), SE: tx("Svezia"), FI: tx("Finlandia"), NO: tx("Norvegia"),
+  CZ: tx("Repubblica Ceca"), SK: tx("Slovacchia"), SI: "Slovenia", HR: tx("Croazia"), HU: tx("Ungheria"), RO: "Romania", BG: "Bulgaria", GR: tx("Grecia"), CY: tx("Cipro"), MT: "Malta",
+  EE: "Estonia", LV: tx("Lettonia"), LT: tx("Lituania"), SG: "Singapore", HK: "Hong Kong", KR: tx("Corea del Sud"), TW: "Taiwan", CN: tx("Cina"), AU: "Australia", NZ: tx("Nuova Zelanda"),
+  MX: tx("Messico"), BR: tx("Brasile"), SM: "San Marino", MC: "Monaco", LI: "Liechtenstein", IS: tx("Islanda"), TH: tx("Thailandia"), MY: tx("Malesia"), PH: tx("Filippine"), ID: "Indonesia",
 };
 let REGN: any = null;
 try {
-  REGN = new (Intl as any).DisplayNames(["it"], { type: "region" });
+  REGN = new (Intl as any).DisplayNames([lang()], { type: "region" });
 } catch (e) {
   REGN = null;
 }
@@ -765,7 +766,7 @@ function FavBig({ c }: { c: Card }) {
         favSet(c, !on);
         favToast(c, !on);
       }}
-      accessibilityLabel={on ? "Togli dalle preferite" : "Aggiungi alle preferite"}
+      accessibilityLabel={on ? tx("Togli dalle preferite") : tx("Aggiungi alle preferite")}
       accessibilityState={{ selected: on }}
       style={[headBtn(t), on ? { borderColor: t.accent, backgroundColor: t.accentSoft } : null]}
     >
@@ -777,8 +778,8 @@ function FavBig({ c }: { c: Card }) {
 function DataCell({ label, value }: { label: string; value: string }) {
   const t = useTheme();
   return (
-    <View style={{ flex: label === "Tipo" && value.length > 8 ? 2 : 1, minWidth: 0, paddingVertical: 6, paddingHorizontal: 4, gap: 2, alignItems: "center" }}>
-      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: label === "Tipo" ? FS.lg : FS.xl, lineHeight: 26 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+    <View style={{ flex: label === tx("Tipo") && value.length > 8 ? 2 : 1, minWidth: 0, paddingVertical: 6, paddingHorizontal: 4, gap: 2, alignItems: "center" }}>
+      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: label === tx("Tipo") ? FS.lg : FS.xl, lineHeight: 26 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {value}
       </Text>
       <Text style={CDL(t)}>{label}</Text>
@@ -847,7 +848,7 @@ function Box({ title, text, side, ldp }: { title: string; text: string; side?: a
 function PriceBox({ shop, name, val, tag, url, low, open, toggle }: { shop: "cm" | "ct"; name: string; val: number | null; tag: string; url: string | null; low: boolean; open: boolean; toggle: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={toggle} accessibilityState={{ expanded: open }} accessibilityLabel={"Dettagli prezzo " + name} style={{ flex: 1, minWidth: 0, gap: 2, backgroundColor: t.surface, borderColor: open ? t.ink2 : t.line, borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 }}>
+    <Pressable onPress={toggle} accessibilityState={{ expanded: open }} accessibilityLabel={tx("Dettagli prezzo {0}", name)} style={{ flex: 1, minWidth: 0, gap: 2, backgroundColor: t.surface, borderColor: open ? t.ink2 : t.line, borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {shop === "cm" ? <CmMark size={18} /> : <CtMark size={18} />}
         <Text style={{ color: t.ink2, fontSize: 13.6, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>
@@ -858,15 +859,13 @@ function PriceBox({ shop, name, val, tag, url, low, open, toggle }: { shop: "cm"
         </View>
       </View>
       <Text onPress={url && val != null ? () => Linking.openURL(url) : undefined} style={{ color: val == null ? t.ink2 : t.ink, fontFamily: DISPLAY, fontWeight: val == null ? "500" : "700", fontSize: 21.6, lineHeight: 27, fontVariant: ["tabular-nums"] }}>
-        {val == null ? "N/D" : eurN(val) + " €"}
+        {val == null ? tx("N/D") : eurN(val) + " €"}
       </Text>
       <Text style={{ color: t.ink2, fontSize: 11.8, lineHeight: 15 }}>
-        {val == null ? "Non disponibile" : tag}
+        {val == null ? tx("Non disponibile") : tag}
         {low ? (
           <Text style={{ color: t.ok, fontWeight: "600" }}>
-            {" · "}
-            più basso
-          </Text>
+            {" · "}{tx("più basso")}</Text>
         ) : null}
       </Text>
     </Pressable>

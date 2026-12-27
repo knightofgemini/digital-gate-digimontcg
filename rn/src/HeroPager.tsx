@@ -7,6 +7,7 @@
 // - Si ferma con la Home nascosta (altra scheda, pagina sopra), l'app in sottofondo o lo schermo bloccato, il
 //   carosello fuori vista e con "Riduci movimento" (allora niente giro automatico, indicatore pieno).
 // - Immagini: si caricano la scheda in vista e le due vicine; le altre solo quando ci si avvicina.
+import { tx } from "./i18n";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, PanResponder, Platform, View } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -245,7 +246,7 @@ export function HeroPager({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label ? label(index) : undefined}
-      accessibilityValue={{ text: "Scheda " + (index + 1) + " di " + n }}
+      accessibilityValue={{ text: tx("Scheda {0} di {1}", (index + 1), n) }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }, { name: "activate" }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === "increment") go(st.current.idx + 1, HERO_SETTLE);

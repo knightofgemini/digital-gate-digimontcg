@@ -2,6 +2,7 @@
 // Dati in `data/qa.json` (copiato da `src/qa.json` con scripts/sync-data.js; lo preparano tools/fetch_qa.py e
 // tools/parse_qa.py dalla pagina delle regole di world.digimoncard.com). Testi in inglese come sul sito, mai tradotti.
 // Il file si legge solo la prima volta che serve (require dentro la funzione), non all'avvio dell'app.
+import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { AppState, Platform, Pressable, View } from "react-native";
 import { File, Paths } from "expo-file-system";
@@ -91,7 +92,7 @@ export function startQA() {
     away = 0;
   });
 }
-const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+const MESI = [tx("gen"), tx("feb"), tx("mar"), tx("apr"), tx("mag"), tx("giu"), tx("lug"), tx("ago"), tx("set"), tx("ott"), tx("nov"), tx("dic")];
 const dataIt = (d: string) => (d ? +d.slice(8) + " " + MESI[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "");
 // "<Security A.>" del sito → "＜Security A.＞" come nel testo delle carte, così diventa la stessa icona
 // "[...]" nel sito è una parte di testo omessa, non un nome: resta testo semplice
@@ -114,16 +115,16 @@ export function QASection({ code, H3 }: { code: string; H3: any }) {
   const nuove = list.filter((x) => x[3] && now - Date.parse(x[3]) < 30 * 86400000).length;
   return (
     <View style={{ marginBottom: 16 }}>
-      <Text style={H3}>Domande e risposte</Text>
+      <Text style={H3}>{tx("Domande e risposte")}</Text>
       <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
         <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 56, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>Risposte ufficiali di Bandai</Text>
-            <Text style={{ color: t.ink2, fontSize: 12.5, marginTop: 1 }}>{list.length === 1 ? "1 domanda" : list.length + " domande"} su questa carta</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{tx("Risposte ufficiali di Bandai")}</Text>
+            <Text style={{ color: t.ink2, fontSize: 12.5, marginTop: 1 }}>{list.length === 1 ? tx("1 domanda") : tx("{0} domande", list.length)}{tx(" su questa carta")}</Text>
           </View>
           {nuove ? (
             <View style={{ backgroundColor: t.accentSoft, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
-              <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 0.5 }}>{nuove > 1 ? nuove + " NUOVE" : "NUOVA"}</Text>
+              <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 0.5 }}>{nuove > 1 ? tx("{0} NUOVE", nuove) : tx("NUOVA")}</Text>
             </View>
           ) : null}
           <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12 }}>{list.length}</Text>
@@ -164,12 +165,12 @@ export function QAItem({ n, q, a, d, now }: { n: number; q: string; a: string; d
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, marginLeft: 34 }}>
         {nuova ? (
           <View style={{ backgroundColor: t.accentSoft, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
-            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 0.5 }}>NUOVA</Text>
+            <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, letterSpacing: 0.5 }}>{tx("NUOVA")}</Text>
           </View>
         ) : null}
         <Text style={{ color: t.ink2, fontSize: 11.5 }}>
           Q{n}
-          {d ? " · aggiornata il " + dataIt(d) : ""}
+          {d ? tx(" · aggiornata il {0}", dataIt(d)) : ""}
         </Text>
       </View>
     </View>

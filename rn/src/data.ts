@@ -4,6 +4,7 @@
 // SETS, SETBY, CARDS, BYKEY, BYCODE, PRODUCTS, UPCOMING, BAN, PAIRS, BANNERS sono sempre gli stessi oggetti, riempiti da
 // build(); setData() li svuota e li riempie con i dati nuovi, poi avvisa le cache degli altri moduli (onData) e ridisegna
 // le schermate che usano useData() (da mettere tra le dipendenze di useMemo che leggono il catalogo).
+import { tx } from "./i18n";
 import { useSyncExternalStore } from "react";
 import { PixelRatio } from "react-native";
 import bundledData from "../data/data.json";
@@ -12,9 +13,9 @@ import { shown } from "./imgstore";
 import { pickData, setApply } from "./dataupd";
 import { applyLabel, capOf, isPlainLabel, onDic } from "./diciture";
 
-export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", AL: "Altri" };
-export const COLORS: Record<string, string> = { Red: "Rosso", Blue: "Blu", Yellow: "Giallo", Green: "Verde", Black: "Nero", Purple: "Viola", White: "Bianco" };
-export const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+export const TYPES: Record<string, string> = { BT: "Booster", EX: "Extra Booster", ST: "Starter Deck", LM: "Limited", PB: "Premium Bandai", AL: tx("Altri") };
+export const COLORS: Record<string, string> = { Red: tx("Rosso"), Blue: tx("Blu"), Yellow: tx("Giallo"), Green: tx("Verde"), Black: tx("Nero"), Purple: tx("Viola"), White: tx("Bianco") };
+export const MONTHS = [tx("gennaio"), tx("febbraio"), tx("marzo"), tx("aprile"), tx("maggio"), tx("giugno"), tx("luglio"), tx("agosto"), tx("settembre"), tx("ottobre"), tx("novembre"), tx("dicembre")];
 
 // Formato carta: [code,name,lv,colors,ct,form,attr,trait,dp,play,evo,eff,inh,sec,extra,rar,setId,{x}]
 type RawCard = string[] & { 17?: any };
@@ -176,14 +177,14 @@ export function typeOf(code: string) {
   return /^BT/.test(code) ? "BT" : /^EX/.test(code) ? "EX" : /^ST/.test(code) ? "ST" : /^LM/.test(code) ? "LM" : /^PB/.test(code) ? "PB" : "AL";
 }
 export function cdText(u: Upcoming) {
-  if (u.prec === "none") return "Data da annunciare";
+  if (u.prec === "none") return tx("Data da annunciare");
   const t = new Date(),
     d = parseDay(u.from);
   const m = (d.getFullYear() - t.getFullYear()) * 12 + (d.getMonth() - t.getMonth());
   const month = MONTHS[d.getMonth()] + " " + d.getFullYear();
-  if (m < 0) return "Uscito · " + month;
-  if (m === 0) return "Questo mese · " + month;
-  return "tra " + m + (m === 1 ? " mese" : " mesi") + " · " + month;
+  if (m < 0) return tx("Uscito · {0}", month);
+  if (m === 0) return tx("Questo mese · {0}", month);
+  return tx("tra {0}{1} · {2}", m, (m === 1 ? tx(" mese") : tx(" mesi")), month);
 }
 
 // ---- immagini (stessi indirizzi del sito)
@@ -251,20 +252,20 @@ export const setOrder = (a: Card, b: Card) => ctRank(a) - ctRank(b) || (SETRANK[
 export function setGroups(sid: string, list: Card[], sorted = true): [string, Card[]][] {
   const own = (c: Card) => c.set === sid;
   const alt = (c: Card) => !!c.suf;
-  if (SETBY[sid].type === "PB") return [["Ristampe · Alternative Art", list]];
+  if (SETBY[sid].type === "PB") return [[tx("Ristampe · Alternative Art"), list]];
   if (sid === "prerel") {
     // un solo elenco, dall'uscita più recente alla più vecchia; stessa uscita: ordine di numero
     const d = (c: Card) => (c.from && SETBY[c.from] && SETBY[c.from].date) || "";
     const l = list.slice().sort((a, b) => (d(a) < d(b) ? 1 : d(a) > d(b) ? -1 : 0) || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
-    return [["Carte con timbro Pre-release", l]];
+    return [[tx("Carte con timbro Pre-release"), l]];
   }
   if (sid === "ad1") {
     const g: [string, Card[]][] = [
       ["Regular", list.filter((c) => own(c) && !alt(c))],
       ["Alternative Art", list.filter((c) => own(c) && alt(c))],
-      ["Ristampe", list.filter((c) => !own(c) && c.cls !== "n" && c.cls !== "g")],
-      ["Ristampe · Alternative Art", list.filter((c) => !own(c) && c.cls === "n")],
-      ["Ristampe · Gold Border", list.filter((c) => !own(c) && c.cls === "g")],
+      [tx("Ristampe"), list.filter((c) => !own(c) && c.cls !== "n" && c.cls !== "g")],
+      [tx("Ristampe · Alternative Art"), list.filter((c) => !own(c) && c.cls === "n")],
+      [tx("Ristampe · Gold Border"), list.filter((c) => !own(c) && c.cls === "g")],
     ];
     if (sorted) g.forEach((x) => (x[1] = x[1].slice().sort(setOrder)));
     return g;
@@ -272,8 +273,8 @@ export function setGroups(sid: string, list: Card[], sorted = true): [string, Ca
   return [
     ["Regular", list.filter((c) => own(c) && !alt(c))],
     ["Alternative Art", list.filter((c) => own(c) && alt(c))],
-    ["Ristampe", list.filter((c) => !own(c) && !alt(c))],
-    ["Ristampe · Alternative Art", list.filter((c) => !own(c) && alt(c))],
+    [tx("Ristampe"), list.filter((c) => !own(c) && !alt(c))],
+    [tx("Ristampe · Alternative Art"), list.filter((c) => !own(c) && alt(c))],
   ];
 }
 
@@ -401,24 +402,24 @@ export function monthsTo(u: Upcoming) {
 // conto alla rovescia diviso in parti (cdText del sito): { big: "2", unit: "mesi", month: "dicembre 2026" }
 export function cdParts(u: Upcoming) {
   const m = monthsTo(u);
-  if (m === null) return { big: "", unit: "Data da annunciare", month: "", now: false };
+  if (m === null) return { big: "", unit: tx("Data da annunciare"), month: "", now: false };
   const d = parseDay(u.from),
     month = MONTHS[d.getMonth()] + " " + d.getFullYear();
-  if (m < 0) return { big: "", unit: "Uscito", month, now: false };
-  if (m === 0) return { big: "", unit: "Questo mese", month, now: true };
-  return { big: String(m), unit: m === 1 ? "mese" : "mesi", month, now: false };
+  if (m < 0) return { big: "", unit: tx("Uscito"), month, now: false };
+  if (m === 0) return { big: "", unit: tx("Questo mese"), month, now: true };
+  return { big: String(m), unit: m === 1 ? tx("mese") : tx("mesi"), month, now: false };
 }
 export function upBadge(u: Upcoming) {
-  if (u.prec === "none") return "Data da definire";
+  if (u.prec === "none") return tx("Data da definire");
   if (u.prec === "day") {
     const dd = daysTo(u.from);
-    if (dd <= 60) return dd <= 0 ? "Oggi" : dd + (dd === 1 ? " giorno" : " gg");
+    if (dd <= 60) return dd <= 0 ? tx("Oggi") : dd + (dd === 1 ? tx(" giorno") : tx(" gg"));
   }
   const cd = cdParts(u);
   return cd.big ? cd.big + " " + cd.unit : cd.unit;
 }
 export function upWhen(u: Upcoming) {
-  if (u.prec === "none") return "Data da annunciare";
+  if (u.prec === "none") return tx("Data da annunciare");
   const d = parseDay(u.from);
   const t = (u.prec === "day" ? d.getDate() + " " : "") + MONTHS[d.getMonth()] + " " + d.getFullYear();
   return t.charAt(0).toUpperCase() + t.slice(1);
@@ -522,7 +523,7 @@ function addPreRelease(rc: RawCard[]) {
     if (s.date > last) last = s.date;
   });
   if (!all.length) return;
-  const ps: CardSet = { id: "prerel", code: "PRE", name: "Carte Pre-release", type: "AL", n: all.length, date: last, v: all, virt: 1 };
+  const ps: CardSet = { id: "prerel", code: "PRE", name: tx("Carte Pre-release"), type: "AL", n: all.length, date: last, v: all, virt: 1 };
   SETS.push(ps);
   SETBY[ps.id] = ps;
 }

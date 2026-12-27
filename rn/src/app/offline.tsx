@@ -3,6 +3,7 @@
 // la spunta "Scarica in sottofondo le immagini nuove e aggiornate", "Per prodotto" (codice, nome, percentuale, cestino e
 // pulsante per scaricare) ed "Elimina tutte le immagini salvate". Le eliminazioni chiedono conferma; nessun limite né
 // domanda con i dati mobili (12 novembre 2026, scelta dell'utente).
+import { tx, loc } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -18,7 +19,7 @@ import { BGD } from "../bgdl";
 
 const ICO_TRASH = "M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6";
 const ICO_DL = "M12 4v11M7 10l5 5 5-5M5 20h14";
-const num = (n: number) => n.toLocaleString("it-IT");
+const num = (n: number) => n.toLocaleString(loc());
 
 // pulsante quadrato (.offdl): scarica (arancione) o cestino (.del, grigio)
 function SmallBtn({ icon, color, onPress, disabled, label, w = 2.2 }: { icon: string; color: string; onPress: () => void; disabled?: boolean; label: string; w?: number }) {
@@ -68,56 +69,56 @@ export default function Offline() {
   const pick = async (sc: string) => choose(sc);
 
   return (
-    <Screen bs={bar} title="Immagini offline">
+    <Screen bs={bar} title={tx("Immagini offline")}>
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 28 + 24 }}>
-        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Disponibili anche senza connessione.</Text>
+        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>{tx("Disponibili anche senza connessione.")}</Text>
 
         {/* stato */}
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginBottom: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{num(nAll) + (nAll === 1 ? " immagine salvata" : " immagini salvate")}</Text>
-            {nAll ? <Text style={{ color: t.ink2, fontSize: 13.6 }}>{"circa " + mb(S.w)}</Text> : null}
+            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{num(nAll) + (nAll === 1 ? tx(" immagine salvata") : tx(" immagini salvate"))}</Text>
+            {nAll ? <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("circa {0}", mb(S.w))}</Text> : null}
           </View>
-          <Text style={{ color: t.ink2, fontSize: 13.1, marginTop: 4 }}>{num(S.nF) + " carte grandi · " + num(S.nT) + " miniature · " + num(S.nO) + " banner, confezioni e loghi"}</Text>
+          <Text style={{ color: t.ink2, fontSize: 13.1, marginTop: 4 }}>{tx("{0} carte grandi · {1} miniature · {2} banner, confezioni e loghi", num(S.nF), num(S.nT), num(S.nO))}</Text>
           {R && (R.scope === "t" || R.scope === "hd" || R.scope === "upd" || running) ? (
             <View style={{ marginTop: 12 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 10 }}>
-                <Text style={{ flexShrink: 1, color: t.ink, fontWeight: "600", fontSize: 14.1 }}>{(running ? (R.stop ? "Pausa…" : "Scaricamento · ") : R.stop ? "In pausa · " : "Completato · ") + (running && R.stop ? "" : label(R.scope))}</Text>
-                <Text style={{ color: t.ink2, fontSize: 13.6, fontVariant: ["tabular-nums"] }}>{num(R.done) + " di " + num(R.total) + " · " + pc + "%"}</Text>
+                <Text style={{ flexShrink: 1, color: t.ink, fontWeight: "600", fontSize: 14.1 }}>{(running ? (R.stop ? tx("Pausa…") : tx("Scaricamento · ")) : R.stop ? tx("In pausa · ") : tx("Completato · ")) + (running && R.stop ? "" : label(R.scope))}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6, fontVariant: ["tabular-nums"] }}>{tx("{0} di {1} · {2}%", num(R.done), num(R.total), pc)}</Text>
               </View>
               <Progress h={R.done} n={Math.max(1, R.total)} style={{ marginTop: 8 }} />
-              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>Avanzamento visibile nella notifica.</Text> : null}
+              {running && R.bg ? <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{tx("Avanzamento visibile nella notifica.")}</Text> : null}
               {R.err ? (
                 <Text style={{ color: t.accent, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{R.err}</Text>
               ) : R.wait && running ? (
-                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>In attesa della connessione…</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{tx("In attesa della connessione…")}</Text>
               ) : R.end && !R.stop && R.fail ? (
-                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? " immagine non è disponibile." : " immagini non sono disponibili.")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{num(R.fail) + (R.fail === 1 ? tx(" immagine non è disponibile.") : tx(" immagini non sono disponibili."))}</Text>
               ) : null}
-              {running ? <Btn label="Metti in pausa" onPress={pause} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
+              {running ? <Btn label={tx("Metti in pausa")} onPress={pause} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
             </View>
           ) : OFF.m && OFF.paused ? (
-            <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{"In pausa: " + (OFF.m === "t" ? "miniature" : "tutto in HD") + ", " + num(count(items(OFF.m))) + " di " + num(items(OFF.m).length) + " salvate."}</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.6, lineHeight: 20, marginTop: 10 }}>{tx("In pausa: {0}, {1} di {2} salvate.", (OFF.m === "t" ? tx("miniature") : tx("tutto in HD")), num(count(items(OFF.m))), num(items(OFF.m).length))}</Text>
           ) : null}
-          {OFF.m && OFF.paused && !running ? <Btn label="Riprendi" pri onPress={() => start(OFF.m)} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
+          {OFF.m && OFF.paused && !running ? <Btn label={tx("Riprendi")} pri onPress={() => start(OFF.m)} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
         </View>
 
         {/* APK: se l'app non è esclusa dal risparmio energetico, Android può fermare lo scaricamento a schermo spento */}
         {BGD && !bat ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderLeftWidth: 3, borderColor: t.accent, paddingVertical: 10, paddingLeft: 14, paddingRight: 4, marginBottom: 10 }}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento a schermo spento</Text>
-              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Il risparmio energetico può interromperlo.</Text>
+              <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>{tx("Scaricamento a schermo spento")}</Text>
+              <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>{tx("Il risparmio energetico può interromperlo.")}</Text>
             </View>
-            <Btn label="Consenti" onPress={() => BGD && BGD.askBattery()} />
+            <Btn label={tx("Consenti")} onPress={() => BGD && BGD.askBattery()} />
           </View>
         ) : null}
 
-        <H>Cosa scaricare</H>
+        <H>{tx("Cosa scaricare")}</H>
         {(
           [
-            ["t", "Solo miniature", "Carte in formato ridotto."],
-            ["hd", "Tutto in HD", "Carte grandi, miniature, banner e confezioni"],
+            ["t", tx("Solo miniature"), tx("Carte in formato ridotto.")],
+            ["hd", tx("Tutto in HD"), tx("Carte grandi, miniature, banner e confezioni")],
           ] as ["t" | "hd", string, string][]
         ).map(([sc, title, text]) => {
           const L = items(sc),
@@ -131,31 +132,31 @@ export default function Offline() {
             <View key={sc} style={{ borderTopWidth: 1, borderColor: t.line, paddingVertical: 16, paddingLeft: cur ? 12 : 0, borderLeftWidth: cur ? 3 : 0, borderLeftColor: t.accent}}>
               <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
                 <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg }}>{title}</Text>
-                <Text style={{ color: t.ink2, fontSize: 13.6 }}>{"circa " + mb(L.w || 0)}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("circa {0}", mb(L.w || 0))}</Text>
               </View>
               <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 21, marginTop: 6, marginBottom: 12 }}>
-                {text + (sc === "hd" && cur && OFF.x.length ? " · esclusi " + OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ") + "." : sc === "hd" ? "." : "")}
+                {text + (sc === "hd" && cur && OFF.x.length ? tx(" · esclusi {0}.", OFF.x.map((id) => (SETBY[id] || { code: id }).code).join(", ")) : sc === "hd" ? "." : "")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                <Text style={{ flexShrink: 1, color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 13.1 }}>{all ? "✓ Tutte salvate" + (nm ? " · " + nm + " non disponibili" : "") : num(have) + " di " + num(L.length) + " salvate"}</Text>
+                <Text style={{ flexShrink: 1, color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 13.1 }}>{all ? tx("✓ Tutte salvate{0}", (nm ? tx(" · {0} non disponibili", nm) : "")) : tx("{0} di {1} salvate", num(have), num(L.length))}</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   {nk > 0 && !running ? (
                     <SmallBtn
                       icon={ICO_TRASH}
                       w={2}
                       color={t.ink2}
-                      label={sc === "t" ? "Elimina tutte le miniature" : "Elimina le immagini in HD"}
+                      label={sc === "t" ? tx("Elimina tutte le miniature") : tx("Elimina le immagini in HD")}
                       onPress={() =>
                         setAsk(
                           sc === "t"
-                            ? { title: ["Eliminare tutte le miniature?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: () => deleteKind("t") }
-                            : { title: ["Eliminare le immagini in HD?"], text: "Le miniature non saranno eliminate.", ok: "Elimina", go: () => deleteKind("hd") }
+                            ? { title: [tx("Eliminare tutte le miniature?")], text: tx("Le immagini potranno essere riscaricate."), ok: tx("Elimina"), go: () => deleteKind("t") }
+                            : { title: [tx("Eliminare le immagini in HD?")], text: tx("Le miniature non saranno eliminate."), ok: tx("Elimina"), go: () => deleteKind("hd") }
                         )
                       }
                     />
                   ) : null}
                   <Btn
-                    label={cur && all ? "Scelta attuale" : cur && running && R && R.scope === sc ? "In corso…" : all ? "Scegli" : "Scarica"}
+                    label={cur && all ? tx("Scelta attuale") : cur && running && R && R.scope === sc ? tx("In corso…") : all ? tx("Scegli") : tx("Scarica")}
                     pri={!(cur && all)}
                     onPress={() => !dis && pick(sc)}
                     style={dis ? { opacity: 0.55 } : undefined}
@@ -176,13 +177,13 @@ export default function Offline() {
             ) : null}
           </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Scaricamento automatico delle immagini nuove</Text>
-            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>Anche con dati mobili.</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>{tx("Scaricamento automatico delle immagini nuove")}</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.1, lineHeight: 19 }}>{tx("Anche con dati mobili.")}</Text>
           </View>
         </Pressable>
 
-        <H>Per prodotto</H>
-        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>Immagini in HD dei singoli prodotti.</Text>
+        <H>{tx("Per prodotto")}</H>
+        <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>{tx("Immagini in HD dei singoli prodotti.")}</Text>
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
           {sets.map((x, i) => {
             const L = items(x.id),
@@ -201,31 +202,31 @@ export default function Offline() {
                     {x.name}
                   </Text>
                 </View>
-                <Text style={{ color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 12.8, fontVariant: ["tabular-nums"], paddingRight: all ? 8 : 0 }}>{me ? pc + "%" : all ? "✓ Salvato" : pHd >= 1 ? pHd + "% · " + mb(L.w || 0) : mb(L.w || 0)}</Text>
+                <Text style={{ color: all ? t.ok : t.ink2, fontWeight: all ? "600" : "400", fontSize: 12.8, fontVariant: ["tabular-nums"], paddingRight: all ? 8 : 0 }}>{me ? pc + "%" : all ? tx("✓ Salvato") : pHd >= 1 ? pHd + "% · " + mb(L.w || 0) : mb(L.w || 0)}</Text>
                 {hF > 0 && !me ? (
                   <SmallBtn
                     icon={ICO_TRASH}
                     w={2}
                     color={t.ink2}
                     disabled={running}
-                    label={"Elimina le immagini di " + x.code}
-                    onPress={() => setAsk({ title: ["Eliminare le immagini di ", x.code, "?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: () => deleteSet(x.id) })}
+                    label={tx("Elimina le immagini di {0}", x.code)}
+                    onPress={() => setAsk({ title: [tx("Eliminare le immagini di "), x.code, "?"], text: tx("Le immagini potranno essere riscaricate."), ok: tx("Elimina"), go: () => deleteSet(x.id) })}
                   />
                 ) : null}
-                {!all ? <SmallBtn icon={ICO_DL} color={t.accent} disabled={running} label={"Scarica " + x.code} onPress={() => start(x.id)} /> : null}
+                {!all ? <SmallBtn icon={ICO_DL} color={t.accent} disabled={running} label={tx("Scarica {0}", x.code)} onPress={() => start(x.id)} /> : null}
               </View>
             );
           })}
         </View>
         <Pressable
-          onPress={off(() => setAsk({ title: ["Eliminare tutte le immagini salvate?"], text: "Le immagini potranno essere riscaricate.", ok: "Elimina", go: deleteAll }))}
+          onPress={off(() => setAsk({ title: [tx("Eliminare tutte le immagini salvate?")], text: tx("Le immagini potranno essere riscaricate."), ok: tx("Elimina"), go: deleteAll }))}
           disabled={running}
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 18, minHeight: 48, borderRadius: RR.btn, borderWidth: 1, borderColor: t.dark ? "#6e3a44" : "#e6a3a1", opacity: running ? 0.5 : 1 }}
         >
           <Svg width={20} height={20} viewBox="0 0 24 24">
             <Path d={ICO_TRASH} stroke={t.cards.Red} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </Svg>
-          <Text style={{ color: t.cards.Red, fontWeight: "600", fontSize: 14.7 }}>Elimina tutte le immagini salvate</Text>
+          <Text style={{ color: t.cards.Red, fontWeight: "600", fontSize: 14.7 }}>{tx("Elimina tutte le immagini salvate")}</Text>
         </Pressable>
       </ScrollView>
       <ConfirmBox visible={!!ask} title={ask ? ask.title : [""]} text={ask ? ask.text : ""} ok={ask ? ask.ok : ""} onClose={() => setAsk(null)} onOk={() => ask && ask.go()} />

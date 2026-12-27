@@ -4,6 +4,7 @@
 // tornano qui, dentro i gruppi di sempre (tipo o anno) nell'ordine della data di uscita prevista, riconoscibili solo
 // dall'etichetta IN ARRIVO (scelta dell'utente: niente gruppo a parte); toccandole si apre la loro pagina.
 // Copertine grandi come "Usciti di recente" della Home (coverSize in homeLogic.ts), coppia centrata con 12 dp in mezzo.
+import { tx, loc } from "../../i18n";
 import { memo, useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -23,7 +24,7 @@ import { FS, R, TYPE, useTheme } from "../../theme";
 import { Screen, useBarState } from "../../chrome";
 import { BOTTOM_PAD, BottomBar, Chip } from "../../BottomBar";
 
-const CHIPS: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", "Altri"]];
+const CHIPS: [string, string][] = [["ALL", tx("Tutti")], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", tx("Altri")]];
 let PORD: "type" | "date" = "type";
 AsyncStorage.getItem("dg-pord").then((v) => v === "date" && (PORD = "date")).catch(() => {});
 
@@ -32,7 +33,7 @@ function OrdBtn({ on, kind, onPress }: { on: boolean; kind: "date" | "type"; onP
   const c = on ? t.bg : t.ink2;
   const p = { stroke: c, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
   return (
-    <Pressable onPress={onPress} accessibilityLabel={kind === "date" ? "Ordine cronologico di uscita (senza Starter Deck e Premium Bandai)" : "Ordine per tipo di prodotto"} accessibilityState={{ selected: on }} style={{ width: 42, height: 42, borderRadius: 10, borderWidth: 1, borderColor: on ? t.ink : t.line, backgroundColor: on ? t.ink : t.surface, alignItems: "center", justifyContent: "center" }}>
+    <Pressable onPress={onPress} accessibilityLabel={kind === "date" ? tx("Ordine cronologico di uscita (senza Starter Deck e Premium Bandai)") : tx("Ordine per tipo di prodotto")} accessibilityState={{ selected: on }} style={{ width: 42, height: 42, borderRadius: 10, borderWidth: 1, borderColor: on ? t.ink : t.line, backgroundColor: on ? t.ink : t.surface, alignItems: "center", justifyContent: "center" }}>
       <Svg width={20} height={20} viewBox="0 0 24 24">
         {kind === "date" ? (
           <>
@@ -83,7 +84,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
   const IH = Math.round(w * 0.86);
   const when = up ? upWhen(up) : s.date && s.date.charAt(0) !== "0" ? monthLabel(s.date) : "";
   return (
-    <Pressable onPress={() => (up ? openUpcoming(up.code, "sets") : router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } }))} accessibilityLabel={s.code + " " + s.name + (up ? ", in arrivo: " + upWhen(up) + (rev ? ", " + rev + (rev === 1 ? " carta svelata" : " carte svelate") : "") : h ? ", " + h + " su " + n + " carte" : "")} style={{ width: w, borderRadius: R.img, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+    <Pressable onPress={() => (up ? openUpcoming(up.code, "sets") : router.push({ pathname: "/prodotto/[id]", params: hit ? { id: s.id, q, qm: "name" } : { id: s.id } }))} accessibilityLabel={s.code + " " + s.name + (up ? tx(", in arrivo: {0}{1}", upWhen(up), (rev ? ", " + rev + (rev === 1 ? tx(" carta svelata") : tx(" carte svelate")) : "")) : h ? tx(", {0} su {1} carte", h, n) : "")} style={{ width: w, borderRadius: R.img, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
       <View style={{ width: w, height: IH, backgroundColor: t.surface2, overflow: "hidden" }}>
         {cover ? (
           <SetArt code={ac || s.code} w={w} h={IH} r={0} sec="tile" />
@@ -99,11 +100,11 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
         )}
         {isNew ? (
           <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
-            <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>NUOVO</Text>
+            <Text style={{ color: "#4ade80", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>{tx("NUOVO")}</Text>
           </View>
         ) : up ? (
           <View style={{ position: "absolute", top: 8, left: 8, borderRadius: R.chip, backgroundColor: "rgba(11,17,32,.82)", paddingVertical: 3, paddingHorizontal: 7 }}>
-            <Text style={{ color: "#7dd3fc", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>IN ARRIVO</Text>
+            <Text style={{ color: "#7dd3fc", fontFamily: DISPLAY, fontWeight: "700", fontSize: 10, letterSpacing: 1 }}>{tx("IN ARRIVO")}</Text>
           </View>
         ) : null}
       </View>
@@ -115,10 +116,10 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 19, minHeight: 38, marginTop: 3 }} numberOfLines={2}>
           {s.name}
         </Text>
-        {hit ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "600" }}>{hit + (hit === 1 ? " carta trovata" : " carte trovate")}</Text> : null}
+        {hit ? <Text style={{ color: t.accent, fontSize: 12, fontWeight: "600" }}>{hit + (hit === 1 ? tx(" carta trovata") : tx(" carte trovate"))}</Text> : null}
         {up ? (
           <Text style={{ color: up.prec === "day" ? t.accent : t.cyan, fontSize: 12, fontWeight: "600", marginTop: 6 }} numberOfLines={1}>
-            {upBadge(up) + (rev ? " · " + rev + (rev === 1 ? " svelata" : " svelate") : "")}
+            {upBadge(up) + (rev ? " · " + rev + (rev === 1 ? tx(" svelata") : tx(" svelate")) : "")}
           </Text>
         ) : n > 0 ? (
           <View style={{ marginTop: 7 }}>
@@ -126,8 +127,7 @@ const ProdTile = memo(function ProdTile({ s, hit, q, w, H, h, n, up, rev = 0 }: 
               <View style={{ width: `${(h / n) * 100}%`, height: "100%", backgroundColor: done ? t.ok : col }} />
             </View>
             <Text style={{ color: done ? t.ok : t.ink2, fontSize: 11.5, marginTop: 4, fontVariant: ["tabular-nums"] }}>
-              {h} / {n} carte
-            </Text>
+              {h} / {n}{tx(" carte")}</Text>
           </View>
         ) : null}
       </View>
@@ -241,18 +241,18 @@ export default function Prodotti() {
     <>
       {/* testata: numero dei prodotti e ordine (prima c'era anche la scelta Rilasciati / In arrivo) */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2, marginBottom: 4 }}>
-        <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString("it-IT") + (nSets === 1 ? " prodotto" : " prodotti") + (nSoon ? " · " + nSoon + " in arrivo" : "")}</Text>
+        <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString(loc()) + (nSets === 1 ? tx(" prodotto") : tx(" prodotti")) + (nSoon ? tx(" · {0} in arrivo", nSoon) : "")}</Text>
         <View style={{ flexDirection: "row", gap: 6 }}>
           <OrdBtn kind="date" on={pord === "date"} onPress={() => pickOrd("date")} />
           <OrdBtn kind="type" on={pord === "type"} onPress={() => pickOrd("type")} />
         </View>
       </View>
-      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>Nessun risultato.</Text> : null}
+      {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>{tx("Nessun risultato.")}</Text> : null}
     </>
   );
 
   return (
-    <Screen bs={bar} title="Prodotti">
+    <Screen bs={bar} title={tx("Prodotti")}>
       <FlatList
         data={rows}
         keyExtractor={(r) => r.k}
@@ -283,7 +283,7 @@ export default function Prodotti() {
       <BottomBar
         q={q}
         setQ={setQ}
-        placeholder="Cerca per set, codice o Digimon…"
+        placeholder={tx("Cerca per set, codice o Digimon…")}
         x={{ open: px, onPress: () => setPx(!px) }}
         below={px ? CHIPS.map(([k, label]) => <Chip key={k} label={label} on={type === k} onPress={() => setType(k)} shadow />) : undefined}
       />

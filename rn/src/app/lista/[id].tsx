@@ -5,6 +5,7 @@
 // - "Versioni scelte": stampa, codice, copie mancanti e stima (prezzo più basso tra Cardmarket e CardTrader della
 //   stampa, in centesimi per copia, per le copie mancanti), senza spedizioni; "N/D" se manca la quotazione.
 // Calcoli in deckAvail.ts. Niente acquisti, niente modifiche a wishlist, collezione o mazzo, niente prezzi nuovi.
+import { tx } from "../../i18n";
 import { useState } from "react";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -37,8 +38,8 @@ export default function ShoppingList() {
   const d = deckById(id);
   if (!d)
     return (
-      <Screen bs={bar} title="Lista degli acquisti" back={back}>
-        <Text style={{ color: t.ink2, textAlign: "center", paddingTop: 48 + bar.pad }}>Mazzo non trovato.</Text>
+      <Screen bs={bar} title={tx("Lista degli acquisti")} back={back}>
+        <Text style={{ color: t.ink2, textAlign: "center", paddingTop: 48 + bar.pad }}>{tx("Mazzo non trovato.")}</Text>
       </Screen>
     );
   const av = deckAvailability(
@@ -59,23 +60,23 @@ export default function ShoppingList() {
   const copy = async () => {
     try {
       await Clipboard.setStringAsync(listText(d.name, mode, lines, av.unresolved, est));
-      toast("Lista copiata negli appunti.");
+      toast(tx("Lista copiata negli appunti."));
     } catch (e) {
-      toast("Copia non riuscita.");
+      toast(tx("Copia non riuscita."));
     }
   };
   const dates = [cmDate() !== "—" ? "Cardmarket " + cmDate() : "", ctDate() !== "—" ? "CardTrader " + ctDate() : ""].filter(Boolean).join(", ");
 
   return (
-    <Screen bs={bar} title="Lista degli acquisti" back={back}>
+    <Screen bs={bar} title={tx("Lista degli acquisti")} back={back}>
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 48 }}>
-        <Text style={{ color: t.ink2, fontSize: FS.sm }}>Mazzo</Text>
+        <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Mazzo")}</Text>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 20, marginBottom: 10 }}>{d.name}</Text>
         <View style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2 }}>
           {(
             [
-              ["play", "Per giocare"],
-              ["exact", "Versioni scelte"],
+              ["play", tx("Per giocare")],
+              ["exact", tx("Versioni scelte")],
             ] as [Mode, string][]
           ).map(([v, label]) => {
             const on = mode === v;
@@ -87,24 +88,24 @@ export default function ShoppingList() {
           })}
         </View>
 
-        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? "Copie mancanti, qualsiasi versione." : "Copie mancanti nelle versioni scelte."}</Text>
+        <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 8 }}>{mode === "play" ? tx("Copie mancanti, qualsiasi versione.") : tx("Copie mancanti nelle versioni scelte.")}</Text>
 
         {missing === 0 ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{mode === "play" ? "Mazzo completo." : "Versioni scelte complete."}</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{mode === "play" ? tx("Mazzo completo.") : tx("Versioni scelte complete.")}</Text>
           </View>
         ) : (
           <View style={{ marginTop: 14 }}>
-            <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{missing === 1 ? "1 copia da cercare" : missing + " copie da cercare"}</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{missing === 1 ? tx("1 copia da cercare") : tx("{0} copie da cercare", missing)}</Text>
             {mode === "play"
               ? play.map((x) => (
-                  <Row key={x.code} c={x.c} onPress={x.c ? () => openCard(x.c!, navList) : undefined} title={x.c ? x.c.name : x.code} sub={x.code + (x.have ? " · possedute " + x.have + " di " + x.need : "")} n={x.missing} />
+                  <Row key={x.code} c={x.c} onPress={x.c ? () => openCard(x.c!, navList) : undefined} title={x.c ? x.c.name : x.code} sub={x.code + (x.have ? tx(" · possedute {0} di {1}", x.have, x.need) : "")} n={x.missing} />
                 ))
               : exact.map((x) => (
                   <Row key={x.k} c={x.c} onPress={() => openCard(x.c, navList)} title={x.c.name} sub={x.code + " · " + verName(x.c)} n={x.missing}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4, flexWrap: "wrap" }}>
                       <Text style={{ color: x.total == null ? t.ink2 : t.ink, fontWeight: "600", fontSize: 13.4, fontVariant: ["tabular-nums"] }}>
-                        {x.total == null ? "N/D" : centsText(x.total) + (x.missing > 1 ? " (" + centsText(x.unit!) + " l'una)" : "")}
+                        {x.total == null ? tx("N/D") : centsText(x.total) + (x.missing > 1 ? tx(" ({0} l'una)", centsText(x.unit!)) : "")}
                       </Text>
                       <Shops c={x.c} />
                     </View>
@@ -113,15 +114,15 @@ export default function ShoppingList() {
             {mode === "exact" ? (
               <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, gap: 4 }}>
                 {est.priced === 0 ? (
-                  <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>Stima non disponibile.</Text>
+                  <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{tx("Stima non disponibile.")}</Text>
                 ) : (
                   <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-                    <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{est.unpriced ? "Subtotale stimato" : "Stima"}</Text>
+                    <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{est.unpriced ? tx("Subtotale stimato") : tx("Stima")}</Text>
                     <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 20, fontVariant: ["tabular-nums"] }}>{centsText(est.cents)}</Text>
                   </View>
                 )}
-                {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? "1 copia senza quotazione, esclusa dal totale." : est.unpriced + " copie senza quotazione, escluse dal totale."}</Text> : null}
-                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{"Spedizioni escluse" + (dates ? " · " + dates : "") + "."}</Text>
+                {est.unpriced ? <Text style={{ color: t.ink2, fontSize: 12.8 }}>{est.unpriced === 1 ? tx("1 copia senza quotazione, esclusa dal totale.") : tx("{0} copie senza quotazione, escluse dal totale.", est.unpriced)}</Text> : null}
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{tx("Spedizioni escluse{0}.", (dates ? " · " + dates : ""))}</Text>
               </View>
             ) : null}
           </View>
@@ -129,14 +130,14 @@ export default function ShoppingList() {
 
         {av.unknown ? (
           <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10, marginTop: 18 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{tx("Da verificare: {0}{1}", av.unknown, (av.unknown === 1 ? tx(" copia") : tx(" copie")))}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-              {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + "."}
+              {tx("Non riconosciute dal catalogo: {0}.", av.unresolved.map((x) => x.k + " ×" + x.n).join(", "))}
             </Text>
           </View>
         ) : null}
 
-        <Btn label="Copia lista" pri onPress={copy} style={{ marginTop: 22 }} height={46} />
+        <Btn label={tx("Copia lista")} pri onPress={copy} style={{ marginTop: 22 }} height={46} />
       </ScrollView>
     </Screen>
   );
@@ -145,7 +146,7 @@ export default function ShoppingList() {
 function Row({ c, title, sub, n, onPress, children }: { c?: Card | null; title: string; sub: string; n: number; onPress?: () => void; children?: React.ReactNode }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={n + " copie di " + title + ", " + sub} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx("{0} copie di {1}, {2}", n, title, sub)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ width: 40, height: 56, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>{c ? <Image source={cardSrc(c, 40)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" /> : null}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }} numberOfLines={2}>
@@ -170,9 +171,9 @@ function Shops({ c }: { c: Card }) {
     ub = ctUrl(c);
   const one = (mark: React.ReactNode, v: number | null, url: string | null, name: string) =>
     url ? (
-      <Pressable key={name} onPress={() => Linking.openURL(url)} hitSlop={8} accessibilityRole="link" accessibilityLabel={"Apri su " + name} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      <Pressable key={name} onPress={() => Linking.openURL(url)} hitSlop={8} accessibilityRole="link" accessibilityLabel={tx("Apri su {0}", name)} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
         {mark}
-        <Text style={{ color: t.cyan, fontSize: 12.5 }}>{v == null ? "N/D" : centsText(euroCents(v)!)}</Text>
+        <Text style={{ color: t.cyan, fontSize: 12.5 }}>{v == null ? tx("N/D") : centsText(euroCents(v)!)}</Text>
       </Pressable>
     ) : null;
   return (

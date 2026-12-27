@@ -4,6 +4,7 @@
 // Accesso: si apre il sito nel browser (Google o nome utente e password), che riporta nell'app con un codice da usare una volta; il
 // segreto che lo rende valido (v) non esce dal telefono. La sessione sta nella memoria protetta (SecureStore), mai nel backup.
 // Il server è sito/server/_worker.js. Sul sito questo file non si usa: lì c'è sito/src/cloud.ts.
+import { tx } from "./i18n";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import Constants from "expo-constants";
@@ -243,7 +244,7 @@ export function sync(fresh = false): Promise<void> {
       if (tok !== mine) return;
       if (e.kind === "out") {
         await leave();
-        toast("Accesso scaduto. Accedi di nuovo.", undefined, 5000);
+        toast(tx("Accesso scaduto. Accedi di nuovo."), undefined, 5000);
         return;
       }
       const err = e.kind === "full" || e.kind === "no" ? e.kind : "net";
@@ -267,7 +268,7 @@ export async function openSite(path: string) {
   try {
     await WebBrowser.openBrowserAsync(SITO + path);
   } catch (e) {
-    await Linking.openURL(SITO + path).catch(() => toast("Browser non disponibile."));
+    await Linking.openURL(SITO + path).catch(() => toast(tx("Browser non disponibile.")));
   }
 }
 export async function startLogin(google: boolean) {
@@ -278,7 +279,7 @@ export async function startLogin(google: boolean) {
   // la versione Play Store ha collegamenti suoi (scripts/play.js): il sito deve sapere a quale app tornare
   await openSite((google ? "/api/entra?scopo=app&s=" : "/account?app=") + s + "&stato=" + stato + ((Constants.expoConfig?.extra as any)?.play ? "&da=play" : ""));
 }
-const NO = "Accesso non riuscito. Riprova.";
+const NO = tx("Accesso non riuscito. Riprova.");
 // ritorno dal browser: +native-intent.tsx, anche ad app chiusa nel frattempo
 export async function finishLogin(q: string) {
   const p: Record<string, string> = {};
@@ -304,7 +305,7 @@ export async function finishLogin(q: string) {
     if (last && last !== got.u.uid && full) return put({ ph: "out", ask: { tok: t, got } });
     await enter(t, got);
   } catch (e: any) {
-    put({ ph: "out", msg: e.kind === "net" ? "Connessione non riuscita. Riprova." : NO });
+    put({ ph: "out", msg: e.kind === "net" ? tx("Connessione non riuscita. Riprova.") : NO });
   }
 }
 async function enter(t: string, got: Got) {
@@ -350,11 +351,11 @@ export async function logout() {
   const t = tok;
   await leave();
   if (t) call("esci", {}, t).catch(() => {});
-  toast("Disconnessione effettuata. I dati restano su questo dispositivo.", undefined, 4000);
+  toast(tx("Disconnessione effettuata. I dati restano su questo dispositivo."), undefined, 4000);
 }
 export function syncText(a: Sync): [string, string] {
-  if (a.err === "full") return ["warn", "Limite giornaliero raggiunto. Nuovo tentativo automatico."];
-  if (a.err === "no") return ["warn", "Salvataggio online non riuscito. Esci e accedi di nuovo."];
-  if (a.err) return ["warn", a.dirty ? "Connessione assente. Le modifiche sono salvate sul dispositivo." : "Connessione assente."];
-  return a.busy || a.dirty ? ["", "Salvataggio…"] : ["ok", "Dati salvati nell'account."];
+  if (a.err === "full") return ["warn", tx("Limite giornaliero raggiunto. Nuovo tentativo automatico.")];
+  if (a.err === "no") return ["warn", tx("Salvataggio online non riuscito. Esci e accedi di nuovo.")];
+  if (a.err) return ["warn", a.dirty ? tx("Connessione assente. Le modifiche sono salvate sul dispositivo.") : tx("Connessione assente.")];
+  return a.busy || a.dirty ? ["", tx("Salvataggio…")] : ["ok", tx("Dati salvati nell'account.")];
 }

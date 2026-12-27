@@ -1,6 +1,7 @@
 // Foglio dal basso con il velo scuro separato: il velo compare e sparisce in dissolvenza, mentre il foglio sale e scende
 // per conto suo. Prima si usava Modal con animationType="slide", che faceva scorrere giù anche il velo (effetto di
 // opacità che scendeva dall'alto in chiusura). Animazioni sul thread nativo (useNativeDriver).
+import { tx } from "./i18n";
 import { ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Modal, PanResponder, Platform, Pressable, ScrollViewProps, StyleProp, StyleSheet, ViewStyle, useWindowDimensions } from "react-native";
 import { useTheme } from "./theme";
@@ -118,7 +119,7 @@ export function Sheet({
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onBack || onClose}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: scrim || t.scrim, opacity: Animated.multiply(a, ((pd ? Animated.add(drag, pd) : drag) as any).interpolate({ inputRange: [0, dist], outputRange: [1, 0.15], extrapolate: "clamp" })) }]}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Chiudi" />
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={tx("Chiudi")} />
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}

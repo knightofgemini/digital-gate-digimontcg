@@ -1,6 +1,7 @@
 // Ricerca in basso (come .mbot dell'app attuale sul telefono): sopra la barra di navigazione, con la sfumatura verso lo sfondo.
 // In fila: campo con la lente arancione, poi (secondo la pagina) fotocamera, Filtri con il numero dei filtri attivi
 // e la freccia che apre i tipi di prodotto. Sopra la fila le etichette dei filtri attivi, sotto la riga che si apre.
+import { tx } from "./i18n";
 import { ReactNode, useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
@@ -66,7 +67,7 @@ export function SquareBtn({ children, on, onPress, label, badge, size = 50, shad
 export function FltChip({ label, dot, onPress, children }: { label?: string; dot?: string; onPress: () => void; children?: ReactNode }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityLabel={"Togli il filtro " + (label || "")} style={{ height: 34, paddingHorizontal: 10, borderRadius: 99, borderWidth: 1, borderColor: t.cyan, backgroundColor: t.cyanSoft, flexDirection: "row", alignItems: "center", gap: 6 }}>
+    <Pressable onPress={onPress} accessibilityLabel={tx("Togli il filtro {0}", (label || ""))} style={{ height: 34, paddingHorizontal: 10, borderRadius: 99, borderWidth: 1, borderColor: t.cyan, backgroundColor: t.cyanSoft, flexDirection: "row", alignItems: "center", gap: 6 }}>
       {dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} /> : null}
       {children || <Text style={{ color: t.ink, fontWeight: "500", fontSize: 13.1, lineHeight: 18 }}>{label}</Text>}
       <Text style={{ color: t.cyan, fontWeight: "700", fontSize: 13.1, lineHeight: 18 }}>✕</Text>
@@ -110,17 +111,17 @@ export function BottomBar({ q, setQ, placeholder, chips, cam, filter, x, below, 
           <TextInput ref={inp} value={q} onChangeText={setQ} placeholder={placeholder} placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="search" style={{ height: 48, paddingLeft: 42, paddingRight: 13, color: t.ink, fontSize: 16 }} />
         </View>
         {cam ? (
-          <SquareBtn onPress={() => router.push("/scansiona")} label="Scansiona una carta con la fotocamera">
+          <SquareBtn onPress={() => router.push("/scansiona")} label={tx("Scansiona una carta con la fotocamera")}>
             <CamIcon color={t.ink} />
           </SquareBtn>
         ) : null}
         {filter ? (
-          <SquareBtn onPress={filter.onPress} on={!!filter.n} badge={filter.n} label={"Filtri" + (filter.n ? ": " + filter.n + (filter.n === 1 ? " attivo" : " attivi") : "")}>
+          <SquareBtn onPress={filter.onPress} on={!!filter.n} badge={filter.n} label={tx("Filtri{0}", (filter.n ? ": " + filter.n + (filter.n === 1 ? tx(" attivo") : tx(" attivi")) : ""))}>
             <FilterIcon color={t.ink} />
           </SquareBtn>
         ) : null}
         {x ? (
-          <SquareBtn onPress={x.onPress} label={x.open ? "Nascondi i tipi di prodotto" : "Mostra i tipi di prodotto"}>
+          <SquareBtn onPress={x.onPress} label={x.open ? tx("Nascondi i tipi di prodotto") : tx("Mostra i tipi di prodotto")}>
             <Chevron color={t.ink} up={!x.open} />
           </SquareBtn>
         ) : null}

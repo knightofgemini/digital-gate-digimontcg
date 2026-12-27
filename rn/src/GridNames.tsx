@@ -1,5 +1,6 @@
 // Nomi nella griglia a due colonne (Ricerca, Collezione, Preferite, Wishlist, prodotto e ricerca nel mazzo).
 // La scelta (Compatta / Estesa / Essenziale) si fa in Impostazioni > Personalizzazione > Nomi delle carte (Fase 1.2).
+import { tx } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, Platform, Pressable, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -155,9 +156,9 @@ function MovingName({ motion, id, text, ace, width }: NameProps & { motion: Moti
 }
 
 const modes = [
-  ["compact", "Compatta", "Una riga, a scorrimento."],
-  ["extended", "Estesa", "Due righe."],
-  ["ellipsis", "Essenziale", "Una riga, abbreviata."],
+  ["compact", tx("Compatta"), tx("Una riga, a scorrimento.")],
+  ["extended", tx("Estesa"), tx("Due righe.")],
+  ["ellipsis", tx("Essenziale"), tx("Una riga, abbreviata.")],
 ] as const;
 
 // le tre scelte per la pagina Personalizzazione; ogni cambio vale subito per tutte le griglie e resta dopo il riavvio
@@ -165,7 +166,7 @@ export function NameModeOptions() {
   const t = useTheme();
   const selected = useNameMode();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Nomi delle carte" style={{ gap: 8 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={tx("Nomi delle carte")} style={{ gap: 8 }}>
       {modes.map(([v, title, caption]) => {
         const on = selected === v;
         return (

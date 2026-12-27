@@ -2,6 +2,7 @@
 // "All'orizzonte" con i prodotti della stessa data accorpati, date brevi ("11 DIC", "GEN 2027").
 // Niente import: le prove in scripts/home-logic.test.mjs le usano direttamente con Node.
 
+import { tx } from "./i18n.ts";
 export type GoalSet = { id: string; date: string };
 export type GoalStat = { n: number; h: number };
 
@@ -80,8 +81,8 @@ export function groupName(names: string[]) {
   return names.join(" + ");
 }
 
-const MON = ["GEN", "FEB", "MAR", "APR", "MAG", "GIU", "LUG", "AGO", "SET", "OTT", "NOV", "DIC"];
-const MONTH = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const MON = [tx("GEN"), "FEB", "MAR", "APR", tx("MAG"), tx("GIU"), tx("LUG"), tx("AGO"), tx("SET"), tx("OTT"), "NOV", tx("DIC")];
+const MONTH = [tx("gennaio"), tx("febbraio"), tx("marzo"), tx("aprile"), tx("maggio"), tx("giugno"), tx("luglio"), tx("agosto"), tx("settembre"), tx("ottobre"), tx("novembre"), tx("dicembre")];
 // Data breve per il riquadro del banner e la colonna di "All'orizzonte": giorno e mese se la data è esatta
 // ("11" / "DIC"), mese e anno se si conosce solo il mese ("GEN" / "2027"), niente se è da definire.
 // label: la stessa data per esteso, per la lettura ad alta voce.

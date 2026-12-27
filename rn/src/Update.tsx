@@ -4,6 +4,7 @@
 // Avvisi in fila (12 novembre 2026, richiesta dell'utente): prima il riquadro delle carte nuove, poi questo. Compare
 // dopo l'intro e il primo controllo delle carte (al massimo 15 s), mai mentre il riquadro è in arrivo o aperto; se il
 // riquadro arriva mentre questo è aperto, questo si toglie e torna quando il riquadro è chiuso.
+import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { Linking, Modal, Platform, Pressable, View } from "react-native";
 import { Text } from "./Text";
@@ -54,11 +55,11 @@ export function UpdateCheck() {
     <Modal visible transparent animationType="fade" onRequestClose={() => setUpd(null)}>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,.6)", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <View style={{ backgroundColor: t.surface, borderRadius: 16, padding: 20, width: "100%", maxWidth: 420 }}>
-          <Text style={{ color: t.ink, fontSize: 19, fontWeight: "800" }}>Nuova versione disponibile</Text>
-          <Text style={{ color: t.ink2, marginTop: 8, lineHeight: 21 }}>{"Build " + upd.latest + " · installata " + APPBUILD + "."}</Text>
+          <Text style={{ color: t.ink, fontSize: 19, fontWeight: "800" }}>{tx("Nuova versione disponibile")}</Text>
+          <Text style={{ color: t.ink2, marginTop: 8, lineHeight: 21 }}>{tx("Build {0} · installata {1}.", upd.latest, APPBUILD)}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
             <Pressable onPress={() => setUpd(null)} style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 10, backgroundColor: t.surface2 }}>
-              <Text style={{ color: t.ink, fontWeight: "800" }}>Più tardi</Text>
+              <Text style={{ color: t.ink, fontWeight: "800" }}>{tx("Più tardi")}</Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -68,7 +69,7 @@ export function UpdateCheck() {
               }}
               style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 10, backgroundColor: t.accent }}
             >
-              <Text style={{ color: t.accentInk, fontWeight: "800" }}>Installa</Text>
+              <Text style={{ color: t.accentInk, fontWeight: "800" }}>{tx("Installa")}</Text>
             </Pressable>
           </View>
         </View>

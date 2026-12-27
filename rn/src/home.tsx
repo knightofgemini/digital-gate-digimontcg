@@ -3,6 +3,7 @@
 // collezione" sotto), Ultimi spoiler, Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
 // Ultimi spoiler: sezione a sé (SpoilerRow, scelta dell'utente tra due proposte; scartate le miniature nel banner).
 // Stili solo di questa pagina: i componenti condivisi (Banner, SecHead, Progress…) restano come sono.
+import { tx, loc } from "./i18n";
 import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
@@ -120,7 +121,7 @@ export function Sec({ title, link, onLink }: { title: string; link?: string; onL
   const t = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: SEC_TOP, marginBottom: 12 }}>
-      <Text accessibilityRole="header" onLongPress={() => router.push("/modifica-home")} accessibilityHint="Tieni premuto per modificare la Home" style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, letterSpacing: -0.3 }}>
+      <Text accessibilityRole="header" onLongPress={() => router.push("/modifica-home")} accessibilityHint={tx("Tieni premuto per modificare la Home")} style={{ flex: 1, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, letterSpacing: -0.3 }}>
         {title}
       </Text>
       {link ? (
@@ -168,7 +169,7 @@ export function Carousel({ w, children, dots, onIndex, gap = GAP, edge = 14 }: {
         {children}
       </ScrollView>
       {dots && n > 1 ? (
-        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: 6 }} accessibilityLabel={"Scheda " + (i + 1) + " di " + n}>
+        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 10, minHeight: 6 }} accessibilityLabel={tx("Scheda {0} di {1}", (i + 1), n)}>
           {children.map((_, k) => (
             <View key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? t.accent : t.line }} />
           ))}
@@ -233,14 +234,14 @@ export function heroData(sp: Spoil[]): HeroData[] {
         key: s.id,
         code: s.code,
         name: s.name,
-        badge: "USCITO DI RECENTE",
-        eyebrow: [s.code, TYPES[s.type], "Uscito"].join(" · "),
+        badge: tx("USCITO DI RECENTE"),
+        eyebrow: [s.code, TYPES[s.type], tx("Uscito")].join(" · "),
         dp: dateParts({ from: s.date, prec: "day" }),
         when: upWhen({ code: s.code, name: s.name, from: s.date, prec: "day" }),
-        cta: exp ? "Esplora set" : "Esplora prodotto",
+        cta: exp ? tx("Esplora set") : tx("Esplora prodotto"),
         go: () => openSet(s.id, "home"),
         kind: TYPES[s.type] || s.type,
-        meta: "Uscito il " + upWhen({ code: s.code, name: s.name, from: s.date, prec: "day" }).replace(/^./, (c) => c.toLowerCase()),
+        meta: tx("Uscito il {0}", upWhen({ code: s.code, name: s.name, from: s.date, prec: "day" }).replace(/^./, (c) => c.toLowerCase())),
       };
     }
     const u = ups.find((x) => x.code === sl.code)!;
@@ -249,17 +250,17 @@ export function heroData(sp: Spoil[]): HeroData[] {
       key: u.code,
       code: u.code,
       name: u.name,
-      badge: sl.kind === "spoiler" ? "NUOVI SPOILER" : "IN ARRIVO",
+      badge: sl.kind === "spoiler" ? tx("NUOVI SPOILER") : tx("IN ARRIVO"),
       eyebrow: [u.code, u.kind, upStatus(u)].filter(Boolean).join(" · "),
       dp: dateParts(u),
       when: upWhen(u),
-      cta: typeOf(u.code) === "BT" || typeOf(u.code) === "EX" ? "Esplora set" : "Esplora prodotto",
+      cta: typeOf(u.code) === "BT" || typeOf(u.code) === "EX" ? tx("Esplora set") : tx("Esplora prodotto"),
       // pagina del prodotto con le carte svelate (si apre solo dalla Home)
       go: () => openUpcoming(u.code),
       // etichetta arancione per il set con gli spoiler più recenti
       spoil: sl.kind === "spoiler",
       kind: TYPES[typeOf(u.code)] || u.kind || "",
-      meta: [n ? n + (n === 1 ? " carta svelata" : " carte svelate") : "", upStatus(u), upWhen(u)].filter(Boolean).join(" · "),
+      meta: [n ? n + (n === 1 ? tx(" carta svelata") : tx(" carte svelate")) : "", upStatus(u), upWhen(u)].filter(Boolean).join(" · "),
     };
   });
 }
@@ -310,9 +311,9 @@ export function CollectionRow() {
   const nd = S.decks.length;
   // 16 dicembre 2026 (Fase 3, scelta dell'utente "Compatta + Galleria"): due capsule basse affiancate al posto dei riquadri
   const Pill = ({ v, l, hint, go }: { v: number; l: string; hint: string; go: () => void }) => (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString("it-IT") + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString(loc()) + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
       <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-        {v.toLocaleString("it-IT")}
+        {v.toLocaleString(loc())}
       </Text>
       <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }} numberOfLines={1}>
         {l}
@@ -322,8 +323,8 @@ export function CollectionRow() {
   );
   return (
     <View style={{ marginTop: 14, flexDirection: "row", gap: 8 }}>
-      <Pill v={n} l={n === 1 ? "carta" : "carte"} hint="Apre la Collezione" go={() => goTab("coll")} />
-      <Pill v={nd} l={nd === 1 ? "mazzo" : "mazzi"} hint="Apre i Mazzi" go={() => goTab("deck")} />
+      <Pill v={n} l={n === 1 ? tx("carta") : tx("carte")} hint={tx("Apre la Collezione")} go={() => goTab("coll")} />
+      <Pill v={nd} l={nd === 1 ? tx("mazzo") : tx("mazzi")} hint={tx("Apre i Mazzi")} go={() => goTab("deck")} />
     </View>
   );
 }
@@ -341,7 +342,7 @@ export function SpoilerRow({ sp }: { sp: Spoil[] }) {
   const u = (list[k] || list[0]).u;
   return (
     <>
-      <Sec title="Ultimi spoiler" link={u.code + " →"} onLink={() => openUpcoming(u.code)} />
+      <Sec title={tx("Ultimi spoiler")} link={u.code + " →"} onLink={() => openUpcoming(u.code)} />
       <Carousel w={W} onIndex={setK}>
         {list.map((x) => {
           const mk = markText(x.c);
@@ -378,7 +379,7 @@ export function Recent({ cw }: { cw: number }) {
   const { w, h } = coverSize(cw);
   return (
     <>
-      <Sec title="Ultime uscite" link="Tutte →" onLink={() => goTab("sets")} />
+      <Sec title={tx("Ultime uscite")} link={tx("Tutte →")} onLink={() => goTab("sets")} />
       <Carousel w={w}>
         {list.map((x) => (
           <RecentCover key={x.id} x={x} st={stats[x.id]} w={w} h={h} />
@@ -394,10 +395,10 @@ function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number 
   const has = !!st && st.n > 0;
   const done = has && st!.h === st!.n;
   return (
-    <Pressable onPress={() => openSet(x.id, "home")} accessibilityRole="button" accessibilityLabel={x.code + " " + x.name + (isNew ? ", nuovo" : "") + (has ? ": " + st!.h + " su " + st!.n + " carte" : "")} style={{ width: w }}>
+    <Pressable onPress={() => openSet(x.id, "home")} accessibilityRole="button" accessibilityLabel={x.code + " " + x.name + (isNew ? tx(", nuovo") : "") + (has ? tx(": {0} su {1} carte", st!.h, st!.n) : "")} style={{ width: w }}>
       <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
         <SetArt code={x.code} w={w} h={h} />
-        {isNew ? <GlassTag text="NUOVO" color="#4ade80" /> : null}
+        {isNew ? <GlassTag text={tx("NUOVO")} color="#4ade80" /> : null}
       </View>
       <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md, lineHeight: 20, marginTop: 8 }} numberOfLines={2}>
         {x.name}
@@ -409,8 +410,7 @@ function RecentCover({ x, st, w, h }: { x: CardSet; st?: { n: number; h: number 
         <View style={{ marginTop: 6 }}>
           <Progress h={st!.h} n={st!.n} height={4} color={done ? t.ok : t.cyan} />
           <Text style={{ color: done ? t.ok : t.ink2, fontSize: 11.5, lineHeight: 16, marginTop: 3, fontVariant: ["tabular-nums"] }}>
-            {st!.h} / {st!.n} carte
-          </Text>
+            {st!.h} / {st!.n}{tx(" carte")}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -467,7 +467,7 @@ function hz(r: Upcoming[]): HzInfo {
   const codes = r.map((x) => x.code).join(" + ");
   // pagina del prodotto (le carte svelate, oppure solo la scheda se non ce ne sono ancora)
   const go = () => openUpcoming(u.code);
-  return { u, dp, name, codes, badge: upBadge(u), day: u.prec === "day", go, label: (dp ? dp.label : "Data da definire") + ": " + codes + ", " + name };
+  return { u, dp, name, codes, badge: upBadge(u), day: u.prec === "day", go, label: (dp ? dp.label : tx("Data da definire")) + ": " + codes + ", " + name };
 }
 // immagine del prodotto: illustrazione (banner) o confezione, nell'ordine chiesto; poi logo; poi il codice
 function ProdImg({ code, prefer, fit = "cover", pos }: { code: string; prefer: "banner" | "pack"; fit?: "cover" | "contain"; pos?: { left: string; top: string } }) {
@@ -521,7 +521,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
   }, [req]);
   return (
     <View collapsable={false}>
-      <Sec title="All’orizzonte" />
+      <Sec title={tx("All’orizzonte")} />
       <Carousel w={w}>
         {rows.map((r, k) => {
           const i = hz(r);
@@ -536,7 +536,7 @@ function HorizonLine({ cw, rows }: { cw: number; rows: Upcoming[][] }) {
                   <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.bg, backgroundColor: i.day ? t.accent : t.cyan }} />
                   <View style={{ paddingHorizontal: 5, borderRadius: 4, backgroundColor: t.bg }}>
                     <Text style={{ color: i.day ? t.accent : t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 0.6 }} numberOfLines={1}>
-                      {i.dp ? i.dp.big + " " + i.dp.small : "DA DEFINIRE"}
+                      {i.dp ? i.dp.big + " " + i.dp.small : tx("DA DEFINIRE")}
                     </Text>
                   </View>
                 </View>
@@ -611,20 +611,20 @@ function StartCollection() {
   const t = useTheme();
   return (
     <>
-      <Sec title="Inizia la collezione" />
+      <Sec title={tx("Inizia la collezione")} />
       <View style={{ gap: 12, padding: 13, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View style={{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: t.cyanSoft }}>
             <Icon name="coll" color={t.cyan} size={22} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>Nessuna carta in collezione</Text>
-            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Tocca + sotto una carta per aggiungerla.</Text>
+            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>{tx("Nessuna carta in collezione")}</Text>
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>{tx("Tocca + sotto una carta per aggiungerla.")}</Text>
           </View>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <Btn label="Cerca carte" pri height={44} fs={13.6} onPress={goSearch} style={{ flex: 1, paddingHorizontal: 10 }} />
-          <Btn label="Prodotti" height={44} fs={13.6} onPress={() => goTab("sets")} style={{ flex: 1, paddingHorizontal: 10 }} />
+          <Btn label={tx("Cerca carte")} pri height={44} fs={13.6} onPress={goSearch} style={{ flex: 1, paddingHorizontal: 10 }} />
+          <Btn label={tx("Prodotti")} height={44} fs={13.6} onPress={() => goTab("sets")} style={{ flex: 1, paddingHorizontal: 10 }} />
         </View>
       </View>
     </>
@@ -637,11 +637,11 @@ function StartCollection() {
 function GoalCard({ g, st, w, h }: { g: CardSet; st: { n: number; h: number }; w: number; h: number }) {
   const t = useTheme();
   const miss = st.n - st.h;
-  const missTxt = miss === 1 ? "manca 1" : "mancano " + miss;
+  const missTxt = miss === 1 ? tx("manca 1") : tx("mancano {0}", miss);
   const col = heroTint(g.code).accent;
   const go = () => openSet(g.id, "home", true);
   return (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={g.code + " " + g.name + ": " + st.h + " su " + st.n + ", " + missTxt} style={{ width: w }}>
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={tx("{0} {1}: {2} su {3}, {4}", g.code, g.name, st.h, st.n, missTxt)} style={{ width: w }}>
       <View style={{ width: w, height: h, borderRadius: R.chip, overflow: "hidden", backgroundColor: "#1a2540" }}>
         <SetArt code={g.code} w={w} h={h} sec="goal" />
         <GlassTag text={g.code} color={HERO.ink} />
@@ -671,7 +671,7 @@ export function GoalModule({ cw }: { cw: number }) {
   const { w, h } = coverSize(cw);
   return (
     <>
-      <Sec title="Set da completare" link="Collezione →" onLink={() => goTab("coll")} />
+      <Sec title={tx("Set da completare")} link={tx("Collezione →")} onLink={() => goTab("coll")} />
       <Carousel w={w}>
         {list.map((g) => (
           <GoalCard key={g.id} g={g} st={stats[g.id]} w={w} h={h} />
@@ -700,7 +700,7 @@ function DeckCard({ d, w }: { d: Deck; w: number }) {
   const fan = fanCards(d);
   const mm = Math.max(0, 50 - s.main),
     me = Math.max(0, 5 - s.egg);
-  const need = mm || me ? "Mancano " + [mm ? mm + (mm === 1 ? " carta" : " carte") : "", me ? me + " Digi-Egg" : ""].filter(Boolean).join(" e ") : "Mazzo al completo";
+  const need = mm || me ? tx("Mancano {0}", [mm ? mm + (mm === 1 ? tx(" carta") : tx(" carte")) : "", me ? me + " Digi-Egg" : ""].filter(Boolean).join(tx(" e "))) : tx("Mazzo al completo");
   const H = 206;
   const card = (c: Card | undefined, st: object, cw: number) => (
     <View style={[{ position: "absolute", width: cw, height: Math.round(cw * 1.39), borderRadius: 6, overflow: "hidden", backgroundColor: t.surface2, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(0,0,0,.5)" } as any, st]}>
@@ -708,7 +708,7 @@ function DeckCard({ d, w }: { d: Deck; w: number }) {
     </View>
   );
   return (
-    <Pressable onPress={() => openDeck(d.id)} accessibilityRole="button" accessibilityLabel={"Riprendi il mazzo " + d.name + ": principale " + s.main + " su 50, Digi-Egg " + s.egg + " su 5, " + label} style={{ width: w, height: H, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, overflow: "hidden" }}>
+    <Pressable onPress={() => openDeck(d.id)} accessibilityRole="button" accessibilityLabel={tx("Riprendi il mazzo {0}: principale {1} su 50, Digi-Egg {2} su 5, {3}", d.name, s.main, s.egg, label)} style={{ width: w, height: H, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, overflow: "hidden" }}>
       <View style={{ position: "absolute", left: 8, top: 22, width: 140, height: 140 }}>
         {fan.length > 2 ? card(fan[2], { left: 0, top: 14, transform: [{ rotate: "-12deg" }] }, 72) : null}
         {fan.length > 1 ? card(fan[1], { left: 52, top: 14, transform: [{ rotate: "10deg" }] }, 72) : null}
@@ -739,7 +739,7 @@ function DeckCard({ d, w }: { d: Deck; w: number }) {
           ))}
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6 }}>
-          <Text style={{ color: t.ink2, fontSize: 11.5, fontVariant: ["tabular-nums"] }}>Mazzo {s.main} / 50</Text>
+          <Text style={{ color: t.ink2, fontSize: 11.5, fontVariant: ["tabular-nums"] }}>{tx("Mazzo ")}{s.main} / 50</Text>
           <Text style={{ color: t.ink2, fontSize: 11.5, fontVariant: ["tabular-nums"] }}>Digi-Egg {s.egg} / 5</Text>
         </View>
       </View>
@@ -751,22 +751,22 @@ function NewDeckCard({ w, first }: { w: number; first?: boolean }) {
   const t = useTheme();
   if (!first)
     return (
-      <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Nuovo mazzo" style={{ width: 120, height: 206, alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
+      <Pressable onPress={() => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id)} accessibilityRole="button" accessibilityLabel={tx("Nuovo mazzo")} style={{ width: 120, height: 206, alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
         <Svg width={26} height={26} viewBox="0 0 24 24">
           <Path d={ICO_PLUS} stroke={t.cyan} strokeWidth={2.2} strokeLinecap="round" fill="none" />
         </Svg>
-        <Text style={{ color: t.ink2, fontSize: 13 }}>Nuovo mazzo</Text>
+        <Text style={{ color: t.ink2, fontSize: 13 }}>{tx("Nuovo mazzo")}</Text>
       </Pressable>
     );
   return (
-    <Pressable onPress={() => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id)} accessibilityRole="button" accessibilityLabel="Crea il primo mazzo" style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+    <Pressable onPress={() => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id)} accessibilityRole="button" accessibilityLabel={tx("Crea il primo mazzo")} style={{ width: w, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
       <View style={{ width: 46, height: 64, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderStyle: "dashed", borderColor: t.line }}>
         <Svg width={22} height={22} viewBox="0 0 24 24">
           <Path d={ICO_PLUS} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
         </Svg>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>Nuovo mazzo</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 21 }}>{tx("Nuovo mazzo")}</Text>
       </View>
       <Arrow color={t.accent} size={18} />
     </Pressable>
@@ -778,14 +778,14 @@ export function DeckModule({ cw }: { cw: number }) {
   if (!decks.length)
     return (
       <>
-        <Sec title="Deckbuilding" link="Tutti i mazzi →" onLink={() => goTab("deck")} />
+        <Sec title="Deckbuilding" link={tx("Tutti i mazzi →")} onLink={() => goTab("deck")} />
         <NewDeckCard w={cw} first />
       </>
     );
   const w = Math.min(cw - 30, 340);
   return (
     <>
-      <Sec title="Riprendi il mazzo" link="Tutti i mazzi →" onLink={() => goTab("deck")} />
+      <Sec title={tx("Riprendi il mazzo")} link={tx("Tutti i mazzi →")} onLink={() => goTab("deck")} />
       <Carousel w={w}>
         {decks
           .slice(0, 10)
@@ -821,7 +821,7 @@ function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
     <Pressable
       onPress={() => openCard(c, list)}
       accessibilityRole="button"
-      accessibilityLabel={"Soglia raggiunta: " + c.name + ", " + c.code + ". Quotazione " + eurN(h.price!) + " euro, soglia " + eurN(h.limit) + " euro. Apre la scheda"}
+      accessibilityLabel={tx("Soglia raggiunta: {0}, {1}. Quotazione {2} euro, soglia {3} euro. Apre la scheda", c.name, c.code, eurN(h.price!), eurN(h.limit))}
       style={{ width: w }}
     >
       <View style={{ width: w, height: ih, borderRadius: 7, overflow: "hidden", backgroundColor: t.surface2 }}>
@@ -837,8 +837,8 @@ function AlertCard({ h, w, list }: { h: Hit; w: number; list: Card[] }) {
         {c.name}
       </Text>
       <Text style={{ color: t.ink2, fontSize: FS.xs, lineHeight: 15, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-        {"soglia " + eurN(h.limit) + " € · "}
-        <Text style={{ color: t.ok }}>sotto</Text>
+        {tx("soglia {0} € · ", eurN(h.limit))}
+        <Text style={{ color: t.ok }}>{tx("sotto")}</Text>
       </Text>
     </Pressable>
   );
@@ -851,7 +851,7 @@ export function AlertModule({ cw }: { cw: number }) {
   const w = 132;
   return (
     <>
-      <Sec title="Soglia raggiunta" />
+      <Sec title={tx("Soglia raggiunta")} />
       <Carousel w={w}>
         {hits.slice(0, 12).map((h) => (
           <AlertCard key={h.key} h={h} w={w} list={list} />

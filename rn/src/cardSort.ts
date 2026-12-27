@@ -3,9 +3,10 @@
 // scripts/card-sort.test.mjs). k: recent = dal prodotto più recente (data del prodotto della carta), num = per codice,
 // own = prima le possedute, miss = prima le mancanti. d: 1 = verso naturale (più recenti prima, codici crescenti),
 // -1 = al contrario (per own/miss vale per l'ordine dei codici dentro i due gruppi).
+import { tx } from "./i18n.ts";
 export type SortKey = "recent" | "num" | "own" | "miss";
 export type CardSortT = { k: SortKey; d: 1 | -1 };
-export const SORT_NAMES: Record<SortKey, string> = { recent: "Più recenti", num: "Numero (codice)", own: "Possedute prima", miss: "Mancanti prima" };
+export const SORT_NAMES: Record<SortKey, string> = { recent: tx("Più recenti"), num: tx("Numero (codice)"), own: tx("Possedute prima"), miss: tx("Mancanti prima") };
 export const SORT_KEYS: SortKey[] = ["recent", "num", "own", "miss"];
 
 type C = { code: string; k: string; set: string; suf?: string };

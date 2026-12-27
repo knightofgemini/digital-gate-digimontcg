@@ -4,6 +4,7 @@
 // schermo: Colore, Attributo e Tipo a scelta multipla (l'elenco resta aperto, caselle da spuntare), gli altri a scelta
 // singola; Livello, Costo, Rarità ed Espansione a griglia; Tipo con il campo per cercare in fondo.
 // Le parole delle carte restano in inglese.
+import { tx } from "./i18n";
 import { useMemo, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { PULL_S, usePull } from "./pull";
@@ -50,11 +51,11 @@ function Pie({ size }: { size: number }) {
 // etichette dei filtri attivi (.mbchip) e "Azzera", sopra la ricerca in basso
 export function fltActive(f: Filters, lockExp?: boolean): [Kind, string, string][] {
   const a: [Kind, string, string][] = [];
-  if (f.qm) a.push(["qm", f.qm, f.qm === "name" ? "Solo nel nome" : "Solo nel testo"]);
+  if (f.qm) a.push(["qm", f.qm, f.qm === "name" ? tx("Solo nel nome") : tx("Solo nel testo")]);
   fl(f, "color").forEach((v) => a.push(["color", v, v]));
   if (f.ct) a.push(["ct", f.ct, f.ct]);
   if (f.lv) a.push(["lv", f.lv, f.lv]);
-  if (f.cost) a.push(["cost", f.cost, "Costo " + f.cost]);
+  if (f.cost) a.push(["cost", f.cost, tx("Costo {0}", f.cost)]);
   fl(f, "attr").forEach((v) => a.push(["attr", v, v]));
   fl(f, "sp").forEach((v) => a.push(["sp", v, v]));
   if (f.rar) a.push(["rar", f.rar, f.rar]);
@@ -94,7 +95,7 @@ export function ActiveChips({ f, setF, lockExp, onReset }: { f: Filters; setF: (
         hitSlop={6}
         style={{ minHeight: 34, justifyContent: "center", paddingHorizontal: 6 }}
       >
-        <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 13.1 }}>Azzera</Text>
+        <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 13.1 }}>{tx("Azzera")}</Text>
       </Pressable>
     </>
   );
@@ -160,13 +161,13 @@ export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockE
       }
       style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, borderTopWidth: 1, borderColor: t.line, boxShadow: "0 -14px 36px rgba(0,0,0,.35)", paddingHorizontal: 14, paddingBottom: 14 + ins.bottom }}
     >
-        <Pressable onPress={onClose} accessibilityLabel="Chiudi i filtri" style={{ height: 26, alignItems: "center", justifyContent: "center" }}>
+        <Pressable onPress={onClose} accessibilityLabel={tx("Chiudi i filtri")} style={{ height: 26, alignItems: "center", justifyContent: "center" }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.line }} />
         </Pressable>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>Filtri</Text>
+          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>{tx("Filtri")}</Text>
           <Pressable onPress={() => (setF({ ...EMPTY, exp: lockExp ? f.exp : "" }), setSort && sortDef && setSort(sortDef))} hitSlop={6} style={{ minHeight: 40, justifyContent: "center" }}>
-            <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15.2 }}>Azzera</Text>
+            <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15.2 }}>{tx("Azzera")}</Text>
           </Pressable>
         </View>
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingVertical: 6, flexDirection: "row", flexWrap: "wrap", gap: 6 }} keyboardShouldPersistTaps="handled" onScrollBeginDrag={() => setDd(null)}>
@@ -208,7 +209,7 @@ export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockE
           {sort && setSort ? <SortBox sort={sort} setSort={setSort} /> : null}
         </ScrollView>
         <Pressable onPress={onClose} style={{ marginTop: 14, height: 52, borderRadius: R.btn, backgroundColor: t.accent, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: t.accentInk, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>Mostra {count + (count === 1 ? " carta" : " carte")}</Text>
+          <Text style={{ color: t.accentInk, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>{tx("Mostra ")}{count + (count === 1 ? tx(" carta") : tx(" carte"))}</Text>
         </Pressable>
     </Sheet>
   );
@@ -305,7 +306,7 @@ function DDPop({ kind, r, f, vw, vh, pick, onClose }: { kind: Kind; r: Rect; f: 
         {items}
       </Animated.ScrollView>
       {kind === "sp" ? (
-        <TextInput value={find} onChangeText={setFind} placeholder="Cerca un tipo, es. Dragonkin" placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="done" style={{ height: 48, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface2, color: t.ink, fontSize: 16 }} />
+        <TextInput value={find} onChangeText={setFind} placeholder={tx("Cerca un tipo, es. Dragonkin")} placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="done" style={{ height: 48, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface2, color: t.ink, fontSize: 16 }} />
       ) : null}
     </Animated.View>
   );
@@ -318,7 +319,7 @@ function SortBox({ sort, setSort }: { sort: CardSortT; setSort: (s: CardSortT) =
   const txt = (on: boolean) => ({ color: on ? t.cyan : t.ink, fontWeight: (on ? "700" : "500") as "700" | "500", fontSize: 13.8 });
   return (
     <View style={{ width: "100%", marginTop: 12 }}>
-      <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.9, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>Ordina per</Text>
+      <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 9.9, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>{tx("Ordina per")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {SORT_KEYS.map((k) => (
           <Pressable key={k} onPress={() => setSort({ ...sort, k })} accessibilityRole="button" accessibilityState={{ selected: sort.k === k }} style={pill(sort.k === k)}>
@@ -327,7 +328,7 @@ function SortBox({ sort, setSort }: { sort: CardSortT; setSort: (s: CardSortT) =
         ))}
       </View>
       <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
-        {([[1, sort.k === "recent" ? "Dal più nuovo" : "Crescente"], [-1, sort.k === "recent" ? "Dal più vecchio" : "Decrescente"]] as [1 | -1, string][]).map(([d, lab]) => (
+        {([[1, sort.k === "recent" ? tx("Dal più nuovo") : tx("Crescente")], [-1, sort.k === "recent" ? tx("Dal più vecchio") : tx("Decrescente")]] as [1 | -1, string][]).map(([d, lab]) => (
           <Pressable key={d} onPress={() => setSort({ ...sort, d })} accessibilityRole="button" accessibilityState={{ selected: sort.d === d }} style={[pill(sort.d === d), { flex: 1, alignItems: "center" }]}>
             <Text style={txt(sort.d === d)}>{lab}</Text>
           </Pressable>

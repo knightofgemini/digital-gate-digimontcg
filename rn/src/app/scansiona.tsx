@@ -1,6 +1,7 @@
 // Scansione delle carte con la fotocamera (come nell'app attuale): si inquadra la carta nella cornice, l'app legge il numero
 // (o il nome) e propone le versioni ordinate per somiglianza; si segnano le copie e la scansione resta in cronologia.
 // Anche da una foto della galleria. Nessuna foto viene inviata o salvata.
+import { tx, loc } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { Animated, BackHandler, Easing, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
@@ -52,7 +53,7 @@ export default function Scansiona() {
       if (ok.length) setPicSize(ok[0]);
     } catch (e) {}
   }
-  const [status, setStatus] = useState("Avvio della fotocamera…");
+  const [status, setStatus] = useState(tx("Avvio della fotocamera…"));
   const [warn, setWarn] = useState(false);
   const [ready, setReady] = useState(false); // riconoscimento pronto
   const [camOk, setCamOk] = useState(false);
@@ -83,14 +84,14 @@ export default function Scansiona() {
   useEffect(() => {
     live.current = true;
     loadHistory();
-    setProgress((p) => setStatus("Preparazione del riconoscimento… " + Math.round(p * 100) + "%"));
+    setProgress((p) => setStatus(tx("Preparazione del riconoscimento… {0}%", Math.round(p * 100))));
     warm().then(
       () => {
         setReady(true);
         setProgress(null);
       },
       () => {
-        setStatus("Riconoscimento non disponibile. Riapri la scansione.");
+        setStatus(tx("Riconoscimento non disponibile. Riapri la scansione."));
         setWarn(true);
       }
     );
@@ -102,7 +103,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (perm && !perm.granted && perm.canAskAgain) askPerm();
     if (perm && !perm.granted && !perm.canAskAgain) {
-      setStatus("Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto.");
+      setStatus(tx("Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto."));
       setWarn(true);
     }
   }, [perm]);
@@ -111,7 +112,7 @@ export default function Scansiona() {
   useEffect(() => {
     if (!ready || camOk) return;
     const tm = setTimeout(() => {
-      setStatus(perm && !perm.granted ? "Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto." : "Fotocamera non disponibile. Usa una foto.");
+      setStatus(perm && !perm.granted ? tx("Accesso alla fotocamera negato. Consentilo nelle impostazioni o usa una foto.") : tx("Fotocamera non disponibile. Usa una foto."));
       setWarn(true);
     }, 3500);
     return () => clearTimeout(tm);
@@ -134,7 +135,7 @@ export default function Scansiona() {
       if (stop || !live.current) return;
       // una lettura ancora in corso (es. tornando dalla cronologia): si riprova poco dopo invece di fermare il giro
       if (busy.current) return void setTimeout(loop, 250);
-      setStatus(tries.current >= 4 ? "Avvicina la carta e tienila ferma, con buona luce." : "Inquadra la carta nella cornice.");
+      setStatus(tries.current >= 4 ? tx("Avvicina la carta e tienila ferma, con buona luce.") : tx("Inquadra la carta nella cornice."));
       setWarn(tries.current >= 4);
       busy.current = true;
       try {
@@ -177,18 +178,18 @@ export default function Scansiona() {
     if (p.canceled || !p.assets[0]) return;
     const a = p.assets[0];
     const img = a.uri.startsWith("data:") ? a.uri : "data:image/jpeg;base64," + a.base64;
-    setStatus("Lettura della foto…");
+    setStatus(tx("Lettura della foto…"));
     setWarn(false);
     try {
       await warm();
       const r = await readPhoto(img, null, 0);
       if (r) show(r);
       else {
-        setStatus("Carta non riconosciuta. Prova con una foto più vicina e nitida.");
+        setStatus(tx("Carta non riconosciuta. Prova con una foto più vicina e nitida."));
         setWarn(true);
       }
     } catch (e) {
-      setStatus("Riconoscimento non disponibile. Riapri la scansione.");
+      setStatus(tx("Riconoscimento non disponibile. Riapri la scansione."));
       setWarn(true);
     }
   }
@@ -261,10 +262,10 @@ export default function Scansiona() {
         </Svg>
         <SafeAreaView edges={["top"]}>
           <View style={{ flexDirection: "row", alignItems: "center", paddingTop: 10, paddingHorizontal: 12, paddingBottom: 10, gap: 10 }}>
-            <ScBtn icon="x" onPress={close} label="Chiudi" />
-            <Text style={{ flex: 1, color: "#f1f4f9", fontFamily: DISPLAY, fontWeight: "700", fontSize: 17.6, letterSpacing: 0.35, textAlign: "center" }}>Scansiona una carta</Text>
+            <ScBtn icon="x" onPress={close} label={tx("Chiudi")} />
+            <Text style={{ flex: 1, color: "#f1f4f9", fontFamily: DISPLAY, fontWeight: "700", fontSize: 17.6, letterSpacing: 0.35, textAlign: "center" }}>{tx("Scansiona una carta")}</Text>
             <View style={{ opacity: camOk ? 1 : 0 }} pointerEvents={camOk ? "auto" : "none"}>
-              <ScBtn icon="torch" on={torch} onPress={() => setTorch(!torch)} label="Torcia" />
+              <ScBtn icon="torch" on={torch} onPress={() => setTorch(!torch)} label={tx("Torcia")} />
             </View>
           </View>
         </SafeAreaView>
@@ -289,9 +290,9 @@ export default function Scansiona() {
           </Svg>
           <SafeAreaView edges={["bottom"]}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: camOk ? "space-between" : "center", gap: 12, paddingTop: 14, paddingHorizontal: 22, paddingBottom: 18 }}>
-              <ScPill icon="pic" label="Usa una foto" big={!camOk} onPress={fromPhoto} />
+              <ScPill icon="pic" label={tx("Usa una foto")} big={!camOk} onPress={fromPhoto} />
               {camOk ? (
-                <ScPill icon="hist" label="Cronologia" onPress={() => setHist(true)} badge={SCH.length} />
+                <ScPill icon="hist" label={tx("Cronologia")} onPress={() => setHist(true)} badge={SCH.length} />
               ) : null}
             </View>
           </SafeAreaView>
@@ -429,16 +430,16 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <ScIco name={r.sure ? "ok" : "q"} color={okc} size={18} />
         <Text style={{ flex: 1, minWidth: 0, color: okc, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.8, letterSpacing: 1.2, textTransform: "uppercase" }}>
-          {fromHist ? "Dalla cronologia" + (r.sure ? "" : " · riconosciuta dal nome") : r.sure ? "Carta riconosciuta." : "Riconosciuta dal nome: da verificare."}
+          {fromHist ? tx("Dalla cronologia{0}", (r.sure ? "" : tx(" · riconosciuta dal nome"))) : r.sure ? tx("Carta riconosciuta.") : tx("Riconosciuta dal nome: da verificare.")}
         </Text>
         <Pressable onPress={toHist} style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 32, paddingLeft: 9, paddingRight: 11, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
           <ScIco name={fromHist ? "back" : "hist"} color={t.ink} size={16} />
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 12.5 }}>{fromHist ? "Cronologia" : "Cronologia · " + SCH.length}</Text>
+          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "600", fontSize: 12.5 }}>{fromHist ? tx("Cronologia") : tx("Cronologia · {0}", SCH.length)}</Text>
         </Pressable>
       </View>
       {sel && (
         <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
-          <Pressable onPress={() => openCard(sel)} accessibilityLabel="Apri la scheda della carta" style={{ width: 104, borderRadius: 7, overflow: "hidden", boxShadow: "0 6px 18px rgba(0,0,0,.28)" }}>
+          <Pressable onPress={() => openCard(sel)} accessibilityLabel={tx("Apri la scheda della carta")} style={{ width: 104, borderRadius: 7, overflow: "hidden", boxShadow: "0 6px 18px rgba(0,0,0,.28)" }}>
             <Image source={fullUrl(sel)} placeholder={thumbUrl(sel)} style={{ width: 104, aspectRatio: 63 / 88 }} cachePolicy="disk" />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
@@ -449,11 +450,10 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
                 {s.name}
               </Text>
             )}
-            <Text style={{ marginTop: 6, color: t.ink2, fontSize: 12.8 }}>
-              Versione: <Text style={{ color: t.ink, fontWeight: "600" }}>{sel.suf ? (verLabel(sel.ver) || "Alternative Art") + (mk(sel) ? " " + mk(sel) : "") : "Regular"}</Text>
+            <Text style={{ marginTop: 6, color: t.ink2, fontSize: 12.8 }}>{tx("Versione: ")}<Text style={{ color: t.ink, fontWeight: "600" }}>{sel.suf ? (verLabel(sel.ver) || "Alternative Art") + (mk(sel) ? " " + mk(sel) : "") : "Regular"}</Text>
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
-              <Text style={{ flexShrink: 1, color: t.ink2, fontSize: 13.6 }}>Copie possedute</Text>
+              <Text style={{ flexShrink: 1, color: t.ink2, fontSize: 13.6 }}>{tx("Copie possedute")}</Text>
               <QtyControl
                 value={owned(sel)}
                 onSet={(v) => {
@@ -470,7 +470,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
       )}
       {r.codes.length > 1 && (
         <>
-          <SchHead title="Forse era" />
+          <SchHead title={tx("Forse era")} />
           <View style={{ gap: 6 }}>
             {r.codes.map((cd, i) => {
               const c0 = scVers(cd)[0];
@@ -491,7 +491,7 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
           </View>
         </>
       )}
-      <SchHead title={"Versioni · " + vers.length} hint={vers.length > 1 ? "Scegli la versione." : ""} />
+      <SchHead title={tx("Versioni · {0}", vers.length)} hint={vers.length > 1 ? tx("Scegli la versione.") : ""} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -2 }} contentContainerStyle={{ gap: 10, paddingTop: 4, paddingBottom: 6, paddingHorizontal: 4 }}>
         {vers.map(({ a }) => {
           const on = !!sel && sel.k === a.k;
@@ -513,14 +513,14 @@ function Result({ r, cur, preK, fromHist, again, toHist }: { r: ScanResult; cur:
                 {(SETBY[hostSet(a)]?.code || "") + " "}
                 {mk(a) ? <Text style={{ color: t.accent }}>{mk(a)}</Text> : null}
               </Text>
-              <Text style={{ minHeight: 13, textAlign: "center", color: t.ok, fontFamily: DISPLAY, fontWeight: "700", fontSize: 9.9, letterSpacing: 0.4, textTransform: "uppercase" }}>{best && best.k === a.k ? "Più simile" : ""}</Text>
+              <Text style={{ minHeight: 13, textAlign: "center", color: t.ok, fontFamily: DISPLAY, fontWeight: "700", fontSize: 9.9, letterSpacing: 0.4, textTransform: "uppercase" }}>{best && best.k === a.k ? tx("Più simile") : ""}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
-        <Btn label="Scheda carta" onPress={() => sel && openCard(sel)} height={48} fs={15.2} style={{ flex: 1, paddingHorizontal: 8 }} />
-        <Btn label="Scansiona ancora" pri icon={CAM} onPress={again} height={48} fs={15.2} style={{ flex: 1, paddingHorizontal: 8 }} />
+        <Btn label={tx("Scheda carta")} onPress={() => sel && openCard(sel)} height={48} fs={15.2} style={{ flex: 1, paddingHorizontal: 8 }} />
+        <Btn label={tx("Scansiona ancora")} pri icon={CAM} onPress={again} height={48} fs={15.2} style={{ flex: 1, paddingHorizontal: 8 }} />
       </View>
     </Sheet>
   );
@@ -549,9 +549,9 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
       n = new Date(),
       y = new Date();
     y.setDate(n.getDate() - 1);
-    if (d.toDateString() === n.toDateString()) return "Oggi";
-    if (d.toDateString() === y.toDateString()) return "Ieri";
-    return d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" });
+    if (d.toDateString() === n.toDateString()) return tx("Oggi");
+    if (d.toDateString() === y.toDateString()) return tx("Ieri");
+    return d.toLocaleDateString(loc(), { day: "numeric", month: "long", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" });
   };
   let day = "";
   return (
@@ -559,30 +559,30 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <ScIco name="hist" color={t.accent} size={22} />
-          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>Cronologia</Text>
+          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>{tx("Cronologia")}</Text>
         </View>
         {SCH.length > 0 && (
           <Pressable onPress={() => setCfm(true)} hitSlop={6} style={{ minHeight: 36, justifyContent: "center", paddingHorizontal: 6 }}>
-            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>Svuota</Text>
+            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>{tx("Svuota")}</Text>
           </Pressable>
         )}
       </View>
       {!SCH.length ? (
         <View style={{ alignItems: "center", paddingTop: 22, paddingHorizontal: 12, paddingBottom: 10 }}>
           <ScIco name="cam" color={t.accent} size={38} />
-          <Text style={{ marginTop: 8, marginBottom: 4, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>Nessuna scansione</Text>
-          <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 20.4, textAlign: "center" }}>Le carte riconosciute vengono elencate qui.</Text>
+          <Text style={{ marginTop: 8, marginBottom: 4, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>{tx("Nessuna scansione")}</Text>
+          <Text style={{ color: t.ink2, fontSize: 14.1, lineHeight: 20.4, textAlign: "center" }}>{tx("Le carte riconosciute vengono elencate qui.")}</Text>
         </View>
       ) : (
         <>
-          <Text style={{ marginTop: 4, marginBottom: 12, color: t.ink2, fontSize: 13.6 }}>{SCH.length + (SCH.length === 1 ? " scansione" : " scansioni") + (todo.length ? " · " + todo.length + " da aggiungere alla collezione" : " · tutte aggiunte alla collezione")}</Text>
+          <Text style={{ marginTop: 4, marginBottom: 12, color: t.ink2, fontSize: 13.6 }}>{SCH.length + (SCH.length === 1 ? tx(" scansione") : tx(" scansioni")) + (todo.length ? tx(" · {0} da aggiungere alla collezione", todo.length) : tx(" · tutte aggiunte alla collezione"))}</Text>
           {todo.length > 0 && (
             <Btn
               pri
               icon={ICO_PLUS}
               height={46}
               style={{ marginBottom: 4 }}
-              label={todo.length === 1 ? "Aggiungi alla collezione (1 copia)" : "Aggiungi tutte alla collezione (" + todo.length + " copie)"}
+              label={todo.length === 1 ? tx("Aggiungi alla collezione (1 copia)") : tx("Aggiungi tutte alla collezione ({0} copie)", todo.length)}
               onPress={() => {
                 todo.forEach((it) => {
                   const a = schEntry(it);
@@ -590,7 +590,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
                   it.add = 1;
                 });
                 saveHistory();
-                toast(todo.length === 1 ? "1 carta aggiunta alla collezione." : todo.length + " carte aggiunte alla collezione.");
+                toast(todo.length === 1 ? tx("1 carta aggiunta alla collezione.") : tx("{0} carte aggiunte alla collezione.", todo.length));
                 refresh();
               }}
             />
@@ -616,9 +616,9 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
                   {mk(a) ? <Text style={{ color: t.accent }}>{" " + mk(a)}</Text> : null}
                 </Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 5 }}>
-                  <Text style={{ color: t.ink2, fontSize: 11.8 }}>{new Date(it.t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</Text>
-                  {!it.sure ? <Tag text="dal nome" bg={t.surface2} fg={t.ink2} /> : null}
-                  <Tag text={done ? "Aggiunta" : "Da aggiungere"} bg={(done ? t.ok : t.accent) + "24"} fg={done ? t.ok : t.accent} />
+                  <Text style={{ color: t.ink2, fontSize: 11.8 }}>{new Date(it.t).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" })}</Text>
+                  {!it.sure ? <Tag text={tx("dal nome")} bg={t.surface2} fg={t.ink2} /> : null}
+                  <Tag text={done ? tx("Aggiunta") : tx("Da aggiungere")} bg={(done ? t.ok : t.accent) + "24"} fg={done ? t.ok : t.accent} />
                 </View>
               </View>
               {/* copie e ✕: toccandoli non si apre la scansione */}
@@ -640,7 +640,7 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
                     saveHistory();
                     refresh();
                   }}
-                  accessibilityLabel="Togli dalla cronologia"
+                  accessibilityLabel={tx("Togli dalla cronologia")}
                   hitSlop={6}
                   style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" }}
                 >
@@ -651,12 +651,12 @@ function History({ close, open }: { close: () => void; open: (it: ScanItem) => v
           </View>
         );
       })}
-      <Btn label="Torna a scansionare" icon={CAM} height={46} onPress={close} style={{ marginTop: 8 }} />
+      <Btn label={tx("Torna a scansionare")} icon={CAM} height={46} onPress={close} style={{ marginTop: 8 }} />
       <ConfirmBox
         visible={cfm}
-        title={["Svuotare la cronologia delle scansioni?"]}
-        text="L'operazione è definitiva."
-        ok="Svuota"
+        title={[tx("Svuotare la cronologia delle scansioni?")]}
+        text={tx("L'operazione è definitiva.")}
+        ok={tx("Svuota")}
         onOk={() => {
           setHistory([]);
           refresh();

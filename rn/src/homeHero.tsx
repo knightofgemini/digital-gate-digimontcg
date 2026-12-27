@@ -9,6 +9,7 @@
 // sotto il banner è stata tolta il 13 dicembre 2026, richiesta dell'utente);
 // la barra in basso resta arancione. Parallasse leggera (scorrimento della pagina e passaggio fra le schede) con
 // animazioni del telefono; spenta con "Riduci movimento". Il carosello è HeroPager (Fase 1.1).
+import { tx } from "./i18n";
 import { memo, useMemo, useState } from "react";
 import { Animated, Platform, Pressable, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -91,9 +92,9 @@ const Slide = memo(function Slide({ h, k, load, x, scrollY, L, reduce, topPad }:
       <View pointerEvents="none" style={[FILL, { backgroundImage: card ? CARD_FADE : heroFade(t.bg) }]} />
       {load && txtH ? <HeroLogo code={h.code} top={L.behind ? topPad + 60 : 0} bottom={txtH} /> : null}
       <View onLayout={(e) => setTxtH(Math.round(e.nativeEvent.layout.height))} style={{ paddingHorizontal: card ? 18 : 20, paddingBottom: card ? 22 : 34 }}>
-        {h.spoil || h.badge === "IN ARRIVO" ? (
+        {h.spoil || h.badge === tx("IN ARRIVO") ? (
           <View style={{ alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 8, backgroundColor: rgba(tint.accent, 0.18), borderWidth: 1, borderColor: rgba(tint.accent, 0.5) }}>
-            <Text style={{ color: tint.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.2 }}>{h.spoil ? "NUOVI SPOILER" : "IN ARRIVO"}</Text>
+            <Text style={{ color: tint.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.2 }}>{h.spoil ? tx("NUOVI SPOILER") : tx("IN ARRIVO")}</Text>
           </View>
         ) : null}
         <Text style={{ color: tint.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12.5, lineHeight: 16, letterSpacing: 1.6, marginBottom: 4 }} numberOfLines={1}>
@@ -136,7 +137,7 @@ export function HomeHero({ sp, L, scrollY, barPad, topInset }: { sp: Spoil[]; L:
         visible={visible}
         ready={ready}
         onPress={(i) => list[i].go()}
-        label={(i) => "In evidenza: " + list[i].kind + " " + list[i].code + ", " + list[i].name + ". " + list[i].meta + ". " + list[i].cta}
+        label={(i) => tx("In evidenza: {0} {1}, {2}. {3}. {4}", list[i].kind, list[i].code, list[i].name, list[i].meta, list[i].cta)}
         renderSlide={(i, load, x, k) => <Slide h={list[i]} k={k} load={load} x={x} scrollY={scrollY} L={L} reduce={reduce} topPad={topInset} />}
         overlay={
           card

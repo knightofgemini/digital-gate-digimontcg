@@ -1,6 +1,7 @@
 // Deckbuilding (come renderDeckListDesk dell'app attuale, usato anche sul telefono): "Nuovo mazzo" e "Importa" (riquadro con
 // la lista da incollare sotto i pulsanti), copertine dei mazzi a tutta larghezza con nome, colori, stato e avanzamento,
 // riquadro tratteggiato "Nuovo mazzo", nota sulle regole e la lista ban.
+import { tx } from "../../i18n";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text } from "../../Text";
@@ -21,21 +22,21 @@ export default function Mazzi() {
   useStore();
   const [imp, setImp] = useState(false);
   const decks = S.decks.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0));
-  const create = () => openDeck(newDeck("Nuovo mazzo " + (S.decks.length + 1)).id);
+  const create = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id);
   return (
     <Screen bs={bar} title="Deckbuilding">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: 28 }}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-          <Btn label="Nuovo mazzo" pri icon={ICO_PLUS} onPress={create} />
-          <Btn label="Importa" onPress={() => setImp(true)} />
+          <Btn label={tx("Nuovo mazzo")} pri icon={ICO_PLUS} onPress={create} />
+          <Btn label={tx("Importa")} onPress={() => setImp(true)} />
         </View>
         {imp ? (
           <ImportPanel
-            label="Crea mazzo"
+            label={tx("Crea mazzo")}
             onClose={() => setImp(false)}
             onDone={(cards) => {
               setImp(false);
-              openDeck(newDeck("Mazzo importato", cards).id);
+              openDeck(newDeck(tx("Mazzo importato"), cards).id);
             }}
           />
         ) : null}
@@ -72,7 +73,7 @@ export default function Mazzi() {
                     </View>
                   </View>
                   <DBadge k={k} label={label} />
-                  <Text style={{ color: t.ink2, fontSize: FS.sm }}>{"Principale " + st.main + "/50 · Digi-Egg " + st.egg + "/5"}</Text>
+                  <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Principale {0}/50 · Digi-Egg {1}/5", st.main, st.egg)}</Text>
                   <Progress h={Math.min(st.main, 50)} n={50} style={{ marginTop: 2 }} />
                 </View>
               </Pressable>
@@ -82,7 +83,7 @@ export default function Mazzi() {
             <Svg width={30} height={30} viewBox="0 0 24 24">
               <Path d={ICO_PLUS} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
             </Svg>
-            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.3 }}>{decks.length ? "Nuovo mazzo" : "Nuovo mazzo"}</Text>
+            <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.3 }}>{decks.length ? tx("Nuovo mazzo") : tx("Nuovo mazzo")}</Text>
           </Pressable>
         </View>
         <BanNote />

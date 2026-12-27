@@ -2,6 +2,7 @@
 // griglia a immagini (.tile: carta, barretta dei colori, nome, tipo · livello e numero · rarità con il cuore, −/+ e prezzi).
 // Dal 13 dicembre 2026 (Fase 1.2) la vista a elenco non c'è più. Pulsanti − e + nel riquadro unico: tenendo premuto ±4 (e altre 4 continuando a tenere);
 // toccando il numero si scrive quante copie.
+import { tx, loc } from "./i18n";
 import { ReactNode, memo, useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, Linking, Pressable, View, useWindowDimensions } from "react-native";
 import { DISPLAY, Text, TextInput } from "./Text";
@@ -105,7 +106,7 @@ export function QtyControl({ c, value, onSet, plusOff, big, fill, plus, onBlocke
         onPressIn={() => !full && !mode && start(sign)}
         onPressOut={stop}
         disabled={full || lock}
-        accessibilityLabel={lock ? "Carta bandita" : isPlus ? "Una in più (tieni premuto per aggiungerne 4)" : "Una in meno (tieni premuto per toglierne 4)"}
+        accessibilityLabel={lock ? tx("Carta bandita") : isPlus ? tx("Una in più (tieni premuto per aggiungerne 4)") : tx("Una in meno (tieni premuto per toglierne 4)")}
         style={{ width: sz, height: sz, borderRadius: sz < 38 ? 10 : 11, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accent : "transparent", opacity: lock ? 0.6 : dim ? 0.35 : 1 }}
       >
         {lock ? lockIco : mode === "max" ? <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 9.6 }}>MAX</Text> : <Text style={{ color: on ? t.accentInk : t.ink, fontSize: 17.6, lineHeight: 20 }}>{label}</Text>}
@@ -138,7 +139,7 @@ export function QtyControl({ c, value, onSet, plusOff, big, fill, plus, onBlocke
             setTxt(String(n));
             setEdit(true);
           }}
-          accessibilityLabel="Scrivi il numero di copie"
+          accessibilityLabel={tx("Scrivi il numero di copie")}
           hitSlop={4}
         >
           <Text style={{ minWidth: 22, textAlign: "center", color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 15, fontVariant: ["tabular-nums"] }}>{n}</Text>
@@ -178,7 +179,7 @@ export function FavButton({ c, size = 24, onToggled, box, tile }: { c: Card; siz
         onToggled && onToggled(!on);
       }}
       accessibilityRole="button"
-      accessibilityLabel={on ? "Togli dalle preferite" : "Aggiungi alle preferite"}
+      accessibilityLabel={on ? tx("Togli dalle preferite") : tx("Aggiungi alle preferite")}
       accessibilityState={{ selected: on }}
       style={tile ? { width: 48, height: 48, alignItems: "flex-end", justifyContent: "center", paddingRight: 1 } : box ? { width: 40, height: 34, marginVertical: -4, marginRight: 4, alignItems: "center", justifyContent: "center" } : undefined}
     >
@@ -235,7 +236,7 @@ export function ListLines({ c, lines = 1 }: { c: Card; lines?: number }) {
   );
 }
 
-const eurC = (v: number) => (v >= 100 ? Math.round(v).toLocaleString("it-IT") : eurN(v));
+const eurC = (v: number) => (v >= 100 ? Math.round(v).toLocaleString(loc()) : eurN(v));
 const open = (u: string | null) => u && Linking.openURL(u);
 
 // riga prezzo compatta (.pline): logo · valore · MIN/TR; toccandola si apre il negozio
@@ -263,10 +264,10 @@ function PLine({ shop, c, ghost }: { shop: "cm" | "ct"; c: Card; ghost?: boolean
     if (p && p[0] != null) (v = p[0]), (tag = "MIN");
   }
   return (
-    <Pressable onPress={() => open(shop === "cm" ? cmUrl(c) : ctUrl(c))} accessibilityLabel={shop === "cm" ? "Apri la carta su Cardmarket" : "Apri la carta su CardTrader"} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 8, backgroundColor: t.surface2 }}>
+    <Pressable onPress={() => open(shop === "cm" ? cmUrl(c) : ctUrl(c))} accessibilityLabel={shop === "cm" ? tx("Apri la carta su Cardmarket") : tx("Apri la carta su CardTrader")} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 8, backgroundColor: t.surface2 }}>
       {shop === "cm" ? <CmMark /> : <CtMark />}
       <Text style={{ flex: 1, textAlign: "center", color: v == null ? t.ink2 : t.ink, fontWeight: v == null ? "500" : "600", fontSize: 12.5, lineHeight: 14, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-        {v == null ? "N/D" : eurC(v) + " €"}
+        {v == null ? tx("N/D") : eurC(v) + " €"}
       </Text>
       <View style={{ width: 31, paddingVertical: 2, borderWidth: 1, borderColor: tag ? t.line : "transparent", borderRadius: 4, alignItems: "center" }}>
         <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 9.3, lineHeight: 10, letterSpacing: 0.5 }}>{tag || " "}</Text>
@@ -351,7 +352,7 @@ export function OwnToggle({ on, set }: { on: boolean; set: (v: boolean) => void 
   const t = useTheme();
   return (
     <View style={{ flexDirection: "row", borderWidth: 1, borderColor: t.line, borderRadius: 10, overflow: "hidden" }}>
-      {([[false, "Tutte"], [true, "Possedute"]] as [boolean, string][]).map(([v, lab]) => (
+      {([[false, tx("Tutte")], [true, tx("Possedute")]] as [boolean, string][]).map(([v, lab]) => (
         <Pressable key={lab} onPress={() => set(v)} accessibilityRole="button" accessibilityState={{ selected: on === v }} style={{ paddingVertical: 8, paddingHorizontal: 12, backgroundColor: on === v ? t.surface : "transparent" }}>
           <Text style={{ color: on === v ? t.ink : t.ink2, fontSize: 13, fontWeight: "600" }}>{lab}</Text>
         </Pressable>
@@ -361,11 +362,11 @@ export function OwnToggle({ on, set }: { on: boolean; set: (v: boolean) => void 
 }
 
 // numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
-export function CountRow({ n, l = ["carta", "carte"], top = 14, right }: { n: number; l?: [string, string]; top?: number; right?: ReactNode }) {
+export function CountRow({ n, l = [tx("carta"), tx("carte")], top = 14, right }: { n: number; l?: [string, string]; top?: number; right?: ReactNode }) {
   const t = useTheme();
   return (
     <View style={{ minHeight: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: top, marginBottom: 8 }}>
-      <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString("it-IT") + " " + l[n === 1 ? 0 : 1]}</Text>
+      <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"] }}>{n.toLocaleString(loc()) + " " + l[n === 1 ? 0 : 1]}</Text>
       {right}
     </View>
   );

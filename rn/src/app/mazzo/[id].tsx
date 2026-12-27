@@ -1,6 +1,7 @@
 // Editor del mazzo (come sul telefono nell'app attuale): nome, azioni (esporta, importa, svuota, copertina, elimina), conteggi,
 // curva che porta al livello, stato (valido / bozza / problemi), il mazzo in pile per livello con "+ Aggiungi",
 // barra "Cerca e aggiungi carte…" che apre il foglio di ricerca, e la vista Statistiche.
+import { tx } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, BackHandler, Easing, Keyboard, Linking, PanResponder, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Sheet, SheetScrollView } from "../../Sheet";
@@ -112,7 +113,7 @@ export default function Mazzo() {
   if (!d)
     return (
       <SafeAreaView style={s.screen}>
-        <Text style={{ color: t.ink2, padding: 16 }}>Mazzo non trovato.</Text>
+        <Text style={{ color: t.ink2, padding: 16 }}>{tx("Mazzo non trovato.")}</Text>
       </SafeAreaView>
     );
   const st = deckStats(d);
@@ -169,7 +170,7 @@ export default function Mazzo() {
   }
 
   return (
-    <Screen bs={bar} title="Mazzo" back={() => (router.canGoBack() ? router.back() : router.replace("/mazzi"))}>
+    <Screen bs={bar} title={tx("Mazzo")} back={() => (router.canGoBack() ? router.back() : router.replace("/mazzi"))}>
       <View pointerEvents="none" onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
       <ScrollView ref={scroll} onLayout={(e) => void (viewH.current = e.nativeEvent.layout.height)} onScroll={(e) => ((scrollY.current = e.nativeEvent.contentOffset.y), bar.onScroll(e))} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: add ? Math.max(winH * 0.64, areaH) : view === "deck" ? 100 : 28 }}>
         {/* intestazione (.mdkh): indietro, nome del mazzo, freccia che apre le azioni */}
@@ -179,7 +180,7 @@ export default function Mazzo() {
             value={name}
             onChangeText={setName}
             maxLength={60}
-            accessibilityLabel="Nome del mazzo"
+            accessibilityLabel={tx("Nome del mazzo")}
             onFocus={() => setNameFocus(true)}
             onBlur={() => {
               setNameFocus(false);
@@ -189,33 +190,33 @@ export default function Mazzo() {
             onSubmitEditing={commitName}
             style={{ flex: 1, minWidth: 0, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, paddingVertical: 6, borderBottomWidth: 1.5, borderStyle: "dashed", borderColor: nameFocus ? t.accent : "transparent" }}
           />
-          <Pressable onPress={() => setActs(!acts)} accessibilityLabel={(acts ? "Nascondi" : "Mostra") + " le azioni del mazzo: esporta, importa, svuota, copertina, elimina"} accessibilityState={{ expanded: acts }} style={{ width: 44, height: 44, borderRadius: R.btn, alignItems: "center", justifyContent: "center" }}>
+          <Pressable onPress={() => setActs(!acts)} accessibilityLabel={tx("{0} le azioni del mazzo: esporta, importa, svuota, copertina, elimina", (acts ? tx("Nascondi") : tx("Mostra")))} accessibilityState={{ expanded: acts }} style={{ width: 44, height: 44, borderRadius: R.btn, alignItems: "center", justifyContent: "center" }}>
             <Chevron color={t.ink} up={acts} />
           </Pressable>
         </View>
         {acts ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
             <Btn
-              label="Esporta"
+              label={tx("Esporta")}
               style={{ flex: 1, paddingHorizontal: 8 }}
               onPress={async () => {
                 await Clipboard.setStringAsync(deckText(d));
-                toast("Lista copiata negli appunti.");
+                toast(tx("Lista copiata negli appunti."));
               }}
             />
-            <Btn label="Importa" style={{ flex: 1, paddingHorizontal: 8 }} onPress={() => setImp(true)} />
-            <Btn label="Svuota" style={{ flex: 1, paddingHorizontal: 8 }} onPress={() => setCfm("empty")} />
-            <Pressable onPress={() => setCfm("del")} accessibilityLabel="Elimina mazzo" style={{ width: 44, height: 42, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" }}>
+            <Btn label={tx("Importa")} style={{ flex: 1, paddingHorizontal: 8 }} onPress={() => setImp(true)} />
+            <Btn label={tx("Svuota")} style={{ flex: 1, paddingHorizontal: 8 }} onPress={() => setCfm("empty")} />
+            <Pressable onPress={() => setCfm("del")} accessibilityLabel={tx("Elimina mazzo")} style={{ width: 44, height: 42, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, alignItems: "center", justifyContent: "center" }}>
               <Svg width={19} height={19} viewBox="0 0 24 24">
                 <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" stroke={t.cards.Red} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </Svg>
             </Pressable>
-            <Btn label="Modifica copertina mazzo" icon="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9.5h.01" style={{ width: "100%" }} onPress={() => setCover(true)} />
+            <Btn label={tx("Modifica copertina mazzo")} icon="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9.5h.01" style={{ width: "100%" }} onPress={() => setCover(true)} />
           </View>
         ) : null}
         {imp ? (
           <ImportPanel
-            label="Sostituisci il contenuto"
+            label={tx("Sostituisci il contenuto")}
             onClose={() => setImp(false)}
             onDone={(cards) => {
               d.cards = cards;
@@ -231,7 +232,7 @@ export default function Mazzo() {
         <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 14 }}>
           {(
             [
-              ["Principale", st.main, 50, st.main === 50],
+              [tx("Principale"), st.main, 50, st.main === 50],
               ["Digi-Egg", st.egg, 5, st.egg <= 5],
             ] as [string, number, number, boolean][]
           ).map(([l, v, mx, ok]) => (
@@ -243,10 +244,10 @@ export default function Mazzo() {
           ))}
           {st.main > 0 ? (
             <View style={{ width: "100%", marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: t.line }}>
-              <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 6 }}>{"Curva dei livelli"}</Text>
+              <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 6 }}>{tx("Curva dei livelli")}</Text>
               <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6, height: 74 }}>
                 {curve.map(([g, n]) => (
-                  <Pressable key={g} disabled={!n || view !== "deck"} onPress={() => goTo(g)} accessibilityLabel={"Vai a " + g} style={{ flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 3 }}>
+                  <Pressable key={g} disabled={!n || view !== "deck"} onPress={() => goTo(g)} accessibilityLabel={tx("Vai a {0}", g)} style={{ flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 3 }}>
                     <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.9 }}>{n}</Text>
                     <View style={{ width: "100%", height: Math.max(2, Math.round((n / cmax) * 40)), borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: /^Lv/.test(g) ? t.accent : t.cyan }} />
                     <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.9 }}>{g === "Tamer" ? "Tam." : g === "Option" ? "Opt." : g}</Text>
@@ -257,13 +258,13 @@ export default function Mazzo() {
           ) : null}
           {!st.problems.length ? (
             <View style={{ width: "100%", borderRadius: R.chip, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: "rgba(74,222,128,.14)" }}>
-              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>✓ Mazzo valido.</Text>
+              <Text style={{ color: t.ok, fontWeight: "600", fontSize: 13.6 }}>{tx("✓ Mazzo valido.")}</Text>
             </View>
           ) : (
             <>
               {st.main < 50 ? (
                 <View style={{ width: "100%", borderRadius: R.chip, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: t.accentSoft }}>
-                  <Text style={{ color: t.accent, fontWeight: "600", fontSize: 13.6 }}>{"Bozza · " + (50 - st.main === 1 ? "manca 1 carta" : "mancano " + (50 - st.main) + " carte") + " al mazzo principale."}</Text>
+                  <Text style={{ color: t.accent, fontWeight: "600", fontSize: 13.6 }}>{tx("Bozza · {0} al mazzo principale.", (50 - st.main === 1 ? tx("manca 1 carta") : tx("mancano {0} carte", (50 - st.main))))}</Text>
                 </View>
               ) : null}
               {others.length ? (
@@ -284,8 +285,8 @@ export default function Mazzo() {
         <View style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2, marginVertical: 14 }}>
           {(
             [
-              ["deck", "Mazzo · " + tot],
-              ["stats", "Statistiche"],
+              ["deck", tx("Mazzo · {0}", tot)],
+              ["stats", tx("Statistiche")],
             ] as ["deck" | "stats", string][]
           ).map(([v, l]) => {
             const on = view === v;
@@ -315,10 +316,10 @@ export default function Mazzo() {
                 <View key={g} onLayout={(e) => (pos.current[g] = e.nativeEvent.layout.y)}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 }}>
                     <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{g}</Text>
-                    <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>{n + (n === 1 ? " carta" : " carte")}</Text>
-                    <Pressable onPress={() => addTo(g)} accessibilityLabel={"Aggiungi carte a " + g} style={{ marginLeft: "auto", minHeight: 38, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 5 }}>
+                    <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>{n + (n === 1 ? tx(" carta") : tx(" carte"))}</Text>
+                    <Pressable onPress={() => addTo(g)} accessibilityLabel={tx("Aggiungi carte a {0}", g)} style={{ marginLeft: "auto", minHeight: 38, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, flexDirection: "row", alignItems: "center", gap: 5 }}>
                       <Text style={{ color: t.accent, fontSize: 17.6, lineHeight: 18 }}>+</Text>
-                      <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>Aggiungi</Text>
+                      <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 13.6 }}>{tx("Aggiungi")}</Text>
                     </Pressable>
                   </View>
                   <View onLayout={(e) => (pos.current["w|" + g] = e.nativeEvent.layout.y)} style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 12 }}>
@@ -338,7 +339,7 @@ export default function Mazzo() {
                         <DeckQty d={d} c={selC} onChange={(a, b) => !b && setSel(null)} />
                         <BanBadge c={selC} d={d} />
                       </View>
-                      <Pressable onPress={() => openCard(selC, cards, d.id)} accessibilityLabel={"Apri la scheda di " + selC.name} style={{ width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" }}>
+                      <Pressable onPress={() => openCard(selC, cards, d.id)} accessibilityLabel={tx("Apri la scheda di {0}", selC.name)} style={{ width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" }}>
                         <Svg width={22} height={22} viewBox="0 0 24 24">
                           <Circle cx={12} cy={12} r={9} stroke={t.accent} strokeWidth={2} fill="none" />
                           <Path d="M12 11v6M12 7.5v.5" stroke={t.accent} strokeWidth={2} strokeLinecap="round" />
@@ -351,8 +352,8 @@ export default function Mazzo() {
             })}
             {!groups.length ? (
               <View style={{ paddingVertical: 36, paddingHorizontal: 8, alignItems: "center", gap: 16 }}>
-                <Text style={{ color: t.ink2, textAlign: "center" }}>Mazzo vuoto.</Text>
-                <Btn label="Aggiungi carte" pri icon={ICO_PLUS} onPress={() => openAdd()} />
+                <Text style={{ color: t.ink2, textAlign: "center" }}>{tx("Mazzo vuoto.")}</Text>
+                <Btn label={tx("Aggiungi carte")} pri icon={ICO_PLUS} onPress={() => openAdd()} />
               </View>
             ) : null}
           </View>
@@ -376,11 +377,9 @@ export default function Mazzo() {
           </Svg>
           <Pressable onPress={() => openAdd()} style={{ flex: 1, minWidth: 0, height: 48, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, boxShadow: "0 6px 18px rgba(0,0,0,.18)" }}>
             <SearchIcon color={t.accent} />
-            <Text style={{ color: t.ink2, fontSize: 16 }} numberOfLines={1}>
-              Cerca e aggiungi carte…
-            </Text>
+            <Text style={{ color: t.ink2, fontSize: 16 }} numberOfLines={1}>{tx("Cerca e aggiungi carte…")}</Text>
           </Pressable>
-          <SquareBtn size={48} onPress={() => openAdd(true)} label="Filtra">
+          <SquareBtn size={48} onPress={() => openAdd(true)} label={tx("Filtra")}>
             <FilterIcon color={t.ink} />
           </SquareBtn>
         </View>
@@ -408,9 +407,9 @@ export default function Mazzo() {
       <CoverPicker visible={cover} d={d} onClose={() => setCover(false)} />
       <ConfirmBox
         visible={cfm === "empty"}
-        title={["Svuotare il mazzo ", d.name, "?"]}
-        text="Tutte le carte saranno rimosse."
-        ok="Svuota"
+        title={[tx("Svuotare il mazzo "), d.name, "?"]}
+        text={tx("Tutte le carte saranno rimosse.")}
+        ok={tx("Svuota")}
         onClose={() => setCfm("")}
         onOk={() => {
           d.cards = {};
@@ -420,9 +419,9 @@ export default function Mazzo() {
       />
       <ConfirmBox
         visible={cfm === "del"}
-        title={["Eliminare il mazzo ", d.name, "?"]}
-        text="L'operazione è definitiva."
-        ok="Elimina"
+        title={[tx("Eliminare il mazzo "), d.name, "?"]}
+        text={tx("L'operazione è definitiva.")}
+        ok={tx("Elimina")}
         onClose={() => setCfm("")}
         onOk={() => {
           deleteDeck(d.id);
@@ -438,7 +437,7 @@ function Pile({ c, q, on, isNew, onPress, onLayout }: { c: Card; q: number; on: 
   const t = useTheme();
   const n = Math.min(q, 4);
   return (
-    <Pressable onLayout={onLayout} onPress={onPress} accessibilityLabel={c.name + " " + c.code + ", " + q + (q === 1 ? " copia" : " copie")} accessibilityState={{ selected: on }} style={{ flexDirection: "row", borderRadius: 7, outlineWidth: on || isNew ? 2 : 0, outlineColor: t.accent, outlineOffset: 3, outlineStyle: "solid" } as any}>
+    <Pressable onLayout={onLayout} onPress={onPress} accessibilityLabel={c.name + " " + c.code + ", " + q + (q === 1 ? tx(" copia") : tx(" copie"))} accessibilityState={{ selected: on }} style={{ flexDirection: "row", borderRadius: 7, outlineWidth: on || isNew ? 2 : 0, outlineColor: t.accent, outlineOffset: 3, outlineStyle: "solid" } as any}>
       {Array.from({ length: n }).map((_, i) => (
         <View key={i} style={{ width: 74, height: 103, marginLeft: i ? -58 : 0, borderRadius: 6, overflow: "hidden", borderWidth: 1, borderColor: t.line, backgroundColor: t.cards[c.colors[0]] || t.surface2, boxShadow: "-5px 0 10px rgba(0,0,0,.3)" }}>
           <Image source={cardSrc(c, 74)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" />
@@ -449,7 +448,7 @@ function Pile({ c, q, on, isNew, onPress, onLayout }: { c: Card; q: number; on: 
       </View>
       {isNew ? (
         <View style={{ position: "absolute", left: 6, right: 6, top: "40%", paddingVertical: 2, borderRadius: 5, backgroundColor: t.accent, alignItems: "center" }}>
-          <Text style={{ color: t.accentInk, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.2 }}>Nuova</Text>
+          <Text style={{ color: t.accentInk, fontFamily: DISPLAY, fontWeight: "700", fontSize: 11.2 }}>{tx("Nuova")}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -651,7 +650,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
     <Animated.View style={{ position: "absolute", left: 0, right: 0, bottom: kb, height: hp.interpolate({ inputRange: [0, half, tall], outputRange: [half, half, tall], extrapolate: "clamp" }), transform: [{ translateY: hp.interpolate({ inputRange: [0, half, tall], outputRange: [half + 40, 0, 0], extrapolate: "clamp" }) }] }}>
       <Animated.View style={{ flex: 1, transform: [{ translateY: pull.d }], backgroundColor: t.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: t.line, boxShadow: "0 -14px 36px rgba(0,0,0,.35)", paddingHorizontal: GRID_SIDE }}>
       <View {...gripPan.panHandlers}>
-      <Pressable onPress={() => snap(full ? "half" : "full")} accessibilityLabel="Ingrandisci o riduci la ricerca" style={{ height: 26, alignItems: "center", justifyContent: "center" }}>
+      <Pressable onPress={() => snap(full ? "half" : "full")} accessibilityLabel={tx("Ingrandisci o riduci la ricerca")} style={{ height: 26, alignItems: "center", justifyContent: "center" }}>
         <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.line }} />
       </Pressable>
       <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
@@ -661,11 +660,11 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
           </View>
           <TextInput value={q} onChangeText={setQ} autoFocus={!!focus && !openF} onFocus={onFocusQ} placeholder={qmHolder(f.qm)} placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="search" style={{ height: 44, paddingLeft: 42, paddingRight: 12, color: t.ink, fontSize: 16 }} />
         </View>
-        <SquareBtn size={46} shadow={false} onPress={() => (Keyboard.dismiss(), setFOpen(true))} on={!!nf} badge={nf} label={"Filtri" + (nf ? ": " + nf + (nf === 1 ? " attivo" : " attivi") : "")}>
+        <SquareBtn size={46} shadow={false} onPress={() => (Keyboard.dismiss(), setFOpen(true))} on={!!nf} badge={nf} label={tx("Filtri{0}", (nf ? ": " + nf + (nf === 1 ? tx(" attivo") : tx(" attivi")) : ""))}>
           <FilterIcon color={t.ink} />
         </SquareBtn>
         <Pressable onPress={shut} style={{ height: 46, justifyContent: "center", paddingRight: 4 }}>
-          <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>Fine</Text>
+          <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>{tx("Fine")}</Text>
         </Pressable>
       </View>
       {nf ? (
@@ -704,12 +703,12 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
         }}
         style={{ flex: 1, transform: [{ translateY: pull.neg }] }} contentContainerStyle={[pull.pad, { paddingTop: PULL_S + DK_GAP + DK_FADE, paddingBottom: 16 + ins.bottom }]}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.2, letterSpacing: 1.35, textTransform: "uppercase" }}>{!filt ? "Cerca una carta" : list.length + (list.length === 1 ? " carta trovata" : " carte trovate")}</Text>
+          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 11.2, letterSpacing: 1.35, textTransform: "uppercase" }}>{!filt ? tx("Cerca una carta") : list.length + (list.length === 1 ? tx(" carta trovata") : tx(" carte trovate"))}</Text>
         </View>
         {!filt ? (
-          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>Nome, codice o parola dell'effetto.</Text>
+          <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 18 }}>{tx("Nome, codice o parola dell'effetto.")}</Text>
         ) : !list.length ? (
-          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessun risultato.</Text>
+          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{tx("Nessun risultato.")}</Text>
         ) : (
           rows.map((r) => (
             <View
@@ -728,7 +727,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
         )}
         {list.length > shown ? (
           <Pressable onPress={() => setShown(shown + 40)} style={{ paddingTop: 14, paddingBottom: 18, alignItems: "center" }}>
-            <Text style={{ color: t.ink2, fontSize: 13.1 }}>Caricamento di altre carte…</Text>
+            <Text style={{ color: t.ink2, fontSize: 13.1 }}>{tx("Caricamento di altre carte…")}</Text>
           </Pressable>
         ) : null}
       </Animated.ScrollView>
@@ -776,7 +775,7 @@ function Stats({ d }: { d: any }) {
   const totc = cols.reduce((m, x) => m + x[1], 0) || 1;
   return (
     <View style={{ gap: 10 }}>
-      <Panel title="Composizione">
+      <Panel title={tx("Composizione")}>
         <View style={{ flexDirection: "row", gap: 6 }}>
           {Object.keys(comp).map((k) => (
             <View key={k} style={{ flex: 1, alignItems: "center" }}>
@@ -787,7 +786,7 @@ function Stats({ d }: { d: any }) {
         </View>
       </Panel>
       {cols.length > 0 && (
-        <Panel title="Colori">
+        <Panel title={tx("Colori")}>
           <View style={{ flexDirection: "row", height: 10, borderRadius: 99, overflow: "hidden", gap: 2, marginBottom: 8 }}>
             {cols.map(([x, n]) => (
               <View key={x} style={{ flex: n / totc, minWidth: 3, backgroundColor: t.cards[x] }} />
@@ -803,20 +802,20 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
-      <Panel title="Copie in collezione">
+      <Panel title={tx("Copie in collezione")}>
         {av.required === 0 ? (
-          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>Mazzo vuoto.</Text>
+          <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>{tx("Mazzo vuoto.")}</Text>
         ) : (
           <View style={{ gap: 14 }}>
-            <AvailRow label="Per giocare" h={av.playable} n={av.required} color={t.accent} note="Qualsiasi versione." />
-            <AvailRow label="Versioni scelte" h={av.exact} n={av.required} color={t.cyan} note="Solo le versioni del mazzo." />
+            <AvailRow label={tx("Per giocare")} h={av.playable} n={av.required} color={t.accent} note={tx("Qualsiasi versione.")} />
+            <AvailRow label={tx("Versioni scelte")} h={av.exact} n={av.required} color={t.cyan} note={tx("Solo le versioni del mazzo.")} />
             {/* 13 dicembre 2026 (Fase 4): lista degli acquisti, da qui (nessuna scheda in più in basso) */}
-            <Btn label="Lista degli acquisti" onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
+            <Btn label={tx("Lista degli acquisti")} onPress={() => router.push({ pathname: "/lista/[id]", params: { id: d.id } } as any)} height={44} />
             {av.unknown ? (
               <View style={{ borderLeftWidth: 3, borderLeftColor: t.accent, paddingLeft: 10 }}>
-                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{"Da verificare: " + av.unknown + (av.unknown === 1 ? " copia" : " copie")}</Text>
+                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.4 }}>{tx("Da verificare: {0}{1}", av.unknown, (av.unknown === 1 ? tx(" copia") : tx(" copie")))}</Text>
                 <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17, marginTop: 2 }}>
-                  {"Non riconosciute dal catalogo: " + av.unresolved.map((x) => x.k + " ×" + x.n).join(", ") + "."}
+                  {tx("Non riconosciute dal catalogo: {0}.", av.unresolved.map((x) => x.k + " ×" + x.n).join(", "))}
                 </Text>
               </View>
             ) : null}
@@ -832,7 +831,7 @@ function Stats({ d }: { d: any }) {
 function AvailRow({ label, h, n, color, note }: { label: string; h: number; n: number; color: string; note: string }) {
   const t = useTheme();
   return (
-    <View accessible accessibilityLabel={label + ": " + h + " su " + n + ". " + note}>
+    <View accessible accessibilityLabel={tx("{0}: {1} su {2}. {3}", label, h, n, note)}>
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }}>{label}</Text>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6, fontVariant: ["tabular-nums"] }}>{h + " / " + n}</Text>
@@ -855,7 +854,7 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
     else delete d.cover;
     d.upd = Date.now();
     saveDecks();
-    toast(k ? "Copertina: " + (BYKEY[k] ? BYKEY[k].name : k) + "." : "Copertina automatica.");
+    toast(k ? tx("Copertina: {0}.", (BYKEY[k] ? BYKEY[k].name : k)) : tx("Copertina automatica."));
     onClose();
   };
   const Item = ({ c, label, on, onPress }: { c: Card | null; label: string; on: boolean; onPress: () => void }) => (
@@ -870,10 +869,10 @@ function CoverPicker({ visible, d, onClose }: { visible: boolean; d: any; onClos
     <Sheet visible={visible} onClose={onClose} maxH={0.80} scrim="rgba(0,0,0,.55)">
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, flexShrink: 1 }}>
         <SheetScrollView contentContainerStyle={{ padding: 16 }}>
-          <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>Modifica copertina mazzo</Text>
-          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? "Scegli una carta." : "Mazzo vuoto."}</Text>
+          <Text style={{ color: t.ink, fontSize: 20, fontWeight: "800" }}>{tx("Modifica copertina mazzo")}</Text>
+          <Text style={{ color: t.ink2, marginTop: 4, marginBottom: 12 }}>{seen.length ? tx("Scegli una carta.") : tx("Mazzo vuoto.")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-            <Item c={ac} label="Automatica" on={auto} onPress={() => pick()} />
+            <Item c={ac} label={tx("Automatica")} on={auto} onPress={() => pick()} />
             {seen.map((c) => (
               <Item key={c.k} c={c} label={c.code} on={!auto && d.cover === c.k} onPress={() => pick(c.k)} />
             ))}

@@ -6,6 +6,7 @@
 // immagini nuove e aggiornate, done = firma dell'elenco completato, paused = messa in pausa, miss = immagini che il sito
 // non ha (si riprovano a ogni avvio), ps = prodotti scaricati uno per uno, x = prodotti tolti a mano da "Tutto in HD",
 // run = scaricamento in corso (se l'app viene chiusa riprende al prossimo avvio).
+import { tx, loc } from "./i18n";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -89,9 +90,9 @@ export function items(scope: string): List {
 }
 export function mb(b: number) {
   const m = b / 1048576;
-  return m >= 100 ? Math.round(m / 10) * 10 + " MB" : m >= 10 ? Math.round(m) + " MB" : (Math.round(m * 10) / 10).toLocaleString("it-IT") + " MB";
+  return m >= 100 ? Math.round(m / 10) * 10 + " MB" : m >= 10 ? Math.round(m) + " MB" : (Math.round(m * 10) / 10).toLocaleString(loc()) + " MB";
 }
-export const label = (scope: string) => (scope === "t" ? "Miniature" : scope === "hd" ? "Tutto in HD" : scope === "upd" ? "Immagini nuove e aggiornate" : SETBY[scope] ? SETBY[scope].code + " · " + SETBY[scope].name : "Prodotto");
+export const label = (scope: string) => (scope === "t" ? tx("Miniature") : scope === "hd" ? tx("Tutto in HD") : scope === "upd" ? tx("Immagini nuove e aggiornate") : SETBY[scope] ? SETBY[scope].code + " · " + SETBY[scope].name : tx("Prodotto"));
 export const count = (list: Item[]) => list.reduce((a, x) => a + (HAVE.has(x.n) ? 1 : 0), 0);
 export function missing(list: Item[]) {
   const m: Record<string, 1> = {};
@@ -163,7 +164,7 @@ function notify(R: Run, force?: boolean, msg?: string) {
   if (!force && now - notT < 1500) return;
   notT = now;
   const pc = R.total ? Math.floor((R.done / R.total) * 100) : 0;
-  BGD.update("Scaricamento immagini · " + label(R.scope), (msg ? msg + " · " : "") + R.done.toLocaleString("it-IT") + " di " + R.total.toLocaleString("it-IT") + " · " + pc + "%", R.done, R.total);
+  BGD.update(tx("Scaricamento immagini · {0}", label(R.scope)), tx("{0} di {1} · {2}%", (msg ? msg + " · " : "") + R.done.toLocaleString(loc()), R.total.toLocaleString(loc()), pc), R.done, R.total);
 }
 
 // riepilogo delle immagini nuove o aggiornate (12 novembre 2026, richiesta dell'utente: al posto dell'avviso in basso,
@@ -224,7 +225,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
   if (todo.length) {
     // pochi file: il servizio in sottofondo non serve
     if (BGD && todo.length >= 30)
-      BGD.start("Scaricamento immagini · " + label(scope), "Preparazione…", quiet).then((ok) => {
+      BGD.start(tx("Scaricamento immagini · {0}", label(scope)), tx("Preparazione…"), quiet).then((ok) => {
         if (!ok) return;
         if (R.end) return BGD && BGD.stop(); // già finito mentre partiva
         R.bg = true;
@@ -255,7 +256,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
           R.row++;
           if (Date.now() - lastOk > 20 * 60e3) {
             R.stop = true;
-            R.err = "Scaricamento interrotto: connessione assente.";
+            R.err = tx("Scaricamento interrotto: connessione assente.");
             break;
           }
           if (R.row < 3) await sleep(1000);
@@ -263,7 +264,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
             waitMs = Math.min(30e3, waitMs ? waitMs * 2 : 5e3);
             R.wait = true;
             tick();
-            notify(R, true, "In attesa della connessione…");
+            notify(R, true, tx("In attesa della connessione…"));
             await sleep(waitMs);
           }
           if (R.stop) break;
@@ -310,7 +311,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
       if (n) {
         NEWS_HOOK.show!(n);
         shown = true;
-      } else toast(R.newN.toLocaleString("it-IT") + (R.newN === 1 ? " immagine nuova o aggiornata scaricata." : " immagini nuove o aggiornate scaricate."));
+      } else toast(R.newN.toLocaleString(loc()) + (R.newN === 1 ? tx(" immagine nuova o aggiornata scaricata.") : tx(" immagini nuove o aggiornate scaricate.")));
     }
   }
   if (!shown) idle();

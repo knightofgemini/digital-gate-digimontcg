@@ -30,8 +30,10 @@ class BgDownloadService : Service() {
     fun build(ctx: Context, title: String?, text: String?, done: Int, total: Int): Notification {
       val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
-        val ch = NotificationChannel(CH, "Scaricamento immagini", NotificationManager.IMPORTANCE_LOW)
-        ch.description = "Avanzamento dello scaricamento delle immagini delle carte"
+        // nome del canale nelle impostazioni di Android, nella lingua del telefono
+        val it = java.util.Locale.getDefault().language == "it"
+        val ch = NotificationChannel(CH, if (it) "Scaricamento immagini" else "Image downloads", NotificationManager.IMPORTANCE_LOW)
+        ch.description = if (it) "Avanzamento dello scaricamento delle immagini delle carte" else "Progress of card image downloads"
         ch.setShowBadge(false)
         nm.createNotificationChannel(ch)
       }

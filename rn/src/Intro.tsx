@@ -1,6 +1,7 @@
 // Intro di avvio (come #dg-boot dell'app attuale): sfondo blu notte, tre anelli che girano e si allargano, il marchio Digivice,
 // pixel che convergono, la scritta DIGITAL GATE e DIGIMON TCG; dopo circa 1,2 s sfuma da sola, un tocco la chiude subito.
 // Nell'app a ogni avvio; sul web una volta per sessione. Con "riduci animazioni" niente movimento.
+import { tx } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -102,7 +103,7 @@ export function Intro() {
     transform: [{ rotate: k([d, d + dur * 0.7, d + dur], [-38, 26, 43]).interpolate({ inputRange: [-38, 43], outputRange: ["-38deg", "43deg"] }) }, { scale: k([d, d + dur * 0.7, d + dur], [0.76, 1, 1.32]) }],
   });
   return (
-    <Pressable onPress={finish} accessibilityLabel="Avvio di Digital Gate. Tocca per entrare." style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000 }}>
+    <Pressable onPress={finish} accessibilityLabel={tx("Avvio di Digital Gate. Tocca per entrare.")} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000 }}>
       {/* sfondo blu notte anche nel tema chiaro: ora e batteria chiare finché l'intro è visibile */}
       <StatusBar style="light" />
       {/* sfumatura finale su una superficie sola del telefono (renderToHardwareTextureAndroid): senza, a ogni fotogramma

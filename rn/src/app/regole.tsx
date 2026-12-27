@@ -1,6 +1,7 @@
 // Regole: domande e risposte ufficiali di Bandai sulle regole (27 novembre 2026, ramo `faq-carte`, richiesta
 // dell'utente), divise per argomento come sul sito (world.digimoncard.com/rule/, "Rule Q&A") e con una ricerca.
 // Dati in src/qa.json (`r`), aggiornati ogni notte da qa.yml; testi in inglese come sul sito, mai tradotti.
+import { tx } from "../i18n";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, ScrollView, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -13,15 +14,15 @@ import { Rich } from "../rich";
 
 // nomi delle sezioni del sito in italiano (solo le etichette dell'app; le domande restano in inglese)
 const CATS: [string, string][] = [
-  ["Basic Rules", "Regole base"],
-  ["Keyword Effects", "Parole chiave"],
-  ["Effect Timings", "Momenti degli effetti"],
-  ["Timings", "Tempistiche"],
-  ["Card Types", "Tipi di carta"],
-  ["Effect Icons", "Icone degli effetti"],
-  ["Glossary", "Glossario"],
+  ["Basic Rules", tx("Regole base")],
+  ["Keyword Effects", tx("Parole chiave")],
+  ["Effect Timings", tx("Momenti degli effetti")],
+  ["Timings", tx("Tempistiche")],
+  ["Card Types", tx("Tipi di carta")],
+  ["Effect Icons", tx("Icone degli effetti")],
+  ["Glossary", tx("Glossario")],
 ];
-const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+const MESI = [tx("gen"), tx("feb"), tx("mar"), tx("apr"), tx("mag"), tx("giu"), tx("lug"), tx("ago"), tx("set"), tx("ott"), tx("nov"), tx("dic")];
 // nome della voce con la stessa capsula del testo delle carte: le parole chiave come ＜Blocker＞, i momenti e le zone
 // sono già tra [ ] nel sito (27 novembre 2026, segnalato dall'utente: le voci erano testo semplice)
 // qui (a differenza della scheda carta) dalla più vecchia alla più recente, a parità di data per numero
@@ -59,9 +60,9 @@ export default function Regole() {
   const head = (
     <View>
       <Text style={{ color: t.ink2, fontSize: 13.5, lineHeight: 19, marginTop: -4, marginBottom: 10 }}>
-        {"Domande e risposte ufficiali, in inglese"}{d ? " · aggiornate al " + +d.slice(8) + " " + MESI[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : ""}{"."}
+        {tx("Domande e risposte ufficiali, in inglese")}{d ? tx(" · aggiornate al {0} {1} {2}", +d.slice(8), MESI[+d.slice(5, 7) - 1], d.slice(0, 4)) : ""}{"."}
       </Text>
-      <TextInput value={q} onChangeText={setQ} placeholder="Cerca (es. Blocker, security check)" placeholderTextColor={t.ink2} style={[s.search, { marginBottom: 10 }]} autoCorrect={false} returnKeyType="search" />
+      <TextInput value={q} onChangeText={setQ} placeholder={tx("Cerca (es. Blocker, security check)")} placeholderTextColor={t.ink2} style={[s.search, { marginBottom: 10 }]} autoCorrect={false} returnKeyType="search" />
       {q.trim().length < 2 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14, marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 6 }}>
           {CATS.map(([c, l]) => {
@@ -76,12 +77,12 @@ export default function Regole() {
           })}
         </ScrollView>
       ) : (
-        <Text style={{ color: t.ink2, fontSize: 12.5, marginBottom: 8 }}>{rows.length ? rows.length + (rows.length === 120 ? "+" : "") + " risultati" : "Nessun risultato."}</Text>
+        <Text style={{ color: t.ink2, fontSize: 12.5, marginBottom: 8 }}>{rows.length ? tx("{0} risultati", rows.length + (rows.length === 120 ? "+" : "")) : tx("Nessun risultato.")}</Text>
       )}
     </View>
   );
   return (
-    <Screen bs={bar} title="Regole">
+    <Screen bs={bar} title={tx("Regole")}>
       <FlatList
         data={rows}
         keyExtractor={(r) => r.k}

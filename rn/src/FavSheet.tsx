@@ -1,4 +1,5 @@
 // Foglio "Salva in…": preferite, liste personali e avviso di prezzo per una versione della carta (come nell'app attuale).
+import { tx } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Switch, View } from "react-native";
 import { Sheet, SheetScrollView } from "./Sheet";
@@ -82,25 +83,25 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
         <SheetScrollView contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 16, paddingBottom: 18 + insB, gap: 12 }} keyboardShouldPersistTaps="handled">
           <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: t.line }} />
           <View>
-            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>Salva in…</Text>
+            <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 19.2 }}>{tx("Salva in…")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 2 }}>{c.name + " · " + c.code + (c.suf ? " · " + (verLabel(c.ver) || "Alternative Art") : "") + (vk ? " · " + vk.code : "")}</Text>
           </View>
           <View style={{ borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: "hidden" }}>
-            <Row name="Preferite" sub={favCount() + (favCount() === 1 ? " carta" : " carte")} on={isFav(c)} fav onT={(v) => favSet(c, v)} />
+            <Row name={tx("Preferite")} sub={favCount() + (favCount() === 1 ? tx(" carta") : tx(" carte"))} on={isFav(c)} fav onT={(v) => favSet(c, v)} />
             {S.fav.l.map((L) => {
               const n = Object.keys(L.k).length;
-              return <Row key={L.id} name={L.n} sub={n + (n === 1 ? " carta" : " carte")} on={!!L.k[c.k]} onT={(v) => listToggle(L, c, v)} />;
+              return <Row key={L.id} name={L.n} sub={n + (n === 1 ? tx(" carta") : tx(" carte"))} on={!!L.k[c.k]} onT={(v) => listToggle(L, c, v)} />;
             })}
             {nw != null ? (
               <View style={{ flexDirection: "row", gap: 6, alignItems: "center", paddingVertical: 8, paddingHorizontal: 14 }}>
-                <TextInput autoFocus value={nw} onChangeText={setNw} placeholder="Nome della lista" placeholderTextColor={t.ink2} maxLength={40} onSubmitEditing={create} style={{ flex: 1, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.accent, backgroundColor: t.surface, color: t.ink, fontWeight: "500", fontSize: 14.4 }} />
+                <TextInput autoFocus value={nw} onChangeText={setNw} placeholder={tx("Nome della lista")} placeholderTextColor={t.ink2} maxLength={40} onSubmitEditing={create} style={{ flex: 1, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.accent, backgroundColor: t.surface, color: t.ink, fontWeight: "500", fontSize: 14.4 }} />
                 <Pressable onPress={create} style={{ minHeight: 36, paddingHorizontal: 14, justifyContent: "center", borderRadius: 999, backgroundColor: t.accent }}>
-                  <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 13.6 }}>Crea</Text>
+                  <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 13.6 }}>{tx("Crea")}</Text>
                 </Pressable>
               </View>
             ) : (
               <Pressable onPress={() => setNw("")} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 14 }}>
-                <Text style={{ color: t.accent, fontWeight: "600", fontSize: 14.4 }}>+ Nuova lista</Text>
+                <Text style={{ color: t.accent, fontWeight: "600", fontSize: 14.4 }}>{tx("+ Nuova lista")}</Text>
               </Pressable>
             )}
           </View>
@@ -109,13 +110,13 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
           <View style={{ gap: 10, borderWidth: 1, borderColor: t.line, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 20 }}>Avviso di prezzo</Text>
-                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>Segnala la carta quando il prezzo scende sotto la soglia.</Text>
+                <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 20 }}>{tx("Avviso di prezzo")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, lineHeight: 17 }}>{tx("Segnala la carta quando il prezzo scende sotto la soglia.")}</Text>
               </View>
               <Pressable
                 accessibilityRole="switch"
                 accessibilityState={{ checked: on }}
-                accessibilityLabel="Avviso di prezzo"
+                accessibilityLabel={tx("Avviso di prezzo")}
                 onPress={() => {
                   if (on) setAlert(c, null);
                   else {
@@ -137,7 +138,7 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
                     value={eurTxt != null ? eurTxt : eurN(S.fav.a[c.k])}
                     onChangeText={setEurTxt}
                     keyboardType="decimal-pad"
-                    accessibilityLabel="Soglia di prezzo in euro"
+                    accessibilityLabel={tx("Soglia di prezzo in euro")}
                     onEndEditing={commitEur}
                     onSubmitEditing={commitEur}
                     style={{ flex: 1, minWidth: 0, color: t.ink, fontWeight: "600", fontSize: 16 }}
@@ -154,14 +155,14 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
                   <View key={n} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     {k === "cm" ? <CmMark size={13} /> : <CtMark size={13} />}
                     <Text style={{ color: t.ink2, fontSize: 12.8 }}>{n}</Text>
-                    <Text style={{ marginLeft: "auto", color: t.ink, fontWeight: "600", fontSize: 12.8 }}>{v == null ? "N/D" : eurN(v) + " €"}</Text>
+                    <Text style={{ marginLeft: "auto", color: t.ink, fontWeight: "600", fontSize: 12.8 }}>{v == null ? tx("N/D") : eurN(v) + " €"}</Text>
                   </View>
                 ))}
               </View>
             </View>
           </View>
           <Pressable onPress={close} style={{ minHeight: 50, borderRadius: R.btn, backgroundColor: t.accent, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 16 }}>Fine</Text>
+            <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 16 }}>{tx("Fine")}</Text>
           </Pressable>
         </SheetScrollView>
     </Sheet>

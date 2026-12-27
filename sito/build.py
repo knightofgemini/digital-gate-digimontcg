@@ -45,7 +45,7 @@ def account(app):
         (s / f).write_text(x.replace(a, b), encoding="utf-8")
     ed("store.ts", '"@react-native-async-storage/async-storage"', '"./cloud"')
     x = (s / "app" / "info.tsx").read_text(encoding="utf-8")
-    y = re.sub(r'(\["Conservazione dei dati", )"(?:[^"\\\\]|\\\\.)*"', lambda m: m[1] + json.dumps("Online, nell'account: gli stessi dell'app Android. Senza accesso si perdono chiudendo il sito.", ensure_ascii=False), x)
+    y = re.sub(r'(\[tx\("Conservazione dei dati"\), )tx\("(?:[^"\\\\]|\\\\.)*"\)', lambda m: m[1] + json.dumps("Online, nell'account: gli stessi dell'app Android. Senza accesso si perdono chiudendo il sito.", ensure_ascii=False), x)
     if x == y: sys.exit("account: testo di Informazioni non trovato")
     (s / "app" / "info.tsx").write_text(y, encoding="utf-8")
 

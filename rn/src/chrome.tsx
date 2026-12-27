@@ -1,6 +1,8 @@
 // Cornice dell'app, come nell'app attuale sul telefono (body.mob): barra in alto con il marchio Digivice e l'ingranaggio,
 // foglio "Impostazioni" (fino al 27 dicembre 2026 "Altro", con i tre puntini: Personalizzazione, Immagini offline, Regole, Informazioni, tema), barra di navigazione in basso.
 // Le prossime uscite si vedono solo in Home ("All'orizzonte"), dal 13 dicembre 2026 (Fase 1.2).
+import { tx, lang } from "./i18n";
+import { CAN_PICK, langPref } from "./lang";
 import { AccIcon, AccRow } from "./AccRow";
 import { ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Animated, Easing, Keyboard, Platform, Pressable, View } from "react-native";
@@ -87,7 +89,7 @@ export function MoreSheet() {
       {/* scorre se le voci non ci stanno (testo grande del telefono) */}
       <SheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 + ins.bottom }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: t.line }} />
-        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>Impostazioni</Text>
+        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginTop: 6, marginBottom: 8 }}>{tx("Impostazioni")}</Text>
         <AccRow go={go} />
         <Row
           icon={
@@ -97,12 +99,12 @@ export function MoreSheet() {
               <Circle cx={10} cy={17} r={2.2} stroke={t.ink2} strokeWidth={2} fill="none" />
             </Svg>
           }
-          label="Personalizzazione"
+          label={tx("Personalizzazione")}
           onPress={() => go("/personalizzazione")}
         />
         <Row
           icon={<Icon name="offline" color={t.ink2} size={20} />}
-          label="Immagini offline"
+          label={tx("Immagini offline")}
           onPress={() => go("/offline")}
           right={
             // percentuale dello scaricamento in corso (come nel menu dell'app attuale)
@@ -119,10 +121,10 @@ export function MoreSheet() {
               <Path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5A2.5 2.5 0 0 0 6.5 24H20M9 7h7M9 11h5" stroke={t.ink2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" transform="translate(0 -1)" />
             </Svg>
           }
-          label="Regole"
+          label={tx("Regole")}
           onPress={() => go("/regole")}
         />
-        <Row icon={<Icon name="info" color={t.ink2} size={20} />} label="Informazioni" onPress={() => go("/info")} />
+        <Row icon={<Icon name="info" color={t.ink2} size={20} />} label={tx("Informazioni")} onPress={() => go("/info")} />
         {hasKey() ? (
           <Row
             icon={
@@ -145,8 +147,20 @@ export function MoreSheet() {
             onPress={() => go("/diciture")}
           />
         ) : null}
-        <Row icon={<ThemeIcon dark={t.dark} color={t.ink2} />} label={t.dark ? "Tema chiaro" : "Tema scuro"} onPress={() => setThemePref(t.dark ? "light" : "dark")} />
-        <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</Text>
+        {CAN_PICK ? (
+          <Row
+            icon={
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.6 2.5 3.8 5.6 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.6-3.8-9S9.4 5.5 12 3z" stroke={t.ink2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </Svg>
+            }
+            label={tx("Lingua")}
+            onPress={() => go("/lingua")}
+            right={<Text style={{ color: t.ink2, fontSize: FS.sm }}>{langPref() ? (lang() === "en" ? "English" : "Italiano") : tx("Automatica")}</Text>}
+          />
+        ) : null}
+        <Row icon={<ThemeIcon dark={t.dark} color={t.ink2} />} label={t.dark ? tx("Tema chiaro") : tx("Tema scuro")} onPress={() => setThemePref(t.dark ? "light" : "dark")} />
+        <Text onLongPress={() => go("/tagli")} suppressHighlighting style={{ color: t.ink2, fontSize: 11.8, marginTop: 14, lineHeight: 17 }}>{tx("Digital Gate - Digimon TCG · catalogo non ufficiale. Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.")}</Text>
       </SheetScrollView>
     </Sheet>
   );
@@ -165,10 +179,10 @@ function Bell({ color }: { color: string }) {
   return (
     <Pressable
       onPress={() => {
-        if (!openLastNews()) toast("Nessuna novità.");
+        if (!openLastNews()) toast(tx("Nessuna novità."));
       }}
       accessibilityRole="button"
-      accessibilityLabel={unseen ? "Novità: ci sono carte nuove da vedere" : "Novità: ultime carte arrivate"}
+      accessibilityLabel={unseen ? tx("Novità: ci sono carte nuove da vedere") : tx("Novità: ultime carte arrivate")}
       style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
     >
       <Svg width={21} height={21} viewBox="0 0 24 24">
@@ -189,7 +203,7 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
     <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingTop: 6 + inset, paddingBottom: 6 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 48 }}>
         {back ? (
-          <Pressable onPress={back} accessibilityLabel="Indietro" style={{ width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" }}>
+          <Pressable onPress={back} accessibilityLabel={tx("Indietro")} style={{ width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" }}>
             <Svg width={22} height={22} viewBox="0 0 24 24">
               <Path d="M15 5l-7 7 7 7" stroke={t.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </Svg>
@@ -200,7 +214,7 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
             {title}
           </Text>
         ) : (
-          <Pressable onPress={() => goTab("home")} accessibilityLabel="Digital Gate - Digimon TCG, vai alla Home" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 4 }}>
+          <Pressable onPress={() => goTab("home")} accessibilityLabel={tx("Digital Gate - Digimon TCG, vai alla Home")} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 4 }}>
             <DgMark size={28} />
             <Text numberOfLines={1} style={{ flexShrink: 1, color: ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 18, letterSpacing: 1.6, textTransform: "uppercase" }}>Digital Gate</Text>
           </Pressable>
@@ -208,7 +222,7 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
         {/* ordine scelto dall'utente (27 dicembre 2026): omino, ingranaggio, campanella; omino e campanella solo in Home */}
         <View style={{ flexDirection: "row" }}>
           {bell ? <AccIcon color={clear ? ink : t.ink2} go={(h) => router.navigate(h)} /> : null}
-          <Pressable onPress={() => openMore(true)} accessibilityRole="button" accessibilityLabel="Impostazioni" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+          <Pressable onPress={() => openMore(true)} accessibilityRole="button" accessibilityLabel={tx("Impostazioni")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
             <Svg width={21} height={21} viewBox="0 0 24 24">
               <Path d={GEAR} stroke={clear ? ink : t.ink2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </Svg>
@@ -348,10 +362,10 @@ export function useTabPad() {
 type TabId = "home" | "sets" | "cards" | "coll" | "deck";
 const TABS: [TabId, string, string, string][] = [
   ["home", "Home", "home", "/"],
-  ["sets", "Prodotti", "sets", "/prodotti"],
-  ["cards", "Carte", "cards", "/carte"],
-  ["coll", "Collezione", "coll", "/collezione"],
-  ["deck", "Mazzi", "deck", "/mazzi"],
+  ["sets", tx("Prodotti"), "sets", "/prodotti"],
+  ["cards", tx("Carte"), "cards", "/carte"],
+  ["coll", tx("Collezione"), "coll", "/collezione"],
+  ["deck", tx("Mazzi"), "deck", "/mazzi"],
 ];
 const TABROOTS = TABS.map((x) => x[3]);
 // Pagine senza barra in basso: scheda carta e scansione (a tutto schermo)
@@ -404,7 +418,7 @@ export function TabBar() {
       {TABS.map(([id, label, icon, href]) => {
         const on = cur === id;
         return (
-          <Pressable key={id} onPress={() => (on && TABROOTS.includes(path) ? null : goTab(id))} accessibilityLabel={id === "deck" && todo ? `${label}, ${todo} ${todo === 1 ? "mazzo da completare" : "mazzi da completare"}` : label} style={{ flex: 1, minHeight: 50, alignItems: "center", justifyContent: "center", gap: 3 }}>
+          <Pressable key={id} onPress={() => (on && TABROOTS.includes(path) ? null : goTab(id))} accessibilityLabel={id === "deck" && todo ? `${label}, ${todo} ${todo === 1 ? tx("mazzo da completare") : tx("mazzi da completare")}` : label} style={{ flex: 1, minHeight: 50, alignItems: "center", justifyContent: "center", gap: 3 }}>
             {on && <View style={{ position: "absolute", top: -7, width: 28, height: 2.5, borderRadius: 1.25, backgroundColor: t.accent }} />}
             <Icon name={icon} color={on ? t.accent : t.ink2} size={23} />
             <Text style={{ color: on ? t.accent : t.ink2, fontSize: FS.xs, fontWeight: on ? "700" : "500" }}>{label}</Text>

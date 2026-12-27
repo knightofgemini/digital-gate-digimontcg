@@ -3,6 +3,7 @@
 // "dgm-decks" mazzi. Così il backup dell'app attuale si importa così com'è.
 // "dgm-view" (vista elenco/griglia) e "dg-dkview" (vista della ricerca nel mazzo) restano nel telefono ma non si leggono più:
 // dal 13 dicembre 2026 (Fase 1.2) c'è solo la griglia, anche per chi aveva scelto l'elenco.
+import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BYKEY, Card, SETS, cardsOfSet, onData } from "./data";
@@ -216,7 +217,7 @@ export function exportText() {
 // unisce alla collezione già presente (per ogni versione tiene il numero di copie più alto) oppure sostituisce tutto.
 // Il testo viene controllato tutto prima di toccare i dati: un backup rovinato non cancella niente.
 export function importText(txt: string, replace: boolean): { ok: boolean; msg: string } {
-  const BAD = { ok: false, msg: "Testo non riconosciuto come backup." };
+  const BAD = { ok: false, msg: tx("Testo non riconosciuto come backup.") };
   let o: any;
   try {
     o = JSON.parse(txt.trim());
@@ -261,7 +262,7 @@ export function importText(txt: string, replace: boolean): { ok: boolean; msg: s
     saveDecks();
     const nq = Object.keys(q).length,
       nf = Object.keys(fv.f).length;
-    return { ok: true, msg: "Importate " + nq + (nq === 1 ? " voce" : " voci") + " della collezione, " + nf + (nf === 1 ? " preferita" : " preferite") + " e " + nd + (nd === 1 ? " mazzo." : " mazzi.") };
+    return { ok: true, msg: tx("Importate {0}{1} della collezione, {2}{3} e {4}{5}", nq, (nq === 1 ? tx(" voce") : tx(" voci")), nf, (nf === 1 ? tx(" preferita") : tx(" preferite")), nd, (nd === 1 ? tx(" mazzo.") : tx(" mazzi."))) };
   } catch (e) {
     return BAD;
   }

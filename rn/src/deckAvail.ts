@@ -10,6 +10,7 @@
 // Una chiave del mazzo che il catalogo non conosce è "da verificare": resta nel denominatore, fuori dai due conteggi.
 // Non legge né cambia altri mazzi, wishlist o collezione: ogni mazzo si confronta da solo con l'inventario.
 
+import { tx, dec, lang } from "./i18n.ts";
 export type AvailRow = { k: string; code: string; need: number; have: number };
 export type Avail = {
   required: number; // copie del mazzo (denominatore comune), comprese le Digi-Egg e quelle da verificare
@@ -85,18 +86,18 @@ export function buyExact(av: Avail, unitCents: (k: string) => number | null): Bu
   return r;
 }
 // centesimi → "2,30 €"
-export const centsText = (c: number) => (c / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €";
+export const centsText = (c: number) => dec((c / 100).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, lang() === "en" ? "," : ".") + " €";
 
 // testo di "Copia lista": nome del mazzo, modalità, codici e quantità (nomi delle carte in inglese come stampati)
 export type ListLine = { n: number; code: string; name: string; ver?: string; total?: number | null };
 export function listText(deck: string, mode: "play" | "exact", lines: ListLine[], unresolved: { k: string; n: number }[], est?: BuyEstimate): string {
-  const out = ["Digital Gate · Lista degli acquisti", "Mazzo: " + deck, "Modalità: " + (mode === "play" ? "Per giocare (qualsiasi versione)" : "Versioni scelte (solo le versioni del mazzo)")];
-  if (!lines.length) out.push(mode === "play" ? "Mazzo completo." : "Versioni scelte complete.");
-  for (const l of lines) out.push(l.n + "× " + l.code + " " + l.name + (l.ver ? " · " + l.ver : "") + (mode === "exact" ? " · " + (l.total == null ? "N/D" : centsText(l.total)) : ""));
+  const out = [tx("Digital Gate · Lista degli acquisti"), tx("Mazzo: {0}", deck), tx("Modalità: {0}", (mode === "play" ? tx("Per giocare (qualsiasi versione)") : tx("Versioni scelte (solo le versioni del mazzo)")))];
+  if (!lines.length) out.push(mode === "play" ? tx("Mazzo completo.") : tx("Versioni scelte complete."));
+  for (const l of lines) out.push(l.n + "× " + l.code + " " + l.name + (l.ver ? " · " + l.ver : "") + (mode === "exact" ? " · " + (l.total == null ? tx("N/D") : centsText(l.total)) : ""));
   if (mode === "exact" && est && est.missing) {
-    if (!est.priced) out.push("Stima non disponibile.");
-    else out.push("Stima: " + centsText(est.cents) + " senza spedizioni" + (est.unpriced ? " (" + est.unpriced + (est.unpriced === 1 ? " copia senza quotazione)" : " copie senza quotazione)") : ""));
+    if (!est.priced) out.push(tx("Stima non disponibile."));
+    else out.push(tx("Stima: {0} senza spedizioni{1}", centsText(est.cents), (est.unpriced ? " (" + est.unpriced + (est.unpriced === 1 ? tx(" copia senza quotazione)") : tx(" copie senza quotazione)")) : "")));
   }
-  if (unresolved.length) out.push("Da verificare: " + unresolved.map((x) => x.k + " ×" + x.n).join(", "));
+  if (unresolved.length) out.push(tx("Da verificare: {0}", unresolved.map((x) => x.k + " ×" + x.n).join(", ")));
   return out.join("\n");
 }

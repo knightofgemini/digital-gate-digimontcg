@@ -1,4 +1,5 @@
 // Copie nel mazzo: − numero + con le regole (bandita con lucchetto, limitata con MAX, + spento quando non si può aggiungere).
+import { tx } from "./i18n";
 import { View } from "react-native";
 import { Text } from "./Text";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -32,7 +33,7 @@ export function DeckQty({ d, c, big, fill, onChange }: { d: Deck; c: Card; big?:
       big={big}
       fill={fill}
       plus={mode}
-      numText={!mx ? (n ? "Bandita (" + n + ")" : "Bandita") : undefined}
+      numText={!mx ? (n ? tx("Bandita ({0})", n) : tx("Bandita")) : undefined}
       onBlocked={() => err && toast(err)}
       onSet={(v) => {
         // copie lette al momento: tenendo premuto il valore cambia tra una chiamata e l'altra
@@ -53,10 +54,10 @@ export function BanBadge({ c, d }: { c: Card; d?: Deck | null }) {
   const mx = maxCopies(c);
   let label = "",
     bg = "";
-  if (!mx) [label, bg] = ["Bandita", "#c0261e"];
-  else if (mx === 1) [label, bg] = ["Limitata", "#c77a0a"];
-  else if (PAIRS[c.code] && (!d || (PAIRS[c.code].some((o) => codeTotal(d, o)) && codeTotal(d, c.code)))) [label, bg] = ["Coppia vietata", "#7a3fb0"];
-  else if (mx === 50) [label, bg] = ["Fino a 50", "#2e7d5b"];
+  if (!mx) [label, bg] = [tx("Bandita"), "#c0261e"];
+  else if (mx === 1) [label, bg] = [tx("Limitata"), "#c77a0a"];
+  else if (PAIRS[c.code] && (!d || (PAIRS[c.code].some((o) => codeTotal(d, o)) && codeTotal(d, c.code)))) [label, bg] = [tx("Coppia vietata"), "#7a3fb0"];
+  else if (mx === 50) [label, bg] = [tx("Fino a 50"), "#2e7d5b"];
   if (!label) return null;
   return (
     <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, alignSelf: "flex-start" }}>

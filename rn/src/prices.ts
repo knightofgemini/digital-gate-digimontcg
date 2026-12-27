@@ -1,6 +1,7 @@
 // Prezzi Cardmarket e CardTrader (src/prices.json da tools/cardmarket_prices.py), come nel sito:
 // Cardmarket per versione [trend, più basso, media 1 g, 7 g, 30 g, idProduct]; CardTrader [più basso EN Near Mint, n. offerte, blueprint, paese, Zero].
 // All'avvio si scaricano quelli del giorno dal ramo "prezzi", così non serve una nuova versione dell'app.
+import { lang, loc } from "./i18n";
 import { useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { documentDirectory, readAsStringAsync, writeAsStringAsync } from "expo-file-system/legacy";
@@ -104,17 +105,17 @@ export function bestVal(c: Card) {
 }
 export const cmUrl = (c: Card) => {
   const p = cmCovered(c) && cmOf(c);
-  return p && p[5] ? "https://www.cardmarket.com/it/Digimon/Products?idProduct=" + p[5] : null;
+  return p && p[5] ? "https://www.cardmarket.com/" + lang() + "/Digimon/Products?idProduct=" + p[5] : null;
 };
 export const ctUrl = (c: Card) => {
   const p = ctCovered(c) && ctOf(c);
-  return p && p[2] ? "https://www.cardtrader.com/it/cards/" + p[2] : null;
+  return p && p[2] ? "https://www.cardtrader.com/" + lang() + "/cards/" + p[2] : null;
 };
 export function eurN(v: number) {
-  return v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return v.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 export const eur = (v: number | null | undefined) => (v == null ? "—" : eurN(v) + " €");
-export const eurT = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString("it-IT") + " €" : eurN(v) + " €");
+export const eurT = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString(loc()) + " €" : eurN(v) + " €");
 export function fmtDate(s?: string) {
   if (!s) return "—";
   const p = s.split("-");

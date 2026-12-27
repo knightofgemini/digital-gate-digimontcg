@@ -6,6 +6,7 @@
 // pagine dei prodotti in arrivo restano, ma ci si arriva solo toccando il prodotto in Home (All'orizzonte, In evidenza,
 // Ultimi spoiler); non c'è più nessuna pagina che le elenca tutte. Nei prodotti già usciti niente date future (es. una
 // regione in cui deve ancora uscire).
+import { tx, dec, noteL } from "../../i18n";
 import { ReactNode, useMemo, useState } from "react";
 import { Linking, Pressable, SectionList, View, useWindowDimensions } from "react-native";
 import { DISPLAY, Text } from "../../Text";
@@ -28,8 +29,8 @@ import { ProdVisual } from "../../visual";
 import { artFor, logoArt } from "../../homeArt";
 import { BOTTOM_PAD, BottomBar, FltChip } from "../../BottomBar";
 
-const REGIONS: Record<string, string> = { Europe: "Europa", "North America": "Nord America", "Latin America": "America Latina", Oceania: "Oceania", "United States": "Stati Uniti", "Other regions": "Altre regioni" };
-const UNITS: Record<string, string> = { pack: "a busta", deck: "a mazzo", box: "a box" };
+const REGIONS: Record<string, string> = { Europe: tx("Europa"), "North America": tx("Nord America"), "Latin America": tx("America Latina"), Oceania: "Oceania", "United States": tx("Stati Uniti"), "Other regions": tx("Altre regioni") };
+const UNITS: Record<string, string> = { pack: tx("a busta"), deck: tx("a mazzo"), box: tx("a box") };
 const SORT0: CardSortT = { k: "num", d: 1 };
 const dateOf = (id: string) => (SETBY[id] ? SETBY[id].date : "");
 const qtyOf = (k: string) => owned({ k } as any);
@@ -98,9 +99,9 @@ export default function Prodotto() {
 
   if (!set && !up)
     return (
-      <Screen bs={bar} title="Prodotto" back={() => (router.canGoBack() ? router.back() : router.replace("/prodotti"))}>
+      <Screen bs={bar} title={tx("Prodotto")} back={() => (router.canGoBack() ? router.back() : router.replace("/prodotti"))}>
         <View style={{ paddingHorizontal: 14, paddingTop: bar.pad }}>
-          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Prodotto non trovato.</Text>
+          <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{tx("Prodotto non trovato.")}</Text>
         </View>
       </Screen>
     );
@@ -119,11 +120,11 @@ export default function Prodotto() {
                 <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18.4 }} numberOfLines={1} adjustsFontSizeToFit>
                   {up.code} · {up.name}
                 </Text>
-                <Text style={{ color: t.ink2, fontSize: 13.6 }}>In arrivo · {upWhen(up)}</Text>
+                <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("In arrivo · ")}{upWhen(up)}</Text>
               </View>
               <ProdBox code={up.code} type={type} kind={up.kind || ""} fallback={null} />
-              {up.note ? <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 12 }}>{up.note}</Text> : null}
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Nessuna carta svelata.</Text>
+              {up.note && noteL(up.note) ? <Text style={{ color: t.ink2, fontSize: 12.8, marginTop: 12 }}>{noteL(up.note)}</Text> : null}
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{tx("Nessuna carta svelata.")}</Text>
             </View>
           }
         />
@@ -161,14 +162,14 @@ export default function Prodotto() {
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 7, gap: 8 }}>
               <Text style={{ color: t.ink2, fontSize: FS.sm, fontVariant: ["tabular-nums"], flexShrink: 1 }}>
-                <Text style={{ color: t.ink, fontWeight: "700" }}>{stt.h}</Text> / {stt.n} carte · {Math.floor((stt.h / stt.n) * 100)}%
+                <Text style={{ color: t.ink, fontWeight: "700" }}>{stt.h}</Text> / {stt.n}{tx(" carte · ")}{Math.floor((stt.h / stt.n) * 100)}%
               </Text>
               {stt.h < stt.n && !miss ? (
                 <Pressable onPress={() => setMiss(true)} hitSlop={8} accessibilityRole="button">
-                  <Text style={{ color: col, fontWeight: "600", fontSize: FS.sm }}>Vedi le {stt.n - stt.h} mancanti →</Text>
+                  <Text style={{ color: col, fontWeight: "600", fontSize: FS.sm }}>{tx("Vedi le ")}{stt.n - stt.h}{tx(" mancanti →")}</Text>
                 </Pressable>
               ) : stt.h === stt.n ? (
-                <Text style={{ color: t.ok, fontWeight: "600", fontSize: FS.sm }}>Completo</Text>
+                <Text style={{ color: t.ok, fontWeight: "600", fontSize: FS.sm }}>{tx("Completo")}</Text>
               ) : null}
             </View>
           </View>
@@ -176,7 +177,7 @@ export default function Prodotto() {
       </View>
       {soonSet(s) ? (
         <View style={{ gap: 4, marginTop: 16, marginBottom: 6, paddingVertical: 4, paddingLeft: 14, borderLeftWidth: 3, borderColor: t.accent }}>
-          <Text style={{ color: t.accent, fontWeight: "700", fontSize: 14.4 }}>In arrivo · {(() => {
+          <Text style={{ color: t.accent, fontWeight: "700", fontSize: 14.4 }}>{tx("In arrivo · ")}{(() => {
             const su = UPCOMING.find((x) => x.code === s.code);
             return su ? upWhen(su) : monthLabel(s.date);
           })()}</Text>
@@ -184,12 +185,12 @@ export default function Prodotto() {
             {(() => {
               const nS = spoilerN(s.id),
                 nAlt = cardsOfSet(s.id).length - nS;
-              return nS + " carte" + (nAlt ? " e " + nAlt + " alternative art" : "") + " svelate.";
+              return tx("{0} carte{1} svelate.", nS, (nAlt ? tx(" e {0} alternative art", nAlt) : ""));
             })()}
           </Text>
         </View>
       ) : null}
-      {p ? <ProdInfo code={s.code} type={s.type} fallback={hasDate ? s.date.slice(0, 7) : null} col={col} /> : hasDate ? <Text style={{ color: t.ink2, fontSize: 13.6, marginTop: 12 }}>Uscita: {monthLabel(s.date)}</Text> : null}
+      {p ? <ProdInfo code={s.code} type={s.type} fallback={hasDate ? s.date.slice(0, 7) : null} col={col} /> : hasDate ? <Text style={{ color: t.ink2, fontSize: 13.6, marginTop: 12 }}>{tx("Uscita: ")}{monthLabel(s.date)}</Text> : null}
     </View>
   );
 
@@ -206,9 +207,9 @@ export default function Prodotto() {
           <View>
             {head}
             {!all.length ? (
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>Solo accessori, nessuna carta.</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{tx("Solo accessori, nessuna carta.")}</Text>
             ) : !n ? (
-              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? "Prodotto completo." : "Nessun risultato."}</Text>
+              <Text style={{ color: t.ink2, textAlign: "center", paddingVertical: 48 }}>{miss && !q && !nf ? tx("Prodotto completo.") : tx("Nessun risultato.")}</Text>
             ) : (
               <CountRow n={n} right={<OwnToggle on={own} set={setOwn} />} />
             )}
@@ -232,13 +233,13 @@ export default function Prodotto() {
         <BottomBar
           q={q}
           setQ={setQ}
-          placeholder={f.qm ? qmHolder(f.qm) : "Cerca in " + s.code + ", es. Agumon"}
+          placeholder={f.qm ? qmHolder(f.qm) : tx("Cerca in {0}, es. Agumon", s.code)}
           cam
           filter={{ n: nf, onPress: () => setFOpen(true) }}
           chips={
             nf || miss ? (
               <>
-                {miss ? <FltChip label="Mancanti" onPress={() => setMiss(false)} /> : null}
+                {miss ? <FltChip label={tx("Mancanti")} onPress={() => setMiss(false)} /> : null}
                 <ActiveChips f={f} setF={setF} lockExp onReset={() => (setMiss(false), setSort(SORT0))} />
               </>
             ) : undefined
@@ -274,17 +275,17 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
   if (!p) return null;
   const rows: [string, ReactNode][] = [],
     wide: [string, ReactNode][] = [];
-  if (kind) rows.push(["Tipo", kind]);
+  if (kind) rows.push([tx("Tipo"), kind]);
   // prodotto già uscito: solo le date passate (una regione in cui deve ancora uscire non si mostra, Fase 1.2); per un
   // prodotto in arrivo (pagina aperta dalla Home) tutte le date annunciate
   const soon = !!UPCOMING.find((u) => u.code === code) || soonSet(SETBY[Object.keys(SETBY).find((k) => SETBY[k].code === code) || ""]);
   const past = (d: string) => soon || daysTo(d.length === 7 ? d + "-01" : d) <= 0;
   const rel0 = p.rel && p.rel.length ? p.rel.filter((x) => past(x[1])) : [];
   const rel = rel0.length ? rel0 : fallback && past(fallback) ? [["", fallback] as [string, string]] : [];
-  if (rel.length === 1 && !rel[0][0]) rows.push(["Uscita", itDate(rel[0][1])]);
+  if (rel.length === 1 && !rel[0][0]) rows.push([tx("Uscita"), itDate(rel[0][1])]);
   else if (rel.length)
     rows.push([
-      "Uscita",
+      tx("Uscita"),
       rel.map((x, i) => (
         <View key={i} style={{ marginTop: i ? 3 : 0 }}>
           <Text style={{ color: t.ink, fontSize: 13.8 }}>{itDate(x[1])}</Text>
@@ -297,20 +298,20 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
     const booster = (p.cont || []).some((x) => /^1 Booster Pack contains/i.test(x));
     const pr = p.price;
     const u = pr[2] ? UNITS[pr[2]] : type === "ST" ? UNITS.deck : booster ? UNITS.pack : "";
-    rows.push(["Prezzo", pr[1].replace(".", ",") + (pr[0] === "USD" ? " $" : " ¥") + (u ? " " + u : "")]);
+    rows.push([tx("Prezzo"), dec(pr[1]) + (pr[0] === "USD" ? " $" : " ¥") + (u ? " " + u : "")]);
   }
   if (p.types) {
     const tm = p.types.match(/^([\d+]+) types?(?: in total)? ?(\+ ?\d+)?(?: types?)?$/);
-    rows.push(["Carte", tm ? tm[1] + (tm[2] ? " " + tm[2].replace(" ", "") : "") + " diverse" : p.types]);
+    rows.push([tx("Carte"), tm ? tx("{0} diverse", tm[1] + (tm[2] ? " " + tm[2].replace(" ", "") : "")) : p.types]);
   }
   if (p.cont)
     wide.push([
-      "Contenuto",
+      tx("Contenuto"),
       p.cont.map((x, i) => {
         let m = x.match(/^1 Booster Pack contains (\d+) cards/i),
           s = x;
-        if (m) s = m[1] + " carte per busta";
-        else if ((m = x.match(/^1 Box contains (\d+) Booster Packs/i))) s = m[1] + " buste per box";
+        if (m) s = tx("{0} carte per busta", m[1]);
+        else if ((m = x.match(/^1 Box contains (\d+) Booster Packs/i))) s = tx("{0} buste per box", m[1]);
         return (
           <Text key={i} style={{ color: t.ink, fontSize: 13.8, marginTop: i ? 3 : 0 }}>
             {s}
@@ -320,7 +321,7 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
     ]);
   if (p.rar)
     wide.push([
-      "Rarità",
+      tx("Rarità"),
       <View key="r" style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {p.rar.map((x, i) => (
           <View key={i} style={{ flexDirection: "row", alignItems: "baseline", gap: 6, paddingVertical: 3, paddingHorizontal: 10, borderRadius: R.chip, backgroundColor: t.surface2 }}>
@@ -340,7 +341,7 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
   return (
     <View style={[{ paddingVertical: 12 }, inDetails ? { paddingTop: 0 } : { borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, marginTop: 8, marginBottom: 4 }]}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        {pk ? <Image source={pk} style={{ width: 80, height: 150, maxHeight: 170 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={"Confezione di " + code} /> : null}
+        {pk ? <Image source={pk} style={{ width: 80, height: 150, maxHeight: 170 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={tx("Confezione di {0}", code)} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           {rows.map(([k, v], i) => (
             <Row key={k} k={k} v={v} last={i === rows.length - 1} />
@@ -355,9 +356,9 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 8 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA." : ""}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? tx("Prezzo consigliato USA.") : ""}</Text>
         <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
-          <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
+          <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>{tx("Pagina ufficiale ↗")}</Text>
         </Pressable>
       </View>
     </View>
@@ -396,13 +397,13 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
   const other: string[] = [];
   if (p.types) {
     const tm = p.types.match(/^([\d+]+) types?(?: in total)? ?(\+ ?\d+)?(?: types?)?$/);
-    if (tm) big.push([tm[1] + (tm[2] ? tm[2].replace(" ", "") : ""), "carte diverse"]);
+    if (tm) big.push([tm[1] + (tm[2] ? tm[2].replace(" ", "") : ""), tx("carte diverse")]);
   }
   (p.cont || []).forEach((x) => {
     let m = x.match(/^1 Booster Pack contains (\d+) cards/i);
-    if (m) return big.push([m[1], "carte per busta"]);
-    if ((m = x.match(/^1 Box contains (\d+) Booster Packs/i))) return big.push([m[1], "buste per box"]);
-    if ((m = x.match(/^Pre-Constructed Deck x1 \((\d+) cards\)/i))) return big.push([m[1], "carte nel mazzo"]);
+    if (m) return big.push([m[1], tx("carte per busta")]);
+    if ((m = x.match(/^1 Box contains (\d+) Booster Packs/i))) return big.push([m[1], tx("buste per box")]);
+    if ((m = x.match(/^Pre-Constructed Deck x1 \((\d+) cards\)/i))) return big.push([m[1], tx("carte nel mazzo")]);
     other.push(x);
   });
   // date come nella scheda di prima: per un prodotto già uscito solo quelle passate
@@ -411,10 +412,10 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
   const rel0 = p.rel && p.rel.length ? p.rel.filter((x) => past(x[1])) : [];
   const rel = rel0.length ? rel0 : fallback && past(fallback) ? [["", fallback] as [string, string]] : [];
   const rows: [string, ReactNode][] = [];
-  if (rel.length === 1 && !rel[0][0]) rows.push(["Uscita", itDate(rel[0][1])]);
+  if (rel.length === 1 && !rel[0][0]) rows.push([tx("Uscita"), itDate(rel[0][1])]);
   else if (rel.length)
     rows.push([
-      "Uscita",
+      tx("Uscita"),
       rel.map((x, i) => (
         <View key={i} style={{ marginTop: i ? 3 : 0 }}>
           <Text style={{ color: t.ink, fontSize: 13.8 }}>{itDate(x[1])}</Text>
@@ -427,9 +428,9 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
     const booster = (p.cont || []).some((x) => /^1 Booster Pack contains/i.test(x));
     const pr = p.price;
     const u = pr[2] ? UNITS[pr[2]] : type === "ST" ? UNITS.deck : booster ? UNITS.pack : "";
-    rows.push(["Prezzo", pr[1].replace(".", ",") + (pr[0] === "USD" ? " $" : " ¥") + (u ? " " + u : "")]);
+    rows.push([tx("Prezzo"), dec(pr[1]) + (pr[0] === "USD" ? " $" : " ¥") + (u ? " " + u : "")]);
   }
-  if (other.length) rows.push(["Contenuto", other.map((x, i) => <Text key={i} style={{ color: t.ink, fontSize: 13.8, marginTop: i ? 3 : 0 }}>{x}</Text>)]);
+  if (other.length) rows.push([tx("Contenuto"), other.map((x, i) => <Text key={i} style={{ color: t.ink, fontSize: 13.8, marginTop: i ? 3 : 0 }}>{x}</Text>)]);
   const pk = packUrl(code);
   return (
     <View style={{ marginTop: 16 }}>
@@ -444,9 +445,9 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
         </View>
       ) : null}
       {rows.length || pk ? (
-        <Details title="Uscita e prezzo" open={false}>
+        <Details title={tx("Uscita e prezzo")} open={false}>
           <View style={{ flexDirection: "row", gap: 12, alignItems: "center", paddingBottom: 12 }}>
-            {pk ? <Image source={pk} style={{ width: 80, height: 150 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={"Confezione di " + code} /> : null}
+            {pk ? <Image source={pk} style={{ width: 80, height: 150 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={tx("Confezione di {0}", code)} /> : null}
             <View style={{ flex: 1, minWidth: 0 }}>
               {rows.map(([k, v], i) => (
                 <View key={k} style={{ flexDirection: "row", gap: 6, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderColor: t.line, alignItems: "baseline" }}>
@@ -460,7 +461,7 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
       ) : null}
       {p.rar && p.rar.length ? (
         <View style={{ marginTop: 12, gap: 6 }}>
-          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 2 }}>Rarità</Text>
+          <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600", fontSize: 10.5, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 2 }}>{tx("Rarità")}</Text>
           {rarRows(p.rar as any).map((row, i) => (
             <View key={i} style={{ flexDirection: "row", gap: 6 }}>
               {row.map((x) => (
@@ -474,10 +475,10 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
         </View>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 12 }}>
-        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? "Prezzo consigliato USA." : ""}</Text>
+        <Text style={{ color: t.ink2, fontSize: 11.8, flexShrink: 1 }}>{p.price && p.price[0] === "USD" ? tx("Prezzo consigliato USA.") : ""}</Text>
         {p.url ? (
           <Pressable onPress={() => Linking.openURL(p.url)} hitSlop={6}>
-            <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>Pagina ufficiale ↗</Text>
+            <Text style={{ color: t.blue, fontWeight: "600", fontSize: 13.1 }}>{tx("Pagina ufficiale ↗")}</Text>
           </Pressable>
         ) : null}
       </View>

@@ -5,6 +5,7 @@
 // niente riavvio), poi il riquadro "Carte nuove" (News.tsx) elenca le carte nuove e corrette.
 // Alle aperture successive data.ts li usa da sé (pickData, lettura sincrona), se sono più recenti di quelli inclusi
 // nell'APK (rn/data/ver.json, scritto da scripts/sync-data.js). Così arrivano anche gli spoiler pubblicati da soli.
+import { tx } from "./i18n";
 import { AppState, Platform } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { documentDirectory, writeAsStringAsync } from "expo-file-system/legacy";
@@ -78,17 +79,17 @@ const rememberNew = (n: News | null) => n && n.groups.forEach((g) => g.cards.for
 
 const IMG = "https://knightofgemini.github.io/digital-gate-digimontcg/img/";
 const FIELDS: [number, string][] = [
-  [1, "nome"],
-  [2, "livello"],
-  [3, "colore"],
-  [4, "tipo"],
-  [5, "forma"],
-  [6, "attributo"],
-  [7, "tratti"],
+  [1, tx("nome")],
+  [2, tx("livello")],
+  [3, tx("colore")],
+  [4, tx("tipo")],
+  [5, tx("forma")],
+  [6, tx("attributo")],
+  [7, tx("tratti")],
   [8, "DP"],
-  [9, "costo"],
-  [10, "digievoluzione"],
-  [15, "rarità"],
+  [9, tx("costo")],
+  [10, tx("digievoluzione")],
+  [15, tx("rarità")],
 ];
 type Ent = { k: string; a: any[]; suf: string; ver: string; mark: any; cls: string; host: string };
 
@@ -136,10 +137,10 @@ const sig = (e: Ent) => JSON.stringify(e.a) + "|" + e.suf + "|" + e.ver + "|" + 
 function whatChanged(o: Ent, e: Ent) {
   const w: string[] = [];
   FIELDS.forEach(([i, l]) => (o.a[i] || "") !== (e.a[i] || "") && w.push(l));
-  if ([11, 12, 13, 14].some((i) => (o.a[i] || "") !== (e.a[i] || "")) || JSON.stringify(o.a[17] || null) !== JSON.stringify(e.a[17] || null)) w.push("testo");
-  if (o.mark !== e.mark) w.push("stelle");
-  if (o.ver !== e.ver || o.cls !== e.cls) w.push("versione");
-  return w.length ? w.join(", ") : "dati";
+  if ([11, 12, 13, 14].some((i) => (o.a[i] || "") !== (e.a[i] || "")) || JSON.stringify(o.a[17] || null) !== JSON.stringify(e.a[17] || null)) w.push(tx("testo"));
+  if (o.mark !== e.mark) w.push(tx("stelle"));
+  if (o.ver !== e.ver || o.cls !== e.cls) w.push(tx("versione"));
+  return w.length ? w.join(", ") : tx("dati");
 }
 
 export function diffData(oldR: any, newR: any): Omit<News, "h"> {

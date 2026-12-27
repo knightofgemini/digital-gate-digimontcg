@@ -1,6 +1,7 @@
 // La mia collezione (come l'app attuale sul telefono): Tutte (riepilogo a quattro riquadri, avanzamento per prodotto,
 // le tue carte), Preferite (con le liste personali) e Wishlist (preferite che mancano, con quanto costa completarle).
 // Ricerca, fotocamera e Filtri nella barra in basso. Il backup sta in Informazioni, come nell'app attuale.
+import { tx, loc } from "../../i18n";
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text, TextInput } from "../../Text";
@@ -20,11 +21,11 @@ import { BOTTOM_PAD, BottomBar } from "../../BottomBar";
 import { CmMark, CtMark } from "../../shops";
 
 const FSORTS: [string, string][] = [
-  ["recent", "Aggiunte di recente"],
-  ["price", "Prezzo più alto"],
-  ["cheap", "Prezzo più basso"],
-  ["name", "Nome"],
-  ["num", "Numero"],
+  ["recent", tx("Aggiunte di recente")],
+  ["price", tx("Prezzo più alto")],
+  ["cheap", tx("Prezzo più basso")],
+  ["name", tx("Nome")],
+  ["num", tx("Numero")],
 ];
 
 // segmento Tutte / Preferite / Wishlist (.mseg.three)
@@ -34,8 +35,8 @@ function Seg({ view, setView, miss }: { view: string; setView: (v: "all" | "fav"
     <View style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2, marginTop: 6, marginBottom: 14 }}>
       {(
         [
-          ["all", "Possedute"],
-          ["fav", "Preferite"],
+          ["all", tx("Possedute")],
+          ["fav", tx("Preferite")],
           ["wish", "Wishlist" + (miss ? " · " + miss : "")],
         ] as ["all" | "fav" | "wish", string][]
       ).map(([v, label]) => {
@@ -135,9 +136,9 @@ export default function Collezione() {
   if (view === "all") {
     if (!anyQty)
       body = (
-        <Empty title="Nessuna carta in collezione" text="Tocca + sotto una carta per aggiungerla.">
-          <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
-          <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
+        <Empty title={tx("Nessuna carta in collezione")} text={tx("Tocca + sotto una carta per aggiungerla.")}>
+          <Btn label={tx("Cerca carte")} pri height={48} onPress={() => goTab("cards")} />
+          <Btn label={tx("Esplora i prodotti")} height={48} onPress={() => goTab("sets")} />
         </Empty>
       );
     else {
@@ -145,17 +146,17 @@ export default function Collezione() {
         body = (
           <>
             <Summary allSets={allSets} setAllSets={setAllSets} />
-            <SecHead title="Carte possedute" />
+            <SecHead title={tx("Carte possedute")} />
           </>
         );
-      count = list.length ? <CountRow n={list.length} l={["versione", "versioni"]} top={search ? 4 : 0} /> : null;
-      empty = "Nessun risultato.";
+      count = list.length ? <CountRow n={list.length} l={[tx("versione"), tx("versioni")]} top={search ? 4 : 0} /> : null;
+      empty = tx("Nessun risultato.");
     }
   } else if (!favCount())
     body = (
-      <Empty heart title="Nessuna carta preferita" text="Tocca il cuore su una carta per aggiungerla.">
-        <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
-        <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
+      <Empty heart title={tx("Nessuna carta preferita")} text={tx("Tocca il cuore su una carta per aggiungerla.")}>
+        <Btn label={tx("Cerca carte")} pri height={48} onPress={() => goTab("cards")} />
+        <Btn label={tx("Esplora i prodotti")} height={48} onPress={() => goTab("sets")} />
       </Empty>
     );
   else {
@@ -168,20 +169,20 @@ export default function Collezione() {
     );
     count = (
       <View style={{ flexDirection: "row", alignItems: "center", minHeight: 24, marginTop: 4, marginBottom: 8 }}>
-        <Pressable onPress={() => setSortOpen(true)} accessibilityLabel="Ordina" hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
-          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{list.length.toLocaleString("it-IT") + (list.length === 1 ? " carta" : " carte") + " · "}</Text>
+        <Pressable onPress={() => setSortOpen(true)} accessibilityLabel={tx("Ordina")} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
+          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{list.length.toLocaleString(loc()) + (list.length === 1 ? tx(" carta") : tx(" carte")) + " · "}</Text>
           <Text style={{ color: t.ink, fontWeight: "600", fontSize: 13.6 }} numberOfLines={1}>
             {FSORTS.find((x) => x[0] === sort)![1]} ▾
           </Text>
         </Pressable>
       </View>
     );
-    empty = wish ? (scope.length ? "Nessun risultato." : "Nessuna preferita mancante.") : L0 && !scope.length ? "Lista vuota." : "Nessun risultato.";
+    empty = wish ? (scope.length ? tx("Nessun risultato.") : tx("Nessuna preferita mancante.")) : L0 && !scope.length ? tx("Lista vuota.") : tx("Nessun risultato.");
   }
   const noList = (view === "all" && !anyQty) || (fav && !favCount());
 
   return (
-    <Screen title="Collezione">
+    <Screen title={tx("Collezione")}>
       <CardList
         list={noList ? [] : list}
         padBottom={BOTTOM_PAD + (nf ? 42 : 0)}
@@ -195,7 +196,7 @@ export default function Collezione() {
         }
         empty={noList ? "" : empty}
       />
-      <BottomBar q={q} setQ={setQ} placeholder={view === "fav" ? "Cerca nelle preferite…" : wish ? "Cerca nella wishlist…" : "Cerca nella collezione…"} cam filter={{ n: nf, onPress: () => setFOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} />
+      <BottomBar q={q} setQ={setQ} placeholder={view === "fav" ? tx("Cerca nelle preferite…") : wish ? tx("Cerca nella wishlist…") : tx("Cerca nella collezione…")} cam filter={{ n: nf, onPress: () => setFOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} />
       <FilterSheet visible={fOpen} f={f} setF={setF} onClose={() => setFOpen(false)} count={list.length} />
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: t.scrim, justifyContent: "center", padding: 24 }} onPress={() => setSortOpen(false)}>
@@ -233,13 +234,13 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
     return B.h / B.n - A.h / A.n || (a.date < b.date ? 1 : -1);
   });
   const done = started.filter((x) => stats[x.id].h === stats[x.id].n).length;
-  const f = (n: number) => n.toLocaleString("it-IT");
+  const f = (n: number) => n.toLocaleString(loc());
   const tiles: [string, string, string, string][] = [
-    ["Carte totali", f(cc.copies), "", "Doppioni inclusi."],
-    ["Carte diverse", f(cc.codes), "/ " + f(cc.codesTotal), "Una per codice, es. BT1-010."],
-    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse."],
-    ["Doppioni", f(cc.dup), "", "Versioni con più di una copia."],
-    ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti iniziati."],
+    [tx("Carte totali"), f(cc.copies), "", tx("Doppioni inclusi.")],
+    [tx("Carte diverse"), f(cc.codes), "/ " + f(cc.codesTotal), tx("Una per codice, es. BT1-010.")],
+    [tx("Versioni"), f(cc.versions), "/ " + f(cc.versionsTotal), tx("Alternative Art, SP, ristampe e Pre-release incluse.")],
+    [tx("Doppioni"), f(cc.dup), "", tx("Versioni con più di una copia.")],
+    [tx("Prodotti completi"), f(done), "/ " + f(started.length), tx("Sui prodotti iniziati.")],
   ];
   const lim = 4;
   return (
@@ -258,7 +259,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
       </View>
       {started.length ? (
         <>
-          <SecHead top={22} title="Prodotti iniziati" link={started.length > lim ? (allSets ? "Mostra meno" : "Mostra tutti (" + started.length + ")") : undefined} onLink={() => setAllSets(!allSets)} />
+          <SecHead top={22} title={tx("Prodotti iniziati")} link={started.length > lim ? (allSets ? tx("Mostra meno") : tx("Mostra tutti ({0})", started.length)) : undefined} onLink={() => setAllSets(!allSets)} />
           <View style={{ gap: 0 }}>
             {(allSets ? started : started.slice(0, lim)).map((x) => {
               const st = stats[x.id];
@@ -310,18 +311,18 @@ function Lists({ flist, setFlist }: { flist: string; setFlist: (s: string) => vo
   };
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -14, marginBottom: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingVertical: 2 }}>
-      {chip("", "Tutte · " + favCount())}
+      {chip("", tx("Tutte · {0}", favCount()))}
       {S.fav.l.map((L) => chip(L.id, L.n + " · " + Object.keys(L.k).filter((k) => S.fav.f[k]).length))}
       {nw != null ? (
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
-          <TextInput autoFocus value={nw} onChangeText={setNw} placeholder="Nome della lista" placeholderTextColor={t.ink2} maxLength={40} onSubmitEditing={create} style={{ width: 160, minHeight: 36, paddingHorizontal: 12, borderRadius: R.chip, borderWidth: 1, borderColor: t.accent, backgroundColor: t.surface, color: t.ink, fontWeight: "500", fontSize: 14.4 }} />
+          <TextInput autoFocus value={nw} onChangeText={setNw} placeholder={tx("Nome della lista")} placeholderTextColor={t.ink2} maxLength={40} onSubmitEditing={create} style={{ width: 160, minHeight: 36, paddingHorizontal: 12, borderRadius: R.chip, borderWidth: 1, borderColor: t.accent, backgroundColor: t.surface, color: t.ink, fontWeight: "500", fontSize: 14.4 }} />
           <Pressable onPress={create} style={{ minHeight: 36, paddingHorizontal: 14, justifyContent: "center", borderRadius: R.chip, backgroundColor: t.accent }}>
-            <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 13.6 }}>Crea</Text>
+            <Text style={{ color: t.accentInk, fontWeight: "600", fontSize: 13.6 }}>{tx("Crea")}</Text>
           </Pressable>
         </View>
       ) : (
         <Pressable onPress={() => setNw("")} style={{ minHeight: 36, paddingHorizontal: 14, justifyContent: "center", borderRadius: R.chip, borderWidth: 1, borderStyle: "dashed", borderColor: t.line }}>
-          <Text style={{ color: t.ink2, fontWeight: "500", fontSize: 13.6, lineHeight: 18 }}>+ Nuova lista</Text>
+          <Text style={{ color: t.ink2, fontWeight: "500", fontSize: 13.6, lineHeight: 18 }}>{tx("+ Nuova lista")}</Text>
         </Pressable>
       )}
     </ScrollView>
@@ -342,9 +343,9 @@ function ListDel({ L0, onDone }: { L0: { id: string; n: string }; onDone: () => 
         }}
         style={{ paddingVertical: 6 }}
       >
-        <Text style={{ color: del ? t.accent : t.ink2, fontWeight: del ? "600" : "500", fontSize: 12.8, textDecorationLine: "underline" }}>{del ? "Conferma: elimina la lista “" + L0.n + "”" : "Elimina la lista “" + L0.n + "”"}</Text>
+        <Text style={{ color: del ? t.accent : t.ink2, fontWeight: del ? "600" : "500", fontSize: 12.8, textDecorationLine: "underline" }}>{del ? tx("Conferma: elimina la lista “{0}”", L0.n) : tx("Elimina la lista “{0}”", L0.n)}</Text>
       </Pressable>
-      <Text style={{ color: t.ink2, fontSize: 12.5 }}>Le carte restano tra le preferite.</Text>
+      <Text style={{ color: t.ink2, fontSize: 12.5 }}>{tx("Le carte restano tra le preferite.")}</Text>
     </View>
   );
 }
@@ -369,10 +370,10 @@ function WishStats({ list }: { list: Card[] }) {
     if (m != null) tb += m;
     else nop++;
   });
-  const nN = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "");
+  const nN = (n: number) => (n ? (n === 1 ? tx("1 carta senza prezzo") : tx("{0} carte senza prezzo", n)) : "");
   return (
     <View style={{ gap: 10, paddingVertical: 14, marginBottom: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
-      <Text style={{ color: t.ink2, fontSize: 13.6 }}>Preferite non possedute{list.length ? " · " + list.length + (list.length === 1 ? " carta" : " carte") : ""}</Text>
+      <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("Preferite non possedute")}{list.length ? " · " + list.length + (list.length === 1 ? tx(" carta") : tx(" carte")) : ""}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(
           [
@@ -391,10 +392,10 @@ function WishStats({ list }: { list: Card[] }) {
         ))}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-        <Text style={{ color: t.ink2, fontSize: 13.6 }}>Totale al prezzo più basso</Text>
+        <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("Totale al prezzo più basso")}</Text>
         <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.8 }}>{eurT(tb)}</Text>
       </View>
-      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}{nop === 1 ? ", esclusa" : ", escluse"} dal totale.</Text> : null}
+      {nop ? <Text style={{ color: t.ink2, fontSize: 12 }}>{nN(nop)}{nop === 1 ? tx(", esclusa") : tx(", escluse")}{tx(" dal totale.")}</Text> : null}
     </View>
   );
 }
@@ -409,7 +410,7 @@ function AlertBadge({ c }: { c: Card }) {
   return (
     <View style={{ flexDirection: "row", marginTop: 4 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: hit ? t.cyanSoft : t.surface2 }}>
-        <Text style={{ color: hit ? t.cyan : t.ink2, fontWeight: "600", fontSize: 11.5 }}>{(hit ? "↓ Sceso sotto " : "🔔 Avviso a ") + eurN(a) + " €"}</Text>
+        <Text style={{ color: hit ? t.cyan : t.ink2, fontWeight: "600", fontSize: 11.5 }}>{(hit ? tx("↓ Sceso sotto ") : tx("🔔 Avviso a ")) + eurN(a) + " €"}</Text>
       </View>
     </View>
   );

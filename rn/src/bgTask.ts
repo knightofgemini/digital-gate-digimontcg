@@ -7,6 +7,7 @@
 // sempre; grandi con lo scaricamento automatico in HD, anche con i dati mobili: scelta dell'utente), così all'apertura il riquadro è pronto
 // appena finisce l'intro (12 novembre 2026, richiesta dell'utente).
 // Questo file si carica prima dell'app (index.js): Android avvia il compito anche senza aprire nessuna schermata.
+import { tx } from "./i18n";
 import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as TaskManager from "expo-task-manager";
@@ -22,14 +23,14 @@ const CHANNEL = "novita";
 const ANDROID = Platform.OS === "android";
 
 const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
-const list = (a: string[]) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1]);
+const list = (a: string[]) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + tx(" e ") + a[a.length - 1]);
 // testo della notifica: "12 carte nuove in BT27", sotto i nomi delle prime carte
 export function notifText(n: News): { title: string; body: string } {
   const p: string[] = [];
-  if (n.n) p.push(plural(n.n, "carta nuova", "carte nuove"));
-  if (n.c) p.push(plural(n.c, "carta corretta", "carte corrette"));
+  if (n.n) p.push(plural(n.n, tx("carta nuova"), tx("carte nuove")));
+  if (n.c) p.push(plural(n.c, tx("carta corretta"), tx("carte corrette")));
   const codes = n.groups.map((g) => g.code);
-  const where = codes.length <= 3 ? " in " + list(codes) : " in " + codes.length + " prodotti";
+  const where = codes.length <= 3 ? " in " + list(codes) : tx(" in {0} prodotti", codes.length);
   const names: string[] = [];
   const seen = new Set<string>();
   n.groups.forEach((g) =>
@@ -39,14 +40,14 @@ export function notifText(n: News): { title: string; body: string } {
   );
   if (!names.length) n.groups.forEach((g) => g.cards.forEach((c) => !seen.has(c.name) && (seen.add(c.name), names.push(c.name))));
   const more = names.length - 4;
-  const body = names.slice(0, 4).join(", ") + (more > 0 ? " e " + plural(more, "altra", "altre") : "") + ". Tocca per vederle.";
-  return { title: p.join(" e ") + where, body };
+  const body = tx("{0}. Tocca per vederle.", names.slice(0, 4).join(", ") + (more > 0 ? tx(" e ") + plural(more, tx("altra"), tx("altre")) : ""));
+  return { title: p.join(tx(" e ")) + where, body };
 }
 
 async function channel() {
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: "Carte nuove",
-    description: "Avviso quando arrivano carte nuove o corrette (spoiler e prodotti in arrivo).",
+    name: tx("Carte nuove"),
+    description: tx("Avviso quando arrivano carte nuove o corrette (spoiler e prodotti in arrivo)."),
     importance: Notifications.AndroidImportance.DEFAULT,
     lightColor: "#22d3ee",
   });

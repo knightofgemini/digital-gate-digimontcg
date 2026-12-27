@@ -1,5 +1,6 @@
 // Deckbuilding: regole ufficiali (50 carte nel mazzo principale, 0-5 Digi-Egg, max 4 copie per numero contando tutte le versioni)
 // e lista ban/restrizioni, con gli stessi messaggi dell'app attuale. Mazzi salvati in "dgm-decks" (stesso formato).
+import { tx } from "./i18n";
 import { BAN, BYCODE, BYKEY, Card, MONTHS, PAIRS, deckable, maxCopies } from "./data";
 import { Deck, S, saveDecks } from "./store";
 
@@ -37,14 +38,14 @@ export function deckStats(d: Deck): DeckStats {
     if (isEgg(c)) r.egg += n;
     else r.main += n;
     const mx = maxCopies(c);
-    if (!mx) r.problems.push(c.name + " (" + code + ") è bandita.");
-    else if (n > mx) r.problems.push(c.name + " (" + code + "): massimo " + mx + (mx === 1 ? " copia" : " copie") + ", presenti " + n + ".");
+    if (!mx) r.problems.push(tx("{0} ({1}) è bandita.", c.name, code));
+    else if (n > mx) r.problems.push(tx("{0} ({1}): massimo {2}{3}, presenti {4}.", c.name, code, mx, (mx === 1 ? tx(" copia") : tx(" copie")), n));
     (PAIRS[code] || []).forEach((o) => {
-      if (code < o && per[o]) r.problems.push(c.name + " (" + code + ") e " + (baseOf(o)?.name || o) + " (" + o + ") non sono ammesse nello stesso mazzo.");
+      if (code < o && per[o]) r.problems.push(tx("{0} ({1}) e {2} ({3}) non sono ammesse nello stesso mazzo.", c.name, code, (baseOf(o)?.name || o), o));
     });
   });
-  if (r.main !== 50) r.problems.unshift("Mazzo principale: 50 carte richieste, " + (r.main < 50 ? 50 - r.main + (r.main === 49 ? " mancante" : " mancanti") : r.main - 50 + " in eccesso") + ".");
-  if (r.egg > 5) r.problems.unshift("Mazzo Digi-Egg: massimo 5 carte, presenti " + r.egg + ".");
+  if (r.main !== 50) r.problems.unshift(tx("Mazzo principale: 50 carte richieste, {0}.", (r.main < 50 ? 50 - r.main + (r.main === 49 ? tx(" mancante") : tx(" mancanti")) : tx("{0} in eccesso", r.main - 50))));
+  if (r.egg > 5) r.problems.unshift(tx("Mazzo Digi-Egg: massimo 5 carte, presenti {0}.", r.egg));
   return r;
 }
 // mazzi ancora da completare (badge della barra in basso): con 4 o 5 uova e nessun problema il mazzo è completo
@@ -56,20 +57,20 @@ export const decksTodo = () =>
 export function deckState(s: DeckStats): ["ok" | "inc" | "bad", string] {
   const ok = !s.problems.length,
     inc = !ok && s.problems.length === 1 && s.main < 50;
-  return ok ? ["ok", "Valido"] : inc ? ["inc", "Incompleto"] : ["bad", "Non valido"];
+  return ok ? ["ok", tx("Valido")] : inc ? ["inc", tx("Incompleto")] : ["bad", tx("Non valido")];
 }
 
 export function addError(d: Deck, c: Card) {
-  if (!deckable(c)) return "Carta non ammessa nei mazzi.";
+  if (!deckable(c)) return tx("Carta non ammessa nei mazzi.");
   const mx = maxCopies(c),
     n = codeTotal(d, c.code);
-  if (!mx) return c.name + " è bandita.";
-  if (n >= mx) return mx === 1 ? c.name + " è limitata a 1 copia." : "Massimo " + mx + " copie per " + c.name + ".";
+  if (!mx) return tx("{0} è bandita.", c.name);
+  if (n >= mx) return mx === 1 ? tx("{0} è limitata a 1 copia.", c.name) : tx("Massimo {0} copie per {1}.", mx, c.name);
   const s = deckStats(d);
-  if (isEgg(c) && s.egg >= 5) return "Mazzo Digi-Egg completo: 5 carte.";
-  if (!isEgg(c) && s.main >= 50) return "Mazzo principale completo: 50 carte.";
+  if (isEgg(c) && s.egg >= 5) return tx("Mazzo Digi-Egg completo: 5 carte.");
+  if (!isEgg(c) && s.main >= 50) return tx("Mazzo principale completo: 50 carte.");
   const bad = (PAIRS[c.code] || []).filter((o) => codeTotal(d, o));
-  if (bad.length) return c.name + " non è ammessa nello stesso mazzo di " + (baseOf(bad[0])?.name || bad[0]) + " (" + bad[0] + ").";
+  if (bad.length) return tx("{0} non è ammessa nello stesso mazzo di {1} ({2}).", c.name, (baseOf(bad[0])?.name || bad[0]), bad[0]);
   return "";
 }
 // aggiunge fino a n copie rispettando regole e lista ban; restituisce quante ne sono entrate e l'eventuale motivo
@@ -229,13 +230,5 @@ export function banEffective() {
   return p.length === 3 ? +p[2] + " " + MONTHS[+p[1] - 1] + " " + p[0] : s;
 }
 export const banNote = () =>
-  "Lista ban in vigore dal " +
-  banEffective() +
-  ": " +
-  ((BAN && BAN.banned.length) || 0) +
-  " bandite, " +
-  ((BAN && BAN.restricted.length) || 0) +
-  " limitate, " +
-  ((BAN && BAN.pairs.length) || 0) +
-  " coppie vietate.";
+  tx("Lista ban in vigore dal {0}: {1} bandite, {2} limitate, {3} coppie vietate.", banEffective(), ((BAN && BAN.banned.length) || 0), ((BAN && BAN.restricted.length) || 0), ((BAN && BAN.pairs.length) || 0));
 export const banSource = () => (BAN && BAN.source) || "https://world.digimoncard.com/rule/restriction_card/";

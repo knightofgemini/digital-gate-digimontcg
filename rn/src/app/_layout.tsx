@@ -48,6 +48,7 @@ function Root() {
         <Stack.Screen name="account" />
         <Stack.Screen name="info" />
         <Stack.Screen name="personalizzazione" />
+        <Stack.Screen name="lingua" />
         <Stack.Screen name="modifica-home" />
         <Stack.Screen name="regole" />
         <Stack.Screen name="tagli" />

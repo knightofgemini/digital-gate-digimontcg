@@ -14,7 +14,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 
 ## Come lavorare con l'utente
 
-- **Rispondere sempre in italiano.** Tutta l'interfaccia è in italiano.
+- **Rispondere sempre in italiano.** Interfaccia dell'app in italiano e inglese (`tx("…")`, vedi "Lingua dell'app"); sito in italiano.
 - **Mostrare un'anteprima prima di pubblicare**: lavorare su un ramo (es. `feature-x`) e mostrare **le foto su
   emulatore** (`prova-emulatore.yml`). **Niente APK di prova di propria iniziativa** (scelta dell'utente, 11 novembre
   2026: "bastano le foto"): `apk-prova.yml` solo se lo chiede lui. Fondere in `main` e pubblicare **solo dopo l'ok**
@@ -734,6 +734,13 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (allegato "play", firmato con la chiave dei segreti = chiave di caricamento). **L'APK di GitHub resta `app.digimon.settracker`**: cambiandolo i telefoni
   vedrebbero un'altra app, senza i dati. Le due app possono convivere; i dati passano con l'account o il backup. Prova: `prova-emulatore.yml` con "account" +
   "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
+- **Lingua dell'app (27 dicembre 2026, ramo `lingue`, richiesta dell'utente: rilevamento automatico e scelta a mano)**: italiano e inglese. Ogni testo dell'interfaccia
+  si scrive **in italiano dentro `tx("…")`** (`rn/src/i18n.ts`; parti che cambiano `{0}`, `{1}`) e la traduzione va in `rn/src/en.ts`: **un testo nuovo senza voce fa fallire
+  `scripts/lingue.test.mjs`**. Numeri e date con `loc()`, prezzi scritti a mano con `dec()`, note dei prodotti in arrivo con `noteL` (frasi di `tools/new_products.py`; frase sconosciuta =
+  nota nascosta in inglese). `rn/src/lang.ts`, primo import di `index.js`: legge in modo sincrono `dg-lang.txt` (vuoto = automatica: telefono in italiano → italiano, ogni altra lingua →
+  inglese). **Impostazioni > Lingua** (`app/lingua.tsx`): Automatica, Italiano, English; cambiando lingua l'app riparte (`reloadAppAsync`), perché molti testi stanno in elenchi preparati
+  all'avvio. Restano in italiano: il sito (`lang.web.ts`, comprese le pagine di accesso aperte dall'app), Diciture e Tagli della Home. Il testo delle carte non si tocca. Prove su emulatore:
+  `extra.lingua: "it"` in `app.json` (telefono di prova in inglese), `prova-emulatore.yml` con "lingua" (`tools/rn_lingua.py`).
 - **Pagina Account (27 dicembre 2026, richiesta dell'utente)**: Privacy ed Elimina account sono pulsanti grandi come gli altri (scudo; rosso con cestino,
   `danger` di `Btn`), non scritte colorate. Lo stesso sul sito.
 

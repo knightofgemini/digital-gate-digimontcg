@@ -3,6 +3,7 @@
 // In evidenza resta sempre in cima. Ogni sezione: maniglia ⋮⋮ da tenere premuta e trascinare, occhio per nasconderla.
 // "Ordine automatico" = Home secondo lo stato (homeSections, come prima); si spegne da solo appena si sposta una sezione.
 // Salvataggio nel telefono (homeOrder.ts, "dg-home-order-v1"), logica in homeLogic.ts (prove in home-logic.test.mjs).
+import { tx } from "../i18n";
 import { useRef, useState } from "react";
 import { PanResponder, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
@@ -14,13 +15,13 @@ import { setHomeOrder, useHomeOrder } from "../homeOrder";
 import { DEFAULT_ORDER, EDIT_SECTIONS, type EditSection, moveSection } from "../homeLogic";
 
 const NAMES: Record<EditSection, string> = {
-  collection: "Carte e mazzi",
-  recent: "Ultime uscite",
-  deck: "Riprendi il mazzo",
-  goal: "Set da completare",
-  alerts: "Soglia raggiunta",
-  spoilers: "Ultimi spoiler",
-  horizon: "All’orizzonte",
+  collection: tx("Carte e mazzi"),
+  recent: tx("Ultime uscite"),
+  deck: tx("Riprendi il mazzo"),
+  goal: tx("Set da completare"),
+  alerts: tx("Soglia raggiunta"),
+  spoilers: tx("Ultimi spoiler"),
+  horizon: tx("All’orizzonte"),
 };
 const ROW = 60;
 const PITCH = ROW + 8;
@@ -95,9 +96,9 @@ export default function ModificaHome() {
   };
 
   return (
-    <Screen bs={bar} title="Modifica Home" back={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
+    <Screen bs={bar} title={tx("Modifica Home")} back={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
       <ScrollView scrollEnabled={!drag} onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 + bar.pad, paddingBottom: 32 }}>
-        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>Trascina per riordinare. L'occhio nasconde la sezione.</Text>
+        <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 21, marginTop: 6 }}>{tx("Trascina per riordinare. L'occhio nasconde la sezione.")}</Text>
 
         <Pressable
           onPress={() => setHomeOrder({ ...o, auto: !o.auto })}
@@ -106,8 +107,8 @@ export default function ModificaHome() {
           style={{ marginTop: 14, minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>Ordine automatico</Text>
-            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>Priorità a mazzi e set in corso.</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>{tx("Ordine automatico")}</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 17 }}>{tx("Priorità a mazzi e set in corso.")}</Text>
           </View>
           <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: o.auto ? t.accent : t.line, alignItems: o.auto ? "flex-end" : "flex-start" }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" }} />
@@ -116,8 +117,8 @@ export default function ModificaHome() {
 
         <View style={{ marginTop: 14, height: ROW, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, borderRadius: R.btn, borderWidth: 1, borderStyle: "dashed", borderColor: t.line }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>In evidenza</Text>
-            <Text style={{ color: t.ink2, fontSize: FS.sm }}>Sempre in cima.</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }}>{tx("In evidenza")}</Text>
+            <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Sempre in cima.")}</Text>
           </View>
           <Svg width={18} height={18} viewBox="0 0 24 24">
             <Rect x={5} y={11} width={14} height={10} rx={2} stroke={t.ink2} strokeWidth={2} fill="none" />
@@ -154,12 +155,12 @@ export default function ModificaHome() {
                   <Text style={{ color: t.ink, fontWeight: "600", fontSize: FS.md }} numberOfLines={1}>
                     {name}
                   </Text>
-                  {hid ? <Text style={{ color: t.ink2, fontSize: FS.sm }}>Nascosta</Text> : null}
+                  {hid ? <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Nascosta")}</Text> : null}
                 </View>
-                <Pressable onPress={() => toggleHidden(id)} accessibilityRole="button" accessibilityLabel={(hid ? "Mostra " : "Nascondi ") + name} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+                <Pressable onPress={() => toggleHidden(id)} accessibilityRole="button" accessibilityLabel={(hid ? tx("Mostra ") : tx("Nascondi ")) + name} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
                   <Eye color={hid ? t.ink2 : t.cyan} off={hid} />
                 </Pressable>
-                <View {...pr(id).panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel={"Sposta " + name} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+                <View {...pr(id).panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel={tx("Sposta {0}", name)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
                   <Grip color={t.ink2} />
                 </View>
               </View>
@@ -172,9 +173,9 @@ export default function ModificaHome() {
           accessibilityRole="button"
           style={{ marginTop: 16, minHeight: 46, alignItems: "center", justifyContent: "center", borderRadius: R.btn, borderWidth: 1, borderColor: t.line }}
         >
-          <Text style={{ color: t.cyan, fontWeight: "600", fontSize: FS.md }}>Ripristina ordine predefinito</Text>
+          <Text style={{ color: t.cyan, fontWeight: "600", fontSize: FS.md }}>{tx("Ripristina ordine predefinito")}</Text>
         </Pressable>
-        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 18, marginTop: 10 }}>Le sezioni vuote non vengono mostrate.</Text>
+        <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 18, marginTop: 10 }}>{tx("Le sezioni vuote non vengono mostrate.")}</Text>
       </ScrollView>
     </Screen>
   );

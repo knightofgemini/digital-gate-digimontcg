@@ -6,6 +6,7 @@
 // 13 dicembre 2026 (Fase 1.2): chiudendo la scheda di una carta aperta da qui il riepilogo torna com'era (già letto,
 // nessun avviso nuovo); i prodotti non ancora usciti non hanno etichetta "In arrivo" né collegamento (le prossime uscite
 // sono solo in Home), le loro carte si aprono come le altre.
+import { tx } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
@@ -161,15 +162,15 @@ function mergeNews(a: News, b: News): News {
 const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
 function summary(n: News) {
   const p: string[] = [];
-  if (n.n) p.push(plural(n.n, "carta nuova", "carte nuove"));
-  if (n.c) p.push(plural(n.c, "carta corretta", "carte corrette"));
-  if (n.i) p.push(plural(n.i, "carta con l'immagine nuova o aggiornata", "carte con l'immagine nuova o aggiornata"));
-  const where = n.groups.length === 1 ? " in " + n.groups[0].code : " in " + n.groups.length + " prodotti";
-  return p.join(" e ") + where;
+  if (n.n) p.push(plural(n.n, tx("carta nuova"), tx("carte nuove")));
+  if (n.c) p.push(plural(n.c, tx("carta corretta"), tx("carte corrette")));
+  if (n.i) p.push(plural(n.i, tx("carta con l'immagine nuova o aggiornata"), tx("carte con l'immagine nuova o aggiornata")));
+  const where = n.groups.length === 1 ? " in " + n.groups[0].code : tx(" in {0} prodotti", n.groups.length);
+  return p.join(tx(" e ")) + where;
 }
 function when(at: number) {
   const d = new Date(at);
-  return "Aggiornamento del " + d.getDate() + " " + MONTHS[d.getMonth()];
+  return tx("Aggiornamento del {0} {1}", d.getDate(), MONTHS[d.getMonth()]);
 }
 const live = (g: NewsGroup) => g.cards.map((x) => BYKEY[x.k]).filter(Boolean) as Card[];
 
@@ -245,7 +246,7 @@ export function NewsHost() {
       <View style={{ paddingTop: 8, paddingHorizontal: 16 }}>
         <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: t.line }} />
         <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 12, letterSpacing: 1.6, marginTop: 12 }}>{when(n.at).toUpperCase()}</Text>
-        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, lineHeight: 30, marginTop: 2 }}>{n.n ? "Carte nuove" : n.c ? "Carte corrette" : "Immagini aggiornate"}</Text>
+        <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, lineHeight: 30, marginTop: 2 }}>{n.n ? tx("Carte nuove") : n.c ? tx("Carte corrette") : tx("Immagini aggiornate")}</Text>
         <Text style={{ color: t.ink2, fontSize: 14.4, lineHeight: 20, marginTop: 2 }}>{summary(n) + "."}</Text>
       </View>
 
@@ -253,20 +254,20 @@ export function NewsHost() {
         {n.groups.map((g) => (
           <View key={g.id} style={{ borderWidth: 1, borderColor: t.line, borderRadius: R.img, overflow: "hidden", backgroundColor: t.bg }}>
             {/* intestazione del prodotto: tocco = pagina del prodotto */}
-            <Pressable onPress={() => goGroup(g)} disabled={fut(g)} accessibilityLabel={fut(g) ? g.code + " " + g.name : "Apri " + g.code + " " + g.name} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: t.surface2 }}>
+            <Pressable onPress={() => goGroup(g)} disabled={fut(g)} accessibilityLabel={fut(g) ? g.code + " " + g.name : tx("Apri {0} {1}", g.code, g.name)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: t.surface2 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Text style={{ color: t.accent, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16 }}>{g.code}</Text>
                 </View>
                 <FitText text={g.name} size={14.4} lines={1} style={{ color: t.ink, fontWeight: "600" }} />
-                <Text style={{ color: t.ink2, fontSize: 12.5, marginTop: 1 }}>{[g.n ? plural(g.n, "nuova", "nuove") : "", g.c ? plural(g.c, "corretta", "corrette") : "", g.i ? plural(g.i, "immagine", "immagini") : ""].filter(Boolean).join(" · ")}</Text>
+                <Text style={{ color: t.ink2, fontSize: 12.5, marginTop: 1 }}>{[g.n ? plural(g.n, tx("nuova"), tx("nuove")) : "", g.c ? plural(g.c, tx("corretta"), tx("corrette")) : "", g.i ? plural(g.i, tx("immagine"), tx("immagini")) : ""].filter(Boolean).join(" · ")}</Text>
               </View>
-              {fut(g) ? null : <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 14.4 }}>Apri ›</Text>}
+              {fut(g) ? null : <Text style={{ color: t.cyan, fontFamily: DISPLAY, fontWeight: "700", fontSize: 14.4 }}>{tx("Apri ›")}</Text>}
             </Pressable>
             {g.cards.slice(0, MAXROWS).map((x, i) => {
               const c = BYKEY[x.k];
               return (
-                <Pressable key={x.k} onPress={() => goCard(g, x)} accessibilityLabel={"Apri " + x.name} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line }}>
+                <Pressable key={x.k} onPress={() => goCard(g, x)} accessibilityLabel={tx("Apri {0}", x.name)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line }}>
                   <View style={{ width: 44, gap: 3 }}>
                     <Image source={c ? cardSrc(c, 44) : x.u} placeholder={c ? thumbUrl(c) : undefined} placeholderContentFit="cover" style={{ width: 44, height: 61, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.k} />
                     <ColorBand colors={x.colors} height={3} />
@@ -279,16 +280,16 @@ export function NewsHost() {
                     <FitText text={x.name} size={15} style={{ color: t.ink, fontWeight: "600" }} />
                     {x.kind === "n" ? (
                       <View style={{ alignSelf: "flex-start", marginTop: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: t.accentSoft }}>
-                        <Text style={{ color: t.accent, fontSize: 11.5, fontWeight: "700" }}>NUOVA</Text>
+                        <Text style={{ color: t.accent, fontSize: 11.5, fontWeight: "700" }}>{tx("NUOVA")}</Text>
                       </View>
                     ) : x.kind === "i" ? (
                       <View style={{ alignSelf: "flex-start", marginTop: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: t.dark ? "#163329" : "#eaf6ed" }}>
-                        <Text style={{ color: t.ok, fontSize: 11.5, fontWeight: "700" }}>IMMAGINE NUOVA O AGGIORNATA</Text>
+                        <Text style={{ color: t.ok, fontSize: 11.5, fontWeight: "700" }}>{tx("IMMAGINE NUOVA O AGGIORNATA")}</Text>
                       </View>
                     ) : (
                       <View style={{ alignSelf: "flex-start", marginTop: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: t.cyanSoft, maxWidth: "100%" }}>
                         <Text style={{ color: t.cyan, fontSize: 11.5, fontWeight: "700" }} numberOfLines={1}>
-                          {"CORRETTA · " + (x.what || "").toUpperCase()}
+                          {tx("CORRETTA · {0}", (x.what || "").toUpperCase())}
                         </Text>
                       </View>
                     )}
@@ -298,7 +299,7 @@ export function NewsHost() {
             })}
             {g.cards.length > MAXROWS ? (
               <Pressable onPress={() => goGroup(g)} disabled={fut(g)} style={{ paddingVertical: 12, alignItems: "center", borderTopWidth: 1, borderColor: t.line }}>
-                <Text style={{ color: fut(g) ? t.ink2 : t.cyan, fontWeight: "600" }}>{"… e altre " + (g.cards.length - MAXROWS) + (fut(g) ? "" : " nel prodotto")}</Text>
+                <Text style={{ color: fut(g) ? t.ink2 : t.cyan, fontWeight: "600" }}>{tx("… e altre {0}{1}", (g.cards.length - MAXROWS), (fut(g) ? "" : tx(" nel prodotto")))}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -308,12 +309,12 @@ export function NewsHost() {
       <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14 + ins.bottom, borderTopWidth: 1, borderColor: t.line }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable onPress={close} style={[btn, { backgroundColor: t.surface2 }]}>
-            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>Chiudi</Text>
+            <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>{tx("Chiudi")}</Text>
           </Pressable>
           {one ? (
             <Pressable onPress={() => goGroup(one)} style={[btn, { flex: 1.4, backgroundColor: t.accent }]}>
               <Text style={{ color: t.accentInk, fontWeight: "700", fontSize: 15.2 }} numberOfLines={1}>
-                {"Vai a " + one.code}
+                {tx("Vai a {0}", one.code)}
               </Text>
             </Pressable>
           ) : null}
