@@ -1,4 +1,5 @@
 // Cornice del sito su computer: una sola barra in alto (la barra in basso dell'app diventa il menu), ricerca sempre a portata, piè di pagina
+import { tx } from "../i18n";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Slot, router, usePathname } from "expo-router";
 import { DgMark } from "../chrome";
@@ -18,7 +19,7 @@ import { FavSheetHost } from "../FavSheet";
 import { Cover, HIST, I, Img, KEEP, RARC, cx, go, it } from "./kit";
 import "./desk.css";
 
-export const NAV: [string, string][] = [["/", "Home"], ["/prodotti", "Prodotti"], ["/carte", "Carte"], ["/collezione", "Collezione"], ["/mazzi", "Mazzi"]];
+export const NAV: [string, string][] = [["/", "Home"], ["/prodotti", tx("Prodotti")], ["/carte", tx("Carte")], ["/collezione", tx("Collezione")], ["/mazzi", tx("Mazzi")]];
 const active = (p: string) => (/^\/prodott/.test(p) ? "/prodotti" : /^\/cart/.test(p) ? "/carte" : /^\/(mazz|lista)/.test(p) ? "/mazzi" : /^\/coll/.test(p) ? "/collezione" : p === "/" ? "/" : "");
 
 function Search() {
@@ -43,13 +44,13 @@ function Search() {
   return (
     <div className={cx("srch", on && "on")}>
       <I n="search" s={18} w={2.4} c="var(--accent)" />
-      <input ref={r} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setOn(true)} onBlur={() => setTimeout(() => setOn(false), 150)} onKeyDown={(e) => e.key === "Enter" && all()} placeholder="Cerca carte, set, codici…" />
+      <input ref={r} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setOn(true)} onBlur={() => setTimeout(() => setOn(false), 150)} onKeyDown={(e) => e.key === "Enter" && all()} placeholder={tx("Cerca carte, set, codici…")} />
       <kbd>/</kbd>
       {on && nq.length > 1 ? (
         <div className="pop sres">
-          {sets.length ? <><h5>Prodotti</h5>{sets.map((s) => <button key={s.id} onMouseDown={() => openSet(s.id)}><div className="sc1"><Cover code={s.code} /></div><span><b>{s.name}</b><small>{s.code}{soonSet(s) ? " · in arrivo" : ""}</small></span></button>)}</> : null}
-          {cards.length ? <><h5>Carte</h5>{cards.map((c) => <button key={c.k} onMouseDown={() => openCard(c, cards)}><Img c={c} w={38} /><span><b>{c.name}</b><small>{c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i> · {[c.ct, c.lv].filter(Boolean).join(" · ")}</small></span></button>)}</> : null}
-          {n ? <button className="all" onMouseDown={all}>Vedi tutte le {it(n)} carte →</button> : <p className="mut">Nessuna carta trovata.</p>}
+          {sets.length ? <><h5>{tx("Prodotti")}</h5>{sets.map((s) => <button key={s.id} onMouseDown={() => openSet(s.id)}><div className="sc1"><Cover code={s.code} /></div><span><b>{s.name}</b><small>{s.code}{soonSet(s) ? tx(" · in arrivo") : ""}</small></span></button>)}</> : null}
+          {cards.length ? <><h5>{tx("Carte")}</h5>{cards.map((c) => <button key={c.k} onMouseDown={() => openCard(c, cards)}><Img c={c} w={38} /><span><b>{c.name}</b><small>{c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i> · {[c.ct, c.lv].filter(Boolean).join(" · ")}</small></span></button>)}</> : null}
+          {n ? <button className="all" onMouseDown={all}>{tx("Vedi tutte le ")}{it(n)}{tx(" carte →")}</button> : <p className="mut">{tx("Nessuna carta trovata.")}</p>}
         </div>
       ) : null}
     </div>
@@ -62,10 +63,10 @@ function More() {
   const R = ({ i, l, p }: any) => <button onClick={() => { setOn(false); typeof p === "string" ? go(p) : p(); }}><I n={i} c="var(--ink2)" /><span>{l}</span></button>;
   return (
     <div className="mw">
-      <button className="ib" aria-label="Impostazioni" aria-expanded={on} onClick={() => setOn(!on)}><I n="gear" /></button>
+      <button className="ib" aria-label={tx("Impostazioni")} aria-expanded={on} onClick={() => setOn(!on)}><I n="gear" /></button>
       {on ? <><div className="veil" onClick={() => setOn(false)} /><div className="pop more">
-        <R i="filter" l="Personalizzazione" p="/personalizzazione" /><R i="dl" l="Immagini offline" p="/offline" /><R i="book" l="Regole" p="/regole" /><R i="info" l="Informazioni e backup" p="/info" />{CLOUD ? <R i="user" l="Account" p="/account" /> : null}<R i="phone" l="App per Android" p="/scarica" />
-        <R i={t.dark ? "sun" : "moon"} l={t.dark ? "Tema chiaro" : "Tema scuro"} p={() => setThemePref(t.dark ? "light" : "dark")} /></div></> : null}
+        <R i="filter" l={tx("Personalizzazione")} p="/personalizzazione" /><R i="dl" l={tx("Immagini offline")} p="/offline" /><R i="book" l={tx("Regole")} p="/regole" /><R i="info" l={tx("Informazioni e backup")} p="/info" /><R i="globe" l={tx("Lingua")} p="/lingua" />{CLOUD ? <R i="user" l="Account" p="/account" /> : null}<R i="phone" l={tx("App per Android")} p="/scarica" />
+        <R i={t.dark ? "sun" : "moon"} l={t.dark ? tx("Tema chiaro") : tx("Tema scuro")} p={() => setThemePref(t.dark ? "light" : "dark")} /></div></> : null}
     </div>
   );
 }
@@ -78,10 +79,10 @@ function Bar({ over }: { over: boolean }) {
   return (
     <div className={cx("bar", over && !solid && "clear")}>
       <div className="in">
-        <button className="brand" onClick={() => router.navigate("/")} aria-label="Digital Gate, vai alla Home"><DgMark size={32} /><b>Digital Gate</b></button>
+        <button className="brand" onClick={() => router.navigate("/")} aria-label={tx("Digital Gate, vai alla Home")}><DgMark size={32} /><b>Digital Gate</b></button>
         <nav>{NAV.map(([h, l]) => <button key={h} className={cx(p === h && "on")} onClick={() => router.navigate(h as any)}>{l}{h === "/mazzi" && todo ? <i>{todo}</i> : null}</button>)}</nav>
         {noS ? <span className="sp1" /> : <Search />}
-        <button className="ib" aria-label="Scansiona una carta" onClick={() => go("/scansiona")}><I n="cam" /></button><AccBtn /><More /><Bell />
+        <button className="ib" aria-label={tx("Scansiona una carta")} onClick={() => go("/scansiona")}><I n="cam" /></button><AccBtn /><More /><Bell />
       </div>
     </div>
   );
@@ -108,7 +109,7 @@ export function DeskRoot() {
     <div className={cx("dg", t.dark ? "dk" : "lt", "nm-" + nm)} style={v}>
       <Bar over={p === "/" && hp !== "gallery"} />
       <main className={cx(p === "/" && "home")}><Slot /></main>
-      <footer className="foot"><div><span><b>Digital Gate</b> · catalogo non ufficiale del Digimon Card Game</span><nav><button onClick={() => go("/regole")}>Regole</button><button onClick={() => go("/info")}>Informazioni</button><button onClick={() => go("/scarica")}>App per Android</button>{CLOUD ? <button onClick={() => go("/privacy")}>Privacy</button> : null}</nav><small>Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.</small></div></footer>
+      <footer className="foot"><div><span><b>Digital Gate</b>{tx(" · catalogo non ufficiale del Digimon Card Game")}</span><nav><button onClick={() => go("/regole")}>{tx("Regole")}</button><button onClick={() => go("/info")}>{tx("Informazioni")}</button><button onClick={() => go("/scarica")}>{tx("App per Android")}</button>{CLOUD ? <button onClick={() => go("/privacy")}>Privacy</button> : null}</nav><small>{tx("Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.")}</small></div></footer>
       <ToastHost /><FavSheetHost />
     </div>
   );

@@ -18,7 +18,7 @@ jobs:
         with: { path: www/img, key: img-v1-nessuna, restore-keys: img-v1- }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node --experimental-strip-types --test sito/prove/cloud-merge.test.mjs
+      - run: node --experimental-strip-types --test sito/prove/cloud-merge.test.mjs sito/prove/lingue.test.mjs
       - run: pip install pillow numpy playwright && playwright install --with-deps chromium
       - run: mkdir -p /tmp/wr && cd /tmp/wr && npm init -y > /dev/null && npm i --no-audit --no-fund wrangler@4.177.0
       - run: node rn/scripts/ocr-files.js
@@ -28,6 +28,7 @@ jobs:
       - run: node sito/prove/app-sync.mjs /tmp/wr
       - run: python3 sito/prove/account_e2e.py http://localhost:8788 /tmp/foto
       - run: python3 sito/prove/google_e2e.py http://localhost:8788 /tmp/foto/google
+      - run: python3 sito/prove/lingua_e2e.py http://localhost:8788 /tmp/foto/lingua
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: foto, path: /tmp/foto, retention-days: 5 }

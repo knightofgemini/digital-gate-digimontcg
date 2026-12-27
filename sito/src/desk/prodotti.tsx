@@ -1,3 +1,4 @@
+import { tx } from "../i18n";
 import React, { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { SETS, TYPES, bannerUrl, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, spoilerSet, typeOf, upBadge, upSorted, upWhen, useData } from "../data";
@@ -9,7 +10,7 @@ import { openSet, openUpcoming } from "../nav";
 import { setStats, useStore } from "../store";
 import { Field, Fit, Head, I, Line, Seg, cx, it, useKept } from "./kit";
 
-const CH: [string, string][] = [["ALL", "Tutti"], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", "Altri"]];
+const CH: [string, string][] = [["ALL", tx("Tutti")], ["BT", "Booster"], ["EX", "Extra"], ["ST", "Starter"], ["LM", "Limited"], ["PB", "Premium"], ["AL", tx("Altri")]];
 function PTile({ s, up, hit }: any) {
   useHomeArt();
   const st = setStats()[s.id] || { h: 0, n: 0 }, c = heroTint(s.code).accent, ac = s.art || s.code;
@@ -18,10 +19,10 @@ function PTile({ s, up, hit }: any) {
   return (
     <button className="pt" style={{ "--c": c } as any} onClick={() => (up ? openUpcoming(up.code, "sets") : openSet(s.id))}>
       <Fit ar={1.16} className="im">{(w, h) => (b ? <><div className="bl" style={{ backgroundImage: `url(${b})` }} /><img className="bn" src={b} alt="" loading="lazy" /></> : <SetArt code={ac} w={w} h={h} r={0} sec="tile" />)}</Fit>
-      {nw ? <span className="gl ok">Nuovo</span> : up ? <span className="gl cy">In arrivo</span> : null}
+      {nw ? <span className="gl ok">{tx("Nuovo")}</span> : up ? <span className="gl cy">{tx("In arrivo")}</span> : null}
       <div className="bd"><p className="eb">{s.code}{up ? " · " + upWhen(up) : s.date && s.date[0] !== "0" ? " · " + monthLabel(s.date) : ""}</p><b>{s.name}</b>
-        {hit ? <small className="ac">{hit} {hit === 1 ? "carta trovata" : "carte trovate"}</small> : null}
-        {up ? <small className={up.prec === "day" ? "ac" : "cy"}>{upBadge(up)}{rev ? " · " + rev + (rev === 1 ? " svelata" : " svelate") : ""}</small> : st.n ? <div className="pg"><Line h={st.h} n={st.n} s={3} c={st.h === st.n ? "var(--ok)" : c} /><small>{st.h} / {st.n} carte</small></div> : null}</div>
+        {hit ? <small className="ac">{hit} {hit === 1 ? tx("carta trovata") : tx("carte trovate")}</small> : null}
+        {up ? <small className={up.prec === "day" ? "ac" : "cy"}>{upBadge(up)}{rev ? " · " + rev + (rev === 1 ? tx(" svelata") : tx(" svelate")) : ""}</small> : st.n ? <div className="pg"><Line h={st.h} n={st.n} s={3} c={st.h === st.n ? "var(--ok)" : c} /><small>{st.h} / {st.n}{tx(" carte")}</small></div> : null}</div>
     </button>
   );
 }
@@ -51,10 +52,10 @@ export default function Prodotti() {
   const pick = (v: any) => { setOrd(v); try { localStorage.setItem("dg-pord", v); } catch {} };
   return (
     <div className="wrap pg-prod">
-      <Head title="Prodotti" sub={it(n) + " prodotti" + (ns ? " · " + ns + " in arrivo" : "")}><Field q={q} setQ={setQ} ph="Cerca per set, codice o Digimon…" /><Seg v={ord} set={pick} opts={[["date", <><I n="cal" s={17} />Per anno</>], ["type", <><I n="grid" s={17} />Per tipo</>]]} /></Head>
+      <Head title={tx("Prodotti")} sub={tx("{0} prodotti{1}", it(n), (ns ? tx(" · {0} in arrivo", ns) : ""))}><Field q={q} setQ={setQ} ph={tx("Cerca per set, codice o Digimon…")} /><Seg v={ord} set={pick} opts={[["date", <><I n="cal" s={17} />{tx("Per anno")}</>], ["type", <><I n="grid" s={17} />{tx("Per tipo")}</>]]} /></Head>
       <div className="chips">{CH.map(([k, l]) => <button key={k} className={cx("chip", ty === k && "on")} onClick={() => setTy(k)}>{l}</button>)}</div>
       {groups.map(([l, a]) => <section className="yr" key={l}><h2>{l}<small>{a.length}</small></h2><div className="pgrid">{a.map((x) => <PTile key={x.s.id} {...x} />)}</div></section>)}
-      {!groups.length ? <p className="mut c">Nessun risultato.</p> : null}
+      {!groups.length ? <p className="mut c">{tx("Nessun risultato.")}</p> : null}
     </div>
   );
 }

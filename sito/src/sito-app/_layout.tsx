@@ -1,5 +1,6 @@
 // Struttura del sito: sul telefono quella dell'app (rn/src/app/_layout.tsx, senza le parti solo Android: aggiornamento
 // dell'APK, notifiche, recupero dei dati della vecchia app), su computer la cornice di desk/shell.tsx.
+import { tx } from "../i18n";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Stack, usePathname } from "expo-router";
@@ -28,14 +29,14 @@ import { DESK_MIN, useDesk } from "../desk/kit";
 import { deskNews } from "../desk/news";
 import { DeskRoot } from "../desk/shell";
 
-const TITLES: Record<string, string> = { "/prodotti": "Prodotti", "/carte": "Ricerca carte", "/collezione": "Collezione", "/mazzi": "Deckbuilding", "/regole": "Regole", "/scansiona": "Scansiona", "/personalizzazione": "Personalizzazione", "/modifica-home": "Modifica Home", "/offline": "Immagini offline", "/info": "Informazioni", "/scarica": "App per Android", "/account": "Account", "/privacy": "Privacy" };
+const TITLES: Record<string, string> = { "/prodotti": tx("Prodotti"), "/carte": tx("Ricerca carte"), "/collezione": tx("Collezione"), "/mazzi": "Deckbuilding", "/regole": tx("Regole"), "/scansiona": tx("Scansiona"), "/personalizzazione": tx("Personalizzazione"), "/modifica-home": tx("Modifica Home"), "/offline": tx("Immagini offline"), "/info": tx("Informazioni"), "/lingua": tx("Lingua"), "/scarica": tx("App per Android"), "/account": "Account", "/privacy": "Privacy" };
 function titleOf(p: string) {
   const [, a, b] = p.split("/");
   let id = b || "";
   try { id = decodeURIComponent(id); } catch {}
-  if (a === "prodotto") { const s = SETBY[id]; return s ? s.code + " " + s.name : "Prodotto"; }
-  if (a === "carta") { const c = BYKEY[id]; return c ? c.name + " (" + c.code + ")" : "Carta"; }
-  if (a === "mazzo" || a === "lista") { const d = deckById(id); return (a === "lista" ? "Lista degli acquisti · " : "") + (d ? d.name : "Mazzo"); }
+  if (a === "prodotto") { const s = SETBY[id]; return s ? s.code + " " + s.name : tx("Prodotto"); }
+  if (a === "carta") { const c = BYKEY[id]; return c ? c.name + " (" + c.code + ")" : tx("Carta"); }
+  if (a === "mazzo" || a === "lista") { const d = deckById(id); return (a === "lista" ? tx("Lista degli acquisti") + " · " : "") + (d ? d.name : tx("Mazzo")); }
   return TITLES[p] || "";
 }
 // pagina aperta da prima di una pubblicazione: se un suo file non c'è più si ricarica (al massimo una volta al minuto)

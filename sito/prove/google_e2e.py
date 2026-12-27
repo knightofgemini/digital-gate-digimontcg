@@ -14,9 +14,9 @@ async def goo(p,btn,chi):
   await w.goto(w.url+'&chi='+chi); 
 async def main():
   async with async_playwright() as pw:
-    b=await pw.chromium.launch(args=['--no-proxy-server']); errs=[]
+    b=await pw.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-proxy-server']); errs=[]
     async def ctx(**k):
-      c=await b.new_context(**({'viewport':{'width':1440,'height':900}}|k)); c.on('weberror',lambda e:errs.append(str(e.error)[:200])); return c
+      c=await b.new_context(locale='it-IT',**({'viewport':{'width':1440,'height':900}}|k)); c.on('weberror',lambda e:errs.append(str(e.error)[:200])); return c
     c=await ctx(); p=await c.new_page(); G=lambda x:x.get_by_role('button',name='Continua con Google')
     await p.goto(U+'/account'); await st(p,'Password dimenticata'); await p.wait_for_timeout(700); await p.screenshot(path=OUT+'/1-accesso.png')
     # modifica prima di accedere, poi Google

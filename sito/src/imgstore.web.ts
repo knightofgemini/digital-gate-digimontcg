@@ -1,13 +1,14 @@
 // Immagini offline sul sito (al posto di rn/src/imgstore.ts, da cui riusa indirizzi, versioni e conteggi): i file stanno
 // nella memoria "sito-img" del browser, da cui li prende il service worker (sito/sw.js), quindi si vedono senza internet.
 // @ts-ignore (estensione scritta: senza, Metro sul web tornerebbe a questo stesso file)
+import { tx } from "./i18n";
 import * as B from "./imgstore.ts";
 export const HAVE: Set<string> = B.HAVE;
 export const vurl: (u: string) => string = B.vurl;
 export const fileOf: (u: string) => string = B.fileOf;
 export const shown: (u: string) => string = B.shown;
 export const haveStats = B.haveStats;
-const box = () => ((globalThis as any).caches ? caches.open("sito-img") : Promise.reject(new Error("memoria non disponibile")));
+const box = () => ((globalThis as any).caches ? caches.open("sito-img") : Promise.reject(new Error(tx("memoria non disponibile"))));
 
 let ready: Promise<void> | null = null;
 export function loadImages(): Promise<void> {
@@ -29,7 +30,7 @@ export async function saveImg(u: string): Promise<"ok" | "miss" | "net"> {
     HAVE.add(f);
     return "ok";
   } catch (e: any) {
-    if (e && e.name === "QuotaExceededError" && !full) { full = true; import("./offline").then((o) => o.pause()); import("./toast").then((t) => t.toast("Scaricamento interrotto: spazio del browser esaurito.")); }
+    if (e && e.name === "QuotaExceededError" && !full) { full = true; import("./offline").then((o) => o.pause()); import("./toast").then((t) => t.toast(tx("Scaricamento interrotto: spazio del browser esaurito."))); }
     return "net";
   }
 }

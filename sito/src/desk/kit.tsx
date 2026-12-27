@@ -1,4 +1,5 @@
 // Pezzi comuni della versione computer del sito (stessi dati, colori e regole dell'app: qui cambia solo la disposizione)
+import { loc, tx } from "../i18n";
 import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { router, usePathname } from "expo-router";
@@ -50,7 +51,7 @@ export function useKept<T>(name: string, init: T | (() => T)) {
 }
 export const go = (p: string) => router.push(p as any);
 export const cx = (...a: any[]) => a.filter(Boolean).join(" ");
-export const it = (n: number) => n.toLocaleString("it-IT");
+export const it = (n: number) => n.toLocaleString(loc());
 export const pl = (n: number, a: string, b: string) => it(n) + " " + (n === 1 ? a : b);
 
 export const P: Record<string, string> = {
@@ -82,6 +83,7 @@ export const P: Record<string, string> = {
   eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   tag: "M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM8 8h.01",
   user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.6 2.5 3.8 5.6 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.6-3.8-9S9.4 5.5 12 3z",
   crop: "M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14",
   check: "M5 12.5l4.5 4.5L19 7",
   priv: "M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8zM8.8 12l2.3 2.3 4.2-4.5",
@@ -159,9 +161,9 @@ export function Qty({ v, set, max, big }: { v: number; set: (n: number) => void;
   const st = (e: any, n: number) => { e.stopPropagation(); set(n); };
   return (
     <div className={cx("qty", big && "big")} onClick={(e) => e.stopPropagation()}>
-      <button aria-label="Una in meno" onClick={(e) => st(e, Math.max(0, v - (e.shiftKey ? 4 : 1)))}>−</button>
+      <button aria-label={tx("Una in meno")} onClick={(e) => st(e, Math.max(0, v - (e.shiftKey ? 4 : 1)))}>−</button>
       <b className={v ? "" : "z"}>{v}</b>
-      <button aria-label="Una in più" className={max ? "mx" : "pl"} onClick={(e) => st(e, v + (e.shiftKey ? 4 : 1))}>{max ? "MAX" : "+"}</button>
+      <button aria-label={tx("Una in più")} className={max ? "mx" : "pl"} onClick={(e) => st(e, v + (e.shiftKey ? 4 : 1))}>{max ? "MAX" : "+"}</button>
     </div>
   );
 }
@@ -169,7 +171,7 @@ export function Fav({ c, s = 20 }: { c: Card; s?: number }) {
   useStore();
   const on = isFav(c);
   return (
-    <button className={cx("fav", on && "on")} aria-label={on ? "Togli dalle preferite" : "Aggiungi alle preferite"} onClick={(e) => { e.stopPropagation(); favSet(c, !on); }}>
+    <button className={cx("fav", on && "on")} aria-label={on ? tx("Togli dalle preferite") : tx("Aggiungi alle preferite")} onClick={(e) => { e.stopPropagation(); favSet(c, !on); }}>
       <I n="heart" s={s} fill={on} />
     </button>
   );
@@ -177,7 +179,7 @@ export function Fav({ c, s = 20 }: { c: Card; s?: number }) {
 export function Prices({ c }: { c: Card }) {
   usePrices();
   const row = (on: boolean, M: any, v: number | null, u: any) => (on ? (
-    <a href={u || undefined} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}><M size={14} /><span>{v == null ? "N/D" : eur(v)}</span></a>
+    <a href={u || undefined} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}><M size={14} /><span>{v == null ? tx("N/D") : eur(v)}</span></a>
   ) : null);
   return <div className="pr">{row(cmCovered(c), CmMark, cmVal(c), cmUrl(c))}{row(ctCovered(c), CtMark, ctVal(c), ctUrl(c))}</div>;
 }
@@ -218,7 +220,7 @@ export function Grid({ list, own, extra, step = 60, className, kn = "n" }: { kn?
 export function Head({ title, sub, back, children }: { title: ReactNode; sub?: ReactNode; back?: () => void; children?: ReactNode }) {
   return (
     <header className="ph">
-      {back ? <button className="ib" aria-label="Indietro" onClick={back}><I n="left" /></button> : null}
+      {back ? <button className="ib" aria-label={tx("Indietro")} onClick={back}><I n="left" /></button> : null}
       <h1>{title}</h1>{sub ? <span className="sub">{sub}</span> : null}
       <div className="rt">{children}</div>
     </header>
@@ -233,11 +235,11 @@ export function Line({ h, n, c, s = 4 }: { h: number; n: number; c?: string; s?:
 export function Btn({ children, pri, icon, onClick, className, style }: any) {
   return <button className={cx("btn", pri && "pri", className)} style={style} onClick={onClick}>{icon ? <I n={icon} s={18} w={2.2} /> : null}{children}</button>;
 }
-export function Ask({ title, text, ok = "Elimina", go, close }: { title: string; text: string; ok?: string; go: () => void; close: () => void }) {
-  return <div className="modal" onClick={close}><div role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}><h3>{title}</h3><p className="mut">{text}</p><div className="rb"><Btn onClick={close}>Annulla</Btn><Btn pri onClick={() => { close(); go(); }}>{ok}</Btn></div></div></div>;
+export function Ask({ title, text, ok = tx("Elimina"), go, close }: { title: string; text: string; ok?: string; go: () => void; close: () => void }) {
+  return <div className="modal" onClick={close}><div role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}><h3>{title}</h3><p className="mut">{text}</p><div className="rb"><Btn onClick={close}>{tx("Annulla")}</Btn><Btn pri onClick={() => { close(); go(); }}>{ok}</Btn></div></div></div>;
 }
 export function Field({ q, setQ, ph, className, auto }: { q: string; setQ: (s: string) => void; ph: string; className?: string; auto?: boolean }) {
-  return <label className={cx("fld", className)}><I n="search" s={18} w={2.4} c="var(--accent)" /><input value={q} autoFocus={auto} onChange={(e) => setQ(e.target.value)} placeholder={ph} />{q ? <button aria-label="Svuota" onClick={() => setQ("")}><I n="x" s={16} /></button> : null}</label>;
+  return <label className={cx("fld", className)}><I n="search" s={18} w={2.4} c="var(--accent)" /><input value={q} autoFocus={auto} onChange={(e) => setQ(e.target.value)} placeholder={ph} />{q ? <button aria-label={tx("Svuota")} onClick={() => setQ("")}><I n="x" s={16} /></button> : null}</label>;
 }
 // fila che scorre di lato: libera, con le frecce ai bordi quando c'è dell'altro
 export function Row({ children, w, gap = 20, className }: { children: ReactNode; w: number; gap?: number; className?: string }) {
@@ -249,8 +251,8 @@ export function Row({ children, w, gap = 20, className }: { children: ReactNode;
   return (
     <div className={cx("rowx", className)}>
       <div className="sc" ref={r} onScroll={upd} style={{ gridAutoColumns: w, gap }}>{children}</div>
-      {e[0] ? <button className="ar l" aria-label="Indietro" onClick={() => mv(-1)}><I n="left" /></button> : null}
-      {e[1] ? <button className="ar r" aria-label="Avanti" onClick={() => mv(1)}><I n="right" /></button> : null}
+      {e[0] ? <button className="ar l" aria-label={tx("Indietro")} onClick={() => mv(-1)}><I n="left" /></button> : null}
+      {e[1] ? <button className="ar r" aria-label={tx("Avanti")} onClick={() => mv(1)}><I n="right" /></button> : null}
     </div>
   );
 }

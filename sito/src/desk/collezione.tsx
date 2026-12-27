@@ -1,3 +1,4 @@
+import { tx } from "../i18n";
 import React, { useMemo, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { Card, SETBY, SETS, cardsOfSet, hostSet, monthLabel, normQ, relevance, soonSet, logoUrl } from "../data";
@@ -11,20 +12,20 @@ import { Drop } from "./drop";
 import { Active, Filt, cnt } from "./flt";
 import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit";
 
-const FS: [string, string][] = [["recent", "Aggiunte di recente"], ["price", "Prezzo più alto"], ["cheap", "Prezzo più basso"], ["name", "Nome"], ["num", "Numero"]];
+const FS: [string, string][] = [["recent", tx("Aggiunte di recente")], ["price", tx("Prezzo più alto")], ["cheap", tx("Prezzo più basso")], ["name", tx("Nome")], ["num", tx("Numero")]];
 function Stats() {
   const c = collStats(), st = setStats(), str = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h), done = str.filter((x) => st[x.id].h === st[x.id].n).length;
-  const T: [string, string, string, string][] = [["Carte totali", it(c.copies), "", "Doppioni inclusi."], ["Carte diverse", it(c.codes), it(c.codesTotal), "Una per codice, es. BT1-010."], ["Versioni", it(c.versions), it(c.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse."], ["Doppioni", it(c.dup), "", "Versioni con più di una copia."], ["Prodotti completi", it(done), it(str.length), "Sui prodotti iniziati."]];
+  const T: [string, string, string, string][] = [[tx("Carte totali"), it(c.copies), "", tx("Doppioni inclusi.")], [tx("Carte diverse"), it(c.codes), it(c.codesTotal), tx("Una per codice, es. BT1-010.")], [tx("Versioni"), it(c.versions), it(c.versionsTotal), tx("Alternative Art, SP, ristampe e Pre-release incluse.")], [tx("Doppioni"), it(c.dup), "", tx("Versioni con più di una copia.")], [tx("Prodotti completi"), it(done), it(str.length), tx("Sui prodotti iniziati.")]];
   return <div className="stats">{T.map(([l, v, s, n]) => <div key={l}><p>{l}</p><b>{v}{s ? <i> / {s}</i> : null}</b><small>{n}</small></div>)}</div>;
 }
 function PerSet({ exp, set }: { exp: string; set: (s: string) => void }) {
   const [all, setAll] = useState(false);
   const st = setStats(), l = SETS.filter((x) => !soonSet(x) && st[x.id] && st[x.id].h).sort((a, b) => st[b.id].h / st[b.id].n - st[a.id].h / st[a.id].n || (a.date < b.date ? 1 : -1));
   return (
-    <aside className="pset"><div className="fh"><h3>Prodotti iniziati</h3>{l.length > 8 ? <button className="lk" onClick={() => setAll(!all)}>{all ? "Mostra meno" : "Tutti (" + l.length + ")"}</button> : null}</div>
+    <aside className="pset"><div className="fh"><h3>{tx("Prodotti iniziati")}</h3>{l.length > 8 ? <button className="lk" onClick={() => setAll(!all)}>{all ? tx("Mostra meno") : tx("Tutti ({0})", l.length)}</button> : null}</div>
       {(all ? l : l.slice(0, 8)).map((x) => { const s = st[x.id], f = s.h === s.n, lg = logoUrl(x.code); return (
         <button key={x.id} className={cx("psr", exp === x.id && "on")} onClick={() => set(exp === x.id ? "" : x.id)}><span className="lo">{lg ? <img src={lg} alt="" /> : <b>{x.code}</b>}</span><span className="nm"><b>{x.name}</b><small>{x.code}{x.date[0] !== "0" ? " · " + monthLabel(x.date) : ""}</small></span><strong style={{ color: f ? "var(--ok)" : undefined }}>{Math.floor((s.h / s.n) * 100)}%</strong><Line h={s.h} n={s.n} c={f ? "var(--ok)" : heroTint(x.code).accent} /><small className="hn">{s.h}/{s.n}</small></button>); })}
-      {exp ? <button className="btn" onClick={() => openSet(exp, "coll")}>Apri {SETBY[exp].code}<I n="arrow" s={16} /></button> : null}
+      {exp ? <button className="btn" onClick={() => openSet(exp, "coll")}>{tx("Apri ")}{SETBY[exp].code}<I n="arrow" s={16} /></button> : null}
     </aside>
   );
 }
@@ -32,21 +33,21 @@ function Lists({ v, set }: { v: string; set: (s: string) => void }) {
   const [nw, setNw] = useState<string | null>(null), [del, setDel] = useState(false), L = v ? listById(v) : null;
   const n = (l: any) => Object.keys(l.k).filter((k) => S.fav.f[k]).length;
   return (
-    <aside className="pset ls"><div className="fh"><h3>Liste</h3></div>
-      <button className={cx("lsr", !v && "on")} onClick={() => set("")}><I n="heart" s={17} fill c="var(--accent)" />Tutte le preferite<i>{favCount()}</i></button>
+    <aside className="pset ls"><div className="fh"><h3>{tx("Liste")}</h3></div>
+      <button className={cx("lsr", !v && "on")} onClick={() => set("")}><I n="heart" s={17} fill c="var(--accent)" />{tx("Tutte le preferite")}<i>{favCount()}</i></button>
       {S.fav.l.map((l) => <button key={l.id} className={cx("lsr", v === l.id && "on")} onClick={() => { set(l.id); setDel(false); }}><I n="list" s={17} />{l.n}<i>{n(l)}</i></button>)}
-      {nw == null ? <button className="lsr new" onClick={() => setNw("")}><I n="plus" s={17} c="var(--accent)" />Nuova lista</button> : <form onSubmit={(e) => { e.preventDefault(); if (nw.trim()) set(listNew(nw.trim()).id); setNw(null); }}><input className="inp" autoFocus value={nw} onChange={(e) => setNw(e.target.value)} placeholder="Nome della lista" /></form>}
-      {L ? <button className="lk del" onClick={() => { if (!del) return setDel(true); listDelete(L.id); set(""); }}>{del ? "Conferma: elimina la lista “" + L.n + "”" : "Elimina la lista “" + L.n + "”"}</button> : null}
+      {nw == null ? <button className="lsr new" onClick={() => setNw("")}><I n="plus" s={17} c="var(--accent)" />{tx("Nuova lista")}</button> : <form onSubmit={(e) => { e.preventDefault(); if (nw.trim()) set(listNew(nw.trim()).id); setNw(null); }}><input className="inp" autoFocus value={nw} onChange={(e) => setNw(e.target.value)} placeholder={tx("Nome della lista")} /></form>}
+      {L ? <button className="lk del" onClick={() => { if (!del) return setDel(true); listDelete(L.id); set(""); }}>{del ? tx("Conferma: elimina la lista “{0}”", L.n) : tx("Elimina la lista “{0}”", L.n)}</button> : null}
     </aside>
   );
 }
 function Wish({ list }: { list: Card[] }) {
   let a = 0, b = 0, m = 0, na = 0, nb = 0, nm = 0;
   list.forEach((c) => { const x = cmVal(c), y = ctVal(c), z = bestVal(c); x != null ? (a += x) : na++; y != null ? (b += y) : nb++; z != null ? (m += z) : nm++; });
-  const nn = (n: number) => (n ? (n === 1 ? "1 carta senza prezzo" : n + " carte senza prezzo") : "");
+  const nn = (n: number) => (n ? (n === 1 ? tx("1 carta senza prezzo") : tx("{0} carte senza prezzo", n)) : "");
   return (
-    <aside className="pset wi"><div className="fh"><h3>Costo totale</h3></div><p className="mut">{it(list.length)} {list.length === 1 ? "preferita non posseduta" : "preferite non possedute"}</p><strong className="tot">{eurT(m)}</strong><small className="mut">Al prezzo più basso tra i due negozi.</small>
-      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}{nm === 1 ? ", esclusa" : ", escluse"} dal totale.</small> : null}</aside>
+    <aside className="pset wi"><div className="fh"><h3>{tx("Costo totale")}</h3></div><p className="mut">{it(list.length)} {list.length === 1 ? tx("preferita non posseduta") : tx("preferite non possedute")}</p><strong className="tot">{eurT(m)}</strong><small className="mut">{tx("Al prezzo più basso tra i due negozi.")}</small>
+      <div className="sh2"><p><CmMark size={16} />Cardmarket<b>{eurT(a)}</b><small>{nn(na)}</small></p><p><CtMark size={16} />CardTrader<b>{eurT(b)}</b><small>{nn(nb)}</small></p></div>{nm ? <small className="mut">{nn(nm)}{nm === 1 ? tx(", esclusa") : tx(", escluse")}{tx(" dal totale.")}</small> : null}</aside>
   );
 }
 export default function Collezione() {
@@ -64,18 +65,18 @@ export default function Collezione() {
     return { list: l, scope: src };
   }, [q, f, view, fl, sort, sv, pv]);
   const miss = favCards().filter((c) => !owned(c)).length;
-  const al = (c: Card) => { const a = S.fav.a[c.k]; if (a == null) return null; const v = bestVal(c), h = v != null && v <= a; return <span className={cx("alb", h && "hit")}>{h ? "↓ Sceso sotto " : "Avviso a "}{eurN(a)} €</span>; };
+  const al = (c: Card) => { const a = S.fav.a[c.k]; if (a == null) return null; const v = bestVal(c), h = v != null && v <= a; return <span className={cx("alb", h && "hit")}>{h ? tx("↓ Sceso sotto ") : tx("Avviso a ")}{eurN(a)} €</span>; };
   return (
     <div className="wrap pg-coll">
-      <Head title="Collezione"><Seg big v={view} set={(v) => { setV(v); setFl(""); setF(EMPTY); }} opts={[["all", "Possedute"], ["fav", "Preferite"], ["wish", <>Wishlist{miss ? <i>{miss}</i> : null}</>]]} /></Head>
+      <Head title={tx("Collezione")}><Seg big v={view} set={(v) => { setV(v); setFl(""); setF(EMPTY); }} opts={[["all", tx("Possedute")], ["fav", tx("Preferite")], ["wish", <>Wishlist{miss ? <i>{miss}</i> : null}</>]]} /></Head>
       {view === "all" ? <Stats /> : null}
       <div className="side l">
         {view === "all" ? <PerSet exp={f.exp} set={(e) => setF({ ...f, exp: e })} /> : view === "fav" ? <Lists v={fl} set={setFl} /> : <Wish list={scope} />}
         <div>
-          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : "Carte possedute") : view === "wish" ? "Carte mancanti" : L ? L.n : "Preferite"}<small>{it(list.length)}{view === "all" ? (list.length === 1 ? " versione" : " versioni") : ""}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? "Cerca nella collezione…" : view === "fav" ? "Cerca nelle preferite…" : "Cerca nella wishlist…"} />{view !== "all" ? <Drop line label="Ordina per" opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>Filtri{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn></div>
+          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : tx("Carte possedute")) : view === "wish" ? tx("Carte mancanti") : L ? L.n : tx("Preferite")}<small>{it(list.length)}{view === "all" ? (list.length === 1 ? tx(" versione") : tx(" versioni")) : ""}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? tx("Cerca nella collezione…") : view === "fav" ? tx("Cerca nelle preferite…") : tx("Cerca nella wishlist…")} />{view !== "all" ? <Drop line label={tx("Ordina per")} opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>{tx("Filtri")}{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn></div>
           {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
           <Active f={f} setF={setF} lockExp extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
-          {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? "Nessun risultato." : !favCount() ? "Nessuna carta preferita. Premi il cuore su una carta per aggiungerla." : view === "wish" ? "Nessuna preferita mancante." : "Lista vuota."}</p> : <div className="emp"><h3>Nessuna carta in collezione</h3><p className="mut">Premi + sotto una carta per aggiungerla.</p><div><Btn pri icon="search" onClick={() => go("/carte")}>Cerca carte</Btn><Btn icon="up" onClick={() => go("/info")}>Importa il backup</Btn></div></div>}
+          {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? tx("Nessun risultato.") : !favCount() ? tx("Nessuna carta preferita. Premi il cuore su una carta per aggiungerla.") : view === "wish" ? tx("Nessuna preferita mancante.") : tx("Lista vuota.")}</p> : <div className="emp"><h3>{tx("Nessuna carta in collezione")}</h3><p className="mut">{tx("Premi + sotto una carta per aggiungerla.")}</p><div><Btn pri icon="search" onClick={() => go("/carte")}>{tx("Cerca carte")}</Btn><Btn icon="up" onClick={() => go("/info")}>{tx("Importa il backup")}</Btn></div></div>}
         </div>
       </div>
     </div>

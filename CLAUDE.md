@@ -14,7 +14,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 
 ## Come lavorare con l'utente
 
-- **Rispondere sempre in italiano.** Interfaccia dell'app in italiano e inglese (`tx("…")`, vedi "Lingua dell'app"); sito in italiano.
+- **Rispondere sempre in italiano.** Interfaccia di app e sito in italiano e inglese (`tx("…")`, vedi "Lingua dell'app").
 - **Mostrare un'anteprima prima di pubblicare**: lavorare su un ramo (es. `feature-x`) e mostrare **le foto su
   emulatore** (`prova-emulatore.yml`). **Niente APK di prova di propria iniziativa** (scelta dell'utente, 11 novembre
   2026: "bastano le foto"): `apk-prova.yml` solo se lo chiede lui. Fondere in `main` e pubblicare **solo dopo l'ok**
@@ -739,7 +739,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   `scripts/lingue.test.mjs`**. Numeri e date con `loc()`, prezzi scritti a mano con `dec()`, note dei prodotti in arrivo con `noteL` (frasi di `tools/new_products.py`; frase sconosciuta =
   nota nascosta in inglese). `rn/src/lang.ts`, primo import di `index.js`: legge in modo sincrono `dg-lang.txt` (vuoto = automatica: telefono in italiano → italiano, ogni altra lingua →
   inglese). **Impostazioni > Lingua** (`app/lingua.tsx`): Automatica, Italiano, English; cambiando lingua l'app riparte (`reloadAppAsync`), perché molti testi stanno in elenchi preparati
-  all'avvio. Restano in italiano: il sito (`lang.web.ts`, comprese le pagine di accesso aperte dall'app), Diciture e Tagli della Home. Il testo delle carte non si tocca. Prove su emulatore:
+  all'avvio. Restano in italiano Diciture e Tagli della Home. Il sito ha la sua (`sito/src/lang.web.ts`, vedi "Sito"). Il testo delle carte non si tocca. Prove su emulatore:
   `extra.lingua: "it"` in `app.json` (telefono di prova in inglese), `prova-emulatore.yml` con "lingua" (`tools/rn_lingua.py`).
 - **Pagina Account (27 dicembre 2026, richiesta dell'utente)**: Privacy ed Elimina account sono pulsanti grandi come gli altri (scudo; rosso con cestino,
   `danger` di `Btn`), non scritte colorate. Lo stesso sul sito.
@@ -777,6 +777,11 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   `desk.css` controllare che non esista già (`.dd` e `.op` c'erano).
 - Non ci sono: Diciture e Tagli della Home (servono alla gestione, restano nell'app). Collezione e mazzi passano tra telefono e
   computer con il **backup** (niente account).
+- **Lingua del sito (27 dicembre 2026, ramo `lingue-sito`, richiesta dell'utente: "la stessa cosa per il sito")**: come nell'app. Automatica = prima lingua del browser (italiano, altrimenti
+  inglese), oppure scelta in Impostazioni > Lingua (`/lingua`), ricordata in quel browser (`dg-lang`). `sito/src/lang.web.ts` prende il posto di quello di `rn/`; i testi che ci sono solo sul sito
+  stanno in `sito/src/en.sito.ts` (prova `sito/prove/lingue.test.mjs`: un testo senza traduzione la fa fallire). Cambiando lingua la pagina si ricarica: ciò che non è salvato online aspetta in
+  `sessionStorage` (`beforeReload`, `ripresa` in `cloud.ts`). **I motori di ricerca vedono l'italiano**, come titoli e descrizioni delle pagine. Le poche scritte del server (`end` in `_worker.js`) seguono
+  la lingua del browser. **Se cambia la Privacy va cambiata in tutte e due le lingue.** Prova nel browser: `sito/prove/lingua_e2e.py`.
 - Prova: `python3 sito/build.py`, poi `www/` servito all'indirizzo vero (server locale + `--host-resolver-rules` di Chrome).
   In Actions, senza pubblicare: `build.yml` a mano sul ramo con "prova".
 - **Cloudflare Pages (26 dicembre 2026, ramo `cloudflare`, scelta dell'utente: sito gratuito con più spazio di GitHub Pages)**:

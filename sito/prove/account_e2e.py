@@ -6,7 +6,7 @@ U=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8788'; OUT=sys.argv[2] i
 import os; os.makedirs(OUT,exist_ok=True); bad=[]
 def ok(c,m): print('OK  ' if c else 'NO  ',m); (None if c else bad.append(m))
 async def ctx(b,**k):
-  c=await b.new_context(viewport={'width':1440,'height':900},**k) if 'viewport' not in k else await b.new_context(**k)
+  c=await b.new_context(locale='it-IT',viewport={'width':1440,'height':900},**k) if 'viewport' not in k else await b.new_context(locale='it-IT',**k)
   async def raw(r):
     u=r.request.url
     try: d=await asyncio.to_thread(lambda:urllib.request.urlopen(u,timeout=30).read()); await r.fulfill(body=d,headers={'access-control-allow-origin':'*'})
@@ -26,7 +26,7 @@ async def st(p,t,ms=12000):
 SAVED='Dati salvati'
 async def main():
   async with async_playwright() as pw:
-    b=await pw.chromium.launch(args=['--no-proxy-server'])
+    b=await pw.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-proxy-server'])
     c=await ctx(b); p=await c.new_page()
     await p.goto(U+'/prodotto/bt27'); await p.wait_for_timeout(5000)
     ok(not [x for x in c.ext if 'google' in x or '9099' in x or '/api/' in x],'chi non accede non contatta Google: '+str(sorted(c.ext)))

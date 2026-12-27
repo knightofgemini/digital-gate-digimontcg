@@ -4,6 +4,8 @@
 // Senza accesso le modifiche restano nella pagina finché è aperta e si propone di accedere.
 // Tre righe per utente (qty, fav, decks), ognuna con la sua versione. Si scrive solo se la versione è ancora quella letta;
 // se no si rilegge, si unisce (cloudMerge.ts: ogni voce ha la sua data, vince la modifica più recente) e si riprova. Il server è sito/server/_worker.js.
+import { tx } from "./i18n";
+import { beforeReload } from "./lang.web";
 import { useSyncExternalStore } from "react";
 import CFG from "./account.json";
 import { type Doc, type K, addGuest, edit, join, none, pack, same, shift, toDoc, unpack } from "./cloudMerge";
@@ -95,7 +97,7 @@ let tm: any = 0, run: Promise<void> | null = null, wait = 0, seen = 0;
 // sessione scaduta o chiusa: ciò che non è salvato resta nella pagina e si invita ad accedere di nuovo
 async function expired() {
   if (!S.user) return;
-  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast("Sessione scaduta. Accedi di nuovo.", undefined, 5000); return; }
+  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast(tx("Sessione scaduta. Accedi di nuovo."), undefined, 5000); return; }
   clearTimeout(tm); flag(false); KS.forEach((k) => (ver[k] = 0)); lost = S.user.uid;
   put({ user: null, ph: "guest", err: "", old: null, ask: true });
 }
@@ -150,13 +152,13 @@ function onUser(u: User | null, got?: any) {
     loadStore();
   }
 }
-const WHY: Record<string, string> = { credenziali: "Nome utente o password non corretti.", nome: "Nome utente non disponibile. Scegline un altro.", attesa: "Troppi tentativi. Riprova tra 15 minuti.", limite: "Limite giornaliero raggiunto. Riprova domani." };
-const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? "Connessione non riuscita. Riprova." : "Operazione non riuscita. Riprova più tardi.");
+const WHY: Record<string, string> = { credenziali: tx("Nome utente o password non corretti."), nome: tx("Nome utente non disponibile. Scegline un altro."), attesa: tx("Troppi tentativi. Riprova tra 15 minuti."), limite: tx("Limite giornaliero raggiunto. Riprova domani.") };
+const why = (e: any) => WHY[e.why] || (e.kind === "full" ? WHY.limite : e.kind === "net" ? tx("Connessione non riuscita. Riprova.") : tx("Operazione non riuscita. Riprova più tardi."));
 let tabs: BroadcastChannel | null = null;
 // ---- Google: la sua pagina si apre in una finestra e al ritorno (/api/google) avvisa questa pagina con BroadcastChannel
 type Scopo = "accesso" | "collega" | "conferma";
 const HOLD = "dg-attesa", ALONE = () => matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
-const ESITI: Record<string, string> = { errore: "Accesso con Google non riuscito. Riprova.", altro: "L'account Google scelto non corrisponde.", occupato: "Account Google già usato da un altro profilo.", attesa: "Troppi tentativi. Riprova più tardi." };
+const ESITI: Record<string, string> = { errore: tx("Accesso con Google non riuscito. Riprova."), altro: tx("L'account Google scelto non corrisponde."), occupato: tx("Account Google già usato da un altro profilo."), attesa: tx("Troppi tentativi. Riprova più tardi.") };
 let win: Window | null = null, back: ((e: string) => void) | null = null, leaving = false, sure = 0;
 // pagina aperta dall'app per accedere (rn/src/sync.ts): /account?app=SFIDA&stato=…. Dopo l'accesso si torna nell'app con un codice da usare una volta
 const KEY43 = /^[\w-]{43}$/;
@@ -199,12 +201,12 @@ export async function googleLogin(): Promise<string> {
 export async function linkGoogle(pass: string): Promise<string> {
   try {
     const e = await google("collega", async () => call("collega", { v: await old(pass) }));
-    if (e === "collegato") { await sync(true); toast("Account Google collegato."); }
-    return e === "annullato" ? "Collegamento annullato." : ESITI[e] || "";
+    if (e === "collegato") { await sync(true); toast(tx("Account Google collegato.")); }
+    return e === "annullato" ? tx("Collegamento annullato.") : ESITI[e] || "";
   } catch (e) { return wrong(e); }
 }
 export async function unlinkGoogle(pass: string): Promise<string> {
-  try { await call("scollega", { v: await old(pass) }); await sync(true); toast("Account Google scollegato."); return ""; } catch (e) { return wrong(e); }
+  try { await call("scollega", { v: await old(pass) }); await sync(true); toast(tx("Account Google scollegato.")); return ""; } catch (e) { return wrong(e); }
 }
 const entered = async (rec = "") => { if (rec) put({ rec }); await enter(); try { tabs && tabs.postMessage("ok"); } catch {} };
 // rispondono "" se è andato tutto bene, altrimenti la frase da mostrare
@@ -215,11 +217,11 @@ export async function register(n: string, pass: string): Promise<string> {
   try { const x = await call("registra", { n: n.trim(), p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e) { return why(e); }
 }
 export async function recover(n: string, c: string, pass: string): Promise<string> {
-  try { const x = await call("recupera", { n: n.trim(), c, p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e: any) { return e.why === "credenziali" ? "Nome utente o codice non corretti." : why(e); }
+  try { const x = await call("recupera", { n: n.trim(), c, p: await passKey(n, pass) }); await entered(x.rec); return ""; } catch (e: any) { return e.why === "credenziali" ? tx("Nome utente o codice non corretti.") : why(e); }
 }
-const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? "La password attuale non è corretta." : e.kind === "out" ? "Sessione scaduta. Accedi di nuovo." : e.why === "conferma" ? "Conferma scaduta. Riprova." : why(e));
+const old = (pass: string) => passKey(S.user!.name, pass), wrong = (e: any) => (e.why === "credenziali" ? tx("La password attuale non è corretta.") : e.kind === "out" ? tx("Sessione scaduta. Accedi di nuovo.") : e.why === "conferma" ? tx("Conferma scaduta. Riprova.") : why(e));
 export async function changePass(a: string, b: string): Promise<string> {
-  try { await call("password", { v: await old(a), p: await old(b) }); toast("Password modificata. Gli altri dispositivi sono stati disconnessi.", undefined, 6000); return ""; } catch (e) { return wrong(e); }
+  try { await call("password", { v: await old(a), p: await old(b) }); toast(tx("Password modificata. Gli altri dispositivi sono stati disconnessi."), undefined, 6000); return ""; } catch (e) { return wrong(e); }
 }
 export async function newCode(a: string): Promise<string> {
   try { const x = await call("codice", { v: await old(a) }); put({ rec: x.rec }); return ""; } catch (e) { return wrong(e); }
@@ -237,9 +239,9 @@ function enter(): Promise<void> {
 export const retry = () => (S.user ? sync(S.ph !== "on") : enter());
 export async function logout() {
   await sync();
-  if (S.dirty) return toast("Modifiche non salvate. Esci quando torna la connessione.", undefined, 5000);
-  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast("Uscita non riuscita. Controlla la connessione.", undefined, 5000); }
-  onUser(null); toast("Disconnessione effettuata.");
+  if (S.dirty) return toast(tx("Modifiche non salvate. Esci quando torna la connessione."), undefined, 5000);
+  try { await call("esci", {}); } catch (e: any) { if (e.kind !== "out") return toast(tx("Uscita non riuscita. Controlla la connessione."), undefined, 5000); }
+  onUser(null); toast(tx("Disconnessione effettuata."));
 }
 // dati rimasti nel browser da prima degli account: si aggiungono (per ogni versione il numero più alto) e si tolgono da lì
 export async function importOld() {
@@ -247,25 +249,33 @@ export async function importOld() {
   if (!o || S.ph !== "on") return;
   if (!importText(JSON.stringify(o), false).ok) return;
   await sync();
-  if (S.dirty) return toast("Salvataggio non riuscito. I dati restano nel browser.", undefined, 5000);
+  if (S.dirty) return toast(tx("Salvataggio non riuscito. I dati restano nel browser."), undefined, 5000);
   try { KS.forEach((k) => localStorage.removeItem(KEY[k])); } catch {}
-  put({ old: null }); toast("Dati aggiunti all'account.");
+  put({ old: null }); toast(tx("Dati aggiunti all'account."));
 }
 export async function removeAccount(pass: string): Promise<string> {
   try {
     // senza password è Google a confermare chi è: nessuno può eliminare l'account da un computer lasciato aperto
     let v: string | undefined;
     if (S.user!.pw) v = await old(pass);
-    else if (Date.now() - sure > 240e3) { const e = await google("conferma"); if (e !== "confermato") return e === "annullato" ? "Conferma annullata." : ESITI[e] || ""; }
+    else if (Date.now() - sure > 240e3) { const e = await google("conferma"); if (e !== "confermato") return e === "annullato" ? tx("Conferma annullata.") : ESITI[e] || ""; }
     clearTimeout(tm); if (run) await run;
     await call("elimina", { v });
     cur = clean(); base = clean(); onUser(null);
-    toast("Account e dati eliminati."); return "";
+    toast(tx("Account e dati eliminati.")); return "";
   } catch (e) { if (S.user) sync(true); return wrong(e); }
 }
 export function saveCopy() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "digital-gate-backup.json"; a.click();
+}
+// ciò che non è salvato online aspetta nella scheda mentre la pagina si ricarica (Google fatto qui, cambio di lingua)
+const LANGF = "dg-lingua";
+function ripresa() {
+  try {
+    const h = parse(sessionStorage.getItem(HOLD), null); sessionStorage.removeItem(HOLD); sessionStorage.removeItem(LANGF);
+    if (h && h.cur) { KS.forEach((k) => (cur[k] = toDoc(k, h.cur[k]))); lost = h.uid || ""; if (lost) { base = clean(); guest = false; } put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
+  } catch {}
 }
 let started = false;
 export function startCloud() {
@@ -278,16 +288,19 @@ export function startCloud() {
   // ritorno da Google fatto in questa pagina
   const esito = new URLSearchParams(location.search).get("accesso") || "";
   if (esito) {
-    try {
-      const h = parse(sessionStorage.getItem(HOLD), null); sessionStorage.removeItem(HOLD);
-      if (h && h.cur) { KS.forEach((k) => (cur[k] = toDoc(k, h.cur[k]))); lost = h.uid || ""; if (lost) { base = clean(); guest = false; } put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
-    } catch {}
+    ripresa();
     // l'indirizzo si pulisce dopo che il router ha finito di aprire la pagina, che altrimenti ce lo rimette
     const pulisci = (n: number) => setTimeout(() => { if (/[?&]accesso=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); if (n) pulisci(n - 1); } }, 800);
     pulisci(3);
-    if (esito === "confermato") { sure = Date.now(); toast("Identità confermata. Premi di nuovo Elimina account.", undefined, 6000); }
-    else if (esito === "collegato") toast("Account Google collegato."); else if (ESITI[esito]) toast(ESITI[esito], undefined, 5000);
+    if (esito === "confermato") { sure = Date.now(); toast(tx("Identità confermata. Premi di nuovo Elimina account."), undefined, 6000); }
+    else if (esito === "collegato") toast(tx("Account Google collegato.")); else if (ESITI[esito]) toast(ESITI[esito], undefined, 5000);
   }
+  else { let l = ""; try { l = sessionStorage.getItem(LANGF) || ""; } catch {} if (l) ripresa(); }
+  beforeReload(async () => {
+    if (S.user) await sync();
+    if (S.dirty) { sessionStorage.setItem(HOLD, JSON.stringify({ uid: S.user ? S.user.uid : lost, cur })); sessionStorage.setItem(LANGF, "1"); }
+    leaving = true;
+  });
   let on = esito === "ok" || !!APP; try { on = on || !!localStorage.getItem(FLAG); } catch {}
   if (on) { put({ ph: "load" }); enter(); }
   addEventListener("online", () => { if (S.user) sync(S.ph !== "on"); else if (S.ph === "load") enter(); });

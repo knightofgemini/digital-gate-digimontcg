@@ -1,6 +1,7 @@
 // Menu a tendina del sito su computer e tablet: uno solo per filtri, "Ordina per", mazzo e webcam, disegnato come quelli del
 // foglio "Filtri" dell'app (mai <select>: lo disegna il dispositivo, e su tablet non somiglia al resto). L'elenco sta in fondo
 // alla cornice (.dg) e non dentro la colonna dei filtri, che scorre e lo taglierebbe.
+import { tx } from "../i18n";
 import React, { ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fold } from "../data";
@@ -39,7 +40,7 @@ function Pop({ at, close, label, opts, sel, pick, all, multi, clear, find, grid 
   const list = useMemo(() => {
     if (nq) return opts.filter((o) => fold(o.l + " " + (o.sub || "")).indexOf(nq) >= 0);
     if (!top0.length || opts.length < 12) return opts;
-    return opts.filter((o) => top0.includes(o.v)).map((o) => ({ ...o, g: "Scelti" })).concat(opts.filter((o) => !top0.includes(o.v)).map((o) => ({ ...o, g: o.g || "Tutti" })));
+    return opts.filter((o) => top0.includes(o.v)).map((o) => ({ ...o, g: tx("Scelti") })).concat(opts.filter((o) => !top0.includes(o.v)).map((o) => ({ ...o, g: o.g || tx("Tutti") })));
   }, [opts, nq]);
   const place = () => {
     const a = at.getBoundingClientRect(), v = window.visualViewport, vh = v ? v.height : innerHeight, vt = v ? v.offsetTop : 0, vw = document.documentElement.clientWidth;
@@ -92,9 +93,9 @@ function Pop({ at, close, label, opts, sel, pick, all, multi, clear, find, grid 
     <>
       <div className="ddv" onClick={close} />
       <div ref={r} className="ddp" style={s} tabIndex={-1} onKeyDown={key}>
-        {find ? <label className="ddf"><I n="search" s={17} w={2.4} c="var(--accent)" /><input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={find} aria-label={find} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" />{q ? <button type="button" aria-label="Svuota" onClick={() => { setQ(""); inp.current && inp.current.focus(); }}><I n="x" s={15} /></button> : null}</label> : null}
-        <div className={cx("ddl", grid && "gr")} role="listbox" aria-label={label} aria-multiselectable={multi || undefined}>{rows}{list.length ? null : <p>Nessun risultato per “{q}”.</p>}</div>
-        {multi ? <div className="ddb">{sel.length ? <button type="button" onClick={clear}>{sel.length === 1 ? "Togli la scelta" : "Togli le " + sel.length + " scelte"}</button> : <span />}<button type="button" className="ok" onClick={close}>Fatto</button></div> : null}
+        {find ? <label className="ddf"><I n="search" s={17} w={2.4} c="var(--accent)" /><input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={find} aria-label={find} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" />{q ? <button type="button" aria-label={tx("Svuota")} onClick={() => { setQ(""); inp.current && inp.current.focus(); }}><I n="x" s={15} /></button> : null}</label> : null}
+        <div className={cx("ddl", grid && "gr")} role="listbox" aria-label={label} aria-multiselectable={multi || undefined}>{rows}{list.length ? null : <p>{tx("Nessun risultato per “")}{q}”.</p>}</div>
+        {multi ? <div className="ddb">{sel.length ? <button type="button" onClick={clear}>{sel.length === 1 ? tx("Togli la scelta") : tx("Togli le {0} scelte", sel.length)}</button> : <span />}<button type="button" className="ok" onClick={close}>{tx("Fatto")}</button></div> : null}
       </div>
     </>
   );

@@ -45,7 +45,7 @@ def account(app):
         (s / f).write_text(x.replace(a, b), encoding="utf-8")
     ed("store.ts", '"@react-native-async-storage/async-storage"', '"./cloud"')
     x = (s / "app" / "info.tsx").read_text(encoding="utf-8")
-    y = re.sub(r'(\[tx\("Conservazione dei dati"\), )tx\("(?:[^"\\\\]|\\\\.)*"\)', lambda m: m[1] + json.dumps("Online, nell'account: gli stessi dell'app Android. Senza accesso si perdono chiudendo il sito.", ensure_ascii=False), x)
+    y = re.sub(r'(\[tx\("Conservazione dei dati"\), )tx\("(?:[^"\\\\]|\\\\.)*"\)', lambda m: m[1] + "tx(" + json.dumps("Online, nell'account: gli stessi dell'app Android. Senza accesso si perdono chiudendo il sito.", ensure_ascii=False) + ")", x)
     if x == y: sys.exit("account: testo di Informazioni non trovato")
     (s / "app" / "info.tsx").write_text(y, encoding="utf-8")
 
@@ -186,7 +186,7 @@ def pages(dist):
         f = www / (path + ".html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding="utf-8")
     page("index"); page("404")
     G = " · Digital Gate"
-    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "Collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
+    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "Collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("lingua", "Lingua"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
         page(p, t + G)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))

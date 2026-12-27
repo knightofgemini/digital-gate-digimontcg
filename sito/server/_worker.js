@@ -121,11 +121,12 @@ async function toGoogle(env, u) {
   const mode = app ? (u.searchParams.get("da") === "play" ? "mg" : "mp") : ({ collega: "l", conferma: "c" }[u.searchParams.get("scopo")] || "a") + (u.searchParams.get("come") === "pagina" ? "p" : "f");
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return end(u, "errore", mode, {}, stato);
   const state = rnd(), ver = rnd(), nonce = rnd(), g = new URL(google(env).auth);
-  for (const [k, v] of Object.entries({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: u.origin + "/api/google", response_type: "code", scope: "openid email profile", state, nonce, code_challenge: await sha(ver), code_challenge_method: "S256", prompt: "select_account", hl: "it" })) g.searchParams.set(k, v);
+  for (const [k, v] of Object.entries({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: u.origin + "/api/google", response_type: "code", scope: "openid email profile", state, nonce, code_challenge: await sha(ver), code_challenge_method: "S256", prompt: "select_account", hl: u.en ? "en" : "it" })) g.searchParams.set(k, v);
   return new Response(null, { status: 302, headers: { ...BASE, Location: g.href, "Set-Cookie": cookie(GIRO, [state, ver, nonce, mode, ...(app ? [sfida, stato] : [])].join("."), 600) } });
 }
 // la finestra avvisa la pagina e si chiude; se l'accesso è nella pagina stessa (sito sulla schermata Home) si torna ad Account
 const ESITI = { ok: "Accesso effettuato", collegato: "Google collegato", confermato: "Identità confermata", altro: "Account Google diverso", occupato: "Account Google già in uso", attesa: "Troppi tentativi. Riprovare più tardi.", annullato: "Accesso annullato", errore: "Accesso non riuscito" };
+const ESITI_EN = { ok: "Signed in", collegato: "Google linked", confermato: "Identity confirmed", altro: "Different Google account", occupato: "Google account already in use", attesa: "Too many attempts. Try again later.", annullato: "Sign-in canceled", errore: "Sign-in failed" };
 function end(u, esito, mode, set = {}, stato = "", codice = "") {
   const h = new Headers({ ...BASE, "Set-Cookie": cookie(GIRO, "", 0) });
   if (set["Set-Cookie"]) h.append("Set-Cookie", set["Set-Cookie"]);
@@ -134,7 +135,7 @@ function end(u, esito, mode, set = {}, stato = "", codice = "") {
   h.set("Content-Type", "text/html; charset=utf-8");
   const app = !!APP[mode], to = app ? APP[mode] + (codice ? "codice=" + codice : "esito=" + esito) + "&stato=" + stato : "/account";
   h.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-" + n + "'; frame-ancestors 'none'");
-  return new Response('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Digital Gate</title><style>.b{display:inline-block;margin-top:8px;padding:14px 26px;border-radius:10px;background:#ff7d3c;color:#0b1120;font-weight:600;text-decoration:none}body{font:16px system-ui;background:#0b1120;color:#e8edf7;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#ff7d3c}</style><div><p>' + ESITI[esito] + '</p><p><a href="' + to + '"' + (app ? ' class="b"' : "") + '>' + (app ? "Torna nell'app" : "Torna a Digital Gate") + '</a></p></div><script nonce="' + n + '">' + (app ? (codice ? 'try{localStorage.setItem("dg-account","1")}catch(e){};' : "") + "location.replace(" + JSON.stringify(to) + ")" : 'try{new BroadcastChannel("dg-accesso").postMessage(' + JSON.stringify(esito) + ')}catch(e){}setTimeout(()=>close(),150)') + '</script></html>', { headers: h });
+  return new Response('<!doctype html><html lang="' + (u.en ? "en" : "it") + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Digital Gate</title><style>.b{display:inline-block;margin-top:8px;padding:14px 26px;border-radius:10px;background:#ff7d3c;color:#0b1120;font-weight:600;text-decoration:none}body{font:16px system-ui;background:#0b1120;color:#e8edf7;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#ff7d3c}</style><div><p>' + (u.en ? ESITI_EN : ESITI)[esito] + '</p><p><a href="' + to + '"' + (app ? ' class="b"' : "") + '>' + (u.en ? (app ? "Back to the app" : "Back to Digital Gate") : app ? "Torna nell'app" : "Torna a Digital Gate") + '</a></p></div><script nonce="' + n + '">' + (app ? (codice ? 'try{localStorage.setItem("dg-account","1")}catch(e){};' : "") + "location.replace(" + JSON.stringify(to) + ")" : 'try{new BroadcastChannel("dg-accesso").postMessage(' + JSON.stringify(esito) + ')}catch(e){}setTimeout(()=>close(),150)') + '</script></html>', { headers: h });
 }
 async function fromGoogle(q, env, u) {
   const [state, ver, nonce, mode, sfida, stato] = read(q, GIRO).split("."), code = u.searchParams.get("code");
@@ -245,6 +246,7 @@ export default {
   async fetch(q, env) {
     const u = new URL(q.url);
     if (!u.pathname.startsWith("/api/")) return env.ASSETS.fetch(q);
+    u.en = !/^it\b/i.test(q.headers.get("Accept-Language") || "it"); // lingua delle poche scritte che vengono da qui (end)
     try { return await api(q, env, u); } catch (e) {
       const t = String((e && e.message) || e); console.error(t);
       if (u.pathname === "/api/google") { const g = read(q, GIRO).split("."); return end(u, "errore", MODE.test(g[3] || "") ? g[3] : "af", {}, g[5]); }
