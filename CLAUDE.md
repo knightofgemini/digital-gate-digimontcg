@@ -726,6 +726,17 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 - **Deposito (3 novembre 2026)**: oltre a immagini e prezzi, l'app prende dal sito solo `dati/` (`rn/src/dataupd.ts`) e,
   come ripiego, `ocr/`. L'aggiornamento dell'app legge la release `latest` (`rn/src/Update.tsx`).
 
+- **Versione Play Store (27 dicembre 2026, ramo `play-store`, richieste dell'utente)**: il nome resta **Digital Gate** (sa che esiste un'altra app con lo
+  stesso nome: non riproporlo). Stesso codice dell'APK; le differenze stanno in `rn/scripts/play.js`, lanciato solo nella copia di lavoro dei flussi: codice
+  interno **`app.digitalgate`** (non deve contenere «digimon»; dopo la prima pubblicazione non si cambia), collegamenti `app.digitalgate://` (il ritorno
+  dall'accesso passa da `da=play` → modo `mg` in `_worker.js`), aggiornamenti con la libreria di Google (`src/UpdatePlay.tsx`, modulo
+  `rn/play/modules/play-update`) al posto dell'avviso dell'APK, senza il permesso diretto sul risparmio energetico. `play.yml` fa `DigitalGate.aab`
+  (allegato "play", firmato con la chiave dei segreti = chiave di caricamento). **L'APK di GitHub resta `app.digimon.settracker`**: cambiandolo i telefoni
+  vedrebbero un'altra app, senza i dati. Le due app possono convivere; i dati passano con l'account o il backup. Prova: `prova-emulatore.yml` con "account" +
+  "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
+- **Pagina Account (27 dicembre 2026, richiesta dell'utente)**: Privacy ed Elimina account sono pulsanti grandi come gli altri (scudo; rosso con cestino,
+  `danger` di `Btn`), non scritte colorate. Lo stesso sul sito.
+
 ## Sito (`sito/`, 25-26 dicembre 2026, richiesta dell'utente: "portare tutta l'applicazione in un sito, stessa filosofia e impostazione")
 
 - **Telefono = l'app così com'è** (react-native-web); **computer** (finestra da 1000 px, `DESK_MIN`) = pagine in React DOM e un
