@@ -26,7 +26,8 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
 - Spiegazioni semplici, senza gergo tecnico; l'utente non è uno sviluppatore.
 - **Testi: regola mista** (27 dicembre 2026, sostituisce la forma tutta impersonale; ramo `testi-chiari`): impersonale per titoli, etichette,
   conferme e domande («Mazzo salvato», «Eliminare il mazzo?»); «tu» per istruzioni, errori da risolvere e dati a rischio («Riprova», «Usa una
-  foto»). Mai «io» né «voi», mai «mio/tuo» nei titoli, una riga quando possibile, niente esclamazioni. Parole fisse: **carta** = codice
+  foto»). Mai «io» né «voi», mai «mio/tuo» nei titoli, una riga quando possibile, niente esclamazioni. **Ogni frase finisce con il punto**
+  (descrizioni, avvisi, errori); non titoli, pulsanti, valori, domande e campi di ricerca. Parole fisse: **carta** = codice
   (BT1-010), **versione** = una sua stampa (mai «stampa» nelle etichette), **copie** = pezzi posseduti; «possedute» / «mancanti».
 - **Niente testi di spiegazione nell'app e nel sito** (scelta dell'utente, 26 dicembre 2026, ramo `testi-puliti`): titoli, valori e
   pulsanti bastano. Niente frasi sotto i titoli o sotto le opzioni che raccontano a cosa servono. Restano, in poche parole: errori,
