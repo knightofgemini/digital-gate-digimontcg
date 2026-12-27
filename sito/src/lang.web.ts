@@ -1,6 +1,6 @@
 // Lingua del sito (27 dicembre 2026, richiesta dell'utente), al posto di quella dell'app (rn/src/lang.ts): automatica = lingua del browser
 // (italiano, altrimenti inglese) oppure scelta in Impostazioni > Lingua, ricordata in questo browser. Cambiandola la pagina si ricarica.
-// I motori di ricerca vedono il sito in italiano, come i titoli e le descrizioni delle pagine.
+// I motori di ricerca vedono il sito in inglese, come indirizzi, titoli e descrizioni delle pagine (scelta dell'utente, 27 dicembre 2026).
 import { EN } from "./en";
 import { EN_SITO } from "./en.sito";
 import { Lang, setLang } from "./i18n";
@@ -11,8 +11,8 @@ const KEY = "dg-lang";
 Object.assign(EN, EN_SITO);
 
 export function phoneLang(): Lang {
-  if (typeof navigator === "undefined") return "it";
-  if (/bot|crawl|spider|slurp|Google-InspectionTool|facebookexternalhit/i.test(navigator.userAgent)) return "it";
+  if (typeof navigator === "undefined") return "en";
+  if (/bot|crawl|spider|slurp|Google-InspectionTool|facebookexternalhit/i.test(navigator.userAgent)) return "en";
   return /^it\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "it" : "en";
 }
 export const autoLang = phoneLang;

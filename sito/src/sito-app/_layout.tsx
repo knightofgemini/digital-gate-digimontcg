@@ -1,7 +1,7 @@
 // Struttura del sito: sul telefono quella dell'app (rn/src/app/_layout.tsx, senza le parti solo Android: aggiornamento
 // dell'APK, notifiche, recupero dei dati della vecchia app), su computer la cornice di desk/shell.tsx.
-import { tx } from "../i18n";
-import { useEffect, useState } from "react";
+import { lang, tx } from "../i18n";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Stack, usePathname } from "expo-router";
 import { useFonts } from "expo-font";
@@ -70,9 +70,16 @@ function PhoneRoot() {
     </>
   );
 }
+const HOME_EN = "Digital Gate · Digimon TCG Cards, Decks and Collection"; // uguale a public/index.html
 function Root() {
   const p = usePathname(), t = useTheme();
-  useEffect(() => { const x = titleOf(p); document.title = (x ? x + " · " : "") + "Digital Gate" + (x ? "" : " · Digimon TCG"); }, [p]);
+  const first = useRef(true);
+  useEffect(() => {
+    const x = titleOf(p), en = lang() === "en", was = first.current; first.current = false;
+    // pagina appena aperta in inglese: resta il suo titolo completo (sito/build.py), quello che leggono i motori di ricerca
+    if (en && was && x && document.title !== HOME_EN) return;
+    document.title = x ? x + " · Digital Gate" : en ? HOME_EN : "Digital Gate · Digimon TCG";
+  }, [p]);
   useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); m && m.setAttribute("content", t.bg); document.body.style.background = t.bg; }, [t]);
   return <>{useDesk() ? <DeskRoot /> : <PhoneRoot />}<AccHost /></>;
 }

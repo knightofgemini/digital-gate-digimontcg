@@ -67,6 +67,37 @@ def addresses(app):
         if s != a: f.write_text(s, encoding="utf-8"); n += 1
     print("indirizzi riscritti per", URL, "in", n, "file")
 
+# Indirizzi in inglese su digitalgate.app (27 dicembre 2026, richiesta dell'utente). Nel codice le pagine tengono i nomi dell'app: si cambiano
+# solo nella copia di lavoro. Chi apre un indirizzo italiano di prima passa a quello nuovo (REDIRECTS). GitHub Pages resta com'era.
+ROUTES = {"prodotti": "products", "prodotto": "product", "carte": "cards", "carta": "card", "collezione": "collection", "mazzi": "decks", "mazzo": "deck", "lista": "shopping-list",
+    "regole": "rules", "scansiona": "scan", "personalizzazione": "customization", "modifica-home": "edit-home", "info": "about", "lingua": "language", "scarica": "download"}
+def routes(app):
+    src, O = app / "src", "|".join(sorted(ROUTES, key=len, reverse=True))
+    # confronti con una parte sola dell'indirizzo: uno per uno, e la pubblicazione si ferma se nel codice cambiano
+    ed = {"chrome.tsx": [("/^\\/(carta|scansiona)/", "/^\\/(card\\/|scan)/"), ('startsWith("/prodott")', 'startsWith("/product")'), ('startsWith("/mazz")', 'startsWith("/deck")')],
+        "app/(tabs)/collezione.tsx": [("/^\\/prodott/", "/^\\/product/")], "app/(tabs)/carte.tsx": [("/^\\/prodott/", "/^\\/product/")],
+        "desk/shell.tsx": [("/^\\/prodott/", "/^\\/product/"), ("/^\\/cart/", "/^\\/card/"), ("/^\\/(mazz|lista)/", "/^\\/(deck|shopping-list)/")],
+        "desk/carta.tsx": [("/\\/carta\\/[^/]*$/", "/\\/card\\/[^/]*$/")],
+        "sito-app/_layout.tsx": [('a === "%s"' % x, 'a === "%s"' % ROUTES[x]) for x in ("prodotto", "carta", "mazzo", "lista")]}
+    for f, l in ed.items():
+        p = src / f; x = p.read_text(encoding="utf-8")
+        for a, b in l:
+            if a not in x: sys.exit("indirizzi in inglese: " + a + " non trovato in " + f)
+            x = x.replace(a, b)
+        p.write_text(x, encoding="utf-8")
+    for p in [*src.rglob("*.ts"), *src.rglob("*.tsx")]:
+        if p.parent.name == "editor": continue
+        a = p.read_text(encoding="utf-8")
+        s = re.sub(r'(["`])/(' + O + r')(?=["`/?])', lambda m: m[1] + "/" + ROUTES[m[2]], a)
+        if p.name == "_layout.tsx": s = re.sub(r'(Screen name=")(' + O + r')(?=["/])', lambda m: m[1] + ROUTES[m[2]], s)
+        m = re.search(r'(["`^]\\?/\(?)(prodott|carta|carte|collezione|mazz|lista|' + O + r')\b.*', s) if p.name != "+native-intent.tsx" else None
+        if m: sys.exit("indirizzo italiano rimasto in " + str(p) + ": " + m[0][:80])
+        if s != a: p.write_text(s, encoding="utf-8")
+    pag = src / "sito-app"
+    for p in sorted(pag.rglob("*"), key=lambda p: -len(p.parts)):
+        n = ROUTES.get(p.name if p.is_dir() else p.stem)
+        if n: p.rename(p.with_name(n + ("" if p.is_dir() else p.suffix)))
+
 # Cloudflare Pages: quanto il browser tiene i file prima di richiederli. Le immagini cambiate hanno un indirizzo nuovo
 # (?v= da img/v.json), i file del sito l'impronta nel nome; pagine, dati e sw.js si ricontrollano sempre (come di base).
 HEADERS = """/img/t/*
@@ -90,9 +121,9 @@ HEADERS = """/img/t/*
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-/mazzo/*
+/deck/*
   X-Robots-Tag: noindex
-/lista/*
+/shopping-list/*
   X-Robots-Tag: noindex
 /account
   X-Robots-Tag: noindex
@@ -103,7 +134,7 @@ https://:anteprima.:progetto.pages.dev/*
 """
 
 # carte, mazzi e liste non hanno un file loro: si apre la pagina del sito (con GitHub Pages passano da 404.html)
-REDIRECTS = "/carta/* / 200\n/mazzo/* / 200\n/lista/* / 200\n"
+REDIRECTS = "".join("/%s /%s 301\n" % x if x[0] not in ("prodotto", "carta", "mazzo", "lista") else "/%s/* /%s/:splat 301\n" % x for x in ROUTES.items()) + "/card/* / 200\n/deck/* / 200\n/shopping-list/* / 200\n"
 
 def main():
     app = work / "rn"
@@ -125,7 +156,7 @@ def main():
         print("prezzi del giorno non disponibili, restano quelli del progetto:", e)
 
     account(app)
-    if URL != GH: addresses(app)
+    if URL != GH: addresses(app); routes(app)
     j = json.loads((app / "app.json").read_text(encoding="utf-8")); x = j["expo"]
     x["experiments"] = {**x.get("experiments", {}), "baseUrl": BASE}
     x["web"] = {**x.get("web", {}), "output": "single", "bundler": "metro"}
@@ -166,7 +197,7 @@ def main():
 
 def search(D):
     """Per i motori di ricerca: robots.txt e mappa del sito (pagine pubbliche e una riga per prodotto)."""
-    P = ["", "prodotti", "carte", "regole", "scarica", "info"] + ["prodotto/" + urllib.parse.quote(s["id"]) for s in D["sets"]]
+    P = ["", "products", "cards", "rules", "download", "about"] + ["product/" + urllib.parse.quote(s["id"]) for s in D["sets"]]
     (www / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join("<url><loc>" + html.escape(URL + "/" + p) + "</loc></url>\n" for p in P) + "</urlset>\n", encoding="utf-8")
     (www / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + URL + "/sitemap.xml\n", encoding="utf-8")
@@ -185,13 +216,20 @@ def pages(dist):
         if img: s = re.sub(r'(property="og:image" content=")[^"]*', lambda m: m[1] + img, s)
         f = www / (path + ".html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding="utf-8")
     page("index"); page("404")
-    G = " · Digital Gate"
-    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "Collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("lingua", "Lingua"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
-        page(p, t + G)
+    G, R = " · Digital Gate", (lambda p: ROUTES.get(p, p)) if URL != GH else (lambda p: p)
+    W = "Digimon Card Game"
+    for p, t, d in (("prodotti", "Digimon TCG Sets and Products", "Every " + W + " booster, starter deck and special product: release dates, prices, card lists and upcoming sets."),
+        ("carte", "Digimon TCG Card Search", "Search every " + W + " card by name, code, effect, color, level, type and rarity, with prices and alternative arts."),
+        ("regole", "Digimon TCG Rules and Official Q&A", "Official " + W + " rulings and answers from Bandai, by keyword and topic, with search."),
+        ("scarica", "Digimon TCG App for Android", "Download the free Digital Gate app for Android: card scanner, collection, decks, prices and offline images for the " + W + "."),
+        ("info", "About", "Data sources, ban list, credits and backup of Digital Gate, an unofficial " + W + " catalog."),
+        ("collezione", "Collection", None), ("mazzi", "Deckbuilding", None), ("scansiona", "Card Scanner", None), ("personalizzazione", "Customization", None), ("modifica-home", "Edit Home", None),
+        ("offline", "Offline Images", None), ("lingua", "Language", None)) + ((("account", "Account", None), ("privacy", "Privacy", None)) if ACCOUNT.get("attivo") else ()):
+        page(R(p), t + G, d)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
     for s in D["sets"]:
-        page("prodotto/" + s["id"], s["code"] + " " + s["name"] + G, "Le carte di " + s["name"] + " (" + s["code"] + ") del Digimon Card Game: elenco, versioni, prezzi e avanzamento della collezione.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None)
+        page(R("prodotto") + "/" + s["id"], s["code"] + " " + s["name"] + " Card List" + G, s["name"] + " (" + s["code"] + ") card list for the Digimon Card Game: all cards, versions, prices and collection progress.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None)
     if URL != GH: search(D)
     # service worker: elenco dei file del sito (per aprirlo senza rete) e impronta che cambia a ogni pubblicazione
     files = sorted(str(p.relative_to(www)).replace(os.sep, "/") for d in ("_expo", "assets") if (www / d).exists() for p in (www / d).rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".ttf", ".png", ".webp") and str(p.relative_to(www)).replace(os.sep, "/") in {str(q.relative_to(dist)).replace(os.sep, "/") for q in dist.rglob("*")})
