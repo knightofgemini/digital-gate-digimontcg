@@ -288,7 +288,7 @@ export function startCloud() {
     if (esito === "confermato") { sure = Date.now(); toast("Identità confermata. Premi di nuovo Elimina account.", undefined, 6000); }
     else if (esito === "collegato") toast("Account Google collegato."); else if (ESITI[esito]) toast(ESITI[esito], undefined, 5000);
   }
-  let on = esito === "ok"; try { on = on || !!localStorage.getItem(FLAG); } catch {}
+  let on = esito === "ok" || !!APP; try { on = on || !!localStorage.getItem(FLAG); } catch {}
   if (on) { put({ ph: "load" }); enter(); }
   addEventListener("online", () => { if (S.user) sync(S.ph !== "on"); else if (S.ph === "load") enter(); });
   document.addEventListener("visibilitychange", () => {
