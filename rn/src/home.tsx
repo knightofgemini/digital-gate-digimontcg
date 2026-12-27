@@ -619,7 +619,7 @@ function StartCollection() {
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16, lineHeight: 20 }}>Nessuna carta in collezione</Text>
-            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Cerca una carta o apri un prodotto e tocca + per segnare le copie che hai.</Text>
+            <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18, marginTop: 2 }}>Tocca + sotto una carta per aggiungerla.</Text>
           </View>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>

@@ -135,7 +135,7 @@ export default function Collezione() {
   if (view === "all") {
     if (!anyQty)
       body = (
-        <Empty title="Nessuna carta in collezione" text="Cerca una carta o apri un prodotto e tocca + per segnare le copie che hai.">
+        <Empty title="Nessuna carta in collezione" text="Tocca + sotto una carta per aggiungerla.">
           <Btn label="Cerca carte" pri height={48} onPress={() => goTab("cards")} />
           <Btn label="Esplora i prodotti" height={48} onPress={() => goTab("sets")} />
         </Empty>
@@ -237,7 +237,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
   const tiles: [string, string, string, string][] = [
     ["Carte totali", f(cc.copies), "", "Doppioni inclusi"],
     ["Carte diverse", f(cc.codes), "/ " + f(cc.codesTotal), "Una per codice, es. BT1-010"],
-    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Ogni stampa contata una volta: include Alternative Art, SP, ristampe e Pre-release."],
+    ["Versioni", f(cc.versions), "/ " + f(cc.versionsTotal), "Alternative Art, SP, ristampe e Pre-release incluse"],
     ["Doppioni", f(cc.dup), "", "Versioni con più di una copia"],
     ["Prodotti completi", f(done), "/ " + f(started.length), "Sui prodotti iniziati"],
   ];
