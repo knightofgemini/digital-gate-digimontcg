@@ -793,12 +793,16 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   conferma a Google. Google si apre in una finestra e avvisa con `BroadcastChannel`; dal sito sulla schermata Home passa dalla stessa pagina
   (`/account?accesso=…`). Un primo accesso con Google crea un profilo nuovo: chi ha già un nome utente deve prima entrare con quello e premere «Collega
   Google». Marchio ufficiale in `sito/public/site/google.png` (da `tools/probe_google_button.py`). Prove con Google finto: `server.test.mjs`, `google_e2e.py`.
-- **Account anche nell'app: preparazione (27 dicembre 2026, ramo `app-account`, non pubblicato; decisioni dell'utente)**: account facoltativo, lo
+- **Account anche nell'app (27 dicembre 2026, ramo `app-account`, non pubblicato; decisioni dell'utente)**: account facoltativo, lo
   stesso del sito; **fra dispositivi vince la modifica con la data più recente**, voce per voce, eliminazioni comprese (niente somma delle copie,
-  niente copia dei mazzi scartati). Regola in `sito/src/cloudMerge.ts` (`Doc` = `{d: valori, t: date}`; `edit` dà la data, `join` unisce, `shift` corregge le
-  date non ancora salvate se l'orologio del dispositivo è sbagliato, con `ora` di `GET /api/dati`). Una sola data per voce, sostituita e mai accumulata: con
-  tutto il catalogo circa 330.000 caratteri su 900.000. Unica eccezione: le copie segnate **sul sito prima di accedere** si aggiungono (`addGuest`).
-  Server: sessione dell'app in `Authorization: Bearer`; la pagina del sito chiede un codice (`/api/consegna`, con la sfida dell'app), l'app lo cambia con la sua
-  sessione (`/api/ritira`, una volta, entro 2 minuti, tabella `consegne`). **Da fare**: pulsante «Continua nell'app» nella pagina Account aperta dall'app (serve un
-  tocco dell'utente), parte in `rn/` (dati nel telefono sempre, invio quando c'è rete, voce Account in Altro, eliminazione), `cloudMerge.ts` da spostare in
-  `rn/src`, poi Google con un tocco (Credential Manager; registrare solo l'impronta della chiave nuova, mai quella vecchia, che è pubblica).
+  niente copia dei mazzi scartati). Regola in `rn/src/cloudMerge.ts`, usata anche dal sito (`Doc` = `{d: valori, t: date}`; `edit` dà la data, `join` unisce,
+  `shift` corregge le date non ancora salvate se l'orologio del dispositivo è sbagliato, con `ora` di `GET /api/dati`). Una sola data per voce, sostituita e mai
+  accumulata: con tutto il catalogo circa 330.000 caratteri su 900.000. Unica eccezione: le copie segnate **sul sito prima di accedere** si aggiungono (`addGuest`).
+  **App**: `rn/src/sync.ts` (dati sempre nel telefono, date in `dg-sync.json`, sessione in SecureStore, invio quando c'è rete; uscendo le carte restano nel
+  telefono), pagina `app/account.tsx`, voce in Altro `AccRow.tsx` (sul sito la sostituisce `sito/src/AccRow.tsx`). Per chi ha un account l'app parla anche con
+  digitalgate.app (`extra.sito` in `app.json` per le prove): è l'unica eccezione alla regola "solo dal suo GitHub". Accesso nel browser: Google direttamente
+  (`scopo=app`) oppure `/account?app=SFIDA&stato=…` con «Continua nell'app»; ritorno su `digitalgate://accesso?codice=…&stato=…` (`+native-intent.tsx`), codice
+  valido una volta e 2 minuti (`consegne`, `/api/consegna`, `/api/ritira`), poi `Authorization: Bearer`. Eliminazione dalla pagina del sito (`?elimina=1`).
+  Prove: `sito/prove/app-sync.mjs` (vero `sync.ts` contro il server locale), `prova-emulatore.yml` con "account" (`tools/rn_account.py`). **Ordine di pubblicazione:
+  prima il sito (`cloudflare`), poi l'app.** Da fare: Google con un tocco (Credential Manager; registrare solo l'impronta della chiave nuova, mai quella vecchia,
+  che è pubblica).
