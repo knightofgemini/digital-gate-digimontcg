@@ -778,14 +778,14 @@ export function DeckModule({ cw }: { cw: number }) {
   if (!decks.length)
     return (
       <>
-        <Sec title="Deckbuilding" link="I tuoi mazzi →" onLink={() => goTab("deck")} />
+        <Sec title="Deckbuilding" link="Tutti i mazzi →" onLink={() => goTab("deck")} />
         <NewDeckCard w={cw} first />
       </>
     );
   const w = Math.min(cw - 30, 340);
   return (
     <>
-      <Sec title="Riprendi il mazzo" link="I tuoi mazzi →" onLink={() => goTab("deck")} />
+      <Sec title="Riprendi il mazzo" link="Tutti i mazzi →" onLink={() => goTab("deck")} />
       <Carousel w={w}>
         {decks
           .slice(0, 10)
