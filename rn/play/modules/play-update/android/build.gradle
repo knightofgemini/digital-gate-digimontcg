@@ -1,0 +1,23 @@
+// Modulo nativo locale "PlayUpdate" (solo versione Play Store): aggiornamenti dentro l'app con la libreria di Google.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.playupdate'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.playupdate"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  implementation "com.google.android.play:app-update:2.1.0"
+}

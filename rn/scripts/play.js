@@ -5,6 +5,7 @@
 // - aggiornamenti con la libreria di Google (src/UpdatePlay.tsx e play/modules/play-update) al posto dell'avviso dell'APK;
 // - senza il permesso diretto sul risparmio energetico, che Google concede a poche categorie di app: si apre l'elenco di Android.
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..");
+if (!fs.existsSync(path.join(R, "play/modules/play-update/android/src/main/java/expo/modules/playupdate/PlayUpdateModule.kt"))) throw new Error("manca il modulo PlayUpdate");
 const f = path.join(R, "app.json"), j = JSON.parse(fs.readFileSync(f, "utf8")), a = j.expo.android;
 a.package = "app.digitalgate";
 j.expo.scheme = "app.digitalgate";

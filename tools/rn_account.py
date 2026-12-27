@@ -229,5 +229,5 @@ for f in (copie, google, altro_dispositivo, riapertura, uscita, eliminazione, ho
     log("--", f.__name__)
     if ok("x" in adb("shell", "wm", "size", t=20), "emulatore acceso"): passo(f)
     else: break
-LC.terminate(); e = open(os.path.join(OUT, "account_logcat.txt"), errors="replace").read(); ok("FATAL EXCEPTION" not in e.split(PKG, 1)[-1] or PKG not in "".join(re.findall(r"FATAL EXCEPTION[\s\S]{0,300}", e)), "nessuna chiusura improvvisa")
+LC.terminate(); e = open(os.path.join(OUT, "account_logcat.txt"), errors="replace").read(); PLAY and ok("DGPLAY" in e, "aggiornamenti di Google interrogati: %s" % re.findall(r"DGPLAY[^:]*: (.*)", e)[:1]); ok("FATAL EXCEPTION" not in e.split(PKG, 1)[-1] or PKG not in "".join(re.findall(r"FATAL EXCEPTION[\s\S]{0,300}", e)), "nessuna chiusura improvvisa")
 log("ESITO", len(FAILS), FAILS); sys.exit(1 if FAILS else 0)
