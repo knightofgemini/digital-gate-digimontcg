@@ -171,7 +171,7 @@ def pages(dist):
         f = www / (path + ".html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding="utf-8")
     page("index"); page("404")
     G = " · Digital Gate"
-    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "La mia collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
+    for p, t in (("prodotti", "Prodotti"), ("carte", "Ricerca carte"), ("collezione", "Collezione"), ("mazzi", "Deckbuilding"), ("regole", "Regole"), ("scansiona", "Scansiona"), ("personalizzazione", "Personalizzazione"), ("modifica-home", "Modifica Home"), ("offline", "Immagini offline"), ("info", "Informazioni"), ("scarica", "App per Android")) + ((("account", "Account"), ("privacy", "Privacy")) if ACCOUNT.get("attivo") else ()):
         page(p, t + G)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
