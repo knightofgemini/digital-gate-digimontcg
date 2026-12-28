@@ -709,6 +709,10 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   si chiama **Impostazioni**, senza la barra delle versioni possedute. In alto nella Home, in quest'ordine: **omino** (`AccIcon`: contorno senza account,
   iniziale con l'account, pallino azzurro se qualcosa non è salvato online), **ingranaggio**, **campanella**; nelle altre pagine solo l'ingranaggio. Lo stesso
   sul sito, telefono e computer. Dove queste note dicono "Altro" o "⋯" si intende Impostazioni.
+- **Contatori «carte» e «mazzi» tolti dalla Home (28 dicembre 2026, ramo `linee-e-contatori`, richiesta dell'utente)**: niente più sezione
+  `collection` nell'app, sul sito e in Modifica Home; sotto In evidenza c'è subito Ultime uscite. Un ordine salvato che la contiene resta valido.
+  Nello stesso ramo: linee di separazione da sostituire, 5 ipotesi mandate all'utente (solo spazio, riquadri di tono, linea che sfuma, tacca
+  colorata, fasce alternate), scelta in attesa.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

@@ -12,7 +12,7 @@ import { heroTint } from "../heroPalette";
 import { openCard, openDeck, openSet, openUpcoming } from "../nav";
 import { eur, usePrices } from "../prices";
 import { S, collStats, setStats, useStore } from "../store";
-import { Cover, Cut, Dots, I, Img, Line, Row, Sec, cx, go, hasCut, it, mkOf, wideArt } from "./kit";
+import { Cover, Cut, Dots, I, Img, Line, Row, Sec, cx, go, hasCut, mkOf, wideArt } from "./kit";
 
 export function Hero() {
   useHomeArt();
@@ -53,15 +53,6 @@ export function Hero() {
         <button className="cta" onClick={h.go}>{h.cta}<I n="arrow" s={18} w={2.2} /></button>
         {sg}
       </div>
-    </div>
-  );
-}
-function Counts() {
-  const n = collStats().copies, d = S.decks.length;
-  return (
-    <div className="pills">
-      <button onClick={() => go("/collezione")}><b>{it(n)}</b> {n === 1 ? tx("carta") : tx("carte")}<I n="right" s={16} /></button>
-      <button onClick={() => go("/mazzi")}><b>{d}</b> {d === 1 ? tx("mazzo") : tx("mazzi")}<I n="right" s={16} /></button>
     </div>
   );
 }
@@ -133,7 +124,7 @@ function Alerts() {
     </Sec>
   );
 }
-export const SECT: Record<HomeSection, () => any> = { hero: () => <Hero />, collection: Counts, recent: Recent, goal: Goals, deck: Decks, spoilers: Spoil, horizon: Horizon, alerts: Alerts };
+export const SECT: Record<HomeSection, () => any> = { hero: () => <Hero />, recent: Recent, goal: Goals, deck: Decks, spoilers: Spoil, horizon: Horizon, alerts: Alerts };
 export default function Home() {
   const st = useStore(), pv = usePrices(), ho = useHomeOrder();
   const o = useMemo(() => orderedSections(ho, { decks: S.decks.length, cards: collStats().copies, goals: goals(SETS, setStats(), (s) => !soonSet(s)).length, alerts: alertHits().length }), [st, pv, ho]);

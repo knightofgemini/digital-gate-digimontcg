@@ -4,7 +4,7 @@
 //   campanella sopra (AppBar trasparente con lo spazio della barra di stato); in basso categoria e codice, titolo in
 //   corsivo marcato, riga dei dettagli, pulsante "Esplora set" e indicatori; sfumatura verso il fondo della pagina.
 // - Galleria: le espansioni come schede arrotondate affiancate, la successiva si intravede a destra.
-// - Compatta: come Immersiva ma bassa, così contatori e sezioni si vedono subito.
+// - Compatta: come Immersiva ma bassa, così le sezioni si vedono subito.
 // Colore della scheda (heroPalette.ts, precalcolato): pulsante e indicatore attivo cambiano con la scheda (la luce colorata
 // sotto il banner è stata tolta il 13 dicembre 2026, richiesta dell'utente);
 // la barra in basso resta arancione. Parallasse leggera (scorrimento della pagina e passaggio fra le schede) con

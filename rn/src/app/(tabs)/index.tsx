@@ -19,7 +19,7 @@ import { useFocusEffect, useLocalSearchParams, router } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, useBarState } from "../../chrome";
-import { AlertModule, CollectionRow, DeckModule, GoalModule, HZ_SCROLL, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
+import { AlertModule, DeckModule, GoalModule, HZ_SCROLL, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
 import { HomeHero } from "../../homeHero";
 import { useHomePreset } from "../../homePreset";
 import { useTheme } from "../../theme";
@@ -126,8 +126,6 @@ export default function Home() {
       switch (item) {
         case "hero":
           return <HomeHero sp={sp} L={L} scrollY={scrollY} barPad={bar.pad} topInset={ins.top} />;
-        case "collection":
-          return <CollectionRow />;
         case "spoilers":
           return <SpoilerRow sp={sp} />;
         case "recent":

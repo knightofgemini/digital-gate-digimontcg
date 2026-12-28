@@ -15,7 +15,6 @@ import { setHomeOrder, useHomeOrder } from "../homeOrder";
 import { DEFAULT_ORDER, EDIT_SECTIONS, type EditSection, moveSection } from "../homeLogic";
 
 const NAMES: Record<EditSection, string> = {
-  collection: tx("Carte e mazzi"),
   recent: tx("Ultime uscite"),
   deck: tx("Riprendi il mazzo"),
   goal: tx("Set da completare"),

@@ -148,16 +148,16 @@ test("tagli dell'editor: stesso centro e stessa altezza su riquadri di forma div
 
 // ---- Fase 2: ordine della Home secondo lo stato reale
 test("Home: profilo nuovo, novità prima degli inviti a cominciare", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "goal", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "recent", "spoilers", "horizon", "goal", "deck"]);
 });
-test("Home: Ultime uscite sotto i contatori, poi mazzi → set → soglie", () => {
-  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"]);
+test("Home: Ultime uscite sotto In evidenza, poi mazzi → set → soglie", () => {
+  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "recent", "deck", "goal", "alerts", "spoilers", "horizon"]);
 });
 test("Home: carte senza set incompleti e senza mazzi, niente sezione vuota e primo mazzo in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "recent", "spoilers", "horizon", "deck"]);
 });
 test("Home: solo un mazzo, nessuna carta: mazzo in alto, invito alla collezione in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "deck", "spoilers", "horizon", "goal"]);
+  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "recent", "deck", "spoilers", "horizon", "goal"]);
 });
 test("Home: ogni sezione una volta sola in tutti gli stati", () => {
   for (const d of [0, 1]) for (const c of [0, 1]) for (const g of [0, 1]) for (const a of [0, 1]) {
@@ -197,7 +197,7 @@ test("Home: tre personalizzazioni distinguibili", () => {
   assert.ok(ga.slideW < 412 && ga.lead + ga.pageW < 412 - 15);
   assert.equal(ga.behind, false);
   assert.ok(ga.radius > 0);
-  // Compatta: banner basso, contatori prima
+  // Compatta: banner basso
   assert.ok(co.height <= 380);
   assert.equal(co.slideW, 412);
 });
@@ -216,7 +216,7 @@ import { DEFAULT_ORDER, EDIT_SECTIONS, moveSection, orderedSections, readOrder }
 test("ordine della Home: lettura, sezioni nascoste, ordine automatico e spostamenti", () => {
   assert.deepEqual(readOrder(null), DEFAULT_ORDER);
   assert.deepEqual(readOrder("rotto{").order, EDIT_SECTIONS);
-  const r = readOrder(JSON.stringify({ auto: false, order: ["horizon", "x", "horizon", "deck"], hidden: ["alerts", "boh"] }));
+  const r = readOrder(JSON.stringify({ auto: false, order: ["horizon", "collection", "x", "horizon", "deck"], hidden: ["alerts", "boh"] }));
   assert.equal(r.auto, false);
   assert.deepEqual(r.order.slice(0, 2), ["horizon", "deck"]);
   assert.equal(r.order.length, EDIT_SECTIONS.length);
@@ -228,6 +228,6 @@ test("ordine della Home: lettura, sezioni nascoste, ordine automatico e spostame
   const man = orderedSections(r, st);
   assert.deepEqual(man.slice(0, 3), ["hero", "horizon", "deck"]);
   assert.ok(man.indexOf("alerts") < 0);
-  assert.deepEqual(moveSection(["collection", "recent", "deck"], "deck", 0), ["deck", "collection", "recent"]);
-  assert.deepEqual(moveSection(["collection", "recent", "deck"], "collection", 9), ["recent", "deck", "collection"]);
+  assert.deepEqual(moveSection(["goal", "recent", "deck"], "deck", 0), ["deck", "goal", "recent"]);
+  assert.deepEqual(moveSection(["goal", "recent", "deck"], "goal", 9), ["recent", "deck", "goal"]);
 });

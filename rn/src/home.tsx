@@ -3,7 +3,7 @@
 // collezione" sotto), Ultimi spoiler, Usciti di recente, All'orizzonte, Set da completare, Riprendi il mazzo.
 // Ultimi spoiler: sezione a sé (SpoilerRow, scelta dell'utente tra due proposte; scartate le miniature nel banner).
 // Stili solo di questa pagina: i componenti condivisi (Banner, SecHead, Progress…) restano come sono.
-import { tx, loc } from "./i18n";
+import { tx } from "./i18n";
 import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
@@ -17,7 +17,7 @@ import { FS, R, TYPE, useTheme } from "./theme";
 import { Icon } from "./ui";
 import { goSearch, goTab } from "./chrome";
 import { Btn, Glow, ICO_ARROW, ICO_PLUS, Progress } from "./visual";
-import { Deck, S, collStats, owned, setStats } from "./store";
+import { Deck, S, owned, setStats } from "./store";
 import { bestVal, cmVal, ctVal, eurN, usePrices } from "./prices";
 import { CmMark, CtMark } from "./shops";
 import { rarLine } from "./items";
@@ -106,14 +106,6 @@ export function Arrow({ color, size = 17 }: { color: string; size?: number }) {
     </Svg>
   );
 }
-function ChevronRight({ color, size = 16 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M9 6l6 6-6 6" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </Svg>
-  );
-}
-
 // titoletto di sezione (come SecHead, lettere un po' più strette come nel mockup): con il testo ingrandito il titolo va a capo
 // e il collegamento resta in vista (con SecHead finiva fuori dallo schermo)
 // 16 dicembre 2026 (Fase 3): tenendo premuto il titolo si apre Modifica Home
@@ -301,33 +293,6 @@ export function useHeroInView() {
 }
 
 // carosello In evidenza: HomeHero in homeHero.tsx (Fase 2 del redesign immersivo)
-
-// ---- contatori sotto il banner: copie possedute (varianti e doppioni compresi, collStats come Collezione) e
-// mazzi. 13 dicembre 2026 (Fase 2 del redesign immersivo): due riquadri affiancati con la freccia, ognuno porta alla
-// sua scheda (carte → Collezione, mazzi → Mazzi, anche con zero mazzi)
-export function CollectionRow() {
-  const t = useTheme();
-  const n = collStats().copies;
-  const nd = S.decks.length;
-  // 16 dicembre 2026 (Fase 3, scelta dell'utente "Compatta + Galleria"): due capsule basse affiancate al posto dei riquadri
-  const Pill = ({ v, l, hint, go }: { v: number; l: string; hint: string; go: () => void }) => (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={v.toLocaleString(loc()) + " " + l} accessibilityHint={hint} style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: R.btn, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
-      <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 18, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-        {v.toLocaleString(loc())}
-      </Text>
-      <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }} numberOfLines={1}>
-        {l}
-      </Text>
-      <ChevronRight color={t.ink2} size={16} />
-    </Pressable>
-  );
-  return (
-    <View style={{ marginTop: 14, flexDirection: "row", gap: 8 }}>
-      <Pill v={n} l={n === 1 ? tx("carta") : tx("carte")} hint={tx("Apre la Collezione")} go={() => goTab("coll")} />
-      <Pill v={nd} l={nd === 1 ? tx("mazzo") : tx("mazzi")} hint={tx("Apre i Mazzi")} go={() => goTab("deck")} />
-    </View>
-  );
-}
 
 // ---- sezione "Ultimi spoiler", carte dalla più recente (tocco = scheda della carta)
 export function SpoilerRow({ sp }: { sp: Spoil[] }) {

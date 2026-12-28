@@ -140,16 +140,17 @@ export function cutLayout(r: CutRect, W: number, H: number, bw: number) {
 }
 
 // ---- Home che riprende il lavoro dell'utente (12 dicembre 2026, Fase 2 della rifinitura)
-// Ordine delle sezioni: In evidenza e La tua collezione restano in cima; subito sotto, se ci sono, mazzi (dal più
+// Ordine delle sezioni: In evidenza resta in cima; subito sotto, se ci sono, mazzi (dal più
 // recente), set da completare e soglie raggiunte; poi spoiler, uscite recenti e prodotti in arrivo; in fondo gli inviti
 // a cominciare ("Inizia la collezione", "Il tuo primo mazzo") solo quando mancano carte o mazzi.
-// Ogni sezione compare una volta sola; quelle vuote non compaiono.
-export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
+// Ogni sezione compare una volta sola; quelle vuote non compaiono. 28 dicembre 2026 (richiesta dell'utente): tolti i
+// contatori carte/mazzi (sezione "collection"); un ordine salvato che la contiene resta valido (readOrder la scarta).
+export type HomeSection = "hero" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
 export type HomeState = { decks: number; cards: number; goals: number; alerts: number };
-// 13 dicembre 2026 (Fase 2 del redesign immersivo, brief dell'utente): "Ultime uscite" subito sotto i contatori, poi
+// 13 dicembre 2026 (Fase 2 del redesign immersivo, brief dell'utente): "Ultime uscite" subito sotto In evidenza, poi
 // le sezioni secondo lo stato come prima (mazzi → set → soglie), poi spoiler e arrivi, inviti in fondo.
 export function homeSections(s: HomeState): HomeSection[] {
-  const out: HomeSection[] = ["hero", "collection", "recent"];
+  const out: HomeSection[] = ["hero", "recent"];
   if (s.decks > 0) out.push("deck");
   if (s.cards > 0 && s.goals > 0) out.push("goal");
   if (s.alerts > 0) out.push("alerts");
@@ -182,7 +183,7 @@ export function coverSize(cw: number) {
 // ---- Personalizzazioni della Home (Fase 2 del redesign immersivo, 13 dicembre 2026)
 // immersive: illustrazione a tutta larghezza fino al bordo alto, dietro la barra di stato (come il PNG di riferimento);
 // gallery: le espansioni come schede affiancate, la successiva si intravede a destra;
-// compact: banner basso, contatori e contenuti subito in vista.
+// compact: banner basso, contenuti subito in vista.
 export type HomePreset = "immersive" | "gallery" | "compact";
 export const HOME_PRESETS: HomePreset[] = ["immersive", "gallery", "compact"];
 // 16 dicembre 2026 (Fase 3, scelta dell'utente "Compatta + Galleria"): la predefinita è Compatta
@@ -208,7 +209,7 @@ export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayo
 // sposta una sezione vale il suo ordine. Le sezioni nascoste non compaiono in nessuno dei due casi; una sezione senza
 // contenuto (es. Soglia raggiunta senza avvisi) non disegna niente ma tiene il suo posto.
 export type EditSection = Exclude<HomeSection, "hero">;
-export const EDIT_SECTIONS: EditSection[] = ["collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"];
+export const EDIT_SECTIONS: EditSection[] = ["recent", "deck", "goal", "alerts", "spoilers", "horizon"];
 export type HomeOrder = { auto: boolean; order: EditSection[]; hidden: EditSection[] };
 export const DEFAULT_ORDER: HomeOrder = { auto: true, order: EDIT_SECTIONS.slice(), hidden: [] };
 // letto dal telefono: valori sconosciuti scartati, sezioni mancanti aggiunte in fondo, ognuna una volta sola
