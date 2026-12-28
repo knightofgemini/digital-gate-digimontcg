@@ -3019,6 +3019,62 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8735,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-068",
+   "cardNumber": "EX14-068",
+   "name": {
+    "english": "Yuma Kagura"
+   },
+   "cardType": "Tamer",
+   "color": "Yellow/Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "Lust/DATA SQUAD",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] If your opponent has a Digimon, gain 1 memory.\n[On Play] You may play 1 level 3 [Lust] trait Digimon card from your hand without paying the cost.\n[Main] By returning this Tamer to the bottom of the deck, you may play 1 [Lilithmon] or [Lust] trait Digimon card from your trash with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8738,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-071",
+   "cardNumber": "EX14-071",
+   "name": {
+    "english": "Tsukasa Kagura"
+   },
+   "cardType": "Tamer",
+   "color": "Purple/Yellow",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "Pride/DATA SQUAD",
+   "dp": "-",
+   "playCost": "4",
+   "digivolveCondition": [],
+   "effect": "When this card would be played, if you have a Digimon with [Lucemon] in its text on the field, reduce the cost by 2.\n[Your Turn] When one of your Digimon with [Lucemon] in its name attacks, by suspending this Tamer, 1 of your such Digimon may digivolve into such a Digimon card in the hand or trash with the cost reduced by 2.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8739,
+   "_src": "telegram"
   }
  ]
 }
