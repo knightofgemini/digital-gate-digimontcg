@@ -100,7 +100,7 @@ export default function Regole() {
               <QAItem n={r.it[2]} q={r.it[3]} a={r.it[4]} d={r.it[5]} now={now} />
             </View>
           ) : (
-            <View style={{ borderBottomWidth: 1, borderColor: t.line }}>
+            <View>
               <Pressable onPress={() => setOpen({ ...open, [r.k]: !open[r.k] })} style={{ minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <View style={{ flex: 1 }}>
                   <Rich text={voce(r.cat, r.title)} style={{ color: t.ink, fontWeight: "600", fontSize: 15, lineHeight: 22 }} />

@@ -608,7 +608,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           Sta sopra l'elenco (che arriva fino in fondo), così tirando giù la scheda scende insieme al resto */}
       <View onLayout={(e) => setFootH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
       {dk && deckable(c) && (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, backgroundColor: t.surface }}>
           <View style={{ flex: 1, paddingLeft: 2 }}>
             <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie nel mazzo")}</Text>
             <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} numberOfLines={1}>
@@ -618,7 +618,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           <DeckQty key={c.k} d={dk} c={c} big />
         </View>
       )}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, backgroundColor: t.surface }}>
         <View style={{ flex: 1, paddingLeft: 2 }}>
           <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie possedute")}</Text>
           <VerName a={c} fs={12.8} style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} />

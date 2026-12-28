@@ -247,7 +247,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
         {tiles.map(([l, v, sub, note]) => (
-          <View key={l} style={{ width: "48.6%", borderTopWidth: 1, borderColor: t.line, paddingTop: 12, paddingBottom: 8 }}>
+          <View key={l} style={{ width: "48.6%", paddingTop: 12, paddingBottom: 8 }}>
             <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 4 }}>{l}</Text>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 32, fontVariant: ["tabular-nums"] }}>
               {v}
@@ -266,7 +266,7 @@ function Summary({ allSets, setAllSets }: { allSets: boolean; setAllSets: (v: bo
               const pc = Math.floor((st.h / st.n) * 100);
               const full = st.h === st.n;
               return (
-                <Pressable key={x.id} onPress={() => openSet(x.id, "coll")} style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: t.line}}>
+                <Pressable key={x.id} onPress={() => openSet(x.id, "coll")} style={{ paddingVertical: 12 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
                     <View style={{ width: 84, height: 32, justifyContent: "center" }}>
                       <Logo code={x.code} />
@@ -372,7 +372,7 @@ function WishStats({ list }: { list: Card[] }) {
   });
   const nN = (n: number) => (n ? (n === 1 ? tx("1 carta senza prezzo") : tx("{0} carte senza prezzo", n)) : "");
   return (
-    <View style={{ gap: 10, paddingVertical: 14, marginBottom: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
+    <View style={{ gap: 10, paddingVertical: 14, marginBottom: 12 }}>
       <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("Preferite non possedute")}{list.length ? " · " + list.length + (list.length === 1 ? tx(" carta") : tx(" carte")) : ""}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(

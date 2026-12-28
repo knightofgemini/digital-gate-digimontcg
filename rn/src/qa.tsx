@@ -116,7 +116,7 @@ export function QASection({ code, H3 }: { code: string; H3: any }) {
   return (
     <View style={{ marginBottom: 16 }}>
       <Text style={H3}>{tx("Domande e risposte")}</Text>
-      <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
+      <View>
         <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 56, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{tx("Risposte ufficiali di Bandai")}</Text>
@@ -155,7 +155,7 @@ export function QAItem({ n, q, a, d, now }: { n: number; q: string; a: string; d
           <Rich text={tags(q)} style={{ color: t.ink, ...TYPE.body, fontWeight: "600" }} />
         </View>
       </View>
-      <View style={{ height: 1, backgroundColor: t.line, marginVertical: 8, marginLeft: 34 }} />
+      <View style={{ height: 12 }} />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Badge l="A" bg={t.ok} ink="#fff" />
         <View style={{ flex: 1 }}>

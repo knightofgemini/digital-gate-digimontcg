@@ -15,7 +15,7 @@ export function SearchHead({ title, q, setQ, f, setF, openF, n, children }: { ti
   const s = common(t);
   const nf = (Object.keys(f) as (keyof Filters)[]).reduce((m, k) => m + (k === "qm" || !f[k] ? 0 : fl(f, k).length), 0);
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, borderBottomWidth: 1, borderColor: t.line }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
       <PageTitle>{title}</PageTitle>
       {children}
       <View style={{ flexDirection: "row", gap: 8 }}>

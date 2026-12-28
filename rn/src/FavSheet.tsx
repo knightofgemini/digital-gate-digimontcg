@@ -57,7 +57,7 @@ export function FavSheet({ c: cOpen, onClose }: { c: Card | null; onClose: () =>
 
   // riga di una lista (.fsrow2): icona nel riquadretto (cuore arancione per le Preferite), nome e numero di carte, casella
   const Row = ({ name, sub, on, fav, onT }: { name: string; sub: string; on: boolean; fav?: boolean; onT: (v: boolean) => void }) => (
-    <Pressable onPress={() => onT(!on)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 14, borderBottomWidth: 1, borderColor: t.line }}>
+    <Pressable onPress={() => onT(!on)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 14 }}>
       <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: fav ? t.accentSoft : t.surface2 }}>{fav ? <Heart on size={17} color={t.accent} /> : <ListsIcon color={t.cyan} size={17} />}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2, lineHeight: 20 }}>{name}</Text>

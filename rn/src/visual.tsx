@@ -176,7 +176,7 @@ export function SecHead({ title, link, onLink, top = 30 }: { title: string; link
 export function Panel({ title, children, style }: { title?: string; children: ReactNode; style?: ViewStyle }) {
   const t = useTheme();
   return (
-    <View style={[{ borderTopWidth: 1, borderColor: t.line, paddingVertical: 16 }, style]}>
+    <View style={[{ paddingVertical: 16 }, style]}>
       {title ? <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl, lineHeight: 25, marginBottom: 10 }}>{title}</Text> : null}
       {children}
     </View>

@@ -229,7 +229,7 @@ export default function Mazzo() {
         ) : null}
 
         {/* conteggi + curva + stato (.dstat) */}
-        <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 14 }}>
+        <View style={{ paddingVertical: 14, flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 14 }}>
           {(
             [
               [tx("Principale"), st.main, 50, st.main === 50],
@@ -243,7 +243,7 @@ export default function Mazzo() {
             </View>
           ))}
           {st.main > 0 ? (
-            <View style={{ width: "100%", marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: t.line }}>
+            <View style={{ width: "100%", marginTop: 12, paddingTop: 10 }}>
               <Text style={{ color: t.ink2, fontSize: FS.sm, marginBottom: 6 }}>{tx("Curva dei livelli")}</Text>
               <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6, height: 74 }}>
                 {curve.map(([g, n]) => (

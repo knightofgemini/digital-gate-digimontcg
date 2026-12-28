@@ -267,7 +267,7 @@ export function NewsHost() {
             {g.cards.slice(0, MAXROWS).map((x, i) => {
               const c = BYKEY[x.k];
               return (
-                <Pressable key={x.k} onPress={() => goCard(g, x)} accessibilityLabel={tx("Apri {0}", x.name)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line }}>
+                <Pressable key={x.k} onPress={() => goCard(g, x)} accessibilityLabel={tx("Apri {0}", x.name)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12 }}>
                   <View style={{ width: 44, gap: 3 }}>
                     <Image source={c ? cardSrc(c, 44) : x.u} placeholder={c ? thumbUrl(c) : undefined} placeholderContentFit="cover" style={{ width: 44, height: 61, borderRadius: 4, backgroundColor: t.surface2 }} contentFit="cover" cachePolicy="disk" transition={120} recyclingKey={x.k} />
                     <ColorBand colors={x.colors} height={3} />
@@ -298,7 +298,7 @@ export function NewsHost() {
               );
             })}
             {g.cards.length > MAXROWS ? (
-              <Pressable onPress={() => goGroup(g)} disabled={fut(g)} style={{ paddingVertical: 12, alignItems: "center", borderTopWidth: 1, borderColor: t.line }}>
+              <Pressable onPress={() => goGroup(g)} disabled={fut(g)} style={{ paddingVertical: 12, alignItems: "center" }}>
                 <Text style={{ color: fut(g) ? t.ink2 : t.cyan, fontWeight: "600" }}>{tx("… e altre {0}{1}", (g.cards.length - MAXROWS), (fut(g) ? "" : tx(" nel prodotto")))}</Text>
               </Pressable>
             ) : null}
@@ -306,7 +306,7 @@ export function NewsHost() {
         ))}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14 + ins.bottom, borderTopWidth: 1, borderColor: t.line }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14 + ins.bottom }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable onPress={close} style={[btn, { backgroundColor: t.surface2 }]}>
             <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15.2 }}>{tx("Chiudi")}</Text>

@@ -256,7 +256,7 @@ function Details({ title, open: o0, children }: { title: string; open: boolean; 
   const t = useTheme();
   const [open, setOpen] = useState(o0);
   return (
-    <View style={{ marginBottom: 6, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
+    <View style={{ marginBottom: 10 }}>
       <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", ...TYPE.sec, flexShrink: 1 }}>{title}</Text>
         <Svg width={18} height={18} viewBox="0 0 24 24" style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
@@ -333,13 +333,13 @@ function ProdBox({ code, type, kind, fallback, inDetails }: { code: string; type
     ]);
   const pk = packUrl(code);
   const Row = ({ k, v, last, top }: { k: string; v: ReactNode; last?: boolean; top?: boolean }) => (
-    <View style={{ flexDirection: "row", gap: 6, paddingVertical: 6, borderBottomWidth: last ? 0 : 1, borderTopWidth: top ? 1 : 0, borderColor: t.line, alignItems: "baseline" }}>
+    <View style={{ flexDirection: "row", gap: 6, paddingVertical: 6, alignItems: "baseline" }}>
       <Text style={{ width: 84, color: t.ink2, fontSize: FS.sm }}>{k}</Text>
       <View style={{ flex: 1, minWidth: 0 }}>{typeof v === "string" ? <Text style={{ color: t.ink, fontSize: FS.md }}>{v}</Text> : v}</View>
     </View>
   );
   return (
-    <View style={[{ paddingVertical: 12 }, inDetails ? { paddingTop: 0 } : { borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, marginTop: 8, marginBottom: 4 }]}>
+    <View style={[{ paddingVertical: 12 }, inDetails ? { paddingTop: 0 } : { marginTop: 8, marginBottom: 4 }]}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         {pk ? <Image source={pk} style={{ width: 80, height: 150, maxHeight: 170 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={tx("Confezione di {0}", code)} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -435,9 +435,9 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
   return (
     <View style={{ marginTop: 16 }}>
       {big.length ? (
-        <View style={{ flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 12, marginBottom: 6 }}>
+        <View style={{ flexDirection: "row", paddingTop: 8, paddingBottom: 12, marginBottom: 8 }}>
           {big.slice(0, 3).map(([v, lab], i) => (
-            <View key={lab} style={{ flex: 1, paddingLeft: i ? 12 : 0, borderLeftWidth: i ? 1 : 0, borderColor: t.line }}>
+            <View key={lab} style={{ flex: 1, paddingRight: 12 }}>
               <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 26, lineHeight: 30, fontVariant: ["tabular-nums"] }}>{v}</Text>
               <Text style={{ color: t.ink2, fontSize: 12.5 }}>{lab}</Text>
             </View>
@@ -450,7 +450,7 @@ function ProdInfo({ code, type, fallback, col }: { code: string; type: string; f
             {pk ? <Image source={pk} style={{ width: 80, height: 150 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={tx("Confezione di {0}", code)} /> : null}
             <View style={{ flex: 1, minWidth: 0 }}>
               {rows.map(([k, v], i) => (
-                <View key={k} style={{ flexDirection: "row", gap: 6, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderColor: t.line, alignItems: "baseline" }}>
+                <View key={k} style={{ flexDirection: "row", gap: 6, paddingVertical: 6, alignItems: "baseline" }}>
                   <Text style={{ width: 84, color: t.ink2, fontSize: FS.sm }}>{k}</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>{typeof v === "string" ? <Text style={{ color: t.ink, fontSize: FS.md }}>{v}</Text> : v}</View>
                 </View>

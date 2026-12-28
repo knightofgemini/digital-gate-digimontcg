@@ -711,8 +711,11 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   sul sito, telefono e computer. Dove queste note dicono "Altro" o "⋯" si intende Impostazioni.
 - **Contatori «carte» e «mazzi» tolti dalla Home (28 dicembre 2026, ramo `linee-e-contatori`, richiesta dell'utente)**: niente più sezione
   `collection` nell'app, sul sito e in Modifica Home; sotto In evidenza c'è subito Ultime uscite. Un ordine salvato che la contiene resta valido.
-  Nello stesso ramo: linee di separazione da sostituire, 5 ipotesi mandate all'utente (solo spazio, riquadri di tono, linea che sfuma, tacca
-  colorata, fasce alternate), scelta in attesa.
+- **Niente linee di separazione: «Solo spazio» (28 dicembre 2026, ramo `linee-e-contatori`, scelta dell'utente tra 5 ipotesi)**: in app e sito
+  sezioni, righe degli elenchi, numeri affiancati, barra in alto e barra in basso si dividono **solo con le distanze**: non rimettere bordi
+  `t.line` / `var(--line)` su un lato solo. Sotto la barra in alto il contenuto che scorre svanisce in pochi dp (`BAR_FADE` in `chrome.tsx`,
+  `.bar:after` in `desk.css`). Restano: contorni di pulsanti, campi, menu e schede, bordo dei fogli dal basso, filo arancione degli avvisi, linee che
+  si riempiono, linea delle date di All'orizzonte.
 - **Prove più veloci (7 novembre 2026)**: in `apk.yml` e `prova-emulatore.yml` si conservano tra una build e l'altra i
   file di Gradle, i suoi risultati riutilizzabili (`org.gradle.caching=true`) e le parti in C++ (ccache, finora poche
   riuse); emulatore salvato dopo il primo avvio (cache `avd-…`). APK di prova da 18 a 11 minuti. `prova-emulatore.yml`

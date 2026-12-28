@@ -78,7 +78,7 @@ export function MoreSheet() {
     router.navigate(href);
   };
   const Row = ({ icon, label, onPress, right }: { icon: ReactNode; label: string; onPress: () => void; right?: ReactNode }) => (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingVertical: 6, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingVertical: 6, paddingHorizontal: 2 }}>
       {icon}
       <Text style={{ color: t.ink, fontSize: 16, fontWeight: "600", flex: 1 }}>{label}</Text>
       {right}
@@ -193,6 +193,8 @@ function Bell({ color }: { color: string }) {
   );
 }
 
+// 28 dicembre 2026 (scelta dell'utente "Solo spazio"): niente linea sotto la barra; il contenuto che scorre svanisce in pochi dp
+const BAR_FADE = 10;
 // immersive (Fase 2 del redesign immersivo, Home): la pagina arriva fino al bordo alto dietro la barra di stato, la barra
 // in alto lascia lo spazio della barra di stato (e del foro della fotocamera) sopra logo e comandi
 export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 }: { children?: ReactNode; title?: string; overlay?: boolean; solid?: boolean; back?: () => void; bell?: boolean; inset?: number }) {
@@ -200,7 +202,7 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
   const clear = overlay && !solid;
   const ink = clear ? "#f4f7fd" : t.ink;
   return (
-    <View style={{ backgroundColor: clear ? "transparent" : t.bg, borderBottomWidth: clear ? 0 : 1, borderBottomColor: t.line, paddingLeft: 16, paddingRight: 6, paddingTop: 6 + inset, paddingBottom: 6 }}>
+    <View style={{ backgroundColor: clear ? "transparent" : t.bg, paddingLeft: 16, paddingRight: 6, paddingTop: 6 + inset, paddingBottom: 6 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 48 }}>
         {back ? (
           <Pressable onPress={back} accessibilityLabel={tx("Indietro")} style={{ width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" }}>
@@ -231,6 +233,7 @@ export function AppBar({ children, title, overlay, solid, back, bell, inset = 0 
         </View>
       </View>
       {children}
+      {clear ? null : <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "100%", height: BAR_FADE, backgroundImage: "linear-gradient(to bottom, " + t.bg + ", " + t.bg + "00)" } as any} />}
     </View>
   );
 }
@@ -243,15 +246,15 @@ const BarCtx = createContext<BarState | null>(null);
 // stato della barra di una pagina: la pagina lo crea (useBarState) e lo passa a <Screen bs={…}>; gli elenchi dentro la pagina
 // lo leggono con useBar()
 export function useBarState(): BarState {
-  const [h, setH] = useState(61);
+  const [h, setH] = useState(60);
   const y = useRef(new Animated.Value(0)).current;
-  const st = useRef({ last: 0, up: 0, down: 0, hid: false, h: 61 });
+  const st = useRef({ last: 0, up: 0, down: 0, hid: false, h: 60 });
   st.current.h = h;
   return useMemo(() => {
     const show = (v: boolean) => {
       if (st.current.hid === !v) return;
       st.current.hid = !v;
-      Animated.timing(y, { toValue: v ? 0 : -(st.current.h + 2), duration: 220, easing: Easing.out(Easing.ease), useNativeDriver: Platform.OS !== "web" }).start();
+      Animated.timing(y, { toValue: v ? 0 : -(st.current.h + BAR_FADE + 2), duration: 220, easing: Easing.out(Easing.ease), useNativeDriver: Platform.OS !== "web" }).start();
     };
     return {
       pad: h,
@@ -414,12 +417,12 @@ export function TabBar() {
   const cur = curTab(path, params.from);
   const todo = decksTodo();
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 6, paddingHorizontal: 4, paddingBottom: 8 + ins.bottom }}>
+    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: t.surface, paddingTop: 6, paddingHorizontal: 4, paddingBottom: 8 + ins.bottom }}>
       {TABS.map(([id, label, icon, href]) => {
         const on = cur === id;
         return (
           <Pressable key={id} onPress={() => (on && TABROOTS.includes(path) ? null : goTab(id))} accessibilityLabel={id === "deck" && todo ? `${label}, ${todo} ${todo === 1 ? tx("mazzo da completare") : tx("mazzi da completare")}` : label} style={{ flex: 1, minHeight: 50, alignItems: "center", justifyContent: "center", gap: 3 }}>
-            {on && <View style={{ position: "absolute", top: -7, width: 28, height: 2.5, borderRadius: 1.25, backgroundColor: t.accent }} />}
+            {on && <View style={{ position: "absolute", top: -6, width: 28, height: 2.5, borderRadius: 1.25, backgroundColor: t.accent }} />}
             <Icon name={icon} color={on ? t.accent : t.ink2} size={23} />
             <Text style={{ color: on ? t.accent : t.ink2, fontSize: FS.xs, fontWeight: on ? "700" : "500" }}>{label}</Text>
             {id === "deck" && todo ? (

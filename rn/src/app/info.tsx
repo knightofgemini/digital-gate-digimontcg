@@ -19,7 +19,7 @@ function Sec({ title, text, open: o0 }: { title: string; text: string; open?: bo
   const t = useTheme();
   const [open, setOpen] = useState(!!o0);
   return (
-    <View style={{ borderBottomWidth: 1, borderColor: t.line }}>
+    <View>
       <Pressable onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} style={{ minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg, flexShrink: 1 }}>{title}</Text>
         <Svg width={18} height={18} viewBox="0 0 24 24" style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>

@@ -11,7 +11,7 @@ export function AccRow({ go }: { go: (h: any) => void }) {
   const t = useTheme(), a = useSync();
   const [k, l] = a.user ? syncText(a) : ["", a.ph === "out" ? tx("Salvataggio online.") : tx("Accesso in corso…")];
   return (
-    <Pressable onPress={() => go("/account")} accessibilityRole="button" accessibilityLabel={(a.user ? "Account " + a.user.name : tx("Accedi")) + ". " + l} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 62, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line }}>
+    <Pressable onPress={() => go("/account")} accessibilityRole="button" accessibilityLabel={(a.user ? "Account " + a.user.name : tx("Accedi")) + ". " + l} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 62, paddingVertical: 8 }}>
       <Avatar name={a.user ? a.user.name : ""} size={32} />
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ color: t.ink, fontWeight: "600", fontSize: FS.lg }}>{a.user ? a.user.name : tx("Accedi")}</Text>

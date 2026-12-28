@@ -112,7 +112,7 @@ export default function ShoppingList() {
                   </Row>
                 ))}
             {mode === "exact" ? (
-              <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, gap: 4 }}>
+              <View style={{ marginTop: 16, paddingTop: 12, gap: 4 }}>
                 {est.priced === 0 ? (
                   <Text style={{ color: t.ink, fontWeight: "600", fontSize: 15 }}>{tx("Stima non disponibile.")}</Text>
                 ) : (
@@ -146,7 +146,7 @@ export default function ShoppingList() {
 function Row({ c, title, sub, n, onPress, children }: { c?: Card | null; title: string; sub: string; n: number; onPress?: () => void; children?: React.ReactNode }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx("{0} copie di {1}, {2}", n, title, sub)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx("{0} copie di {1}, {2}", n, title, sub)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
       <View style={{ width: 40, height: 56, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>{c ? <Image source={cardSrc(c, 40)} placeholder={thumbUrl(c)} placeholderContentFit="cover" style={{ width: "100%", height: "100%" }} contentFit="cover" cachePolicy="disk" /> : null}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4 }} numberOfLines={2}>

@@ -96,9 +96,9 @@ function User() {
         )}
         <Text style={{ color: col, fontSize: FS.md, lineHeight: 21, flex: 1 }}>{l}</Text>
       </Pressable>
-      <View style={{ flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, marginTop: 10, marginBottom: 20 }}>
+      <View style={{ flexDirection: "row", marginTop: 10, marginBottom: 20 }}>
         {nums.map(([n, x, h], i) => (
-          <Pressable key={x} onPress={() => router.navigate(h as any)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 14, paddingLeft: i ? 16 : 0, borderLeftWidth: i ? 1 : 0, borderColor: t.line }}>
+          <Pressable key={x} onPress={() => router.navigate(h as any)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 14, paddingRight: 12 }}>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 28, lineHeight: 34 }}>{n.toLocaleString(loc())}</Text>
             <Text style={{ color: t.ink2, fontSize: FS.sm }}>{x}</Text>
           </Pressable>

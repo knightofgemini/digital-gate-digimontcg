@@ -306,7 +306,7 @@ function DDPop({ kind, r, f, vw, vh, pick, onClose }: { kind: Kind; r: Rect; f: 
         {items}
       </Animated.ScrollView>
       {kind === "sp" ? (
-        <TextInput value={find} onChangeText={setFind} placeholder={tx("Cerca un tipo, es. Dragonkin")} placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="done" style={{ height: 48, paddingHorizontal: 12, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.surface2, color: t.ink, fontSize: 16 }} />
+        <TextInput value={find} onChangeText={setFind} placeholder={tx("Cerca un tipo, es. Dragonkin")} placeholderTextColor={t.ink2} autoCorrect={false} returnKeyType="done" style={{ height: 48, paddingHorizontal: 12, backgroundColor: t.surface2, color: t.ink, fontSize: 16 }} />
       ) : null}
     </Animated.View>
   );

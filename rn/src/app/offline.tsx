@@ -74,7 +74,7 @@ export default function Offline() {
         <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>{tx("Disponibili anche senza connessione.")}</Text>
 
         {/* stato */}
-        <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginBottom: 10 }}>
+        <View style={{ paddingVertical: 14, marginBottom: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
             <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{num(nAll) + (nAll === 1 ? tx(" immagine salvata") : tx(" immagini salvate"))}</Text>
             {nAll ? <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("circa {0}", mb(S.w))}</Text> : null}
@@ -129,7 +129,7 @@ export default function Offline() {
           const nk = sc === "t" ? S.nT : S.nF + S.nO;
           const dis = running || (cur && all);
           return (
-            <View key={sc} style={{ borderTopWidth: 1, borderColor: t.line, paddingVertical: 16, paddingLeft: cur ? 12 : 0, borderLeftWidth: cur ? 3 : 0, borderLeftColor: t.accent}}>
+            <View key={sc} style={{ paddingVertical: 16, paddingLeft: cur ? 12 : 0, borderLeftWidth: cur ? 3 : 0, borderLeftColor: t.accent}}>
               <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
                 <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg }}>{title}</Text>
                 <Text style={{ color: t.ink2, fontSize: 13.6 }}>{tx("circa {0}", mb(L.w || 0))}</Text>
@@ -168,7 +168,7 @@ export default function Offline() {
         })}
 
         {/* aggiornamenti automatici in sottofondo (.offauto) */}
-        <Pressable onPress={() => setAuto(!OFF.auto)} accessibilityRole="checkbox" accessibilityState={{ checked: OFF.auto }} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 16}}>
+        <Pressable onPress={() => setAuto(!OFF.auto)} accessibilityRole="checkbox" accessibilityState={{ checked: OFF.auto }} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 16 }}>
           <View style={{ width: 20, height: 20, marginTop: 2, borderRadius: 4, borderWidth: OFF.auto ? 0 : 1.5, borderColor: t.ink2, backgroundColor: OFF.auto ? t.accent : t.bg, alignItems: "center", justifyContent: "center" }}>
             {OFF.auto ? (
               <Svg width={14} height={14} viewBox="0 0 24 24">
@@ -184,7 +184,7 @@ export default function Offline() {
 
         <H>{tx("Per prodotto")}</H>
         <Text style={{ color: t.ink2, fontSize: 14.7, lineHeight: 23, marginTop: -4, marginBottom: 14 }}>{tx("Immagini in HD dei singoli prodotti.")}</Text>
-        <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
+        <View>
           {sets.map((x, i) => {
             const L = items(x.id),
               have = count(L),
@@ -195,7 +195,7 @@ export default function Offline() {
               hF = count(Lf),
               pHd = Math.floor((hF / Math.max(1, Lf.length)) * 100);
             return (
-              <View key={x.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingRight: 0, borderTopWidth: i ? 1 : 0, borderColor: t.line }}>
+              <View key={x.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingRight: 0 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ color: t.ink, fontWeight: "600", fontSize: 14.4, lineHeight: 19 }}>{x.code}</Text>
                   <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 17 }} numberOfLines={1}>
