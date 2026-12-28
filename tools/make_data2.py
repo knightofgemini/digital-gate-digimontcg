@@ -128,6 +128,9 @@ PB=[("PB1","Tamer's Evolution Box","2021-02-01"),("PB2","Tamer's Set","2021-05-0
  ("PB20","Digimon Animation Series 25th Anniversary Set","2025-05-01"),("PB21","Tamer's Evolution Box -Rise of Digimon-","2025-12-01"),
  ("PB22","Digimon Liberator Debuggers Set","2026-02-01"),("PB23","Premium Heroines Set Ver.2","2026-03-01"),
  # in arrivo (giugno 2027: ultimo giorno del mese, così restano "in arrivo"); carte dal canale Telegram
+ ("PB25","Digimon Story Time Stranger Set","2027-02-28"),
+ # PB24: data non ancora annunciata; data provvisoria lontana solo per tenerlo "in arrivo" (l'app mostra la data della voce di upcoming.json)
+ ("PB24","Tamer's Evolution Card Set: Nexus of Digimon","2027-12-31"),
  ("PB27","Premium Battle Set Ver. Royal Knights","2027-06-30"),("PB28","Premium Battle Set Ver. Seven Great Demon Lords","2027-06-30")]
 for code,name,date in PB:
     sets.append({"id":"pb"+re.sub(r"\D","",code),"code":code,"name":name,"type":"PB","n":0,"date":date})
