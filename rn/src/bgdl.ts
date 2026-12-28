@@ -4,7 +4,7 @@ import { PermissionsAndroid, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 
 type Native = {
-  start(title: string, text: string): boolean;
+  start(title: string, text: string, bytes: number): boolean;
   update(title: string, text: string, done: number, total: number): void;
   stop(): void;
   battery(): boolean;
@@ -17,10 +17,11 @@ const M = Platform.OS === "android" ? requireOptionalNativeModule<Native>("BgDow
 export const BGD = M
   ? {
       // Android 13+: la notifica dell'avanzamento richiede il permesso (lo scaricamento funziona comunque anche senza)
-      async start(title: string, text: string, noAsk: boolean) {
+      // bytes = peso stimato di ciò che manca. Solo con l'app visibile e dopo un tocco dell'utente (regola di Google)
+      async start(title: string, text: string, bytes: number) {
         try {
-          if (!noAsk && Number(Platform.Version) >= 33) await PermissionsAndroid.request("android.permission.POST_NOTIFICATIONS" as any).catch(() => null);
-          return !!M.start(title, text);
+          if (Number(Platform.Version) >= 33) await PermissionsAndroid.request("android.permission.POST_NOTIFICATIONS" as any).catch(() => null);
+          return !!M.start(title, text, bytes);
         } catch (e) {
           return false;
         }

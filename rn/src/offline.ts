@@ -223,9 +223,10 @@ export async function start(scope: string, quiet = false, newN?: number) {
   R.done = R.total - todo.length;
   emit();
   if (todo.length) {
-    // pochi file: il servizio in sottofondo non serve
-    if (BGD && todo.length >= 30)
-      BGD.start(tx("Scaricamento immagini · {0}", label(scope)), tx("Preparazione…"), quiet).then((ok) => {
+    // pochi file: il servizio in sottofondo non serve. Solo dopo un tocco dell'utente (28 dicembre 2026, regola di Google
+    // Play): aggiornamenti automatici e riprese all'avvio (quiet) scaricano ad app aperta
+    if (BGD && !quiet && todo.length >= 30)
+      BGD.start(tx("Scaricamento immagini · {0}", label(scope)), tx("Preparazione…"), todo.reduce((a, x) => a + x.w, 0)).then((ok) => {
         if (!ok) return;
         if (R.end) return BGD && BGD.stop(); // già finito mentre partiva
         R.bg = true;

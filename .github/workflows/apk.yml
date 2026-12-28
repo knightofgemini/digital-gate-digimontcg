@@ -130,8 +130,8 @@ jobs:
       - name: Controllo del contenuto (scaricamento in sottofondo, motore della scansione)
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          unzip -p DigimonSetTracker.apk 'classes*.dex' | grep -a -q "expo/modules/bgdownload/BgDownloadService" || { echo "BgDownloadService non trovato nell'APK" | tee -a /tmp/gradle.txt; exit 1; }
-          $BT/aapt dump xmltree DigimonSetTracker.apk AndroidManifest.xml | grep -q "FOREGROUND_SERVICE_DATA_SYNC" || { echo "permessi del servizio mancanti" | tee -a /tmp/gradle.txt; exit 1; }
+          unzip -p DigimonSetTracker.apk 'classes*.dex' | grep -a -q "expo/modules/bgdownload/BgDownloadJob" || { echo "BgDownloadJob non trovato nell'APK" | tee -a /tmp/gradle.txt; exit 1; }
+          $BT/aapt dump xmltree DigimonSetTracker.apk AndroidManifest.xml | grep -q "RUN_USER_INITIATED_JOBS" || { echo "permessi del servizio mancanti" | tee -a /tmp/gradle.txt; exit 1; }
           for f in tess.js worker.js core.js core-simd.js lang.js; do
             unzip -l DigimonSetTracker.apk "assets/ocr/$f" | grep -q "assets/ocr/$f" || { echo "motore della scansione: manca assets/ocr/$f" | tee -a /tmp/gradle.txt; exit 1; }
           done

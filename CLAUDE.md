@@ -734,6 +734,12 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (allegato "play", firmato con la chiave dei segreti = chiave di caricamento). **L'APK di GitHub resta `app.digimon.settracker`**: cambiandolo i telefoni
   vedrebbero un'altra app, senza i dati. Le due app possono convivere; i dati passano con l'account o il backup. Prova: `prova-emulatore.yml` con "account" +
   "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
+- **Immagini offline con il trasferimento avviato dall'utente (28 dicembre 2026, ramo `scaricamento-android14`, richiesta dell'utente)**: da Android 14
+  lo scaricamento fuori dall'app usa `BgDownloadJob` (JobScheduler, `setUserInitiated`), consigliato da Google, al posto del servizio in primo piano di tipo
+  `dataSync`: **mai rimettere `FOREGROUND_SERVICE_DATA_SYNC`** né un `foregroundServiceType` (la Play Console chiede dichiarazione e video; `play.yml` lo
+  controlla). Fino ad Android 13 resta `BgDownloadService`, senza tipo. Le immagini le scarica sempre `offline.ts`; parte **solo dopo un tocco** (Scarica,
+  Riprendi): aggiornamenti automatici e riprese all'avvio (`quiet`) vanno ad app aperta. Senza rete Android ferma il lavoro e lo riavvia quando torna.
+  Prova: `prova-emulatore.yml` con "scarica" (`tools/rn_scarica.py`).
 - **Lingua dell'app (27 dicembre 2026, ramo `lingue`, richiesta dell'utente: rilevamento automatico e scelta a mano)**: italiano e inglese. Ogni testo dell'interfaccia
   si scrive **in italiano dentro `tx("…")`** (`rn/src/i18n.ts`; parti che cambiano `{0}`, `{1}`) e la traduzione va in `rn/src/en.ts`: **un testo nuovo senza voce fa fallire
   `scripts/lingue.test.mjs`**. Numeri e date con `loc()`, prezzi scritti a mano con `dec()`, note dei prodotti in arrivo con `noteL` (frasi di `tools/new_products.py`; frase sconosciuta =

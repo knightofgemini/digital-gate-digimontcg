@@ -90,7 +90,8 @@ jobs:
           no() { if grep -aqiE "$1" "${@:2}"; then echo "::error::trovato «$1»: non deve esserci"; exit 1; fi; echo "assente: $1"; }
           si() { grep -aq "$1" "${@:2}" || { echo "::error::manca «$1»"; exit 1; }; echo "presente: $1"; }
           no digimon /tmp/m.xml
-          no "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY" /tmp/m.xml
+          no "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY|FOREGROUND_SERVICE_[A-Z]|foregroundServiceType" /tmp/m.xml
+          si RUN_USER_INITIATED_JOBS /tmp/m.xml
           unzip -q -o DigitalGate.aab 'base/dex/*' 'base/assets/index.android.bundle' -d /tmp/x
           # R8 può cambiare il nome delle classi: si cerca il nome con cui il modulo si presenta all'app
           si PlayUpdate /tmp/x/base/dex/*.dex

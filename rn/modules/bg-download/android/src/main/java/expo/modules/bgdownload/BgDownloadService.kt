@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
@@ -17,7 +16,7 @@ import androidx.core.app.NotificationCompat
 /**
  * Servizio in primo piano mentre l'app scarica le immagini (Immagini offline): Android non chiude l'app quando va in
  * sottofondo e lo scaricamento continua. Notifica con l'avanzamento, wake lock (al massimo 6 ore) e Wi-Fi tenuto acceso
- * anche a schermo spento. Stesso comportamento di BgDownloadService dell'APK attuale.
+ * anche a schermo spento. Solo fino ad Android 13: dal 14 c'è BgDownloadJob, che usa la stessa notifica (build). Stesso comportamento di BgDownloadService dell'APK attuale.
  */
 class BgDownloadService : Service() {
   private var lock: PowerManager.WakeLock? = null
@@ -56,8 +55,7 @@ class BgDownloadService : Service() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val n = build(this, intent?.getStringExtra("title"), intent?.getStringExtra("text"), 0, 0)
-    if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-    else startForeground(ID, n)
+    startForeground(ID, n)
     if (lock == null) {
       val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
       lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DigitalGate:download").also {
@@ -79,15 +77,6 @@ class BgDownloadService : Service() {
       }
     }
     return START_NOT_STICKY
-  }
-
-  // Android 15: limite di tempo dei servizi "dataSync"
-  override fun onTimeout(startId: Int) {
-    stopSelf()
-  }
-
-  override fun onTimeout(startId: Int, fgsType: Int) {
-    stopSelf()
   }
 
   override fun onDestroy() {

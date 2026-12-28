@@ -1,14 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 14 e successivi: trasferimento avviato dall'utente (BgDownloadJob), consigliato da Google. Niente
+       FOREGROUND_SERVICE_DATA_SYNC: la Play Console chiederebbe dichiarazione e video (28 dicembre 2026) -->
+  <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- fino ad Android 13: servizio in primo piano (BgDownloadService), che lì non richiede un tipo -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
   <application>
     <service
-      android:name="expo.modules.bgdownload.BgDownloadService"
+      android:name="expo.modules.bgdownload.BgDownloadJob"
       android:exported="false"
-      android:foregroundServiceType="dataSync" />
+      android:permission="android.permission.BIND_JOB_SERVICE" />
+    <service
+      android:name="expo.modules.bgdownload.BgDownloadService"
+      android:exported="false" />
   </application>
 </manifest>
