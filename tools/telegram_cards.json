@@ -3075,6 +3075,34 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8739,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-073",
+   "cardNumber": "EX14-073",
+   "name": {
+    "english": "Masaki Nitta"
+   },
+   "cardType": "Tamer",
+   "color": "Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "Wrath/DATA SQUAD",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] If your opponent has a Digimon, gain 1 memory.\n[Your Turn] [Once Per Turn] When your opponent's deck is trashed from, 1 of your Digimon may digivolve into a [Creepymon] text or [Wrath] trait Digimon card in the trash with the cost reduced by 1. If their trash has 20 or more cards, instead this Tamer may digivolve into [Creepymon] in the trash for a digivolution cost of 4, ignoring digivolution requirements.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8742,
+   "_src": "telegram"
   }
  ]
 }
