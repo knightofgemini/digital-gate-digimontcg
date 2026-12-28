@@ -74,6 +74,13 @@ function webSave() {
 }
 
 // scarica un'immagine nella cartella: "ok", "miss" (il sito non ce l'ha) o "net" (errore di rete, da riprovare)
+// Se la rete cade a metà di un'immagine, expo-file-system a volte non risponde più (né riuscita né errore) e lo scaricamento
+// resterebbe fermo sull'ultima: expire() chiude quelle in corso da troppo tempo, che valgono come rete assente e si riprovano
+const flying = new Map<() => void, number>();
+export function expire(ms = 90e3) {
+  const t = Date.now();
+  [...flying].forEach(([stop, at]) => t - at > ms && stop());
+}
 export async function saveImg(u: string): Promise<"ok" | "miss" | "net"> {
   const f = fileOf(u);
   if (HAVE.has(f)) return "ok";
@@ -91,8 +98,11 @@ export async function saveImg(u: string): Promise<"ok" | "miss" | "net"> {
   }
   if (!DIR) return "net";
   const tmp = DIR + f + ".part";
+  let stop = () => {};
   try {
-    const r = await downloadAsync(u, tmp);
+    const late = new Promise<never>((_, no) => (stop = () => no(new Error("tempo scaduto"))));
+    flying.set(stop, Date.now());
+    const r = await Promise.race([downloadAsync(u, tmp), late]);
     if (r.status >= 200 && r.status < 300) {
       await moveAsync({ from: tmp, to: DIR + f });
       HAVE.add(f);
@@ -103,6 +113,8 @@ export async function saveImg(u: string): Promise<"ok" | "miss" | "net"> {
   } catch (e) {
     await deleteAsync(tmp, { idempotent: true }).catch(() => {});
     return "net";
+  } finally {
+    flying.delete(stop);
   }
 }
 

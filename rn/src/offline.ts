@@ -14,7 +14,7 @@ import { Image } from "expo-image";
 import * as Network from "expo-network";
 import { BANNERS, CARDS, Card, NET, PRODUCTS, SETBY, SETS, cardsOfSet, errataKeys, hasErrata, hostSet, markText, onData } from "./data";
 import { NEWKEYS, News, NewsCard, NewsGroup } from "./dataupd";
-import { HAVE, dropAll, dropImgs, dropKind, fileOf, loadImages, loadVersions, saveImg, vurl } from "./imgstore";
+import { HAVE, dropAll, dropImgs, dropKind, expire, fileOf, loadImages, loadVersions, saveImg, vurl } from "./imgstore";
 import { toast } from "./toast";
 import { BGD } from "./bgdl";
 
@@ -285,6 +285,12 @@ export async function start(scope: string, quiet = false, newN?: number) {
       tick();
     }
   };
+  (async () => {
+    while (!R.end) {
+      await sleep(4500);
+      expire();
+    }
+  })();
   await Promise.all([0, 1, 2, 3, 4, 5].map(one));
   R.end = true;
   if (R.bg) {
@@ -322,6 +328,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
 export function pause() {
   if (RUN && !RUN.end) {
     RUN.stop = true;
+    expire(8e3); // la pausa non aspetta un'immagine bloccata
     emit();
   }
 }

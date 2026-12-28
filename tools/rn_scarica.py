@@ -98,11 +98,18 @@ adb("shell", "svc", "wifi", "enable"); adb("shell", "svc", "data", "enable"); ti
 ok(running(), "lavoro ripartito da solo con la rete"); cresce("riprende da solo, app ancora in sottofondo e schermo spento", 20)
 adb("shell", "input", "keyevent", "WAKEUP"); adb("shell", "wm", "dismiss-keyguard"); time.sleep(2)
 link("offline", 6); shot("s4_rientro")
-ok(tap("^Metti in pausa$"), "tocco su Metti in pausa"); time.sleep(6); ok(not running(), "in pausa: lavoro finito"); ok(not noti(), "in pausa: notifica tolta")
-a = files(); time.sleep(6); ok(files() == a, "in pausa non scarica"); shot("s5_pausa")
+# tocco a coordinate: mentre i numeri cambiano la lettura della pagina impiega minuti
+adb("shell", "input", "tap", "208", "925"); time.sleep(12); ok(not running(), "in pausa: lavoro finito"); ok(not noti(), "in pausa: notifica tolta")
+a = files(); time.sleep(6); ok(files() == a and a < 13000, "in pausa non scarica (%d)" % a); shot("s5_pausa"); ok(find("^In pausa"), "la pagina dice In pausa")
 ok(tap("^Riprendi$"), "tocco su Riprendi"); time.sleep(8); ok(running(), "Riprendi: lavoro attivo")
 # app chiusa da Android a meta: alla riapertura riprende ad app aperta, senza lavoro (non e un tocco dell'utente)
 adb("shell", "am", "force-stop", PKG); time.sleep(3); link("offline", 25); cresce("alla riapertura riprende da dove era"); ok(not running(), "alla riapertura nessun lavoro automatico"); shot("s6_riaperta")
+# fino in fondo, con una caduta della rete in mezzo: nessuna immagine deve restare bloccata
+adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(12); adb("shell", "svc", "wifi", "enable"); adb("shell", "svc", "data", "enable")
+t0 = time.time(); u, q = -1, 0
+while time.time() - t0 < 900 and q < 5:
+    time.sleep(25); n = files(); q = q + 1 if n == u else 0; u = n
+log("   file alla fine: %d dopo %d s" % (u, time.time() - t0)); ok(find("^Tutte salvate|^✓ Tutte|Completato"), "scaricamento completato"); ok(not find("^Scaricamento · ", 1), "niente bloccato a meta"); shot("s7_fine")
 l = adb("logcat", "-d", t=60); log("registro:", *["\n   " + x[:200] for x in l.splitlines() if "DGBG" in x][:30])
 ok(not re.search(r"FATAL EXCEPTION|ANR in " + re.escape(PKG), l), "nessuna chiusura inattesa")
 log("controlli non superati:", len(FAILS)); LOG.close(); sys.exit(1 if FAILS else 0)
