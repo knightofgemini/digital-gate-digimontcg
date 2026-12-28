@@ -736,7 +736,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
 - **Immagini offline con il trasferimento avviato dall'utente (28 dicembre 2026, ramo `scaricamento-android14`, richiesta dell'utente)**: da Android 14
   lo scaricamento fuori dall'app usa `BgDownloadJob` (JobScheduler, `setUserInitiated`), consigliato da Google, al posto del servizio in primo piano di tipo
-  `dataSync`: **mai rimettere `FOREGROUND_SERVICE_DATA_SYNC`** né un `foregroundServiceType` (la Play Console chiede dichiarazione e video; `play.yml` lo
+  `dataSync`: **mai rimettere `FOREGROUND_SERVICE_DATA_SYNC`** né un `foregroundServiceType` nei nostri servizi (la Play Console chiede dichiarazione e video; `play.yml` lo
   controlla). Fino ad Android 13 resta `BgDownloadService`, senza tipo. Le immagini le scarica sempre `offline.ts`; parte **solo dopo un tocco** (Scarica,
   Riprendi): aggiornamenti automatici e riprese all'avvio (`quiet`) vanno ad app aperta. Senza rete Android ferma il lavoro e lo riavvia quando torna.
   Prova: `prova-emulatore.yml` con "scarica" (`tools/rn_scarica.py`).
