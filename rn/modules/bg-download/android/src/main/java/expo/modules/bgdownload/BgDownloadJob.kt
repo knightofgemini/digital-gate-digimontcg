@@ -47,7 +47,7 @@ class BgDownloadJob : JobService() {
       val b = JobInfo.Builder(JOB, ComponentName(ctx, BgDownloadJob::class.java))
         .setUserInitiated(true)
         .setRequiredNetwork(net)
-        .setBackoffCriteria(JobInfo.MIN_BACKOFF_MILLIS, JobInfo.BACKOFF_POLICY_LINEAR)
+        .setBackoffCriteria(10_000L, JobInfo.BACKOFF_POLICY_LINEAR)
       if (bytes > 0) b.setEstimatedNetworkBytes(bytes, JobInfo.NETWORK_BYTES_UNKNOWN.toLong())
       active = true
       val ok = scheduler(ctx).schedule(b.build()) == JobScheduler.RESULT_SUCCESS
