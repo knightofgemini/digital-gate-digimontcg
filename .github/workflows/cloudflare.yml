@@ -1,6 +1,8 @@
 name: Sito su Cloudflare
 # Lo stesso sito di build.yml, costruito per Cloudflare Pages (sito/build.py con SITO_URL) e caricato nel progetto "digitalgate-app" (dominio digitalgate.app).
-# Parte a ogni invio sul ramo "cloudflare" o a mano. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
+# Parte a ogni invio sul ramo "cloudflare", a mano, e da solo dopo ogni pubblicazione riuscita di "Sito e APK" da main (carte nuove,
+# prodotti, domande e risposte): il codice del sito viene dal ramo "cloudflare", unito qui, senza salvarlo, a main.
+# Per l'avvio da solo vale la copia di questo file che sta su main: tenere uguali le due copie. Non tocca GitHub Pages né l'APK: il deposito da cui l'app prende carte
 # e immagini resta su GitHub Pages.
 # Segreti del progetto GitHub: CLOUDFLARE_API_TOKEN (permessi "Cloudflare Pages: Edit" e "D1: Edit") e CLOUDFLARE_ACCOUNT_ID.
 # GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET accendono "Continua con Google" (senza, il pulsante non c'è).
@@ -9,6 +11,10 @@ name: Sito su Cloudflare
 on:
   push:
     branches: [cloudflare]
+  workflow_run:
+    workflows: ["Sito e APK"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,9 +27,18 @@ env:
   SITO_URL: https://digitalgate.app
 jobs:
   sito:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'cloudflare' || github.ref }}
+          fetch-depth: 0
+      - name: Carte nuove da main
+        run: |
+          git fetch -q origin +refs/heads/main:refs/remotes/origin/main
+          git -c user.name=Claude -c user.email=noreply@anthropic.com merge -q --no-edit origin/main || { echo "::error title=Carte nuove::il ramo cloudflare e main non si uniscono da soli"; exit 1; }
+          echo "::notice title=Carte::$(git log -1 --format='%h %s' origin/main)"
       # solo lettura: le immagini le conserva build.yml (salvarle anche qui toglierebbe spazio alla sua cache)
       - uses: actions/cache/restore@v4
         with:

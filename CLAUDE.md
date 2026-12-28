@@ -793,6 +793,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (caratteri mancanti); `_headers` = durata delle immagini, `_redirects` = carte, mazzi e liste. Limiti gratuiti: 20.000 file,
   25 MB l'uno. **GitHub Pages deve restare**: i telefoni prendono da lì carte e immagini. Tagli, diciture e prezzi arrivano
   ancora da raw.githubusercontent.com. Prova locale: `npx wrangler pages dev www`.
+- **Carte nuove sul sito da sole (28 dicembre 2026, richiesta dell'utente)**: `cloudflare.yml` parte anche dopo ogni "Sito e APK" riuscito su
+  main (`workflow_run`) e unisce main al ramo `cloudflare` solo dentro il flusso. Per quell'avvio vale la copia del file su **main**: ogni modifica va fatta in
+  tutti e due i rami. Se i rami non si uniscono da soli il flusso fallisce e resta online il sito di prima.
 - **Account e salvataggio online (26 dicembre 2026, ramo `sito-account`, richieste dell'utente: dati degli utenti online e non nel
   browser, gratis; prima Firebase, poi "vai su Cloudflare", poi "registrazione classica per ora")**: **nome utente e password**, dati nel
   database **D1** di Cloudflare (sede UE). Acceso il 26 dicembre 2026 su digitalgate.app (contatto info@digitalgate.app, Email Routing). Per ora niente
