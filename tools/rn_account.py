@@ -196,13 +196,19 @@ def mazzi():
     for chi, a, n, st, col in (("carla", "Kari_88", "SkullGreymon Control", "BT24", "Purple"), ("bruno", "Takuya", "Dual Revolution Rush", "BT25", "Red")):
         log("   pubblicato:", Web(chi).get("/api/pubblica", {"m": "d1", "n": n, "a": a, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2]})[0])
     link("mazzi?v=utenti", 10); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
-    tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); ok(find("^Segnala$", 1) or adb("shell", "input", "swipe", "540", "1900", "540", "300", "300") is not None and find("^Segnala$", 3), "pulsante Segnala"); adb("shell", "input", "swipe", "540", "400", "540", "2100", "200"); time.sleep(4); shot("m2_mazzo")
+    tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); time.sleep(4); shot("m2_mazzo")
+    for i in range(5): adb("shell", "input", "swipe", "540", "1900", "540", "300", "250"); time.sleep(1)
+    ok(find("^Segnala$", 3), "pulsante Segnala"); shot("m2_fondo")
+    for i in range(6): adb("shell", "input", "swipe", "540", "500", "540", "2000", "250"); time.sleep(1)
     tap("^Condividi$"); ok(condivide("m3_condividi_link"), "foglio di condivisione del mazzo")
     tap("^Copia nei mazzi$"); ok(find("^Nome del mazzo$"), "copiato e aperto nell'editor"); time.sleep(4); shot("m4_editor"); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro")
     b = find("^Nome pubblico$"); f = b[-1][2]; adb("shell", "input", "tap", str((f[0] + f[2]) // 2), str((f[1] + f[3]) // 2)); time.sleep(2); adb("shell", "input", "text", "Ada.P"); time.sleep(1); shot("m6_tastiera"); tap("^Pubblica$"); time.sleep(1)
     if not find("^Aggiorna$", 3): tap("^Pubblica$")
     ok(find("^Aggiorna$", 4), "pubblicato dall'app"); shot("m7_pubblicato"); l = json.loads(W.get("/api/mazzi")[0])["m"]; ok(len(l) == 3 and l[0]["a"] == "Ada.P", "online: %s" % [(x["n"], x["a"]) for x in l])
-    tap("^Togli$"); ok(find("^Pubblica$", 5), "tolto"); ok(len(json.loads(W.get("/api/mazzi")[0])["m"]) == 2, "non è più online"); adb("shell", "input", "keyevent", "4"); time.sleep(1)
+    tap("^Togli$"); ok(find("^Pubblica$", 5), "tolto"); ok(len(json.loads(W.get("/api/mazzi")[0])["m"]) == 2, "non è più online")
+    for i in range(3):  # prima la tastiera, poi il riquadro
+        if not find("^Condividi il mazzo$", 1): break
+        adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
     link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); tap("^Condividi$"); ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
 
 
@@ -227,7 +233,7 @@ def uscita():
     tap("^Esci$"); ok(find("^Continua con Google$", 6), "uscita"); bt27(); ok(find("^6$", 3), "le copie restano nel telefono")
     link("account"); tap("^Nome utente e password$"); p = page(r"/account\?app=")
     if ok(p, "si apre la pagina Account del sito"):
-        B = "[...document.querySelectorAll('button')].find((b)=>b.textContent==='Continua nell\\'app')"
+        B = "[...document.querySelectorAll('button')].find((b)=>/^(Continua nell'app|Continue in the app)$/.test(b.textContent))"
         ok(until(p, "!!" + B, 40), "pulsante Continua nell'app"); time.sleep(6); shot("a9_sito"); js(p, B + ".click()")
     ok(find("^Ada Prova$", 12), "rientrati dal sito"); ok(find(r"^Dati salvati nell'account\.", 8), "dati salvati"); shot("a10_rientrati")
 
