@@ -3137,6 +3137,47 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8744,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-036",
+   "cardNumber": "EX14-036",
+   "name": {
+    "english": "Craniamon + Enbarrmon"
+   },
+   "cardType": "Digimon",
+   "color": "Black/Purple",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Vaccine",
+   "type": "Holy Warrior/Royal Knight/TS",
+   "dp": "14000",
+   "playCost": "14",
+   "digivolveCondition": [
+    {
+     "color": "Black",
+     "cost": "4",
+     "level": "6"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "6"
+    }
+   ],
+   "effect": "＜Execute＞ \n＜Reboot＞ \n＜Blocker＞ \n[On Play] [When Digivolving] Delete 1 of your opponent's highest level Digimon. Then, by suspending 1 of your Digimon with ＜Blocker＞, your opponent's effects don't affect this Digimon until their turn ends.\n[All Turns] (Once Per Turn) When any of your Digimon with ＜Blocker＞ suspend, by unsuspending this Digimon, until your turn ends, this Digimon can't be deleted and gets +3000 DP.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "dnaDigivolve": "[DNA Digivolve] Lv.6 w/[Craniamon] in name + [Enbarrmon]: Cost 0",
+   "assembly": "[Assembly -6] [Craniamon] × [Enbarrmon]",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8745,
+   "_src": "telegram"
   }
  ]
 }
