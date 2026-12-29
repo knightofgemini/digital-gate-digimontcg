@@ -163,11 +163,8 @@ test("mazzi: dati sbagliati", async () => {
   for (const x of [{ l: "BT1-010x4" }, { l: LI + ".BT9-001x4" }, { l: "<b>" }, { l: 5 }, { l: null }, { n: "" }, { n: "x".repeat(61) }, { c: "<img>" }, { c: null }, { m: "" }, { m: 3 }, { g: "1" }, { g: -1 }, { g: null }]) assert.equal((await bad(x)).j.e, "dati", JSON.stringify(x));
   assert.equal((await bad({ n: "guarda www.sito.it" })).j.e, "link"); assert.equal((await post("pubblica", MZ(), a.jar, { Origin: "https://altro.it" })).j.e, "origine"); assert.equal((await uno("' OR 1=1")).s, 404);
 });
-test("mazzi: segnalazioni ed eliminazione dell'account", async () => {
-  const a = await si("seg"), id = (await post("pubblica", MZ(), a.jar)).j.id, s = async (j) => assert.equal((await post("segnala", { id }, j)).s, 200);
-  assert.equal((await post("segnala", { id }, new Map())).s, 401); await s(a.jar);
-  const l = [await nuovo("se1"), await nuovo("se2"), await nuovo("se3")]; await s(l[0].jar); await s(l[0].jar); await s(l[1].jar); assert.equal((await uno(id)).s, 200, "ogni account conta una volta, l'autore no"); await s(l[2].jar); assert.equal((await uno(id)).s, 404);
-  await post("nascondi", { m: "d1" }, a.jar); assert.equal((await post("pubblica", MZ({ g: 9000 }), a.jar)).j.e, "segnalato", "toglierlo e rimetterlo non lo fa tornare"); assert.equal((await go("/api/pubblicati", { jar: a.jar })).j.m.d1.x, 1);
+test("mazzi: non si segnalano, eliminazione dell'account", async () => {
+  const a = await si("seg"), id = (await post("pubblica", MZ(), a.jar)).j.id, b = await nuovo("se1"); assert.equal((await post("segnala", { id }, b.jar)).s, 400, "solo l'utente"); assert.equal((await post("segnala", { id, chi: true }, new Map())).s, 401); assert.equal((await uno(id)).s, 200);
   const z = await si("zoe"), i2 = (await post("pubblica", MZ(), z.jar)).j.id; assert.equal((await uno(i2)).s, 200); await post("elimina", { v: K("uno") }, z.jar); assert.equal((await uno(i2)).s, 404); assert.ok(!(await elenco()).some((x) => x.id === i2));
 });
 test("utenti: blocco e segnalazione", async () => {

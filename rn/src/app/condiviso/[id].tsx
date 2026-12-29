@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { copyDeck, isBlocked, pubDate, setBlocked, reportDeck, unpublish, useMine, useShared } from "../../community";
+import { copyDeck, isBlocked, pubDate, setBlocked, reportUser, unpublish, useMine, useShared } from "../../community";
 import { Screen, useBarState } from "../../chrome";
 import { Card, cardSrc, thumbUrl } from "../../data";
 import { deckColors, deckState, deckStats, dkGroups } from "../../decks";
@@ -74,14 +74,13 @@ export default function Condiviso() {
             {/* senza account si passa dall'accesso */}
             {p && !did ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 32 }}>
-                {([["seg", tx("Segnala il mazzo")], ["chi", tx("Segnala l'utente")], ["blo", tx("Blocca l'utente")]] as const).map(([k, l]) => (
+                {([["chi", tx("Segnala l'utente")], ["blo", tx("Blocca l'utente")]] as const).map(([k, l]) => (
                   <Btn key={k} label={l} danger={k === "blo"} onPress={() => (me ? setAsk(k) : router.navigate("/account"))} />
                 ))}
               </View>
             ) : null}
-            <ConfirmBox visible={ask === "chi"} title={[tx("Segnalare l'utente "), p ? p.a : "", "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportDeck(p.id, true)} />
+            <ConfirmBox visible={ask === "chi"} title={[tx("Segnalare l'utente "), p ? p.a : "", "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportUser(p.id)} />
             <ConfirmBox visible={ask === "blo"} title={[tx("Bloccare l'utente "), p ? p.a : "", "?"]} text={tx("I suoi mazzi non saranno più visibili. Si può sbloccare da Account.")} ok={tx("Blocca")} onClose={() => setAsk("")} onOk={() => p && setBlocked({ id: p.id }).then((ok) => ok && back())} />
-            <ConfirmBox visible={ask === "seg"} title={[tx("Segnalare il mazzo "), d.name, "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportDeck(p.id)} />
             <ConfirmBox visible={ask === "via"} title={[tx("Nascondere il mazzo "), d.name, "?"]} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} onClose={() => setAsk("")} onOk={() => unpublish(did).then((ok) => ok && back())} />
           </>
         )}

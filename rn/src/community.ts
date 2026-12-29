@@ -248,10 +248,10 @@ export async function unpublish(did: string) {
   loadPubs(true);
   return true;
 }
-// segnalazione del mazzo o dell'utente (chi): risponde true se è stata mandata
-export async function reportDeck(id: string, chi = false) {
+// segnalazione dell'autore di un mazzo (i singoli mazzi non si segnalano): risponde true se è stata mandata
+export async function reportUser(id: string) {
   try {
-    await api("segnala", chi ? { id, chi } : { id });
+    await api("segnala", { id, chi: true });
     toast(tx("Segnalazione inviata."));
     return true;
   } catch (e) {

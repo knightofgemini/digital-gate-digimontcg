@@ -240,7 +240,7 @@ def mazzi():
     for i in range(8):
         if find("^Blocca l'utente$", 1): break
         adb("shell", "input", "swipe", "540", "1800", "540", "700", "400"); time.sleep(1)
-    ok(find("^Segnala il mazzo$", 1) and find("^Segnala l'utente$", 1), "pulsanti per segnalare"); shot("m11_segnala_blocca"); tap("^Blocca l'utente$"); time.sleep(1); shot("m12_conferma"); tap("^Blocca$"); time.sleep(4)
+    ok(find("^Segnala l'utente$", 1) and not find("^Segnala il mazzo$", 1), "si segnala solo l'utente"); tap("^Segnala l'utente$"); time.sleep(1); tap("^Segnala$"); ok(find("^Segnalazione inviata", 3), "utente segnalato"); time.sleep(4); shot("m11_segnala_blocca"); tap("^Blocca l'utente$"); time.sleep(1); shot("m12_conferma"); tap("^Blocca$"); time.sleep(4)
     ok(W.dati()["u"]["bl"][0]["n"] == "Kari_88", "utente bloccato"); link("mazzi", 6); tap("^Utenti$"); time.sleep(2); ok(not find("^SkullGreymon Control", 2) and find("^Dual Revolution Rush", 2), "i suoi mazzi spariscono"); shot("m13_senza_bloccato")
     link("account", 5); ok(find("^Utenti bloccati$"), "elenco dei bloccati in Account"); shot("m14_bloccati"); tap("^Sblocca$"); time.sleep(3); ok(not W.dati()["u"]["bl"], "sbloccato")
 

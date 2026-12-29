@@ -322,18 +322,12 @@ async function unpublish(q, env, s, o) {
   ]);
   return json({});
 }
-// una segnalazione per account; alla terza il mazzo sparisce dagli elenchi. chi = true: si segnala l'utente, e alla terza spariscono tutti i suoi mazzi
+// si segnala l'utente, dal suo mazzo (id): una segnalazione per account, alla terza spariscono tutti i suoi mazzi. I singoli mazzi non si segnalano
+// (scelta dell'utente, 29 dicembre 2026); chi = true distingue le pagine rimaste aperte da prima, che segnalavano il mazzo
 async function report(q, env, s, o) {
-  if (typeof o.id !== "string") return json({ e: "dati" }, 400);
+  if (typeof o.id !== "string" || o.chi !== true) return json({ e: "dati" }, 400);
   if (!(await brake(env, [["s|" + s.id, 20, DAY]])).ok) return json({ e: "attesa" }, 403);
-  if (o.chi === true) {
-    await env.DB.prepare("INSERT INTO segnalati (di, uid, t) SELECT uid, ?, ? FROM pubblici WHERE id = ? AND uid <> ? ON CONFLICT DO NOTHING").bind(s.id, now(), o.id, s.id).run();
-    return json({});
-  }
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO segnalazioni (id, uid, t) SELECT id, ?, ? FROM pubblici WHERE id = ? AND uid <> ? ON CONFLICT DO NOTHING").bind(s.id, now(), o.id, s.id),
-    env.DB.prepare("UPDATE pubblici SET via = 1 WHERE id = ?1 AND (SELECT COUNT(*) FROM segnalazioni WHERE id = ?1) >= ?2").bind(o.id, SEGNALI),
-  ]);
+  await env.DB.prepare("INSERT INTO segnalati (di, uid, t) SELECT uid, ?, ? FROM pubblici WHERE id = ? AND uid <> ? ON CONFLICT DO NOTHING").bind(s.id, now(), o.id, s.id).run();
   return json({});
 }
 const PUBBLICI = { "/api/pubblica": publish, "/api/nascondi": unpublish, "/api/segnala": report, "/api/blocca": block, "/api/sblocca": unblock, "/api/profilo": profile };
