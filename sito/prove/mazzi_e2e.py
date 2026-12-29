@@ -17,11 +17,13 @@ SEME=[('Dual Revolution Rush','Takuya','BT25','Red'),('SkullGreymon Control','Ka
 IMG={}
 def img(code):
   if code not in IMG:
+    f=pathlib.Path(os.environ.get('IMMAGINI','/nessuna'))/(code+'.webp')
+    if f.exists(): IMG[code]=f.read_bytes(); return IMG[code]
     try: IMG[code]=urllib.request.urlopen('https://raw.githubusercontent.com/TakaOtaku/Digimon-Card-App/main/src/assets/images/cards/eng/%s.webp'%code,timeout=30).read()
     except Exception: IMG[code]=None
   return IMG[code]
 async def ctx(b,**k):
-  c=await b.new_context(**{'locale':'it-IT','viewport':{'width':1440,'height':900},'permissions':['clipboard-read','clipboard-write'],**k})
+  c=await b.new_context(**{'locale':'it-IT','color_scheme':os.environ.get('TEMA','dark'),'viewport':{'width':1440,'height':900},'permissions':['clipboard-read','clipboard-write'],**k})
   async def im(r):
     m=re.search(r'/img/[tf]/([^./?]+)',r.request.url); d=await asyncio.to_thread(img,urllib.parse.unquote(m[1])); await (r.fulfill(body=d,content_type='image/webp') if d else r.abort())
   async def raw(r):
