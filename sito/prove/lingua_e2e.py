@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 U = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8788"; OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/lin"; os.makedirs(OUT, exist_ok=True); bad = []
 IT = re.compile(r"\b(carte|carta|mazz[oi]|copi[ae]|della|delle|dei|degli|nessun[ao]?|prodott[oi]|prezz[oi]|uscita|mancant[ei]|possedut[ei]|aggiungi|togli|cerca|apri|chiudi|indietro|impostazioni|tutt[eio]|versioni|immagini|regole|livello|costo|colore|salva|elimina|accedi|nome|gennaio|febbraio|marzo|dicembre|dal|nel|con|per|di|non|una|che|sono)\b", re.I)
 OKW = re.compile(r"cards? per|packs? per|per (deck|pack|turn|box|card|code|number|attack)|JavaScript|Garante", re.I)
-PAGES = ["/", "/products", "/product/bt27", "/product/bt28", "/cards", "/card/bt12%7CBT12-072", "/collection", "/decks", "/offline", "/customization", "/edit-home", "/about", "/language", "/rules", "/scan", "/download", "/account", "/privacy"]
+PAGES = ["/", "/products", "/product/bt27", "/product/bt28", "/cards", "/card/bt12%7CBT12-072", "/collection", "/decks", "/offline", "/customization", "/edit-home", "/about", "/language", "/rules", "/scan", "/download", "/account", "/privacy", "/terms"]
 def ok(c, m): print("OK  " if c else "NO  ", m, flush=True); c or bad.append(m)
 def testi(p): return p.evaluate("()=>[...new Set([...document.body.querySelectorAll('*')].filter(e=>!/SCRIPT|STYLE|NOSCRIPT/.test(e.tagName)).flatMap(e=>[e.getAttribute('aria-label')||'',e.getAttribute('placeholder')||'',e.getAttribute('title')||'',...[...e.childNodes].filter(x=>x.nodeType==3).map(x=>x.data)]).filter(Boolean)),document.title]")
 def lang(p): return p.evaluate("document.documentElement.lang")

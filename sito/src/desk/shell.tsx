@@ -110,7 +110,7 @@ export function DeskRoot() {
     <div className={cx("dg", t.dark ? "dk" : "lt", "nm-" + nm)} style={v}>
       <Bar over={p === "/" && hp !== "gallery"} />
       <main className={cx(p === "/" && "home")}><Slot /></main>
-      <footer className="foot"><div><span><b>Digital Gate</b>{tx(" · catalogo non ufficiale del Digimon Card Game")}</span><nav><button onClick={() => go("/regole")}>{tx("Regole")}</button><button onClick={() => go("/info")}>{tx("Informazioni")}</button><button onClick={() => go("/scarica")}>{tx("App per Android")}</button>{CLOUD ? <button onClick={() => go("/privacy")}>Privacy</button> : null}</nav><small>{tx("Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.")}</small></div></footer>
+      <footer className="foot"><div><span><b>Digital Gate</b>{tx(" · catalogo non ufficiale del Digimon Card Game")}</span><nav><button onClick={() => go("/regole")}>{tx("Regole")}</button><button onClick={() => go("/info")}>{tx("Informazioni")}</button><button onClick={() => go("/scarica")}>{tx("App per Android")}</button>{CLOUD ? <><button onClick={() => go("/condizioni")}>{tx("Condizioni d'uso")}</button><button onClick={() => go("/privacy")}>Privacy</button></> : null}</nav><small>{tx("Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.")}</small></div></footer>
       <ToastHost /><FavSheetHost /><CommunityDesk />
     </div>
   );

@@ -21,7 +21,7 @@ const bearer = (q) => { const m = /^Bearer ([\w-]{43})$/.exec(q.headers.get("Aut
 async function session(q, env) {
   const app = bearer(q), c = app || read(q, SESS);
   if (!/^[\w-]{43}$/.test(c)) return null;
-  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail, a.nome AS pub, a.auto FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id LEFT JOIN autori a ON a.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
+  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail, a.nome AS pub, a.auto, c.v AS cond FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id LEFT JOIN autori a ON a.uid = u.id LEFT JOIN accettate c ON c.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
   return s ? { ...s, c, app: !!app } : null;
 }
 
@@ -99,7 +99,7 @@ async function guarded(q, env, s, p, o) {
   if (p === "/api/collega") { await grant(env, s, "l", 600); return json({}); }
   if (p === "/api/scollega") { await env.DB.prepare("DELETE FROM google WHERE uid = ?").bind(s.id).run(); return json({}); }
   if (p === "/api/elimina") {
-    await env.DB.batch(["DELETE FROM sessioni WHERE uid = ?", "DELETE FROM dati WHERE uid = ?", "DELETE FROM google WHERE uid = ?", "DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ?)", "DELETE FROM segnalazioni WHERE uid = ?", "DELETE FROM pubblici WHERE uid = ?", "DELETE FROM autori WHERE uid = ?", "DELETE FROM utenti WHERE id = ?"].map((x) => env.DB.prepare(x).bind(s.id)));
+    await env.DB.batch(["DELETE FROM sessioni WHERE uid = ?", "DELETE FROM dati WHERE uid = ?", "DELETE FROM google WHERE uid = ?", "DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ?)", "DELETE FROM segnalazioni WHERE uid = ?", "DELETE FROM segnalati WHERE uid = ?", "DELETE FROM segnalati WHERE di = ?", "DELETE FROM bloccati WHERE uid = ?", "DELETE FROM bloccati WHERE di = ?", "DELETE FROM accettate WHERE uid = ?", "DELETE FROM pubblici WHERE uid = ?", "DELETE FROM autori WHERE uid = ?", "DELETE FROM utenti WHERE id = ?"].map((x) => env.DB.prepare(x).bind(s.id)));
     return json({}, 200, { "Set-Cookie": cookie(SESS, "", 0) });
   }
   if (p === "/api/codice") { const c = code(); await env.DB.prepare("UPDATE utenti SET rec = ? WHERE id = ?").bind(await sha(c), s.id).run(); return json({ rec: show(c) }); }
@@ -201,7 +201,7 @@ async function load(env, s) {
   results.forEach((x) => (d[x.k] = { j: x.j, v: x.v }));
   const h = {};
   if (s.scade < now() + LUNGA - 30 * DAY) { await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE h = ?").bind(now() + LUNGA, s.sh).run(); if (!s.app) h["Set-Cookie"] = cookie(SESS, s.c, LUNGA); }
-  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "", pub: s.pub, auto: s.auto == null ? null : !!s.auto }, d, ora: Date.now() }, 200, h);
+  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "", pub: s.pub, auto: s.auto == null ? null : !!s.auto, cond: s.cond >= COND, bl: await blocked(env, s), via: !!(await env.DB.prepare("SELECT 1 FROM segnalati WHERE di = ? GROUP BY di HAVING COUNT(*) >= " + SEGNALI).bind(s.id).first()) }, d, ora: Date.now() }, 200, h);
 }
 // v = versione letta dalla pagina: se nel frattempo ha salvato un altro dispositivo non si scrive e il nome torna in "vecchi"
 async function save(env, s, o) {
@@ -248,23 +248,48 @@ async function profile(q, env, s, o) {
     // dire di no toglie subito tutto, senza aspettare i dispositivi (i mazzi nascosti dalle segnalazioni restano segnati)
     if (!o.auto) l.push(env.DB.prepare("DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ? AND via = 0)").bind(s.id), env.DB.prepare("DELETE FROM pubblici WHERE uid = ? AND via = 0").bind(s.id));
   }
+  // condizioni d'uso: senza, non si pubblica niente (regola di Google Play per i contenuti degli utenti)
+  if (o.cond !== undefined) {
+    if (o.cond !== COND) return json({ e: "dati" }, 400);
+    l.push(env.DB.prepare("INSERT INTO accettate (uid, v, t) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid) DO UPDATE SET v = excluded.v, t = excluded.t").bind(s.id, COND, now(), s.sh));
+  }
   if (!l.length) return json({ e: "dati" }, 400);
   if (!s.pub) s.pub = await alias(env, s);
   if (!s.pub && o.a === undefined) return json({ e: "autore" }, 400);
   try { await env.DB.batch(l); } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return json({ e: "nome" }, 409); throw e; }
   const x = await env.DB.prepare("SELECT nome, auto FROM autori WHERE uid = ?").bind(s.id).first();
-  return x ? json({ pub: x.nome, auto: x.auto == null ? null : !!x.auto }) : json({ e: "accesso" }, 401);
+  return x ? json({ pub: x.nome, auto: x.auto == null ? null : !!x.auto, cond: s.cond >= COND || o.cond === COND }) : json({ e: "accesso" }, 401);
 }
-const QUANTI = 24, SEGNALI = 3, PUB = "SELECT p.id, p.nome AS n, a.nome AS a, p.l, p.cop AS c, p.t FROM pubblici p JOIN autori a ON a.uid = p.uid WHERE p.via = 0";
+// COND = versione delle condizioni d'uso (pagina /terms, desk/account.tsx): alzarla le fa accettare di nuovo
+const COND = 1, QUANTI = 24, SEGNALI = 3, PUB = "SELECT p.id, p.nome AS n, a.nome AS a, p.l, p.cop AS c, p.t, p.uid AS u FROM pubblici p JOIN autori a ON a.uid = p.uid WHERE p.via = 0 AND p.uid NOT IN (SELECT di FROM segnalati GROUP BY di HAVING COUNT(*) >= " + SEGNALI + ")";
+// codice pubblico di un autore, per bloccarlo: dall'uid non si torna indietro e resta uguale se cambia nome
+const author = async (uid) => (await sha("autore|" + uid)).slice(0, 14), out = async ({ u, ...x }) => ({ ...x, k: await author(u) });
+async function blocked(env, s) {
+  const { results } = await env.DB.prepare("SELECT b.di, a.nome AS n FROM bloccati b JOIN autori a ON a.uid = b.di WHERE b.uid = ? ORDER BY a.chiave").bind(s.id).all();
+  return Promise.all(results.map(async (x) => ({ k: await author(x.di), n: x.n })));
+}
+// si blocca dal mazzo (id), si sblocca dal codice dell'autore (k)
+async function block(q, env, s, o) {
+  if (typeof o.id !== "string") return json({ e: "dati" }, 400);
+  if (!(await brake(env, [["b|" + s.id, 100, DAY]])).ok) return json({ e: "attesa" }, 403);
+  await env.DB.prepare("INSERT INTO bloccati (uid, di) SELECT ?1, uid FROM pubblici WHERE id = ?2 AND uid <> ?1 AND EXISTS (SELECT 1 FROM sessioni WHERE h = ?3) ON CONFLICT DO NOTHING").bind(s.id, o.id, s.sh).run();
+  return json({ bl: await blocked(env, s) });
+}
+async function unblock(q, env, s, o) {
+  if (typeof o.k !== "string") return json({ e: "dati" }, 400);
+  const { results } = await env.DB.prepare("SELECT di FROM bloccati WHERE uid = ?").bind(s.id).all();
+  for (const { di } of results) if ((await author(di)) === o.k) await env.DB.prepare("DELETE FROM bloccati WHERE uid = ? AND di = ?").bind(s.id, di).run();
+  return json({ bl: await blocked(env, s) });
+}
 const CORTA = { "Cache-Control": "public, max-age=30" };
 async function decks(env, u) {
   const p = +u.searchParams.get("prima") || 0;
   const { results } = await env.DB.prepare(PUB + (p > 0 ? " AND p.t < ?1" : "") + " ORDER BY p.t DESC LIMIT " + QUANTI).bind(...(p > 0 ? [p] : [])).all();
-  return json({ m: results, altri: results.length === QUANTI }, 200, CORTA);
+  return json({ m: await Promise.all(results.map(out)), altri: results.length === QUANTI }, 200, CORTA);
 }
 async function deck(env, u) {
   const x = await env.DB.prepare(PUB + " AND p.id = ?").bind(u.searchParams.get("id") || "").first();
-  return x ? json(x, 200, CORTA) : json({ e: "mazzo" }, 404);
+  return x ? json(await out(x), 200, CORTA) : json({ e: "mazzo" }, 404);
 }
 // i mazzi pubblicati da chi chiede, per codice del mazzo nell'account; x = nascosto dalle segnalazioni
 async function mine(env, s) {
@@ -277,7 +302,7 @@ async function publish(q, env, s, o) {
   const did = o.m, nome = typeof o.n === "string" ? o.n.replace(/[\p{C}\s]+/gu, " ").trim() : "", tot = LISTA.test(o.l) ? o.l.split(".").reduce((n, x) => n + +x.slice(x.lastIndexOf("x") + 1), 0) : 0;
   if (typeof did !== "string" || !/^[\w-]{1,40}$/.test(did) || !nome || nome.length > 60 || tot < 50 || tot > 55 || typeof o.c !== "string" || !VERS.test(o.c) || !Number.isInteger(o.g) || o.g < 0) return json({ e: "dati" }, 400);
   if (/:\/\/|www\.|\.(com|net|org|it|gg|app)\b/i.test(nome)) return json({ e: "link" }, 400);
-  if (!s.pub || s.auto == null) return json({ e: "consenso" }, 403);
+  if (!s.pub || s.auto == null || !(s.cond >= COND)) return json({ e: "consenso" }, 403);
   const t = Date.now(), old = await env.DB.prepare("SELECT id, via FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
   if (old && old.via) return json({ e: "segnalato" }, 403);
   if (!(await brake(env, [old ? ["w|" + s.id, 300, DAY] : ["p|" + s.id, 60, DAY]])).ok) return json({ e: "attesa" }, 403);
@@ -297,17 +322,21 @@ async function unpublish(q, env, s, o) {
   ]);
   return json({});
 }
-// una segnalazione per account; alla terza il mazzo sparisce dagli elenchi
+// una segnalazione per account; alla terza il mazzo sparisce dagli elenchi. chi = true: si segnala l'utente, e alla terza spariscono tutti i suoi mazzi
 async function report(q, env, s, o) {
   if (typeof o.id !== "string") return json({ e: "dati" }, 400);
   if (!(await brake(env, [["s|" + s.id, 20, DAY]])).ok) return json({ e: "attesa" }, 403);
+  if (o.chi === true) {
+    await env.DB.prepare("INSERT INTO segnalati (di, uid, t) SELECT uid, ?, ? FROM pubblici WHERE id = ? AND uid <> ? ON CONFLICT DO NOTHING").bind(s.id, now(), o.id, s.id).run();
+    return json({});
+  }
   await env.DB.batch([
     env.DB.prepare("INSERT INTO segnalazioni (id, uid, t) SELECT id, ?, ? FROM pubblici WHERE id = ? AND uid <> ? ON CONFLICT DO NOTHING").bind(s.id, now(), o.id, s.id),
     env.DB.prepare("UPDATE pubblici SET via = 1 WHERE id = ?1 AND (SELECT COUNT(*) FROM segnalazioni WHERE id = ?1) >= ?2").bind(o.id, SEGNALI),
   ]);
   return json({});
 }
-const PUBBLICI = { "/api/pubblica": publish, "/api/nascondi": unpublish, "/api/segnala": report, "/api/profilo": profile };
+const PUBBLICI = { "/api/pubblica": publish, "/api/nascondi": unpublish, "/api/segnala": report, "/api/blocca": block, "/api/sblocca": unblock, "/api/profilo": profile };
 async function api(q, env, u) {
   const p = u.pathname, m = q.method, free = { "/api/registra": register, "/api/entra": enter, "/api/recupera": recover, "/api/ritira": takeOver };
   if (m === "GET" && p === "/api/dati") { const s = await session(q, env); return s ? load(env, s) : json({ e: "accesso" }, 401); }

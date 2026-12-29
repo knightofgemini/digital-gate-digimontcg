@@ -70,7 +70,7 @@ def addresses(app):
 # Indirizzi in inglese su digitalgate.app (27 dicembre 2026, richiesta dell'utente). Nel codice le pagine tengono i nomi dell'app: si cambiano
 # solo nella copia di lavoro. Chi apre un indirizzo italiano di prima passa a quello nuovo (REDIRECTS). GitHub Pages resta com'era.
 ROUTES = {"prodotti": "products", "prodotto": "product", "carte": "cards", "carta": "card", "collezione": "collection", "mazzi": "decks", "mazzo": "deck", "lista": "shopping-list", "condiviso": "shared",
-    "regole": "rules", "scansiona": "scan", "personalizzazione": "customization", "modifica-home": "edit-home", "info": "about", "lingua": "language", "scarica": "download"}
+    "regole": "rules", "scansiona": "scan", "personalizzazione": "customization", "modifica-home": "edit-home", "info": "about", "lingua": "language", "scarica": "download", "condizioni": "terms"}
 def routes(app):
     src, O = app / "src", "|".join(sorted(ROUTES, key=len, reverse=True))
     # confronti con una parte sola dell'indirizzo: uno per uno, e la pubblicazione si ferma se nel codice cambiano
@@ -226,7 +226,7 @@ def pages(dist):
         ("scarica", "Digimon TCG App for Android", "Download the free Digital Gate app for Android: card scanner, collection, decks, prices and offline images for the " + W + "."),
         ("info", "About", "Data sources, ban list, credits and backup of Digital Gate, an unofficial " + W + " catalog."),
         ("collezione", "Collection", None), ("mazzi", "Deckbuilding", None), ("scansiona", "Card Scanner", None), ("personalizzazione", "Customization", None), ("modifica-home", "Edit Home", None),
-        ("offline", "Offline Images", None), ("lingua", "Language", None)) + ((("account", "Account", None), ("privacy", "Privacy", None)) if ACCOUNT.get("attivo") else ()):
+        ("offline", "Offline Images", None), ("lingua", "Language", None)) + ((("account", "Account", None), ("privacy", "Privacy", None), ("condizioni", "Terms of Use", None)) if ACCOUNT.get("attivo") else ()):
         page(R(p), t + G, d)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
     D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))

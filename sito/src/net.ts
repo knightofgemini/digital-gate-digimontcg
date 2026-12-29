@@ -8,3 +8,4 @@ export const useMe = (): User | null => useCloud().user;
 const base = () => SITE.replace(/\/$/, "");
 export const cardUrl = (k: string) => base() + "/carta/" + encodeURIComponent(k);
 export const deckUrl = (id: string) => base() + "/condiviso/" + id;
+export const openTerms = () => void window.open(base() + "/condizioni", "_blank", "noopener"); // il riquadro resta aperto

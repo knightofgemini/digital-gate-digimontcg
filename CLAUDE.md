@@ -854,4 +854,8 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   lo sceglie in un riquadro appena entrato, e finché non lo fa non si pubblica niente. Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
   utenti» nella Home (nascosta se non ce ne sono). Dati in `community.ts`; `net.ts` = come si parla col server (sul sito `sito/src/net.ts`). Server: `/api/mazzi`, `/api/mazzo`,
   `/api/pubblicati`, `/api/profilo`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (3 account diversi → nascosto, `via` = 1). Senza server (GitHub Pages) restano solo i link.
+  **Condizioni d'uso e blocco (29 dicembre 2026, ramo `play-mazzi`; li chiede Google Play per i contenuti degli utenti, scelta dell'utente)**: pagina `/terms` (`TermsBody` in `desk/account.tsx`, italiano e
+  inglese); si accettano nel riquadro «Mazzi pubblici» (`accettate`, `cond`) e senza il server non pubblica. Se cambiano in modo importante alzare `COND` in `community.ts` **e** `_worker.js`. In fondo a un mazzo altrui:
+  Segnala il mazzo, Segnala l'utente (3 account diversi → spariscono tutti i suoi mazzi, `segnalati`), Blocca l'utente (`bloccati`, vale su ogni dispositivo; si sblocca da Account). Gli autori escono solo con un
+  codice (`k`), mai con l'uid. **Non togliere questi pulsanti né l'accettazione**: senza, Google può rifiutare l'app.
   Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**

@@ -15,7 +15,7 @@ import { useTheme } from "../theme";
 import { toast } from "../toast";
 import { DgMark } from "../chrome";
 import { CLOUD } from "../cloud";
-import { AccountBody, PrivacyBody } from "./account";
+import { AccountBody, PrivacyBody, TermsBody } from "./account";
 import { haveStats } from "../imgstore";
 import { AVG, OFF, PAGE, RUN, choose, count, deleteAll, deleteKind, deleteSet, items, label, mb, missing, pause, setAuto, start, useOffline } from "../offline";
 import { APK, Ask, Btn, Field, Head, I, Line, cx, go, it, pl } from "./kit";
@@ -42,6 +42,7 @@ function Set1({ title, children }: any) {
   return <div className="wrap pg-set1"><div className="side l"><aside className="pset ls"><h3>{tx("Impostazioni")}</h3>{SN.map(([h, l, i]) => <button key={h} className={cx("lsr", p === h && "on")} onClick={() => router.navigate(h as any)}><I n={i} s={18} />{l}</button>)}</aside><div><Head title={title} />{children}</div></div></div>;
 }
 export const Account = () => <Set1 title="Account"><AccountBody /></Set1>;
+export const Terms = () => <Set1 title={tx("Condizioni d'uso")}><TermsBody /></Set1>;
 export const Privacy = () => <Set1 title="Privacy"><PrivacyBody /></Set1>;
 const PR: any = { immersive: [tx("Immersiva"), tx("A tutta altezza.")], gallery: [tx("Galleria"), tx("Schede affiancate.")], compact: [tx("Compatta"), tx("Altezza ridotta.")] };
 export function Pers() {

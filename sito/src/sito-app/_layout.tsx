@@ -30,7 +30,7 @@ import { DESK_MIN, useDesk } from "../desk/kit";
 import { deskNews } from "../desk/news";
 import { DeskRoot } from "../desk/shell";
 
-const TITLES: Record<string, string> = { "/prodotti": tx("Prodotti"), "/carte": tx("Ricerca carte"), "/collezione": tx("Collezione"), "/mazzi": "Deckbuilding", "/regole": tx("Regole"), "/scansiona": tx("Scansiona"), "/personalizzazione": tx("Personalizzazione"), "/modifica-home": tx("Modifica Home"), "/offline": tx("Immagini offline"), "/info": tx("Informazioni"), "/lingua": tx("Lingua"), "/scarica": tx("App per Android"), "/account": "Account", "/privacy": "Privacy" };
+const TITLES: Record<string, string> = { "/prodotti": tx("Prodotti"), "/carte": tx("Ricerca carte"), "/collezione": tx("Collezione"), "/mazzi": "Deckbuilding", "/regole": tx("Regole"), "/scansiona": tx("Scansiona"), "/personalizzazione": tx("Personalizzazione"), "/modifica-home": tx("Modifica Home"), "/offline": tx("Immagini offline"), "/info": tx("Informazioni"), "/lingua": tx("Lingua"), "/scarica": tx("App per Android"), "/account": "Account", "/privacy": "Privacy", "/condizioni": tx("Condizioni d'uso") };
 function titleOf(p: string) {
   const [, a, b] = p.split("/");
   let id = b || "";

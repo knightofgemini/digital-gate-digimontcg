@@ -4,10 +4,10 @@ import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { Pressable, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { closeAsk, saveProfile, startCommunity, usePublic } from "./community";
+import { COND, closeAsk, openAsk, saveProfile, setBlocked, startCommunity, usePublic } from "./community";
 import { whenIntroDone } from "./Intro";
 import { useNewsBusy } from "./News";
-import { ONLINE, useMe } from "./net";
+import { ONLINE, openTerms, useMe } from "./net";
 import { Sheet } from "./Sheet";
 import { DISPLAY, Text, TextInput } from "./Text";
 import { FS, R, useTheme } from "./theme";
@@ -40,9 +40,20 @@ const Err = ({ msg }: { msg: string }) => {
   return msg ? <Text accessibilityRole="alert" style={{ color: t.cards.Red, fontSize: FS.sm, lineHeight: 18 }}>{msg}</Text> : null;
 };
 
+export function Terms() {
+  const t = useTheme();
+  return (
+    <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 20 }}>
+      {tx("Continuando accetti le ")}
+      <Text onPress={openTerms} accessibilityRole="link" style={{ color: t.cyan, textDecorationLine: "underline" }}>{tx("condizioni d'uso")}</Text>.
+    </Text>
+  );
+}
+
 // pagina Account
 export function ProfileFields() {
-  const me = useMe(),
+  const t = useTheme(),
+    me = useMe(),
     [a, setA] = useState(""),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
@@ -61,7 +72,19 @@ export function ProfileFields() {
       <NameField v={a} set={setA} />
       {a.trim() !== me.pub ? <Btn label={tx("Salva")} pri height={48} onPress={() => save({ a: a.trim() })} /> : null}
       <Err msg={msg} />
-      {me.pub ? <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} /> : null}
+      {me.pub ? <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true && !!me.cond} set={(v) => (v && !me.cond ? openAsk() : save({ auto: v }))} /> : null}
+      {me.via ? <Err msg={tx("Mazzi nascosti dopo le segnalazioni degli utenti.")} /> : null}
+      {me.bl && me.bl.length ? (
+        <View style={{ marginTop: 6 }}>
+          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Utenti bloccati")}</Text>
+          {me.bl.map((b) => (
+            <View key={b.k} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 }}>
+              <Text style={{ flex: 1, color: t.ink, fontSize: FS.md, fontWeight: "600" }}>{b.n}</Text>
+              <Btn label={tx("Sblocca")} onPress={() => setBlocked({ k: b.k })} />
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -85,7 +108,7 @@ export function CommunityHost() {
   const go = async () => {
     if (busy) return;
     setBusy(true);
-    setMsg(await saveProfile(me && a.trim() === me.pub ? { auto: on } : { a: a.trim(), auto: on }));
+    setMsg(await saveProfile(me && a.trim() === me.pub ? { auto: on, cond: COND } : { a: a.trim(), auto: on, cond: COND }));
     setBusy(false);
   };
   return (
@@ -96,6 +119,7 @@ export function CommunityHost() {
         <NameField v={a} set={setA} />
         <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />
         <Err msg={msg} />
+        <Terms />
         <Btn label={first ? tx("Salva") : tx("Continua")} pri height={48} style={{ opacity: busy ? 0.6 : 1 }} onPress={go} />
       </SafeAreaView>
     </Sheet>

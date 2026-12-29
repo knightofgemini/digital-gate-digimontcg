@@ -70,7 +70,7 @@ export function UserDecks({ cw }: { cw: number }) {
 export function PubList() {
   const t = useTheme(),
     { l, more, ph } = usePubs();
-  if (!l.length)
+  if (!l.length && !more)
     return (
       <View style={{ paddingVertical: 36, alignItems: "center", gap: 16 }}>
         <Text style={{ color: t.ink2, textAlign: "center" }}>{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</Text>

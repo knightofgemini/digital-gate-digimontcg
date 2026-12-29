@@ -35,9 +35,9 @@ function Visible({ d, onClose }: { d: Deck; onClose: () => void }) {
       <Toggle
         label={tx("Visibile agli altri utenti")}
         sub={note || (me.pub ? tx("Nome pubblico: {0}", me.pub) : "")}
-        on={shown(d, me.auto)}
+        on={!!me.cond && shown(d, me.auto)}
         set={(v) => {
-          if (v && (!me.pub || me.auto == null)) return onClose(), openAsk();
+          if (v && (!me.pub || me.auto == null || !me.cond)) return onClose(), openAsk();
           setVisible(d, v);
         }}
       />

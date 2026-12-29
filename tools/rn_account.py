@@ -217,7 +217,7 @@ def condivide(foto):  # si apre il foglio di condivisione di Android
 def mazzi():
     on = lambda: [(x["n"], x["a"]) for x in json.loads(W.get("/api/mazzi")[0])["m"]]
     for chi, a, n, st, col in (("carla", "Kari_88", "SkullGreymon Control", "BT24", "Purple"), ("bruno", "Takuya", "Dual Revolution Rush", "BT25", "Red")):
-        w = Web(chi); w.dati(); w.get("/api/profilo", {"a": a, "auto": True})
+        w = Web(chi); w.dati(); w.get("/api/profilo", {"a": a, "auto": True, "cond": 1})
         log("   pubblicato:", w.get("/api/pubblica", {"m": "d1", "n": n, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2], "g": int(time.time() * 1000)})[0])
     link("mazzi", 10); film("utenti"); tap("^Utenti$"); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
     tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); time.sleep(4); shot("m2_mazzo")
@@ -235,6 +235,14 @@ def mazzi():
     link("account", 5); ok(find("^Nome account$") and find("^Nome pubblico$"), "nomi nella pagina Account"); shot("m7_account")
     link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); film("carta"); tap("^Condividi$", -1)  # il primo può essere quello della pagina sotto la scheda
     ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta"); taglia()
+    # blocco di un utente: i suoi mazzi spariscono, da Account si sblocca
+    link("mazzi", 8); tap("^Utenti$"); tap("^SkullGreymon Control, di Kari_88"); time.sleep(3)
+    for i in range(8):
+        if find("^Blocca l'utente$", 1): break
+        adb("shell", "input", "swipe", "540", "1800", "540", "700", "400"); time.sleep(1)
+    ok(find("^Segnala il mazzo$", 1) and find("^Segnala l'utente$", 1), "pulsanti per segnalare"); shot("m11_segnala_blocca"); tap("^Blocca l'utente$"); time.sleep(1); shot("m12_conferma"); tap("^Blocca$"); time.sleep(4)
+    ok(W.dati()["u"]["bl"][0]["n"] == "Kari_88", "utente bloccato"); link("mazzi", 6); tap("^Utenti$"); time.sleep(2); ok(not find("^SkullGreymon Control", 2) and find("^Dual Revolution Rush", 2), "i suoi mazzi spariscono"); shot("m13_senza_bloccato")
+    link("account", 5); ok(find("^Utenti bloccati$"), "elenco dei bloccati in Account"); shot("m14_bloccati"); tap("^Sblocca$"); time.sleep(3); ok(not W.dati()["u"]["bl"], "sbloccato")
 
 
 # da un altro dispositivo, poi senza rete

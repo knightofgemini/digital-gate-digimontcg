@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { copyDeck, pubDate, reportDeck, unpublish, useMine, useShared } from "../../community";
+import { copyDeck, isBlocked, pubDate, setBlocked, reportDeck, unpublish, useMine, useShared } from "../../community";
 import { Screen, useBarState } from "../../chrome";
 import { Card, cardSrc, thumbUrl } from "../../data";
 import { deckColors, deckState, deckStats, dkGroups } from "../../decks";
@@ -25,13 +25,19 @@ export default function Condiviso() {
     { me, did } = useMine(p ? p.id : "");
   const [ask, setAsk] = useState("");
   const back = () => (router.canGoBack() ? router.back() : router.replace("/mazzi"));
+  const blk = !did && isBlocked(me, p);
   const st = d ? deckStats(d) : null,
     gs = d ? dkGroups(d) : [],
     all = gs.flatMap((g) => g[1]);
   return (
     <Screen bs={bar} title={tx("Mazzo")} back={back}>
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 10 + bar.pad, paddingBottom: 28 }}>
-        {!d || !st ? (
+        {blk && p ? (
+          <View style={{ paddingVertical: 36, alignItems: "center", gap: 16 }}>
+            <Text style={{ color: t.ink2 }}>{tx("Utente bloccato: {0}", p.a)}</Text>
+            <Btn label={tx("Sblocca")} onPress={() => setBlocked({ k: p.k! })} />
+          </View>
+        ) : !d || !st ? (
           <View style={{ paddingVertical: 36, alignItems: "center", gap: 16 }}>
             <Text style={{ color: t.ink2 }}>{ph === "load" ? tx("Caricamento…") : ph === "err" ? tx("Connessione non riuscita.") : tx("Mazzo non trovato.")}</Text>
             {ph === "err" ? <Btn label={tx("Riprova")} onPress={retry} /> : null}
@@ -64,7 +70,17 @@ export default function Condiviso() {
                 </View>
               </View>
             ))}
-            {p && me ? <Btn label={did ? tx("Nascondi agli altri utenti") : tx("Segnala")} danger={!!did} style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk(did ? "via" : "seg")} /> : null}
+            {p && did ? <Btn label={tx("Nascondi agli altri utenti")} danger style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk("via")} /> : null}
+            {/* senza account si passa dall'accesso */}
+            {p && !did ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 32 }}>
+                {([["seg", tx("Segnala il mazzo")], ["chi", tx("Segnala l'utente")], ["blo", tx("Blocca l'utente")]] as const).map(([k, l]) => (
+                  <Btn key={k} label={l} danger={k === "blo"} onPress={() => (me ? setAsk(k) : router.navigate("/account"))} />
+                ))}
+              </View>
+            ) : null}
+            <ConfirmBox visible={ask === "chi"} title={[tx("Segnalare l'utente "), p ? p.a : "", "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportDeck(p.id, true)} />
+            <ConfirmBox visible={ask === "blo"} title={[tx("Bloccare l'utente "), p ? p.a : "", "?"]} text={tx("I suoi mazzi non saranno più visibili. Si può sbloccare da Account.")} ok={tx("Blocca")} onClose={() => setAsk("")} onOk={() => p && setBlocked({ id: p.id }).then((ok) => ok && back())} />
             <ConfirmBox visible={ask === "seg"} title={[tx("Segnalare il mazzo "), d.name, "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportDeck(p.id)} />
             <ConfirmBox visible={ask === "via"} title={[tx("Nascondere il mazzo "), d.name, "?"]} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} onClose={() => setAsk("")} onOk={() => unpublish(did).then((ok) => ok && back())} />
           </>

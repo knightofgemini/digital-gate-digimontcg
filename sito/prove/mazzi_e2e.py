@@ -47,7 +47,7 @@ async def main():
     await p.goto(U+'/decks'); await p.get_by_role('tab',name='Utenti').click(); ok(await see(p,'Nessun mazzo pubblicato.'),'elenco vuoto')
     for i,(n,a,st,col) in enumerate(SEME):
       s,_,ck=post('registra',{'n':'seme%d%s'%(i,g),'p':K('x')}); assert s==200,s
-      assert get('dati',ck)==200; s,r,_=post('profilo',{'a':a,'auto':True},ck); assert s==200,(s,r); s,r,_=post('pubblica',{'m':'d1','n':n,'l':lista(st,col),'c':lista(st,col).split('.')[-2][:-2],'g':int(time.time()*1000)},ck); assert s==200,(s,r)
+      assert get('dati',ck)==200; s,r,_=post('profilo',{'a':a,'auto':True,'cond':1},ck); assert s==200,(s,r); s,r,_=post('pubblica',{'m':'d1','n':n,'l':lista(st,col),'c':lista(st,col).split('.')[-2][:-2],'g':int(time.time()*1000)},ck); assert s==200,(s,r)
     # computer: link di una lista, copia, condivisione, pubblicazione
     q='?n='+urllib.parse.quote('Àgumon & "amici"')+'&l='+lista('BT26','Green')+'&c='+lista('BT26','Green').split('.')[5][:-2]
     await p.goto(U+'/shared/list'+q); ok(await see(p,'Àgumon & "amici"') and await see(p,'Valido'),'mazzo dentro il link'); await foto(p,'d1-link')
@@ -71,10 +71,15 @@ async def main():
     await p.get_by_role('button',name='Home',exact=True).click(); ok(await see(p,'Ultimi mazzi degli utenti'),'sezione nella Home'); s=p.locator('.s-users'); await s.scroll_into_view_if_needed(); await p.mouse.wheel(0,250); await foto(p,'d3-home',4000)
     await s.get_by_role('button',name='Tutti →').click(); await p.wait_for_url('**/decks*'); await p.wait_for_timeout(1200); ok(await p.locator('.dkc').count()==5,'cinque mazzi nella scheda Utenti'); await foto(p,'d4-utenti')
     await p.locator('.dkc',has_text='Yellow Security').click(); await p.wait_for_url('**/shared/*'); ok(await see(p,'di Mimi.T') and await see(p,'Segnala'),'pagina di un mazzo pubblicato'); await foto(p,'d5-mazzo'); await p.locator('.ph').get_by_role('button',name='Condividi').click(); await p.wait_for_timeout(400); ok(re.fullmatch(re.escape(U)+r'/shared/[\w-]{12}',await p.evaluate('navigator.clipboard.readText()')),'link corto')
-    await p.locator('.rep').click(); await p.get_by_role('dialog').get_by_role('button',name='Segnala').click(); ok(await see(p,'Segnalazione inviata.'),'segnalato')
+    await p.locator('.rep').get_by_text('Segnala il mazzo').click(); await p.get_by_role('dialog').get_by_role('button',name='Segnala').click(); ok(await see(p,'Segnalazione inviata.'),'segnalato')
+    await p.locator('.rep').get_by_text("Segnala l'utente").click(); await foto(p,'d8-segnala-utente',400); await p.get_by_role('dialog').get_by_role('button',name='Segnala').click(); await p.wait_for_timeout(600)
+    await p.locator('.rep').get_by_text("Blocca l'utente").click(); await p.get_by_role('dialog').get_by_role('button',name='Blocca').click(); ok(await see(p,'Utente bloccato.'),'utente bloccato'); await p.wait_for_timeout(800); ok(await p.locator('.dkc').count()==4 and not await p.locator('.dkc',has_text='Yellow Security').count(),'i suoi mazzi spariscono')
+    await p.goto(U+'/account'); ok(await see(p,'Utenti bloccati'),'elenco dei bloccati in Account'); await foto(p,'d9-bloccati',800); await p.locator('.blk').get_by_role('button',name='Sblocca').click(); ok(await see(p,'Utente sbloccato.'),'sbloccato')
+    await p.goto(U+'/terms'); ok(await see(p,'Cosa non è ammesso'),"condizioni d'uso"); await foto(p,'d10-condizioni',800)
+    await p.goto(U+'/decks'); await p.get_by_role('tab',name='Utenti').click(); await p.wait_for_timeout(1500); ok(await p.locator('.dkc').count()==5,'di nuovo cinque mazzi'); await p.locator('.dkc',has_text='Yellow Security').click(); await p.wait_for_url('**/shared/*')
     await p.locator('.pile').nth(2).click(); await p.wait_for_url('**/card/*'); await p.locator('.ch').get_by_role('button',name='Condividi').click(); await p.wait_for_timeout(400); l=await p.evaluate('navigator.clipboard.readText()'); ok('/card/' in l,'link della carta: '+l)
     await p.go_back(); await p.go_back(); await p.wait_for_timeout(800); ok(await p.locator('.dkc').count()==5,'indietro si torna su Utenti')
-    await p.locator('.dkc',has_text='Fuoco sacro').click(); await p.locator('.rep').click(timeout=8000); await p.get_by_role('dialog').get_by_role('button',name='Nascondi').click(); ok(await see(p,'Mazzo nascosto'),'nascosto dalla sua pagina'); await p.wait_for_timeout(11000); ok(len(await p.evaluate(L))==4,'e non torna')
+    await p.locator('.dkc',has_text='Fuoco sacro').click(); await p.locator('.rep').get_by_text('Nascondi').click(timeout=8000); await p.get_by_role('dialog').get_by_role('button',name='Nascondi').click(); ok(await see(p,'Mazzo nascosto'),'nascosto dalla sua pagina'); await p.wait_for_timeout(11000); ok(len(await p.evaluate(L))==4,'e non torna')
     await dentro('Fuoco sacro'); await p.locator('.dh').get_by_role('button',name='Condividi').click(); await p.get_by_role('dialog').locator('.sw').click(); await p.get_by_role('button',name='Chiudi').click(); await p.wait_for_timeout(13000); ok(len(await p.evaluate(L))==5,'di nuovo visibile'); await p.locator('.dh .ib[title="Svuota o elimina"]').click(); await p.get_by_role('button',name='Elimina',exact=True).click(); await p.wait_for_timeout(13000); ok(len(await p.evaluate(L))==4,'mazzo eliminato: sparisce')
     ok(not c.errs,'nessun errore (computer): '+str(c.errs))
     # telefono
@@ -85,7 +90,7 @@ async def main():
       await t.mouse.move(200,500); await t.mouse.wheel(0,250); await t.wait_for_timeout(250)
     ok(await h.is_visible(),'telefono: sezione nella Home'); await foto(t,'t1-home',4000)
     await t.goto(U+'/decks?v=utenti'); ok(await see(t,'Yellow Security'),'telefono: scheda Utenti'); await foto(t,'t2-utenti',7000)
-    await t.get_by_text('Yellow Security').first.click(); ok(await see(t,'Copia nei mazzi'),'telefono: mazzo'); await foto(t,'t3-mazzo',3000); await t.get_by_role('button',name='Condividi').last.click(); await t.wait_for_timeout(400); ok('/shared/' in str(await t.evaluate('window.__sh')),'telefono: foglio di condivisione')
+    await t.get_by_text('Yellow Security').first.click(); ok(await see(t,'Copia nei mazzi'),'telefono: mazzo'); await foto(t,'t3-mazzo',3000); ok(await t.get_by_text("Blocca l'utente").count()==1,'telefono: segnala e blocca anche senza accesso'); await t.get_by_role('button',name='Condividi').last.click(); await t.wait_for_timeout(400); ok('/shared/' in str(await t.evaluate('window.__sh')),'telefono: foglio di condivisione')
     await t.get_by_text('Copia nei mazzi').click(); await t.wait_for_url('**/deck/*'); await t.wait_for_timeout(1500); x=t.get_by_role('dialog').get_by_role('button',name='Chiudi')
     if await x.count(): await x.first.click()
     await foto(t,'t4-editor'); await t.get_by_label('Condividi',exact=True).last.click(); ok(await see(t,'Accedi per pubblicare'),'telefono: riquadro Condividi')

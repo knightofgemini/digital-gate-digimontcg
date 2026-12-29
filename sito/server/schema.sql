@@ -23,3 +23,7 @@ CREATE INDEX IF NOT EXISTS pubblici_t ON pubblici (via, t DESC);
 -- vuoto = avviso non ancora visto (non si pubblica niente), 1 sì, 0 no
 CREATE TABLE IF NOT EXISTS autori (uid TEXT PRIMARY KEY, nome TEXT NOT NULL, chiave TEXT NOT NULL UNIQUE, auto INTEGER) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS segnalazioni (id TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, uid)) WITHOUT ROWID;
+-- utenti bloccati (uid non vede più i mazzi di "di"), utenti segnalati (da 3 account diversi: i loro mazzi non si vedono più), condizioni d'uso accettate (v = versione)
+CREATE TABLE IF NOT EXISTS bloccati (uid TEXT NOT NULL, di TEXT NOT NULL, PRIMARY KEY (uid, di)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS segnalati (di TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (di, uid)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS accettate (uid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL) WITHOUT ROWID;

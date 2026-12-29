@@ -1,7 +1,7 @@
 // Mazzi degli utenti (29 dicembre 2026, richiesta dell'utente): ultimi mazzi pubblicati (Home e Mazzi), pagina di un mazzo condiviso, pubblicazione.
 // Di base tutti i mazzi completi di chi ha un account sono pubblici, con un nome pubblico (vedi "pubblicazione automatica"). Server: sito/server/_worker.js.
 import { loc, tx } from "./i18n";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
 import { decodeList, findPick } from "./deckLink";
 import { deckStats, newDeck } from "./decks";
@@ -10,8 +10,8 @@ import { coverOf, listOf } from "./share";
 import { Deck, S, saveDecks } from "./store";
 import { toast } from "./toast";
 
-// n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
-export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number };
+// n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data, k codice dell'autore (per bloccarlo)
+export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number; k?: string };
 type List = { l: Pub[]; more: boolean; ph: "" | "load" | "ok" | "err" };
 let L: List = { l: [], more: false, ph: "" },
   at = 0;
@@ -48,7 +48,10 @@ export async function morePubs() {
 export function usePubs() {
   useData();
   useEffect(() => void loadPubs(), []);
-  return useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get);
+  const x = useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get),
+    me = useMe(),
+    bl = me && me.bl;
+  return useMemo(() => (bl && bl.length ? { ...x, l: x.l.filter((p) => !bl.some((b) => b.k === p.k)) } : x), [x, bl]);
 }
 
 export const pubDate = (t: number) => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
@@ -138,8 +141,8 @@ async function reconcile() {
     if (askName()) (asked = me.uid), pput({ ask: true });
     return;
   }
-  if (me.auto === null) {
-    if (asked !== me.uid && S.decks.some((d) => ready(d) && d.vis !== 0 && d.src !== listOf(d))) (asked = me.uid), pput({ ask: true });
+  if (me.auto === null || !me.cond) {
+    if (asked !== me.uid && S.decks.some((d) => ready(d) && d.vis !== 0 && shown(d, me.auto === null || me.auto) && d.src !== listOf(d))) (asked = me.uid), pput({ ask: true });
     return;
   }
   const now = me.uid + me.auto + S.decks.map((d) => d.id + deckStamp(d.id)[0]).join();
@@ -182,7 +185,7 @@ async function reconcile() {
   if (ch) loadPubs(true);
 }
 // nome pubblico e scelta generale: avviso e pagina Account. Risponde "" oppure la frase da mostrare
-export async function saveProfile(x: { a?: string; auto?: boolean }): Promise<string> {
+export async function saveProfile(x: { a?: string; auto?: boolean; cond?: number }): Promise<string> {
   try {
     patchUser(await api("profilo", x));
   } catch (e) {
@@ -199,6 +202,7 @@ export async function saveProfile(x: { a?: string; auto?: boolean }): Promise<st
   planPublish(500);
   return "";
 }
+export const COND = 1; // versione delle condizioni d'uso, uguale a quella del server
 export const closeAsk = () => pput({ ask: false });
 export const openAsk = () => pput({ ask: true });
 // un mazzo solo: visibile o no
@@ -244,11 +248,24 @@ export async function unpublish(did: string) {
   loadPubs(true);
   return true;
 }
-// segnalazione: risponde true se è stata mandata
-export async function reportDeck(id: string) {
+// segnalazione del mazzo o dell'utente (chi): risponde true se è stata mandata
+export async function reportDeck(id: string, chi = false) {
   try {
-    await api("segnala", { id });
+    await api("segnala", chi ? { id, chi } : { id });
     toast(tx("Segnalazione inviata."));
+    return true;
+  } catch (e) {
+    toast(why(e));
+    return false;
+  }
+}
+// utenti bloccati (29 dicembre 2026): i loro mazzi non si vedono più, su ogni dispositivo dell'account
+export const isBlocked = (me: any, p: Pub | null) => !!(p && p.k && me && me.bl && me.bl.some((b: any) => b.k === p.k));
+export async function setBlocked(x: { id: string } | { k: string }) {
+  const on = "id" in x;
+  try {
+    patchUser(await api(on ? "blocca" : "sblocca", x));
+    toast(on ? tx("Utente bloccato.") : tx("Utente sbloccato."));
     return true;
   } catch (e) {
     toast(why(e));
