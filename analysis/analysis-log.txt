@@ -1,0 +1,142 @@
+BT1-008 site 42800
+BT1-008 taka ERR HTTP Error 404: Not Found
+BT23-025 site 83698
+BT23-025 taka ERR HTTP Error 404: Not Found
+BT23-026 site 85958
+BT23-026 taka ERR HTTP Error 404: Not Found
+BT23-027 site 88688
+BT23-027 taka ERR HTTP Error 404: Not Found
+BT23-028 site 88406
+BT23-028 taka ERR HTTP Error 404: Not Found
+BT23-029 site 86496
+BT23-029 taka ERR HTTP Error 404: Not Found
+BT23-030 site 84016
+BT23-030 taka ERR HTTP Error 404: Not Found
+BT23-031 site 97268
+BT23-031 taka ERR HTTP Error 404: Not Found
+BT23-033 site 106604
+BT23-033 taka ERR HTTP Error 404: Not Found
+BT23-034 site 91550
+BT23-034 taka ERR HTTP Error 404: Not Found
+BT23-035 site 96670
+BT23-035 taka ERR HTTP Error 404: Not Found
+BT23-036 site 112878
+BT23-036 taka ERR HTTP Error 404: Not Found
+BT23-037 site 105564
+BT23-037 taka ERR HTTP Error 404: Not Found
+BT23-041 site 96340
+BT23-041 taka ERR HTTP Error 404: Not Found
+BT24-009 site 58946
+BT24-009 taka ERR HTTP Error 404: Not Found
+BT24-013 site 96356
+BT24-013 taka ERR HTTP Error 404: Not Found
+BT24-021 site 61796
+BT24-021 taka ERR HTTP Error 404: Not Found
+BT24-026 site 91950
+BT24-026 taka ERR HTTP Error 404: Not Found
+BT24-042 site 64654
+BT24-042 taka ERR HTTP Error 404: Not Found
+BT24-045 site 94334
+BT24-045 taka ERR HTTP Error 404: Not Found
+BT24-066 site 65650
+BT24-066 taka ERR HTTP Error 404: Not Found
+BT24-067 site 77886
+BT24-067 taka ERR HTTP Error 404: Not Found
+BT24-068 site 67250
+BT24-068 taka ERR HTTP Error 404: Not Found
+BT24-069 site 75632
+BT24-069 taka ERR HTTP Error 404: Not Found
+BT24-070 site 63962
+BT24-070 taka ERR HTTP Error 404: Not Found
+BT24-071 site 94920
+BT24-071 taka ERR HTTP Error 404: Not Found
+BT24-072 site 101626
+BT24-072 taka ERR HTTP Error 404: Not Found
+BT25-007 site 85440
+BT25-007 taka ERR HTTP Error 404: Not Found
+BT25-008 site 70452
+BT25-008 taka ERR HTTP Error 404: Not Found
+BT25-009 site 50016
+BT25-009 taka ERR HTTP Error 404: Not Found
+BT25-010 site 61420
+BT25-010 taka ERR HTTP Error 404: Not Found
+BT25-011 site 69782
+BT25-011 taka ERR HTTP Error 404: Not Found
+BT25-012 site 59310
+BT25-012 taka ERR HTTP Error 404: Not Found
+BT25-013 site 84110
+BT25-013 taka ERR HTTP Error 404: Not Found
+BT25-014 site 75018
+BT25-014 taka ERR HTTP Error 404: Not Found
+BT25-015 site 74626
+BT25-015 taka ERR HTTP Error 404: Not Found
+BT25-016 site 65252
+BT25-016 taka ERR HTTP Error 404: Not Found
+BT25-017 site 89398
+BT25-017 taka ERR HTTP Error 404: Not Found
+BT25-018 site 94382
+BT25-018 taka ERR HTTP Error 404: Not Found
+BT25-019 site 62418
+BT25-019 taka ERR HTTP Error 404: Not Found
+BT25-020 site 78794
+BT25-020 taka ERR HTTP Error 404: Not Found
+BT26-027 site 79100
+BT26-027 taka ERR HTTP Error 404: Not Found
+BT26-032 site 87098
+BT26-032 taka ERR HTTP Error 404: Not Found
+BT26-034 site 87932
+BT26-034 taka ERR HTTP Error 404: Not Found
+BT26-035 site 65490
+BT26-035 taka ERR HTTP Error 404: Not Found
+BT26-036 site 56624
+BT26-036 taka ERR HTTP Error 404: Not Found
+BT26-037 site 95276
+BT26-037 taka ERR HTTP Error 404: Not Found
+BT26-038 site 64054
+BT26-038 taka ERR HTTP Error 404: Not Found
+BT26-039 site 75500
+BT26-039 taka ERR HTTP Error 404: Not Found
+BT26-040 site 77228
+BT26-040 taka ERR HTTP Error 404: Not Found
+BT26-041 site 78324
+BT26-041 taka ERR HTTP Error 404: Not Found
+BT26-042 site 78862
+BT26-042 taka ERR HTTP Error 404: Not Found
+BT26-043 site 88306
+BT26-043 taka ERR HTTP Error 404: Not Found
+BT26-044 site 84088
+BT26-044 taka ERR HTTP Error 404: Not Found
+EX13-016 site 92602
+EX13-016 taka ERR HTTP Error 404: Not Found
+EX13-017 site 66958
+EX13-017 taka ERR HTTP Error 404: Not Found
+EX13-018 site 75064
+EX13-018 taka ERR HTTP Error 404: Not Found
+EX13-019 site 68268
+EX13-019 taka ERR HTTP Error 404: Not Found
+EX13-020 site 91524
+EX13-020 taka ERR HTTP Error 404: Not Found
+EX13-021 site 86126
+EX13-021 taka ERR HTTP Error 404: Not Found
+EX13-022 site 78970
+EX13-022 taka ERR HTTP Error 404: Not Found
+EX13-023 site 92676
+EX13-023 taka ERR HTTP Error 404: Not Found
+EX13-024 site 90708
+EX13-024 taka ERR HTTP Error 404: Not Found
+EX13-045 site 86430
+EX13-045 taka ERR HTTP Error 404: Not Found
+EX13-067 site 65208
+EX13-067 taka ERR HTTP Error 404: Not Found
+EX13-069 site 52684
+EX13-069 taka ERR HTTP Error 404: Not Found
+EX13-070 site 57162
+EX13-070 taka ERR HTTP Error 404: Not Found
+P-188 site 54678
+P-188 taka ERR HTTP Error 404: Not Found
+P-247 site 58576
+P-247 taka ERR HTTP Error 404: Not Found
+ST1-01 site 48632
+ST1-01 taka ERR HTTP Error 404: Not Found
+ST3-01 site 50634
+ST3-01 taka ERR HTTP Error 404: Not Found
