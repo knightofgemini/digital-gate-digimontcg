@@ -209,7 +209,8 @@ def mazzi():
     for i in range(3):  # prima la tastiera, poi il riquadro
         if not find("^Condividi il mazzo$", 1): break
         adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
-    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); tap("^Condividi$"); ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
+    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); log("   Condividi:", [n[2] for n in find("^Condividi$")]); tap("^Condividi$", -1);  # il primo può essere quello della pagina sotto la scheda
+    ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
 
 
 # da un altro dispositivo, poi senza rete
