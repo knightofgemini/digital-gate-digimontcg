@@ -49,7 +49,7 @@ test("salvataggio, versioni e due dispositivi", async () => {
 test("ognuno vede e scrive solo i suoi dati", async () => {
   const a = await nuovo("uno"), b = await nuovo("bob"); assert.notEqual(a.u, b.u);
   await put(a.jar, a.u, q({ x: 1 }, 0)); assert.deepEqual((await get(b.jar)).j.d, {}); assert.equal((await put(b.jar, a.u, q({ x: 9 }, 1))).s, 401); assert.equal((await get(a.jar)).j.d.qty.j, '{"x":1}');
-  assert.deepEqual(Object.keys((await get(a.jar)).j.u).sort(), ["auto", "bl", "cond", "g", "name", "pub", "pw", "uid", "via"], "niente impronte alla pagina");
+  assert.deepEqual(Object.keys((await get(a.jar)).j.u).sort(), ["auto", "cond", "g", "name", "pub", "pw", "uid", "via"], "niente impronte alla pagina");
 });
 test("richieste sbagliate o da altri siti", async () => {
   const { jar: a, u, n } = await nuovo("teo"), B = { u, d: q({ x: 1 }, 0) };
@@ -150,7 +150,7 @@ test("nome pubblico: il nome utente, oppure da scegliere con Google", async () =
 test("mazzi: niente prima dell'avviso, poi pubblicare, aggiornare, nascondere", async () => {
   const a = await nuovo("pub"), b = await si("pab"); await get(a.jar); assert.equal((await post("pubblica", MZ(), new Map())).s, 401); assert.equal((await go("/api/pubblicati")).s, 401); assert.equal((await post("pubblica", MZ(), a.jar)).j.e, "consenso"); await post("profilo", { auto: true }, a.jar); assert.equal((await chi(a.jar)).cond, false); assert.equal((await post("pubblica", MZ(), a.jar)).j.e, "consenso", "senza condizioni d'uso niente"); assert.equal((await post("profilo", { cond: 2 }, a.jar)).s, 400); assert.equal((await post("profilo", { cond: 1 }, a.jar)).j.cond, true); assert.equal((await chi(a.jar)).cond, true);
   const r = await post("pubblica", MZ({ n: "  Grey\u202emon \n X " }), a.jar); assert.equal(r.s, 200, r.t); const t0 = Date.now();
-  const x = (await uno(r.j.id)).j; assert.deepEqual(Object.keys(x).sort(), ["a", "c", "id", "k", "l", "n", "t"], "niente dati dell'account"); assert.equal(x.n, "Grey mon X"); assert.equal(x.a, (await chi(a.jar)).pub); assert.equal(x.t, 1000, "data del mazzo");
+  const x = (await uno(r.j.id)).j; assert.deepEqual(Object.keys(x).sort(), ["a", "c", "id", "l", "n", "t"], "niente dati dell'account"); assert.equal(x.n, "Grey mon X"); assert.equal(x.a, (await chi(a.jar)).pub); assert.equal(x.t, 1000, "data del mazzo");
   assert.equal((await go("/api/pubblicati", { jar: a.jar })).j.m.d1.id, r.j.id);
   const k = await post("pubblica", MZ({ n: "Nuovo", g: 2000 }), a.jar); assert.equal(k.j.id, r.j.id); assert.equal((await uno(r.j.id)).j.n, "Nuovo"); assert.equal((await uno(r.j.id)).j.t, 1000, "aggiornare non riporta in cima");
   await post("pubblica", MZ({ n: "Vecchio", g: 1500 }), a.jar); assert.equal((await uno(r.j.id)).j.n, "Nuovo", "un dispositivo rimasto indietro non copre");
@@ -167,14 +167,9 @@ test("mazzi: non si segnalano, eliminazione dell'account", async () => {
   const a = await si("seg"), id = (await post("pubblica", MZ(), a.jar)).j.id, b = await nuovo("se1"); assert.equal((await post("segnala", { id }, b.jar)).s, 400, "solo l'utente"); assert.equal((await post("segnala", { id, chi: true }, new Map())).s, 401); assert.equal((await uno(id)).s, 200);
   const z = await si("zoe"), i2 = (await post("pubblica", MZ(), z.jar)).j.id; assert.equal((await uno(i2)).s, 200); await post("elimina", { v: K("uno") }, z.jar); assert.equal((await uno(i2)).s, 404); assert.ok(!(await elenco()).some((x) => x.id === i2));
 });
-test("utenti: blocco e segnalazione", async () => {
-  const a = await si("blo"), b = await nuovo("bl2"), id = (await post("pubblica", MZ(), a.jar)).j.id, k = (await uno(id)).j.k; await get(b.jar);
-  assert.match(k, /^[\w-]{14}$/); assert.ok(!k.includes(a.u) && !a.u.includes(k)); assert.equal((await post("blocca", { id }, new Map())).s, 401); assert.equal((await post("blocca", { id: 3 }, b.jar)).s, 400);
-  const r = await post("blocca", { id }, b.jar); assert.deepEqual(r.j.bl, [{ k, n: a.n }]); await post("blocca", { id }, b.jar); assert.deepEqual((await chi(b.jar)).bl, [{ k, n: a.n }]); assert.deepEqual((await post("blocca", { id }, a.jar)).j.bl, [], "non se stessi"); assert.deepEqual((await chi(a.jar)).bl, []);
-  await post("profilo", { a: "Altro." + giro }, a.jar); assert.deepEqual((await chi(b.jar)).bl, [{ k, n: "Altro." + giro }], "cambiare nome non toglie il blocco");
-  await post("sblocca", { k: "x" }, b.jar); assert.equal((await chi(b.jar)).bl.length, 1); assert.deepEqual((await post("sblocca", { k }, b.jar)).j.bl, []);
-  const i2 = (await post("pubblica", MZ({ m: "d2" }), a.jar)).j.id, l = [b, await nuovo("bl3"), await nuovo("bl4")]; await post("segnala", { id, chi: true }, a.jar);
+test("utenti: segnalazione, niente blocco", async () => {
+  const a = await si("blo"), id = (await post("pubblica", MZ(), a.jar)).j.id, i2 = (await post("pubblica", MZ({ m: "d2" }), a.jar)).j.id, l = [await nuovo("bl2"), await nuovo("bl3"), await nuovo("bl4")]; await post("segnala", { id, chi: true }, a.jar);
+  assert.equal((await post("blocca", { id }, l[0].jar)).s, 404);
   for (const x of l) { assert.equal((await uno(i2)).s, 200); assert.equal((await chi(a.jar)).via, false); await post("segnala", { id, chi: true }, x.jar); await post("segnala", { id, chi: true }, x.jar); }
-  assert.equal((await uno(id)).s, 404); assert.equal((await uno(i2)).s, 404, "tutti i suoi mazzi"); assert.ok(!(await elenco()).some((x) => x.k === k)); assert.equal((await chi(a.jar)).via, true);
-  await post("blocca", { id }, b.jar); await post("elimina", { v: K("uno") }, a.jar); assert.deepEqual((await chi(b.jar)).bl, []);
+  assert.equal((await uno(id)).s, 404); assert.equal((await uno(i2)).s, 404, "tutti i suoi mazzi"); assert.ok(!(await elenco()).some((x) => x.id === id || x.id === i2)); assert.equal((await chi(a.jar)).via, true); await post("elimina", { v: K("uno") }, a.jar);
 });

@@ -314,7 +314,6 @@ export const EN_SITO: Record<string, string> = {
   "L'account": "Your account",
   "Mazzi e nome pubblico": "Decks and public name",
   "Cosa non è ammesso": "What is not allowed",
-  "Segnalazioni e blocco": "Reports and blocking",
   "Modifiche alle condizioni": "Changes to these terms",
   "Digital Gate è un catalogo amatoriale e gratuito del Digimon Card Game, non affiliato a Bandai. Dati e prezzi sono indicativi e possono contenere errori. Il servizio può cambiare o interrompersi.": "Digital Gate is a free, fan-made catalog of the Digimon Card Game, not affiliated with Bandai. Data and prices are indicative and may contain errors. The service may change or stop.",
   "Per creare un account devi avere almeno 14 anni. Tieni al sicuro la password e il codice di recupero. Puoi eliminare l'account quando vuoi.": "You must be at least 14 years old to create an account. Keep your password and recovery code safe. You can delete your account at any time.",
@@ -326,7 +325,7 @@ export const EN_SITO: Record<string, string> = {
   " e l'informativa ": " and the ",
   "Usando il sito o l'app accetti queste condizioni.": "By using the site or the app you accept these terms.",
   "Segnalare l'utente {0}?": "Report the user {0}?",
-  "Bloccare l'utente {0}?": "Block the user {0}?",
-  "In fondo a ogni mazzo pubblico puoi segnalare o bloccare l'utente. Se lo blocchi non vedi più i suoi mazzi. Dopo più segnalazioni da account diversi i mazzi di un utente si nascondono da soli.": "At the bottom of every public deck you can report or block the user. If you block them, you no longer see their decks. After several reports from different accounts, a user's decks are hidden automatically.",
-  "Se segnali o blocchi un utente, annotiamo quale account l'ha fatto; l'utente non lo viene a sapere. Annotiamo anche quando accetti le condizioni d'uso. I link condivisi contengono il mazzo nell'indirizzo, senza dati dell'account.": "If you report or block a user, we record which account did it; that user is not told. We also record when you accept the terms of use. Shared links contain the deck in the address, with no account data.",
+  "Segnalazioni": "Reports",
+  "In fondo a ogni mazzo pubblico puoi segnalare l'utente. Dopo più segnalazioni da account diversi i mazzi di un utente si nascondono da soli.": "At the bottom of every public deck you can report the user. After several reports from different accounts, a user's decks are hidden automatically.",
+  "Se segnali un utente, annotiamo quale account l'ha fatto; l'utente non lo viene a sapere. Annotiamo anche quando accetti le condizioni d'uso. I link condivisi contengono il mazzo nell'indirizzo, senza dati dell'account.": "If you report a user, we record which account did it; that user is not told. We also record when you accept the terms of use. Shared links contain the deck in the address, with no account data.",
 };

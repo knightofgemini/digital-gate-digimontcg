@@ -2,7 +2,7 @@
 import { tx } from "../i18n";
 import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { COND, Pub, closeAsk, isBlocked, setBlocked, copyDeck, loadPubs, morePubs, openAsk, pubDate, pubDeck, reportUser, saveProfile, setVisible, shown, startCommunity, unpublish, useMine, usePublic, usePubs, useShared, visNote } from "../community";
+import { COND, Pub, closeAsk, copyDeck, loadPubs, morePubs, openAsk, pubDate, pubDeck, reportUser, saveProfile, setVisible, shown, startCommunity, unpublish, useMine, usePublic, usePubs, useShared, visNote } from "../community";
 import { deckColors, deckCover, deckState, deckStats, dkGroups } from "../decks";
 import { ONLINE, openTerms, useMe } from "../net";
 import { toast } from "../toast";
@@ -38,7 +38,7 @@ export function ProfileBox() {
   useEffect(() => setA((me && me.pub) || ""), [me && me.pub]);
   if (!me || me.pub === undefined) return null;
   const save = async (x: any) => { if (busy) return; setBusy(true); const m = await saveProfile(x); setBusy(false); setMsg(m); if (!m && x.a) toast(tx("Nome pubblico modificato.")); };
-  return <form className="pubx" onSubmit={(e) => { e.preventDefault(); if (a.trim() !== me.pub) save({ a: a.trim() }); }}><NameF v={a} set={setA}>{a.trim() !== me.pub ? <button type="submit" className="btn pri" disabled={busy}>{tx("Salva")}</button> : null}</NameF>{msg ? <p className="acm" role="alert">{msg}</p> : null}{me.pub ? <Sw label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true && !!me.cond} set={(v) => (v && !me.cond ? openAsk() : save({ auto: v }))} /> : null}{me.via ? <p className="acm">{tx("Mazzi nascosti dopo le segnalazioni degli utenti.")}</p> : null}{me.bl && me.bl.length ? <div className="blk"><span>{tx("Utenti bloccati")}</span>{me.bl.map((b) => <p key={b.k}><b>{b.n}</b><Btn onClick={() => setBlocked({ k: b.k })}>{tx("Sblocca")}</Btn></p>)}</div> : null}</form>;
+  return <form className="pubx" onSubmit={(e) => { e.preventDefault(); if (a.trim() !== me.pub) save({ a: a.trim() }); }}><NameF v={a} set={setA}>{a.trim() !== me.pub ? <button type="submit" className="btn pri" disabled={busy}>{tx("Salva")}</button> : null}</NameF>{msg ? <p className="acm" role="alert">{msg}</p> : null}{me.pub ? <Sw label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true && !!me.cond} set={(v) => (v && !me.cond ? openAsk() : save({ auto: v }))} /> : null}{me.via ? <p className="acm">{tx("Mazzi nascosti dopo le segnalazioni degli utenti.")}</p> : null}</form>;
 }
 // avviso: finché non si preme Continua non si pubblica niente
 export function CommunityDesk() {
@@ -54,10 +54,9 @@ export function ShareBox({ d, close }: { d: any; close: () => void }) {
   return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE ? <Visible d={d} close={close} /> : null}</div></div>;
 }
 export function Condiviso() {
-  const q = useLocalSearchParams<any>(), { d, p, ph, retry } = useShared(q), { me, did } = useMine(p ? p.id : ""), [ask, setAsk] = useState<"" | "via" | "chi" | "blo">("");
+  const q = useLocalSearchParams<any>(), { d, p, ph, retry } = useShared(q), { me, did } = useMine(p ? p.id : ""), [ask, setAsk] = useState<"" | "via" | "chi">("");
   useStore();
   const back = () => goBack("/mazzi"), to = (x: typeof ask) => (me ? setAsk(x) : go("/account")); // senza account si passa dall'accesso
-  if (p && !did && isBlocked(me, p)) return <div className="wrap"><Head back={back} title={tx("Mazzo")} /><div className="emp"><p className="mut">{tx("Utente bloccato: {0}", p.a)}</p><div><Btn onClick={() => setBlocked({ k: p.k! })}>{tx("Sblocca")}</Btn></div></div></div>;
   if (!d) return <div className="wrap"><Head back={back} title={tx("Mazzo")} /><div className="emp"><p className="mut">{ph === "load" ? tx("Caricamento…") : ph === "err" ? tx("Connessione non riuscita.") : tx("Mazzo non trovato.")}</p>{ph === "err" ? <div><Btn onClick={retry}>{tx("Riprova")}</Btn></div> : null}</div></div>;
   const st = deckStats(d), [k, l] = deckState(st), gs = dkGroups(d), all = gs.flatMap((g) => g[1]);
   return (
@@ -66,8 +65,8 @@ export function Condiviso() {
       <p className="shi"><span className={"st " + k}>{l}</span><Dots colors={deckColors(d).map((x) => x[0])} /><small>{tx("Principale ")}{st.main}/50 · Digi-Egg {st.egg}/5{d.unknown ? tx(" · {0} non trovate", d.unknown) : ""}</small></p>
       {gs.map(([g, cs]) => <section className="dg1" key={g}><h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
         <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{c.code}</small></button>); })}</div></section>)}
-      {p ? <div className="rep">{did ? <button className="lk" onClick={() => setAsk("via")}>{tx("Nascondi agli altri utenti")}</button> : <><button className="lk" onClick={() => to("chi")}>{tx("Segnala l'utente")}</button><button className="lk" onClick={() => to("blo")}>{tx("Blocca l'utente")}</button></>}</div> : null}
-      {ask && p ? <Ask title={{ via: tx("Nascondere il mazzo agli altri utenti?"), chi: tx("Segnalare l'utente {0}?", p.a), blo: tx("Bloccare l'utente {0}?", p.a) }[ask]} text={ask === "via" ? tx("Si può rendere di nuovo visibile da Condividi.") : ask === "blo" ? tx("I suoi mazzi non saranno più visibili. Si può sbloccare da Account.") : tx("Segnala solo nomi offensivi o spam.")} ok={ask === "via" ? tx("Nascondi") : ask === "blo" ? tx("Blocca") : tx("Segnala")} close={() => setAsk("")} go={() => (ask === "via" ? unpublish(did).then((ok) => ok && back()) : ask === "blo" ? setBlocked({ id: p.id }).then((ok) => ok && back()) : reportUser(p.id))} /> : null}
+      {p ? <div className="rep">{did ? <button className="lk" onClick={() => setAsk("via")}>{tx("Nascondi agli altri utenti")}</button> : <><button className="lk" onClick={() => to("chi")}>{tx("Segnala l'utente")}</button></>}</div> : null}
+      {ask && p ? <Ask title={{ via: tx("Nascondere il mazzo agli altri utenti?"), chi: tx("Segnalare l'utente {0}?", p.a) }[ask]} text={ask === "via" ? tx("Si può rendere di nuovo visibile da Condividi.") : tx("Segnala solo nomi offensivi o spam.")} ok={ask === "via" ? tx("Nascondi") : tx("Segnala")} close={() => setAsk("")} go={() => (ask === "via" ? unpublish(did).then((ok) => ok && back()) : reportUser(p.id))} /> : null}
     </div>
   );
 }

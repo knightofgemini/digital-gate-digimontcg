@@ -4,7 +4,7 @@ import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { Pressable, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { COND, closeAsk, openAsk, saveProfile, setBlocked, startCommunity, usePublic } from "./community";
+import { COND, closeAsk, openAsk, saveProfile, startCommunity, usePublic } from "./community";
 import { whenIntroDone } from "./Intro";
 import { useNewsBusy } from "./News";
 import { ONLINE, openTerms, useMe } from "./net";
@@ -74,17 +74,6 @@ export function ProfileFields() {
       <Err msg={msg} />
       {me.pub ? <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true && !!me.cond} set={(v) => (v && !me.cond ? openAsk() : save({ auto: v }))} /> : null}
       {me.via ? <Err msg={tx("Mazzi nascosti dopo le segnalazioni degli utenti.")} /> : null}
-      {me.bl && me.bl.length ? (
-        <View style={{ marginTop: 6 }}>
-          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Utenti bloccati")}</Text>
-          {me.bl.map((b) => (
-            <View key={b.k} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 }}>
-              <Text style={{ flex: 1, color: t.ink, fontSize: FS.md, fontWeight: "600" }}>{b.n}</Text>
-              <Btn label={tx("Sblocca")} onPress={() => setBlocked({ k: b.k })} />
-            </View>
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }

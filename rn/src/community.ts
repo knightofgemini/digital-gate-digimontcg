@@ -1,7 +1,7 @@
 // Mazzi degli utenti (29 dicembre 2026, richiesta dell'utente): ultimi mazzi pubblicati (Home e Mazzi), pagina di un mazzo condiviso, pubblicazione.
 // Di base tutti i mazzi completi di chi ha un account sono pubblici, con un nome pubblico (vedi "pubblicazione automatica"). Server: sito/server/_worker.js.
 import { loc, tx } from "./i18n";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
 import { decodeList, findPick } from "./deckLink";
 import { deckStats, newDeck } from "./decks";
@@ -10,8 +10,8 @@ import { coverOf, listOf } from "./share";
 import { Deck, S, saveDecks } from "./store";
 import { toast } from "./toast";
 
-// n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data, k codice dell'autore (per bloccarlo)
-export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number; k?: string };
+// n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
+export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number };
 type List = { l: Pub[]; more: boolean; ph: "" | "load" | "ok" | "err" };
 let L: List = { l: [], more: false, ph: "" },
   at = 0;
@@ -48,10 +48,7 @@ export async function morePubs() {
 export function usePubs() {
   useData();
   useEffect(() => void loadPubs(), []);
-  const x = useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get),
-    me = useMe(),
-    bl = me && me.bl;
-  return useMemo(() => (bl && bl.length ? { ...x, l: x.l.filter((p) => !bl.some((b) => b.k === p.k)) } : x), [x, bl]);
+  return useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get);
 }
 
 export const pubDate = (t: number) => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
@@ -253,19 +250,6 @@ export async function reportUser(id: string) {
   try {
     await api("segnala", { id, chi: true });
     toast(tx("Segnalazione inviata."));
-    return true;
-  } catch (e) {
-    toast(why(e));
-    return false;
-  }
-}
-// utenti bloccati (29 dicembre 2026): i loro mazzi non si vedono più, su ogni dispositivo dell'account
-export const isBlocked = (me: any, p: Pub | null) => !!(p && p.k && me && me.bl && me.bl.some((b: any) => b.k === p.k));
-export async function setBlocked(x: { id: string } | { k: string }) {
-  const on = "id" in x;
-  try {
-    patchUser(await api(on ? "blocca" : "sblocca", x));
-    toast(on ? tx("Utente bloccato.") : tx("Utente sbloccato."));
     return true;
   } catch (e) {
     toast(why(e));
