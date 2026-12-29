@@ -3075,6 +3075,109 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8739,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-073",
+   "cardNumber": "EX14-073",
+   "name": {
+    "english": "Masaki Nitta"
+   },
+   "cardType": "Tamer",
+   "color": "Purple",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "Wrath/DATA SQUAD",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] If your opponent has a Digimon, gain 1 memory.\n[Your Turn] [Once Per Turn] When your opponent's deck is trashed from, 1 of your Digimon may digivolve into a [Creepymon] text or [Wrath] trait Digimon card in the trash with the cost reduced by 1. If their trash has 20 or more cards, instead this Tamer may digivolve into [Creepymon] in the trash for a digivolution cost of 4, ignoring digivolution requirements.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8742,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-035",
+   "cardNumber": "EX14-035",
+   "name": {
+    "english": "Enbarrmon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Data",
+   "type": "Undead/Titan/TS",
+   "dp": "8000",
+   "playCost": "8",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "4"
+    }
+   ],
+   "effect": "＜Blocker＞ \n＜Retaliation＞ \n[On Play] [When Digivolving] Delete 1 of your opponent's level 4 or lower Digimon. Then, 1 of your Digimon gets +3000 DP until your turn ends.",
+   "digivolveEffect": "[Opponent's Turn] (Once Per Turn) When any of your Digimon suspend, trash your opponent's top security card.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/＜Blocker＞ in text: Cost 3",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8744,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-036",
+   "cardNumber": "EX14-036",
+   "name": {
+    "english": "Craniamon + Enbarrmon"
+   },
+   "cardType": "Digimon",
+   "color": "Black/Purple",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Vaccine",
+   "type": "Holy Warrior/Royal Knight/TS",
+   "dp": "14000",
+   "playCost": "14",
+   "digivolveCondition": [
+    {
+     "color": "Black",
+     "cost": "4",
+     "level": "6"
+    },
+    {
+     "color": "Purple",
+     "cost": "4",
+     "level": "6"
+    }
+   ],
+   "effect": "＜Execute＞ \n＜Reboot＞ \n＜Blocker＞ \n[On Play] [When Digivolving] Delete 1 of your opponent's highest level Digimon. Then, by suspending 1 of your Digimon with ＜Blocker＞, your opponent's effects don't affect this Digimon until their turn ends.\n[All Turns] (Once Per Turn) When any of your Digimon with ＜Blocker＞ suspend, by unsuspending this Digimon, until your turn ends, this Digimon can't be deleted and gets +3000 DP.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "-",
+   "dnaDigivolve": "[DNA Digivolve] Lv.6 w/[Craniamon] in name + [Enbarrmon]: Cost 0",
+   "assembly": "[Assembly -6] [Craniamon] × [Enbarrmon]",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8745,
+   "_src": "telegram"
   }
  ]
 }
