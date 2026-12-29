@@ -42,11 +42,11 @@ export function ProfileBox() {
 }
 // avviso: finché non si preme Continua non si pubblica niente
 export function CommunityDesk() {
-  const me = useMe(), { ask } = usePublic(), [a, setA] = useState(""), [on, setOn] = useState(true), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const me = useMe(), { ask } = usePublic(), [first, setFirst] = useState(false), [a, setA] = useState(""), [on, setOn] = useState(true), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   useEffect(startCommunity, []);
-  useEffect(() => { if (ask) { setA((me && me.pub) || ""); setOn(true); setMsg(""); } }, [ask]);
+  useEffect(() => { if (ask) { setFirst(!!me && !me.pub); setA((me && me.pub) || ""); setOn(true); setMsg(""); } }, [ask]);
   if (!ONLINE || !ask || !me) return null;
-  const first = !me.pub, title = first ? tx("Scegli il nome pubblico") : tx("Mazzi pubblici");
+  const title = first ? tx("Scegli il nome pubblico") : tx("Mazzi pubblici");
   const send = async (e: any) => { e.preventDefault(); if (busy) return; setBusy(true); setMsg(await saveProfile(a.trim() === me.pub ? { auto: on } : { a: a.trim(), auto: on })); setBusy(false); };
   return <div className="modal" onClick={closeAsk}><div role="dialog" aria-modal="true" aria-label={title} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={closeAsk}><I n="x" /></button><h3>{title}</h3><p className="mut">{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</p><form className="pubx" onSubmit={send}><NameF v={a} set={setA} /><Sw label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />{msg ? <p className="acm" role="alert">{msg}</p> : null}<button type="submit" className="btn pri w" disabled={busy}>{first ? tx("Salva") : tx("Continua")}</button></form></div></div>;
 }

@@ -74,14 +74,14 @@ export function CommunityHost() {
     news = useNewsBusy();
   const [a, setA] = useState(""),
     [on, setOn] = useState(true),
+    [first, setFirst] = useState(false), // fissato all'apertura: salvando il nome il titolo non cambia mentre il riquadro si chiude
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => void whenIntroDone(startCommunity), []);
   useEffect(() => {
-    if (ask) setA((me && me.pub) || ""), setOn(true), setMsg("");
+    if (ask) setA((me && me.pub) || ""), setFirst(!!me && !me.pub), setOn(true), setMsg("");
   }, [ask]);
   if (!ONLINE) return null;
-  const first = !!me && !me.pub;
   const go = async () => {
     if (busy) return;
     setBusy(true);

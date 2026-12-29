@@ -1,6 +1,6 @@
 // Google finto per le prove (GOOGLE_PROVA): pagina con la scelta dell'account e scambio del codice con gli stessi controlli di quello vero.
 import http from "node:http"; import { createHash, randomBytes } from "node:crypto";
-const C = new Map(), WHO = { ada: "Ada Prova", bob: "Bob Prova" }, b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const C = new Map(), WHO = { ada: "Ada Prova", bob: "Bob Prova", mario: "Mario Rossi", luca: "Luca Verdi" }, b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 let storto = ""; // /storto/aud|iss|exp|nonce: documento sbagliato al prossimo accesso
 http.createServer((q, r) => {
   const u = new URL(q.url, "http://x"), P = u.searchParams; let t = "";

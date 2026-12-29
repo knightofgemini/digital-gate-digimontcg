@@ -23,7 +23,7 @@ const put = (x: Partial<List>) => {
 const get = () => L;
 const okPub = (x: any): x is Pub => !!x && typeof x.id === "string" && typeof x.n === "string" && typeof x.a === "string" && typeof x.l === "string" && x.t > 0;
 export async function loadPubs(force = false) {
-  if (!ONLINE || L.ph === "load" || (!force && L.ph === "ok" && Date.now() - at < 60e3)) return;
+  if (!ONLINE || L.ph === "load" || (!force && L.ph === "ok" && Date.now() - at < (L.l.length ? 15e3 : 3e3))) return;
   put({ ph: "load" });
   try {
     const r = await api("mazzi");
