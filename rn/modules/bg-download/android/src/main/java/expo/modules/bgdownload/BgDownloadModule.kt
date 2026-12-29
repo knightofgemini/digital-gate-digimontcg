@@ -30,8 +30,9 @@ class BgDownloadModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("BgDownload")
 
-    Function("start") { title: String, text: String ->
+    Function("start") { title: String, text: String, bytes: Double ->
       try {
+        if (Build.VERSION.SDK_INT >= 34) return@Function BgDownloadJob.begin(ctx, title, text, bytes.toLong()).also { Log.i("DGBG", "inizio (lavoro): " + it) }
         val i = Intent(ctx, BgDownloadService::class.java)
         i.putExtra("title", title)
         i.putExtra("text", text)
@@ -47,13 +48,15 @@ class BgDownloadModule : Module() {
 
     Function("update") { title: String, text: String, done: Int, total: Int ->
       try {
-        NotificationManagerCompat.from(ctx).notify(BgDownloadService.ID, BgDownloadService.build(ctx, title, text, done, total))
+        if (Build.VERSION.SDK_INT >= 34) main.post { BgDownloadJob.progress(title, text, done, total) }
+        else NotificationManagerCompat.from(ctx).notify(BgDownloadService.ID, BgDownloadService.build(ctx, title, text, done, total))
       } catch (e: Exception) {}
     }
 
     Function("stop") {
       try {
-        ctx.stopService(Intent(ctx, BgDownloadService::class.java))
+        if (Build.VERSION.SDK_INT >= 34) main.post { BgDownloadJob.end(ctx) }
+        else ctx.stopService(Intent(ctx, BgDownloadService::class.java))
       } catch (e: Exception) {}
       Log.i("DGBG", "fine")
     }

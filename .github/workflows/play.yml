@@ -90,7 +90,11 @@ jobs:
           no() { if grep -aqiE "$1" "${@:2}"; then echo "::error::trovato «$1»: non deve esserci"; exit 1; fi; echo "assente: $1"; }
           si() { grep -aq "$1" "${@:2}" || { echo "::error::manca «$1»"; exit 1; }; echo "presente: $1"; }
           no digimon /tmp/m.xml
-          no "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY" /tmp/m.xml
+          no "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY|permission\.FOREGROUND_SERVICE_" /tmp/m.xml
+          # tipi di servizio scritti dalle librerie (WorkManager): senza il permesso FOREGROUND_SERVICE_… non possono partire da Android 14. Nostri: nessuno
+          grep -E "<service[^>]*foregroundServiceType" /tmp/m.xml | sed 's/^ */servizio con tipo: /' || true
+          grep -o "<service[^>]*" /tmp/m.xml | grep foregroundServiceType | grep -q bgdownload && { echo "::error::tipo nel servizio dello scaricamento"; exit 1; } || true
+          si RUN_USER_INITIATED_JOBS /tmp/m.xml
           unzip -q -o DigitalGate.aab 'base/dex/*' 'base/assets/index.android.bundle' -d /tmp/x
           # R8 può cambiare il nome delle classi: si cerca il nome con cui il modulo si presenta all'app
           si PlayUpdate /tmp/x/base/dex/*.dex

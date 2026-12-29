@@ -40,3 +40,4 @@ export async function dropImgs(urls: string[]) { full = false; urls.forEach((u) 
 export async function dropKind(sub: "t" | "o") { full = false; [...HAVE].forEach((f) => f.indexOf(sub + "/") === 0 && HAVE.delete(f)); await sweep(); }
 export async function dropAll() { full = false; HAVE.clear(); try { await caches.delete("sito-img"); } catch {} }
 export async function loadVersions(): Promise<boolean> { await loadImages(); const ch = await B.loadVersions(); if (ch) await sweep(); return ch; }
+export const expire = (_ms?: number) => {}; // solo nell'app: nel browser le richieste rispondono sempre

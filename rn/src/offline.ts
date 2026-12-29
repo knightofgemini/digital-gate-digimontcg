@@ -14,7 +14,7 @@ import { Image } from "expo-image";
 import * as Network from "expo-network";
 import { BANNERS, CARDS, Card, NET, PRODUCTS, SETBY, SETS, cardsOfSet, errataKeys, hasErrata, hostSet, markText, onData } from "./data";
 import { NEWKEYS, News, NewsCard, NewsGroup } from "./dataupd";
-import { HAVE, dropAll, dropImgs, dropKind, fileOf, loadImages, loadVersions, saveImg, vurl } from "./imgstore";
+import { HAVE, dropAll, dropImgs, dropKind, expire, fileOf, loadImages, loadVersions, saveImg, vurl } from "./imgstore";
 import { toast } from "./toast";
 import { BGD } from "./bgdl";
 
@@ -223,9 +223,10 @@ export async function start(scope: string, quiet = false, newN?: number) {
   R.done = R.total - todo.length;
   emit();
   if (todo.length) {
-    // pochi file: il servizio in sottofondo non serve
-    if (BGD && todo.length >= 30)
-      BGD.start(tx("Scaricamento immagini · {0}", label(scope)), tx("Preparazione…"), quiet).then((ok) => {
+    // pochi file: il servizio in sottofondo non serve. Solo dopo un tocco dell'utente (28 dicembre 2026, regola di Google
+    // Play): aggiornamenti automatici e riprese all'avvio (quiet) scaricano ad app aperta
+    if (BGD && !quiet && todo.length >= 30)
+      BGD.start(tx("Scaricamento immagini · {0}", label(scope)), tx("Preparazione…"), todo.reduce((a, x) => a + x.w, 0)).then((ok) => {
         if (!ok) return;
         if (R.end) return BGD && BGD.stop(); // già finito mentre partiva
         R.bg = true;
@@ -284,6 +285,12 @@ export async function start(scope: string, quiet = false, newN?: number) {
       tick();
     }
   };
+  (async () => {
+    while (!R.end) {
+      await sleep(4500);
+      expire();
+    }
+  })();
   await Promise.all([0, 1, 2, 3, 4, 5].map(one));
   R.end = true;
   if (R.bg) {
@@ -321,6 +328,7 @@ export async function start(scope: string, quiet = false, newN?: number) {
 export function pause() {
   if (RUN && !RUN.end) {
     RUN.stop = true;
+    expire(8e3); // la pausa non aspetta un'immagine bloccata
     emit();
   }
 }
