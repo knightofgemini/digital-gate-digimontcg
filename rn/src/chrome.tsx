@@ -397,7 +397,7 @@ function curTab(path: string, from?: string): TabId | null {
   if (path.startsWith("/prodott")) return from === "coll" ? "coll" : "sets";
   if (path.startsWith("/carte")) return "cards";
   if (path.startsWith("/collezione")) return "coll";
-  if (path.startsWith("/mazz")) return "deck";
+  if (path.startsWith("/mazz") || path.startsWith("/condiviso")) return "deck";
   return null;
 }
 

@@ -65,6 +65,8 @@ async function call(path: string, body?: any): Promise<any> {
   const why = await r.json().then((x) => String(x.e || ""), () => "");
   throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no", why);
 }
+// per i mazzi degli utenti (net.ts)
+export const api = call;
 type Got = { u: User; d: Record<K, Doc>; v: Record<K, number> };
 async function read(): Promise<Got> {
   const a = Date.now(), x = await call("dati"), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off, d: any = {}, v: any = {};

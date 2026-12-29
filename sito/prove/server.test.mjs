@@ -138,3 +138,30 @@ test("app con Google: si torna nell'app con il codice", async () => {
   const no = (await giroG("no")).r; assert.match(no.t, /digitalgate:\/\/accesso\?esito=annullato&stato=/); assert.ok(!no.t.includes("codice="));
   for (const x of ["/api/entra?scopo=app", "/api/entra?scopo=app&s=" + hash(v) + "&stato=%22><script>", "/api/entra?scopo=app&s=x&stato=" + stato]) { const z = await go(x); assert.equal(esito(z), "errore"); assert.ok(!z.t.includes("digitalgate:")); }
 });
+// ---- mazzi pubblicati (29 dicembre 2026)
+const LI = Array.from({ length: 12 }, (_, i) => "BT1-0" + (10 + i) + "x4").join(".") + ".BT5-086_P1x2.ST1-01x4", MZ = (x = {}) => ({ m: "d1", n: "Greymon", a: "autore" + giro, l: LI, c: "BT5-086_P1", ...x });
+const elenco = async () => (await go("/api/mazzi")).j.m, uno = (id) => go("/api/mazzo?id=" + id);
+test("mazzi: pubblicare, aggiornare, togliere", async () => {
+  const a = await nuovo("pub"), b = await nuovo("pab"), A1 = "Autore" + giro;
+  assert.equal((await post("pubblica", MZ(), new Map())).s, 401); assert.equal((await go("/api/pubblicati")).s, 401);
+  const r = await post("pubblica", MZ({ a: A1, n: "  Grey\u202emon \n X " }), a.jar); assert.equal(r.s, 200, r.t);
+  const x = (await elenco()).find((y) => y.id === r.j.id); assert.deepEqual(Object.keys(x).sort(), ["a", "c", "id", "l", "n", "t"], "niente dati dell'account"); assert.equal(x.n, "Grey mon X"); assert.equal(x.a, A1);
+  assert.deepEqual((await go("/api/pubblicati", { jar: a.jar })).j, { a: A1, m: { d1: r.j.id } });
+  const k = await post("pubblica", MZ({ a: A1, n: "Nuovo" }), a.jar); assert.equal(k.j.id, r.j.id); assert.equal((await uno(r.j.id)).j.n, "Nuovo"); assert.equal((await uno(r.j.id)).j.t, x.t, "aggiornare non riporta in cima");
+  assert.equal((await post("pubblica", MZ({ a: A1.toUpperCase() }), b.jar)).j.e, "nome", "nome pubblico di un altro"); assert.equal((await post("pubblica", MZ({ a: a.n }), b.jar)).j.e, "nome", "nome utente di un altro");
+  assert.equal((await post("registra", { n: A1, p: K("x") }, new Map(), casa())).j.e, "nome", "nessuno si registra col nome pubblico di un altro");
+  await post("nascondi", { m: "d1" }, b.jar); assert.equal((await uno(r.j.id)).s, 200, "ognuno toglie solo i suoi"); await post("nascondi", { m: "d1" }, a.jar); assert.equal((await uno(r.j.id)).s, 404);
+});
+test("mazzi: dati sbagliati", async () => {
+  const a = await nuovo("sba"), bad = async (x) => (await post("pubblica", MZ({ a: "sba2" + giro, ...x }), a.jar));
+  for (const x of [{ l: "BT1-010x4" }, { l: LI + ".BT9-001x4" }, { l: "<b>" }, { l: 5 }, { l: null }, { n: "" }, { n: "x".repeat(61) }, { c: "<img>" }, { c: null }, { m: "" }, { m: 3 }]) assert.equal((await bad(x)).j.e, "dati", JSON.stringify(x));
+  assert.equal((await bad({ n: "guarda www.sito.it" })).j.e, "link"); for (const n of ["", "a b", "<b>", null]) assert.ok([400].includes((await bad({ a: n })).s), String(n));
+  assert.equal((await post("pubblica", MZ(), a.jar, { Origin: "https://altro.it" })).j.e, "origine"); assert.equal((await uno("' OR 1=1")).s, 404);
+});
+test("mazzi: segnalazioni ed eliminazione dell'account", async () => {
+  const a = await nuovo("seg"), id = (await post("pubblica", MZ({ a: a.n }), a.jar)).j.id, s = async (j) => assert.equal((await post("segnala", { id }, j)).s, 200);
+  assert.equal((await post("segnala", { id }, new Map())).s, 401); await s(a.jar);
+  const l = [await nuovo("se1"), await nuovo("se2"), await nuovo("se3")]; await s(l[0].jar); await s(l[0].jar); await s(l[1].jar); assert.equal((await uno(id)).s, 200, "ogni account conta una volta, l'autore no"); await s(l[2].jar); assert.equal((await uno(id)).s, 404);
+  await post("nascondi", { m: "d1" }, a.jar); assert.equal((await post("pubblica", MZ({ a: a.n }), a.jar)).j.e, "segnalato", "toglierlo e rimetterlo non lo fa tornare");
+  const z = await nuovo("zoe"), i2 = (await post("pubblica", MZ({ a: "zoe2" + giro }), z.jar)).j.id; assert.equal((await uno(i2)).s, 200); await post("elimina", { v: K("uno") }, z.jar); assert.equal((await uno(i2)).s, 404); assert.ok(!(await elenco()).some((x) => x.id === i2));
+});

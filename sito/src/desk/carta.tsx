@@ -7,6 +7,7 @@ import { NAVLIST, openSet } from "../nav";
 import { cmCovered, cmDate, cmOf, cmUrl, cmVal, bestVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurT, usePrices } from "../prices";
 import { QAItem, byRecent, qaFor, useQA } from "../qa";
 import { Rich, iconClass, kwJoin, kwNoRem } from "../rich";
+import { shareCard } from "../share";
 import { FavSheet } from "../FavSheet";
 import { CmMark, CtMark } from "../shops";
 import { S, owned, setQty, useStore } from "../store";
@@ -43,7 +44,7 @@ export default function Carta() {
   return (
     <div className="pg-card" style={{ "--c": t.cards[c.colors[0]] || t.line } as any}>
       <div className="wrap">
-        <header className="ch"><button className="ib" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><button className="sn" onClick={() => hs && openSet(hs.id)}><b>{hs ? hs.name : ""}</b>{hs && hs.n && num && num <= hs.n && c.code.split("-")[0] === hs.code ? <small>{tx("Carta ")}{num}{tx(" di ")}{hs.n}</small> : null}</button><span className="cnt">{list.length > 1 ? i + 1 + " / " + list.length : ""}</span></header>
+        <header className="ch"><button className="ib" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><button className="sn" onClick={() => hs && openSet(hs.id)}><b>{hs ? hs.name : ""}</b>{hs && hs.n && num && num <= hs.n && c.code.split("-")[0] === hs.code ? <small>{tx("Carta ")}{num}{tx(" di ")}{hs.n}</small> : null}</button><span className="cnt">{list.length > 1 ? i + 1 + " / " + list.length : ""}</span><button className="ib shr" aria-label={tx("Condividi")} title={tx("Condividi")} onClick={() => shareCard(c)}><I n="share" /></button></header>
         <div className="cc">
           <div className="lft">
             <div className="fan">{list[i - 1] ? <button className="pv" onClick={() => mv(-1)} aria-label={tx("Carta precedente")}><Img c={list[i - 1]} /></button> : null}{list[i + 1] ? <button className="nx" onClick={() => mv(1)} aria-label={tx("Carta successiva")}><Img c={list[i + 1]} /></button> : null}<div className="mn"><Img c={c} w={400} /></div>

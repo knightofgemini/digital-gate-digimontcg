@@ -129,7 +129,7 @@ async function boot() {
 
 // ---- server
 class Fail extends Error {
-  constructor(public kind: "net" | "full" | "no" | "old" | "out") {
+  constructor(public kind: "net" | "full" | "no" | "old" | "out", public why = "") {
     super(kind);
   }
 }
@@ -150,11 +150,14 @@ async function call(path: string, body?: any, t = tok): Promise<any> {
     } catch (e) {
       throw new Fail("net");
     }
-    throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no");
+    const why = await r.json().then((x: any) => String(x.e || ""), () => "");
+    throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no", why);
   } finally {
     clearTimeout(tm);
   }
 }
+// per i mazzi degli utenti (net.ts)
+export const api = (path: string, body?: any) => call(path, body);
 async function read(t = tok): Promise<Got> {
   const a = Date.now(), x = await call("dati", undefined, t), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off;
   const d: any = {}, v: any = {};

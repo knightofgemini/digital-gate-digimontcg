@@ -20,7 +20,7 @@ import { Cover, HIST, I, Img, KEEP, RARC, cx, go, it } from "./kit";
 import "./desk.css";
 
 export const NAV: [string, string][] = [["/", "Home"], ["/prodotti", tx("Prodotti")], ["/carte", tx("Carte")], ["/collezione", tx("Collezione")], ["/mazzi", tx("Mazzi")]];
-const active = (p: string) => (/^\/prodott/.test(p) ? "/prodotti" : /^\/cart/.test(p) ? "/carte" : /^\/(mazz|lista)/.test(p) ? "/mazzi" : /^\/coll/.test(p) ? "/collezione" : p === "/" ? "/" : "");
+const active = (p: string) => (/^\/prodott/.test(p) ? "/prodotti" : /^\/cart/.test(p) ? "/carte" : /^\/(mazz|lista|condiviso)/.test(p) ? "/mazzi" : /^\/coll/.test(p) ? "/collezione" : p === "/" ? "/" : "");
 
 function Search() {
   const [q, setQ] = useState("");

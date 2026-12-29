@@ -37,6 +37,14 @@ export function openCard(c: Card, list?: Card[], deck?: string) {
   NAVLIST = list && list.indexOf(c) >= 0 ? list : [c];
   router.push({ pathname: "/carta/[k]", params: deck ? { k: c.k, deck } : { k: c.k } });
 }
+// mazzo condiviso o pubblicato da un utente (29 dicembre 2026)
+export function openShared(id: string) {
+  router.push({ pathname: "/condiviso/[id]", params: { id } });
+}
+// Mazzi, scheda "Utenti"
+export function openUserDecks() {
+  router.navigate({ pathname: "/mazzi", params: { v: "utenti", t: String(Date.now()) } } as any);
+}
 export function openDeck(id: string) {
   router.push({ pathname: "/mazzo/[id]", params: { id } });
 }

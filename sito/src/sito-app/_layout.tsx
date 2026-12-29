@@ -37,6 +37,7 @@ function titleOf(p: string) {
   if (a === "prodotto") { const s = SETBY[id]; return s ? s.code + " " + s.name : tx("Prodotto"); }
   if (a === "carta") { const c = BYKEY[id]; return c ? c.name + " (" + c.code + ")" : tx("Carta"); }
   if (a === "mazzo" || a === "lista") { const d = deckById(id); return (a === "lista" ? tx("Lista degli acquisti") + " · " : "") + (d ? d.name : tx("Mazzo")); }
+  if (a === "condiviso") return tx("Mazzo");
   return TITLES[p] || "";
 }
 // pagina aperta da prima di una pubblicazione: se un suo file non c'è più si ricarica (al massimo una volta al minuto)

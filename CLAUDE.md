@@ -836,3 +836,12 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   Prove: `sito/prove/app-sync.mjs` (vero `sync.ts` contro il server locale), `prova-emulatore.yml` con "account" (`tools/rn_account.py`; la Home per ultima, perché spegne l'emulatore anche con il profilo vuoto). **Ordine di pubblicazione:
   prima il sito (`cloudflare`), poi l'app.** Da fare: Google con un tocco (Credential Manager; registrare solo l'impronta della chiave nuova, mai quella vecchia,
   che è pubblica).
+- **Condivisione e mazzi degli utenti (29 dicembre 2026, ramo `mazzi-utenti`, richiesta dell'utente)**: pulsante **Condividi** nella scheda carta e nei mazzi, app e sito
+  (`rn/src/share.ts`: foglio di condivisione del telefono, su computer link negli appunti). Link: `/card/CHIAVE`, `/shared/list?n=nome&l=lista&c=copertina` (tutto il mazzo
+  nell'indirizzo, senza account né server) e `/shared/CODICE` per i mazzi pubblicati. Lista compatta «BT1-010x4.BT5-086_P1x2» in `deckLink.ts`, **stesso formato controllato dal
+  server** (`LISTA`; prova `scripts/deck-link.test.mjs`). Pagina `app/condiviso/[id].tsx` (computer: `desk/utenti.tsx`): si guarda, si copia nei mazzi, si segnala.
+  **Mazzi degli utenti**: si pubblica solo a richiesta dal riquadro Condividi, con un account, solo mazzi validi; resta com'era finché non si preme Aggiorna. **Nome pubblico**
+  scelto dall'autore (tabella `autori`), mai quello di Google; non può essere il nome utente o pubblico di un altro. Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
+  utenti» nella Home (nascosta se non ce ne sono). Dati in `community.ts`; `net.ts` = come si parla col server (sul sito `sito/src/net.ts`). Server: `/api/mazzi`, `/api/mazzo`,
+  `/api/pubblicati`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (3 account diversi → nascosto, `via` = 1). Senza server (GitHub Pages) restano solo i link.
+  Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**

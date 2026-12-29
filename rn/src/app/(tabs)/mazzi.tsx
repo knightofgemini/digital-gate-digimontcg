@@ -2,7 +2,8 @@
 // la lista da incollare sotto i pulsanti), copertine dei mazzi a tutta larghezza con nome, colori, stato e avanzamento,
 // riquadro tratteggiato "Nuovo mazzo", nota sulle regole e la lista ban.
 import { tx } from "../../i18n";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text } from "../../Text";
 import { Image } from "expo-image";
@@ -14,6 +15,8 @@ import { S, useStore } from "../../store";
 import { FS, R, useTheme } from "../../theme";
 import { Screen, useBarState } from "../../chrome";
 import { Btn, ICO_PLUS, Progress } from "../../visual";
+import { ONLINE } from "../../net";
+import { PubList } from "../../userDecks";
 import { BanNote, DBadge, ImportPanel } from "../../deckui";
 
 export default function Mazzi() {
@@ -21,11 +24,30 @@ export default function Mazzi() {
   const bar = useBarState();
   useStore();
   const [imp, setImp] = useState(false);
+  // Personali / Utenti (29 dicembre 2026): dalla Home si arriva già su Utenti
+  const { v, t: at } = useLocalSearchParams<{ v?: string; t?: string }>();
+  const [users, setUsers] = useState(v === "utenti");
+  useEffect(() => {
+    if (v) setUsers(v === "utenti");
+  }, [v, at]);
   const decks = S.decks.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0));
   const create = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id);
   return (
     <Screen bs={bar} title="Deckbuilding">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: 28 }}>
+        {ONLINE ? (
+          <View accessibilityRole="tablist" style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2, marginBottom: 14 }}>
+            {([[false, tx("Personali")], [true, tx("Utenti")]] as [boolean, string][]).map(([u, l]) => {
+              const on = users === u;
+              return (
+                <Pressable key={l} onPress={() => setUsers(u)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 42, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: on ? t.surface : "transparent", boxShadow: on ? "0 1px 3px rgba(15,26,46,.15)" : undefined }}>
+                  <Text style={{ color: on ? t.ink : t.ink2, fontWeight: on ? "700" : "500", fontSize: 14.4, lineHeight: 20 }}>{l}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+        {users && ONLINE ? <PubList /> : <>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
           <Btn label={tx("Nuovo mazzo")} pri icon={ICO_PLUS} onPress={create} />
           <Btn label={tx("Importa")} onPress={() => setImp(true)} />
@@ -87,6 +109,7 @@ export default function Mazzi() {
           </Pressable>
         </View>
         <BanNote />
+        </>}
       </ScrollView>
     </Screen>
   );

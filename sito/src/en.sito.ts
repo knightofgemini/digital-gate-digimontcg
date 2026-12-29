@@ -110,7 +110,7 @@ export const EN_SITO: Record<string, string> = {
   "Digital Gate è un progetto amatoriale, non affiliato a Bandai. Qui c'è scritto quali dati usa il sito e perché.": "Digital Gate is a hobby project, not affiliated with Bandai. This page says which data the site uses and why.",
   "Contatti": "Contact",
   "Responsabile del sito: ": "Site owner: ",
-  "Ultimo aggiornamento: 27 dicembre 2026.": "Last updated: 27 December 2026.",
+  "Ultimo aggiornamento: 29 dicembre 2026.": "Last updated: 29 December 2026.",
   "Cerca, es. Blocker, security check": "Search, e.g. Blocker, security check",
   "Domande e risposte ufficiali, in inglese · aggiornate al ": "Official questions and answers · updated ",
   "Informazioni e backup": "About and backup",
@@ -308,4 +308,8 @@ export const EN_SITO: Record<string, string> = {
   "Scaricamento interrotto: spazio del browser esaurito.": "Download stopped: browser storage is full.",
   "Pagina non trovata": "Page not found",
   "Vai alla Home": "Go to Home",
+  "Segnalare il mazzo?": "Report the deck?",
+  "Togliere il mazzo dai mazzi degli utenti?": "Remove the deck from community decks?",
+  "Se pubblichi un mazzo": "If you publish a deck",
+  "Un mazzo è visibile agli altri solo se lo pubblichi. Tutti possono vedere il nome del mazzo, la lista, la data e il nome pubblico che scegli, non il nome o l'email di Google. Lo togli quando vuoi da Condividi, e sparisce se elimini l'account. Se segnali un mazzo, annotiamo quale account l'ha segnalato. I link condivisi contengono il mazzo nell'indirizzo, senza dati dell'account.": "Others can see a deck only if you publish it. Everyone can see the deck name, the list, the date and the public name you choose, not your Google name or email. You can remove it at any time from Share, and it disappears if you delete your account. If you report a deck, we record which account reported it. Shared links contain the deck in the address, with no account data.",
 };

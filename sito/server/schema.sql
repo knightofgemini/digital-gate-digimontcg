@@ -15,3 +15,9 @@ CREATE TABLE IF NOT EXISTS google (sub TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQU
 CREATE TABLE IF NOT EXISTS conferme (k TEXT PRIMARY KEY, fine INTEGER NOT NULL) WITHOUT ROWID;
 -- accesso dell'app: codici da usare una volta entro 2 minuti (k = impronta del codice, sfida = impronta del segreto che sta nel telefono)
 CREATE TABLE IF NOT EXISTS consegne (k TEXT PRIMARY KEY, uid TEXT NOT NULL, sfida TEXT NOT NULL, fine INTEGER NOT NULL) WITHOUT ROWID;
+-- mazzi pubblicati dagli utenti (29 dicembre 2026), uno per mazzo dell'account (did). l = lista compatta "BT1-010x4.BT5-086_P1x2" (rn/src/deckLink.ts),
+-- cop = versione in copertina; via = 1 nascosto dalle segnalazioni. nome = nome pubblico scelto dall'autore, mai preso da Google
+CREATE TABLE IF NOT EXISTS pubblici (id TEXT PRIMARY KEY, uid TEXT NOT NULL, did TEXT NOT NULL, nome TEXT NOT NULL, l TEXT NOT NULL, cop TEXT NOT NULL, t INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0, UNIQUE (uid, did));
+CREATE INDEX IF NOT EXISTS pubblici_t ON pubblici (via, t DESC);
+CREATE TABLE IF NOT EXISTS autori (uid TEXT PRIMARY KEY, nome TEXT NOT NULL, chiave TEXT NOT NULL UNIQUE) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS segnalazioni (id TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, uid)) WITHOUT ROWID;

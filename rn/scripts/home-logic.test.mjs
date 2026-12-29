@@ -148,16 +148,16 @@ test("tagli dell'editor: stesso centro e stessa altezza su riquadri di forma div
 
 // ---- Fase 2: ordine della Home secondo lo stato reale
 test("Home: profilo nuovo, novità prima degli inviti a cominciare", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "goal", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "users", "horizon", "goal", "deck"]);
 });
 test("Home: Ultime uscite sotto i contatori, poi mazzi → set → soglie", () => {
-  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"]);
+  assert.deepEqual(homeSections({ decks: 2, cards: 30, goals: 3, alerts: 1 }), ["hero", "collection", "recent", "deck", "goal", "alerts", "spoilers", "users", "horizon"]);
 });
 test("Home: carte senza set incompleti e senza mazzi, niente sezione vuota e primo mazzo in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "horizon", "deck"]);
+  assert.deepEqual(homeSections({ decks: 0, cards: 5, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "spoilers", "users", "horizon", "deck"]);
 });
 test("Home: solo un mazzo, nessuna carta: mazzo in alto, invito alla collezione in fondo", () => {
-  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "deck", "spoilers", "horizon", "goal"]);
+  assert.deepEqual(homeSections({ decks: 1, cards: 0, goals: 0, alerts: 0 }), ["hero", "collection", "recent", "deck", "spoilers", "users", "horizon", "goal"]);
 });
 test("Home: ogni sezione una volta sola in tutti gli stati", () => {
   for (const d of [0, 1]) for (const c of [0, 1]) for (const g of [0, 1]) for (const a of [0, 1]) {

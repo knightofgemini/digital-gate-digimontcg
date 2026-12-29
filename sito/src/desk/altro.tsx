@@ -51,7 +51,7 @@ export function Pers() {
       <section className="o"><h2>{tx("Nomi delle carte")}</h2><p className="mut">{tx("Visualizzazione nelle griglie.")}</p><div className="ops">{NAMES_MODES.map(([v, l, c]) => <button key={v} className={cx("op", n === v && "on")} onClick={() => setGridNamePref(v)}><div className={"nmx " + v}><i /><b>{v === "ellipsis" ? "Alphamon: Ou…" : v === "compact" ? "phamon: Ouryu" : "Alphamon: Ouryuken"}</b></div><b>{l}</b><small>{c}</small></button>)}</div></section></Set1>
   );
 }
-const EN: any = { collection: tx("Collezione"), recent: tx("Ultime uscite"), deck: tx("Riprendi il mazzo"), goal: tx("Set da completare"), alerts: tx("Soglia raggiunta"), spoilers: tx("Ultimi spoiler"), horizon: tx("All'orizzonte") };
+const EN: any = { collection: tx("Collezione"), recent: tx("Ultime uscite"), deck: tx("Riprendi il mazzo"), goal: tx("Set da completare"), alerts: tx("Soglia raggiunta"), spoilers: tx("Ultimi spoiler"), users: tx("Ultimi mazzi degli utenti"), horizon: tx("All'orizzonte") };
 export function ModHome() {
   const o = useHomeOrder(), [dr, setDr] = useState<any>(null), upd = (x: any) => setHomeOrder({ ...o, ...x });
   return (
@@ -59,7 +59,7 @@ export function ModHome() {
       <div className="mhr fix"><I n="grid" s={18} c="var(--ink2)" /><span><b>{tx("In evidenza")}</b><small>{tx("Sempre in cima.")}</small></span></div>
       {o.order.map((k, i) => { const h = o.hidden.includes(k); return <div key={k} className={cx("mhr", h && "hid", dr === k && "dr")} draggable onDragStart={() => setDr(k)} onDragEnd={() => setDr(null)} onDragOver={(e) => { e.preventDefault(); if (dr && dr !== k) upd({ auto: false, order: moveSection(o.order, dr, i) }); }}><em>⋮⋮</em><span><b>{EN[k]}</b></span><button className="ib" aria-label={h ? tx("Mostra") : tx("Nascondi")} onClick={() => upd({ hidden: h ? o.hidden.filter((x) => x !== k) : o.hidden.concat(k) })}><I n="eye" c={h ? "var(--line)" : "var(--cyan)"} /></button></div>; })}
       <button className="lk" onClick={() => setHomeOrder({ auto: true, order: EDIT_SECTIONS.slice(), hidden: [] })}>{tx("Ripristina ordine predefinito")}</button></div>
-      <div className="mprev"><div className="ph1" />{o.order.filter((k) => !o.hidden.includes(k)).map((k) => <div key={k} className={"mp " + k}><small>{EN[k]}</small><div>{Array.from({ length: k === "collection" ? 2 : k === "horizon" || k === "alerts" ? 4 : k === "deck" ? 3 : 7 }).map((_, i) => <i key={i} />)}</div></div>)}</div></div></Set1>
+      <div className="mprev"><div className="ph1" />{o.order.filter((k) => !o.hidden.includes(k)).map((k) => <div key={k} className={"mp " + k}><small>{EN[k]}</small><div>{Array.from({ length: k === "collection" ? 2 : k === "horizon" || k === "alerts" ? 4 : k === "deck" || k === "users" ? 3 : 7 }).map((_, i) => <i key={i} />)}</div></div>)}</div></div></Set1>
   );
 }
 const KINDS: ["t" | "hd", string, string][] = [["t", tx("Solo miniature"), tx("Carte in formato ridotto.")], ["hd", tx("Tutto in HD"), tx("Carte grandi, miniature, banner e confezioni.")]];

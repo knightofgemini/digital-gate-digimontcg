@@ -21,6 +21,7 @@ const NAMES: Record<EditSection, string> = {
   goal: tx("Set da completare"),
   alerts: tx("Soglia raggiunta"),
   spoilers: tx("Ultimi spoiler"),
+  users: tx("Ultimi mazzi degli utenti"),
   horizon: tx("All’orizzonte"),
 };
 const ROW = 60;

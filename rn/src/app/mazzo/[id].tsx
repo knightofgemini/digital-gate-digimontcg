@@ -8,7 +8,9 @@ import { Sheet, SheetScrollView } from "../../Sheet";
 import { DISPLAY, Text, TextInput } from "../../Text";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { Chevron, FilterIcon, SearchIcon, SquareBtn } from "../../BottomBar";
-import { Btn, ICO_PLUS, Panel, Progress } from "../../visual";
+import { ShareDeck } from "../../ShareDeck";
+import { dropPub } from "../../community";
+import { Btn, ICO_PLUS, ICO_SHARE, Panel, Progress } from "../../visual";
 import { FitText } from "../../fit";
 import { PULL_S, usePull } from "../../pull";
 import { BanNote, ConfirmBox, ImportPanel } from "../../deckui";
@@ -43,6 +45,7 @@ export default function Mazzo() {
   const [view, setView] = useState<"deck" | "stats">("deck");
   const [sel, setSel] = useState<string | null>(null);
   const [imp, setImp] = useState(false);
+  const [shr, setShr] = useState(false);
   const [cover, setCover] = useState(false);
   const [cfm, setCfm] = useState("");
   const [add, setAdd] = useState<Filters | null>(null);
@@ -190,6 +193,11 @@ export default function Mazzo() {
             onSubmitEditing={commitName}
             style={{ flex: 1, minWidth: 0, color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, paddingVertical: 6, borderBottomWidth: 1.5, borderStyle: "dashed", borderColor: nameFocus ? t.accent : "transparent" }}
           />
+          <Pressable onPress={() => (commitName(), setShr(true))} accessibilityRole="button" accessibilityLabel={tx("Condividi")} style={{ width: 44, height: 44, borderRadius: R.btn, alignItems: "center", justifyContent: "center" }}>
+            <Svg width={21} height={21} viewBox="0 0 24 24">
+              <Path d={ICO_SHARE} stroke={t.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </Svg>
+          </Pressable>
           <Pressable onPress={() => setActs(!acts)} accessibilityLabel={tx("{0} le azioni del mazzo: esporta, importa, svuota, copertina, elimina", (acts ? tx("Nascondi") : tx("Mostra")))} accessibilityState={{ expanded: acts }} style={{ width: 44, height: 44, borderRadius: R.btn, alignItems: "center", justifyContent: "center" }}>
             <Chevron color={t.ink} up={acts} />
           </Pressable>
@@ -404,6 +412,7 @@ export default function Mazzo() {
           }}
         />
       )}
+      <ShareDeck d={d} visible={shr} onClose={() => setShr(false)} />
       <CoverPicker visible={cover} d={d} onClose={() => setCover(false)} />
       <ConfirmBox
         visible={cfm === "empty"}
@@ -425,6 +434,7 @@ export default function Mazzo() {
         onClose={() => setCfm("")}
         onOk={() => {
           deleteDeck(d.id);
+          dropPub(d.id);
           router.back();
         }}
       />

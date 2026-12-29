@@ -1,5 +1,5 @@
 import { tx } from "../i18n";
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { BAN, BYCODE, BYKEY, CARDS, Card, deckable, maxCopies, normQ, relevance, verName } from "../data";
 import { banEffective, banNote, banSource, baseOf, codeTotal, deckAdd, deckById, deckColors, deckCurve, deckGroups, deckSet, deckState, deckStats, deckText, deleteDeck, dkGroups, inDeck, isEgg, newDeck, parseDeck } from "../decks";
@@ -13,7 +13,10 @@ import { useTheme } from "../theme";
 import { toast } from "../toast";
 import { Colors, FDrop, cnt } from "./flt";
 import { DeckCard } from "./home";
-import { Btn, Field, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it, useKept } from "./kit";
+import { ONLINE } from "../net";
+import { dropPub } from "../community";
+import { PubGrid, ShareBox } from "./utenti";
+import { Btn, Field, HIST, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it, useKept } from "./kit";
 
 function Imp({ label, done, close }: any) {
   const [t, setT] = useState("");
@@ -22,12 +25,14 @@ function Imp({ label, done, close }: any) {
 }
 export default function Mazzi() {
   useStore();
+  const { v, t: at } = useLocalSearchParams<any>(), [users, setUsers] = useKept("ut", v === "utenti");
+  useEffect(() => { if (v && !HIST.back) setUsers(v === "utenti"); }, [v, at]);
   const [imp, setImp] = useState(false), l = S.decks.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0)), mk = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id);
   return (
     <div className="wrap">
-      <Head title="Deckbuilding" sub={l.length + (l.length === 1 ? tx(" mazzo") : tx(" mazzi"))}><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><Btn pri icon="plus" onClick={mk}>{tx("Nuovo mazzo")}</Btn></Head>
-      <div className="dgrid">{l.map((d) => <DeckCard key={d.id} d={d} big />)}<button className="dkn big" onClick={mk}><I n="plus" s={30} c="var(--accent)" /><b>{tx("Nuovo mazzo")}</b></button></div>
-      <div className="ban3"><div><b>50</b><span>{tx("carte esatte nel mazzo principale")}</span></div><div><b>0–5</b><span>Digi-Egg</span></div><div><b>4</b><span>{tx("copie al massimo per numero di carta")}</span></div><div><b>{BAN.banned.length}</b><span>{tx("bandite · ")}{BAN.restricted.length}{tx(" limitate · ")}{BAN.pairs.length}{tx(" coppie vietate")}</span></div><p>{tx("Lista ban in vigore dal ")}{banEffective()}. <a href={banSource()} target="_blank" rel="noreferrer">{tx("Fonte ufficiale ↗")}</a></p></div>
+      <Head title="Deckbuilding" sub={users ? "" : l.length + (l.length === 1 ? tx(" mazzo") : tx(" mazzi"))}>{ONLINE ? <Seg big v={users} set={setUsers} opts={[[false, tx("Personali")], [true, tx("Utenti")]]} /> : null}<Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><Btn pri icon="plus" onClick={mk}>{tx("Nuovo mazzo")}</Btn></Head>
+      {users && ONLINE ? <PubGrid /> : <><div className="dgrid">{l.map((d) => <DeckCard key={d.id} d={d} big />)}<button className="dkn big" onClick={mk}><I n="plus" s={30} c="var(--accent)" /><b>{tx("Nuovo mazzo")}</b></button></div>
+      <div className="ban3"><div><b>50</b><span>{tx("carte esatte nel mazzo principale")}</span></div><div><b>0–5</b><span>Digi-Egg</span></div><div><b>4</b><span>{tx("copie al massimo per numero di carta")}</span></div><div><b>{BAN.banned.length}</b><span>{tx("bandite · ")}{BAN.restricted.length}{tx(" limitate · ")}{BAN.pairs.length}{tx(" coppie vietate")}</span></div><p>{tx("Lista ban in vigore dal ")}{banEffective()}. <a href={banSource()} target="_blank" rel="noreferrer">{tx("Fonte ufficiale ↗")}</a></p></div></>}
       {imp ? <Imp label={tx("Crea mazzo")} close={() => setImp(false)} done={(c: any) => { setImp(false); openDeck(newDeck(tx("Mazzo importato"), c).id); }} /> : null}
     </div>
   );
@@ -54,7 +59,7 @@ const avail = (d: any) => deckAvailability(d.cards, (k) => (BYKEY[k] ? BYKEY[k].
 export function Mazzo() {
   const { id } = useLocalSearchParams<any>(), t = useTheme();
   useStore();
-  const d = deckById(id), [imp, setImp] = useState(false), [cv, setCv] = useState(false), [cf, setCf] = useState(""), [sel, setSel] = useKept("sel", ""), [name, setName] = useState(d ? d.name : ""), [ov, setOv] = useState(false);
+  const d = deckById(id), [imp, setImp] = useState(false), [cv, setCv] = useState(false), [cf, setCf] = useState(""), [shr, setShr] = useState(false), [sel, setSel] = useKept("sel", ""), [name, setName] = useState(d ? d.name : ""), [ov, setOv] = useState(false);
   if (!d) return <div className="wrap"><p className="mut c">{tx("Mazzo non trovato.")}</p></div>;
   const st = deckStats(d), gs = dkGroups(d), cu = deckCurve(d), mxv = Math.max(1, ...cu.map((x) => x[1])), av = avail(d), cols = deckColors(d), tc = cols.reduce((a, b) => a + b[1], 0) || 1;
   const comp: any = { Digimon: 0, Tamer: 0, Option: 0, "Digi-Egg": 0 }; deckGroups(d).forEach(([, l]) => l.forEach((c) => (comp[isEgg(c) ? "Digi-Egg" : /^Digimon/.test(c.ct) ? "Digimon" : c.ct === "Tamer" ? "Tamer" : "Option"] += d.cards[c.k])));
@@ -65,7 +70,7 @@ export function Mazzo() {
       <Add d={d} />
       <div className={cx("dmain", ov && "ov")} onDragOver={(e) => { e.preventDefault(); setOv(true); }} onDragLeave={() => setOv(false)} onDrop={(e) => { setOv(false); const c = BYKEY[e.dataTransfer.getData("k")]; if (c) { const r = deckAdd(d, c, 1); if (!r.a) toast(r.er); } }}>
         <header className="dh"><button className="ib" aria-label={tx("Indietro")} onClick={() => router.navigate("/mazzi")}><I n="left" /></button><input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={tx("Nome del mazzo")} />
-          <div className="rt"><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(deckText(d)); toast(tx("Lista copiata negli appunti.")); }}>{tx("Esporta")}</Btn><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><button className="ib b" title="Modifica copertina" onClick={() => setCv(true)}><I n="img" /></button><button className="ib b" title={tx("Svuota o elimina")} onClick={() => setCf("del")}><I n="trash" c="var(--red)" /></button></div></header>
+          <div className="rt"><Btn icon="share" onClick={() => setShr(true)}>{tx("Condividi")}</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(deckText(d)); toast(tx("Lista copiata negli appunti.")); }}>{tx("Esporta")}</Btn><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><button className="ib b" title="Modifica copertina" onClick={() => setCv(true)}><I n="img" /></button><button className="ib b" title={tx("Svuota o elimina")} onClick={() => setCf("del")}><I n="trash" c="var(--red)" /></button></div></header>
         {gs.map(([g, l]) => <section className="dg1" key={g} id={"g-" + g}><h3>{g}<small>{l.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{l.map((c) => { const n = d.cards[c.k], k = Math.min(n, 4), have = owned(c); return (
           <div key={c.k} className={cx("pile", sel === c.k && "on")} style={{ width: 104 + (k - 1) * 15 }} onClick={() => setSel(sel === c.k ? "" : c.k)} title={c.name}><div className="pc">{Array.from({ length: k }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em>{sel === c.k ? <div className="pb"><Qty v={n} max={codeTotal(d, c.code) >= maxCopies(c)} set={(v) => { if (v < n) deckSet(d, c, v); else { const r = deckAdd(d, c, v - n); if (!r.a) toast(r.er); } }} /><button className="lk" onClick={(e) => { e.stopPropagation(); openCard(c, all, d.id); }}>{tx("Scheda")}</button></div> : null}</div><b>{c.name}</b><small className={have >= n ? "okc" : ""}>{have >= n ? tx("✓ posseduta") : tx("possedute {0} di {1}", have, n)}</small></div>); })}</div></section>)}
         {!gs.length ? <p className="mut c">{tx("Mazzo vuoto.")}</p> : null}
@@ -79,8 +84,9 @@ export function Mazzo() {
         <section><h5>{tx("Copie in collezione")}</h5><div className="copq"><p>{tx("Per giocare")}<b>{av.playable} / {av.required}</b></p><Line h={av.playable} n={av.required} c="var(--accent)" /><p>{tx("Versioni scelte")}<b>{av.exact} / {av.required}</b></p><Line h={av.exact} n={av.required} c="var(--cyan)" /></div><Btn className="w" onClick={() => go("/lista/" + d.id)}>{tx("Lista degli acquisti")}<I n="arrow" s={16} /></Btn></section>
       </aside>
       {imp ? <Imp label={tx("Sostituisci il contenuto")} close={() => setImp(false)} done={(c: any) => { d.cards = c; d.upd = Date.now(); saveDecks(); setImp(false); }} /> : null}
+      {shr ? <ShareBox d={d} close={() => setShr(false)} /> : null}
       {cv ? <div className="modal" onClick={() => setCv(false)}><div className="w" onClick={(e) => e.stopPropagation()}><h3>{tx("Copertina del mazzo")}</h3><div className="covs">{all.map((c) => <button key={c.k} onClick={() => { d.cover = c.k; saveDecks(); setCv(false); }}><Img c={c} w={120} /></button>)}</div></div></div> : null}
-      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>{tx("Svuotare o eliminare il mazzo?")}</h3><p className="mut">{tx("L'operazione è definitiva.")}</p><div className="rb"><Btn onClick={() => setCf("")}>{tx("Annulla")}</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>{tx("Svuota")}</Btn><Btn pri onClick={() => { deleteDeck(d.id); router.navigate("/mazzi"); }}>{tx("Elimina")}</Btn></div></div></div> : null}
+      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>{tx("Svuotare o eliminare il mazzo?")}</h3><p className="mut">{tx("L'operazione è definitiva.")}</p><div className="rb"><Btn onClick={() => setCf("")}>{tx("Annulla")}</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>{tx("Svuota")}</Btn><Btn pri onClick={() => { deleteDeck(d.id); dropPub(d.id); router.navigate("/mazzi"); }}>{tx("Elimina")}</Btn></div></div></div> : null}
     </div>
   );
 }

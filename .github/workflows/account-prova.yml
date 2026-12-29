@@ -27,6 +27,7 @@ jobs:
       - run: node --test sito/prove/server.test.mjs
       - run: node sito/prove/app-sync.mjs /tmp/wr
       - run: python3 sito/prove/account_e2e.py http://localhost:8788 /tmp/foto
+      - run: python3 sito/prove/mazzi_e2e.py http://localhost:8788 /tmp/foto/mazzi
       - run: python3 sito/prove/google_e2e.py http://localhost:8788 /tmp/foto/google
       - run: python3 sito/prove/lingua_e2e.py http://localhost:8788 /tmp/foto/lingua
       - uses: actions/upload-artifact@v4

@@ -20,6 +20,7 @@ import { setStatusBarStyle } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, useBarState } from "../../chrome";
 import { AlertModule, CollectionRow, DeckModule, GoalModule, HZ_SCROLL, Horizon, Recent, SpoilerRow, alertHits, heroScroll, spoilers, useAfterIntro, useHorizon } from "../../home";
+import { UserDecks } from "../../userDecks";
 import { HomeHero } from "../../homeHero";
 import { useHomePreset } from "../../homePreset";
 import { useTheme } from "../../theme";
@@ -130,6 +131,8 @@ export default function Home() {
           return <CollectionRow />;
         case "spoilers":
           return <SpoilerRow sp={sp} />;
+        case "users":
+          return <UserDecks cw={cw} />;
         case "recent":
           return <Recent cw={cw} />;
         case "horizon":

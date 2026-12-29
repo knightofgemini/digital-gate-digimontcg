@@ -144,7 +144,7 @@ export function cutLayout(r: CutRect, W: number, H: number, bw: number) {
 // recente), set da completare e soglie raggiunte; poi spoiler, uscite recenti e prodotti in arrivo; in fondo gli inviti
 // a cominciare ("Inizia la collezione", "Il tuo primo mazzo") solo quando mancano carte o mazzi.
 // Ogni sezione compare una volta sola; quelle vuote non compaiono.
-export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "recent" | "horizon";
+export type HomeSection = "hero" | "collection" | "deck" | "goal" | "alerts" | "spoilers" | "users" | "recent" | "horizon";
 export type HomeState = { decks: number; cards: number; goals: number; alerts: number };
 // 13 dicembre 2026 (Fase 2 del redesign immersivo, brief dell'utente): "Ultime uscite" subito sotto i contatori, poi
 // le sezioni secondo lo stato come prima (mazzi → set → soglie), poi spoiler e arrivi, inviti in fondo.
@@ -153,7 +153,7 @@ export function homeSections(s: HomeState): HomeSection[] {
   if (s.decks > 0) out.push("deck");
   if (s.cards > 0 && s.goals > 0) out.push("goal");
   if (s.alerts > 0) out.push("alerts");
-  out.push("spoilers", "horizon");
+  out.push("spoilers", "users", "horizon");
   if (s.cards === 0) out.push("goal");
   if (s.decks === 0) out.push("deck");
   return out;
@@ -208,7 +208,7 @@ export function heroLayout(preset: HomePreset, sw: number, sh: number): HeroLayo
 // sposta una sezione vale il suo ordine. Le sezioni nascoste non compaiono in nessuno dei due casi; una sezione senza
 // contenuto (es. Soglia raggiunta senza avvisi) non disegna niente ma tiene il suo posto.
 export type EditSection = Exclude<HomeSection, "hero">;
-export const EDIT_SECTIONS: EditSection[] = ["collection", "recent", "deck", "goal", "alerts", "spoilers", "horizon"];
+export const EDIT_SECTIONS: EditSection[] = ["collection", "recent", "deck", "goal", "alerts", "spoilers", "users", "horizon"];
 export type HomeOrder = { auto: boolean; order: EditSection[]; hidden: EditSection[] };
 export const DEFAULT_ORDER: HomeOrder = { auto: true, order: EDIT_SECTIONS.slice(), hidden: [] };
 // letto dal telefono: valori sconosciuti scartati, sezioni mancanti aggiunte in fondo, ognuna una volta sola

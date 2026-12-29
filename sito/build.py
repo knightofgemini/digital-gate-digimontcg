@@ -69,16 +69,16 @@ def addresses(app):
 
 # Indirizzi in inglese su digitalgate.app (27 dicembre 2026, richiesta dell'utente). Nel codice le pagine tengono i nomi dell'app: si cambiano
 # solo nella copia di lavoro. Chi apre un indirizzo italiano di prima passa a quello nuovo (REDIRECTS). GitHub Pages resta com'era.
-ROUTES = {"prodotti": "products", "prodotto": "product", "carte": "cards", "carta": "card", "collezione": "collection", "mazzi": "decks", "mazzo": "deck", "lista": "shopping-list",
+ROUTES = {"prodotti": "products", "prodotto": "product", "carte": "cards", "carta": "card", "collezione": "collection", "mazzi": "decks", "mazzo": "deck", "lista": "shopping-list", "condiviso": "shared",
     "regole": "rules", "scansiona": "scan", "personalizzazione": "customization", "modifica-home": "edit-home", "info": "about", "lingua": "language", "scarica": "download"}
 def routes(app):
     src, O = app / "src", "|".join(sorted(ROUTES, key=len, reverse=True))
     # confronti con una parte sola dell'indirizzo: uno per uno, e la pubblicazione si ferma se nel codice cambiano
-    ed = {"chrome.tsx": [("/^\\/(carta|scansiona)/", "/^\\/(card\\/|scan)/"), ('startsWith("/prodott")', 'startsWith("/product")'), ('startsWith("/mazz")', 'startsWith("/deck")')],
+    ed = {"chrome.tsx": [("/^\\/(carta|scansiona)/", "/^\\/(card\\/|scan)/"), ('startsWith("/prodott")', 'startsWith("/product")'), ('startsWith("/mazz")', 'startsWith("/deck")'), ('startsWith("/condiviso")', 'startsWith("/shared")')],
         "app/(tabs)/collezione.tsx": [("/^\\/prodott/", "/^\\/product/")], "app/(tabs)/carte.tsx": [("/^\\/prodott/", "/^\\/product/")],
-        "desk/shell.tsx": [("/^\\/prodott/", "/^\\/product/"), ("/^\\/cart/", "/^\\/card/"), ("/^\\/(mazz|lista)/", "/^\\/(deck|shopping-list)/")],
+        "desk/shell.tsx": [("/^\\/prodott/", "/^\\/product/"), ("/^\\/cart/", "/^\\/card/"), ("/^\\/(mazz|lista|condiviso)/", "/^\\/(deck|shopping-list|shared)/")],
         "desk/carta.tsx": [("/\\/carta\\/[^/]*$/", "/\\/card\\/[^/]*$/")],
-        "sito-app/_layout.tsx": [('a === "%s"' % x, 'a === "%s"' % ROUTES[x]) for x in ("prodotto", "carta", "mazzo", "lista")]}
+        "sito-app/_layout.tsx": [('a === "%s"' % x, 'a === "%s"' % ROUTES[x]) for x in ("prodotto", "carta", "mazzo", "lista", "condiviso")]}
     for f, l in ed.items():
         p = src / f; x = p.read_text(encoding="utf-8")
         for a, b in l:
@@ -125,6 +125,8 @@ HEADERS = """/img/t/*
   X-Robots-Tag: noindex
 /shopping-list/*
   X-Robots-Tag: noindex
+/shared/*
+  X-Robots-Tag: noindex
 /account
   X-Robots-Tag: noindex
 https://:progetto.pages.dev/*
@@ -134,7 +136,7 @@ https://:anteprima.:progetto.pages.dev/*
 """
 
 # carte, mazzi e liste non hanno un file loro: si apre la pagina del sito (con GitHub Pages passano da 404.html)
-REDIRECTS = "".join("/%s /%s 301\n" % x if x[0] not in ("prodotto", "carta", "mazzo", "lista") else "/%s/* /%s/:splat 301\n" % x for x in ROUTES.items()) + "/card/* / 200\n/deck/* / 200\n/shopping-list/* / 200\n"
+REDIRECTS = "".join("/%s /%s 301\n" % x if x[0] not in ("prodotto", "carta", "mazzo", "lista", "condiviso") else "/%s/* /%s/:splat 301\n" % x for x in ROUTES.items()) + "/card/* / 200\n/deck/* / 200\n/shopping-list/* / 200\n/shared/* / 200\n"
 
 def main():
     app = work / "rn"

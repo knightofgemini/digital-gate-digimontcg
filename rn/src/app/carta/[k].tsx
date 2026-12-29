@@ -1,6 +1,8 @@
 // Scheda carta (proposta "C - Carosello" dell'app attuale): con il dito a destra/sinistra la carta precedente/successiva
 // dell'elenco da cui è stata aperta; versioni come pulsanti; nome, codice e rarità; una riga di dati; tratti;
 // digievoluzioni ed effetti con le icone; prezzi; pre errata. Testi delle carte in inglese, etichette in italiano.
+import { ICO_SHARE } from "../../visual";
+import { shareCard } from "../../share";
 import { tx, lang } from "../../i18n";
 import { ReactNode, createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, BackHandler, Easing, Linking, PanResponder, PixelRatio, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -436,6 +438,11 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
             <Path d="M6 6l12 12M18 6L6 18" stroke={t.ink} strokeWidth={2} strokeLinecap="round" />
           </Svg>
         </Pressable>
+        <Pressable onPress={() => shareCard(c)} accessibilityRole="button" accessibilityLabel={tx("Condividi")} style={[headBtn(t), { marginLeft: -2 }]}>
+          <Svg width={20} height={20} viewBox="0 0 24 24">
+            <Path d={ICO_SHARE} stroke={t.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </Svg>
+        </Pressable>
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: "row", gap: 6 }}>
           <FavBig c={c} />
@@ -747,8 +754,8 @@ function countryName(cc?: string) {
 }
 
 const RARCOL: Record<string, string> = { C: "#9aa4b6", U: "#3fbf75", R: "#4c8dff", SR: "#b06bff", SEC: "#f2b230", UR: "#ff5470", P: "#2fc6c0" };
-// spazio lasciato ai lati del titolo dell'intestazione: margine destro 8 + due pulsanti da 44 + 6 fra loro
-const HEAD_SIDE = 8 + 44 * 2 + 6;
+// spazio lasciato ai lati del titolo dell'intestazione: margine sinistro 14 + due pulsanti da 44 (chiusura e condivisione) + 6 fra loro
+const HEAD_SIDE = 14 + 44 * 2 + 6;
 const headBtn = (t: any) => ({ width: 44, height: 44, borderRadius: R.btn, borderWidth: 1, borderColor: "transparent", alignItems: "center" as const, justifyContent: "center" as const });
 // titoletto delle sezioni (.fx h3)
 const H3 = (t: any) => ({ color: t.ink2, fontFamily: DISPLAY, fontWeight: "600" as const, fontSize: 12, letterSpacing: 1, textTransform: "uppercase" as const, marginBottom: 6 });

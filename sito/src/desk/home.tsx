@@ -9,7 +9,9 @@ import { HomeSection, dateParts, goals, orderedSections } from "../homeLogic";
 import { useHomeOrder } from "../homeOrder";
 import { useHomePreset } from "../homePreset";
 import { heroTint } from "../heroPalette";
-import { openCard, openDeck, openSet, openUpcoming } from "../nav";
+import { usePubs } from "../community";
+import { PubCard } from "./utenti";
+import { openCard, openDeck, openSet, openUpcoming, openUserDecks } from "../nav";
 import { eur, usePrices } from "../prices";
 import { S, collStats, setStats, useStore } from "../store";
 import { Cover, Cut, Dots, I, Img, Line, Row, Sec, cx, go, hasCut, it, mkOf, wideArt } from "./kit";
@@ -101,6 +103,11 @@ function Decks() {
     </Sec>
   );
 }
+function Users() {
+  const { l } = usePubs();
+  if (!l.length) return null;
+  return <Sec title={tx("Ultimi mazzi degli utenti")} link={tx("Tutti →")} onLink={openUserDecks}><Row w={300} gap={20}>{l.slice(0, 12).map((p) => <PubCard key={p.id} p={p} />)}</Row></Sec>;
+}
 function Spoil() {
   const sp = spoilers().slice(0, 18), cs = sp.map((x) => x.c);
   if (!sp.length) return null;
@@ -133,7 +140,7 @@ function Alerts() {
     </Sec>
   );
 }
-export const SECT: Record<HomeSection, () => any> = { hero: () => <Hero />, collection: Counts, recent: Recent, goal: Goals, deck: Decks, spoilers: Spoil, horizon: Horizon, alerts: Alerts };
+export const SECT: Record<HomeSection, () => any> = { hero: () => <Hero />, collection: Counts, recent: Recent, goal: Goals, deck: Decks, spoilers: Spoil, users: Users, horizon: Horizon, alerts: Alerts };
 export default function Home() {
   const st = useStore(), pv = usePrices(), ho = useHomeOrder();
   const o = useMemo(() => orderedSections(ho, { decks: S.decks.length, cards: collStats().copies, goals: goals(SETS, setStats(), (s) => !soonSet(s)).length, alerts: alertHits().length }), [st, pv, ho]);

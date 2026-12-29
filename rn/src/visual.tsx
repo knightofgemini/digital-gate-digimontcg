@@ -24,6 +24,7 @@ export const Spark = ({ color, size = 10 }: { color: string; size?: number }) =>
 );
 export const ICO_ARROW = "M5 12h14M13 6l6 6-6 6";
 export const ICO_PLUS = "M12 5v14M5 12h14";
+export const ICO_SHARE = "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4";
 
 // etichetta sul banner (.badge, .badge.new)
 export function Badge({ icon, text, isNew, small }: { icon: "clock" | "spark"; text: string; isNew?: boolean; small?: boolean }) {

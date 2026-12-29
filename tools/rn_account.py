@@ -181,6 +181,31 @@ def google():
     adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4")
 
 
+# mazzi degli utenti e condivisione (29 dicembre 2026): due mazzi pubblicati da altri, uno copiato, condiviso e pubblicato dall'app
+def lista(st, col):
+    D = json.load(open("src/data.json")); no = set(D["ban"]["banned"]) | set(D["ban"]["restricted"]) | set(re.findall(r"[A-Z]+\d*-\d+", json.dumps(D["ban"]["pairs"])))
+    l = [c[0] for c in D["cards"] if c[0].startswith(st + "-") and col in c[3].split("/") and c[4] != "Digi-Egg" and c[0] not in no][-13:]
+    return ".".join([l[0] + "x2"] + [c + "x4" for c in l[1:]] + [[c[0] for c in D["cards"] if c[4] == "Digi-Egg" and c[3] == col and c[0] not in no][-1] + "x4"])
+
+
+def condivide(foto):  # si apre il foglio di condivisione di Android
+    time.sleep(2); c = bool(re.search(r"Chooser|ResolverActivity|intentresolver", adb("shell", "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'"))); shot(foto); adb("shell", "input", "keyevent", "4"); time.sleep(2); return c
+
+
+def mazzi():
+    for chi, a, n, st, col in (("carla", "Kari_88", "SkullGreymon Control", "BT24", "Purple"), ("bruno", "Takuya", "Dual Revolution Rush", "BT25", "Red")):
+        log("   pubblicato:", Web(chi).get("/api/pubblica", {"m": "d1", "n": n, "a": a, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2]})[0])
+    link("mazzi?v=utenti", 10); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
+    tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); ok(find("^Segnala$", 1) or adb("shell", "input", "swipe", "540", "1900", "540", "300", "300") is not None and find("^Segnala$", 3), "pulsante Segnala"); adb("shell", "input", "swipe", "540", "400", "540", "2100", "200"); time.sleep(4); shot("m2_mazzo")
+    tap("^Condividi$"); ok(condivide("m3_condividi_link"), "foglio di condivisione del mazzo")
+    tap("^Copia nei mazzi$"); ok(find("^Nome del mazzo$"), "copiato e aperto nell'editor"); time.sleep(4); shot("m4_editor"); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro")
+    b = find("^Nome pubblico$"); f = b[-1][2]; adb("shell", "input", "tap", str((f[0] + f[2]) // 2), str((f[1] + f[3]) // 2)); time.sleep(2); adb("shell", "input", "text", "Ada.P"); time.sleep(1); shot("m6_tastiera"); tap("^Pubblica$"); time.sleep(1)
+    if not find("^Aggiorna$", 3): tap("^Pubblica$")
+    ok(find("^Aggiorna$", 4), "pubblicato dall'app"); shot("m7_pubblicato"); l = json.loads(W.get("/api/mazzi")[0])["m"]; ok(len(l) == 3 and l[0]["a"] == "Ada.P", "online: %s" % [(x["n"], x["a"]) for x in l])
+    tap("^Togli$"); ok(find("^Pubblica$", 5), "tolto"); ok(len(json.loads(W.get("/api/mazzi")[0])["m"]) == 2, "non è più online"); adb("shell", "input", "keyevent", "4"); time.sleep(1)
+    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); tap("^Condividi$"); ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
+
+
 # da un altro dispositivo, poi senza rete
 def altro_dispositivo():
     global K, W
@@ -221,11 +246,15 @@ def home():
     casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
     casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
     link("account"); tap("^Continua con Google$"); p = page("9099"); js(p, "document.getElementById('ada').click()"); ok(find("^Ada Prova$", 12), "di nuovo dentro")
+    for i in range(14):
+        if find("^Ultimi mazzi degli utenti$", 1): break
+        adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400"); time.sleep(1)
+    ok(find("^Ultimi mazzi degli utenti$", 2), "sezione nella Home"); time.sleep(4); shot("m10_home")
     casa("a5_home"); ok(find("^Account Ada Prova", 3), "iniziale in Home"); tap("^Impostazioni$"); time.sleep(1); shot("a5_impostazioni"); tap("^Tema chiaro"); adb("shell", "input", "keyevent", "4"); casa("a8_home_chiaro")
     adb("shell", "wm", "density", "480"); time.sleep(3); casa("a1_home_360")
 
 
-for f in (copie, google, altro_dispositivo, riapertura, uscita, eliminazione, home):
+for f in (copie, google, mazzi, altro_dispositivo, riapertura, uscita, eliminazione, home):
     log("--", f.__name__)
     if ok("x" in adb("shell", "wm", "size", t=20), "emulatore acceso"): passo(f)
     else: break

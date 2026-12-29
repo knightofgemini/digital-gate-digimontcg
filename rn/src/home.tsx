@@ -685,7 +685,7 @@ export function GoalModule({ cw }: { cw: number }) {
 // 16 dicembre 2026 (Fase 3, scelta dell'utente "Galleria"): tre carte del mazzo a ventaglio, stato, nome, cosa manca e
 // una barra a blocchi (10 blocchi da 5 carte per il mazzo, 5 per i Digi-Egg)
 const lvOf = (c: Card) => parseInt(String(c.lv || "").replace(/\D/g, ""), 10) || 0;
-function fanCards(d: Deck): Card[] {
+export function fanCards(d: Deck): Card[] {
   const cv = deckCover(d);
   const rest = Object.keys(d.cards)
     .map((k) => BYKEY[k])

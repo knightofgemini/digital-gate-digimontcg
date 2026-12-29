@@ -9,7 +9,7 @@ import { tx, dec, noteL, setLang } from "../src/i18n.ts";
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
 const root = path.join(import.meta.dirname, "..");
 const used = new Set();
-for (const f of walk(path.join(root, "src"))) if (!/(i18n|en)\.ts$/.test(f)) for (const m of fs.readFileSync(f, "utf8").matchAll(/\bL\(("(?:[^"\\]|\\.)*")/g)) used.add(JSON.parse(m[1]));
+for (const f of walk(path.join(root, "src"))) if (!/(i18n|en)\.ts$/.test(f)) for (const m of fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "").matchAll(/\btx\(("(?:[^"\\]|\\.)*")/g)) used.add(JSON.parse(m[1]));
 const holes = (s) => (s.match(/\{\d+\}/g) || []).sort().join();
 
 test("tutti i testi hanno la traduzione", () => assert.deepEqual([...used].filter((k) => EN[k] == null), []));
