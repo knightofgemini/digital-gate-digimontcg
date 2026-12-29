@@ -1,13 +1,13 @@
 // Mazzi degli utenti (29 dicembre 2026, richiesta dell'utente): ultimi mazzi pubblicati (Home e Mazzi), pagina di un mazzo condiviso, pubblicazione.
-// Un mazzo si pubblica solo su richiesta e resta com'era in quel momento finché non si aggiorna. Server: sito/server/_worker.js.
+// Di base tutti i mazzi completi di chi ha un account sono pubblici, con un nome inventato (vedi "pubblicazione automatica"). Server: sito/server/_worker.js.
 import { loc, tx } from "./i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
 import { decodeList, findPick } from "./deckLink";
 import { deckStats, newDeck } from "./decks";
-import { ONLINE, api, useMe } from "./net";
+import { ONLINE, SYNCED, api, deckStamp, patchUser, synced, useMe } from "./net";
 import { coverOf, listOf } from "./share";
-import { Deck, saveDecks } from "./store";
+import { Deck, S, saveDecks } from "./store";
 import { toast } from "./toast";
 
 // n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
@@ -60,10 +60,9 @@ export function pubDeck(p: { id: string; n: string; l: string; c?: string; t?: n
 }
 export function copyDeck(d: Deck): Deck {
   const n = newDeck(d.name, { ...d.cards });
-  if (d.cover) {
-    n.cover = d.cover;
-    saveDecks();
-  }
+  if (d.cover) n.cover = d.cover;
+  n.src = listOf(n); // finché resta uguale non si ripubblica come proprio
+  saveDecks();
   toast(tx("Mazzo copiato."));
   return n;
 }
@@ -90,17 +89,124 @@ export function useShared(q: { id?: string; n?: string; l?: string; c?: string }
   return { d: d && Object.keys(d.cards).length ? d : null, p, ph, retry: () => (setPh("load"), setGo((x) => x + 1)) };
 }
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/;
 const WHY: Record<string, string> = {
   nome: tx("Nome pubblico non disponibile. Scegline un altro."),
   autore: tx("Usa da 3 a 20 lettere e numeri, senza spazi."),
-  link: tx("Togli il link dal nome del mazzo."),
   attesa: tx("Troppi tentativi. Riprova domani."),
-  segnalato: tx("Mazzo rimosso dopo le segnalazioni degli utenti."),
   limite: tx("Limite giornaliero raggiunto. Riprova domani."),
 };
 const why = (e: any) => WHY[e.why] || (e.kind === "out" ? tx("Accesso scaduto. Accedi di nuovo.") : e.kind === "net" ? tx("Connessione non riuscita. Riprova.") : tx("Operazione non riuscita. Riprova più tardi."));
-// mazzo pubblicato da chi guarda: il suo codice nell'account, per toglierlo anche se qui non c'è più
+
+// ---- pubblicazione automatica (scelta dell'utente, 29 dicembre 2026: tutti i mazzi condivisi di base, con la possibilità di dire di no).
+// Un mazzo è pubblico se è completo e valido e non è stato escluso: d.vis 0 = mai, 1 = sempre, assente = scelta generale (auto dell'account).
+// Prima serve l'avviso (Ask): finché l'utente non preme Continua non si pubblica niente. Un mazzo copiato da un altro (d.src) resta fuori finché è uguale.
+// Si lavora solo con l'account tutto salvato; le date dei mazzi evitano che un dispositivo rimasto indietro copra una versione più nuova.
+type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number; x: number }>;
+export const shown = (d: Deck, auto: any) => (d.vis === 0 ? false : d.vis === 1 ? true : auto === true);
+const ready = (d: Deck) => !deckStats(d).problems.length;
+type Pub1 = { ask: boolean; m: Mine | null };
+let P: Pub1 = { ask: false, m: null },
+  asked = "",
+  sig = "",
+  tm: any = 0,
+  busy = false;
+const psubs = new Set<() => void>();
+const pput = (x: Partial<Pub1>) => {
+  P = { ...P, ...x };
+  psubs.forEach((f) => f());
+};
+const pget = () => P;
+export const usePublic = () => useSyncExternalStore((f) => (psubs.add(f), () => void psubs.delete(f)), pget, pget);
+export function planPublish(ms = 8000) {
+  clearTimeout(tm);
+  tm = setTimeout(reconcile, ms);
+}
+export function startCommunity() {
+  if (!ONLINE) return;
+  SYNCED.done = () => planPublish();
+  planPublish(3000);
+}
+async function reconcile() {
+  const me = synced();
+  if (!me || me.auto === undefined) return;
+  if (busy) return planPublish(3000);
+  if (me.auto === null) {
+    if (asked !== me.uid && S.decks.some((d) => ready(d) && d.vis !== 0 && d.src !== listOf(d))) (asked = me.uid), pput({ ask: true });
+    return;
+  }
+  const now = me.uid + me.auto + S.decks.map((d) => d.id + deckStamp(d.id)[0]).join();
+  if (now === sig) return;
+  busy = true;
+  let ch = 0,
+    fresh = 0;
+  try {
+    const m: Mine = (await api("pubblicati")).m;
+    for (const d of S.decks.slice()) {
+      const p = m[d.id];
+      if (p && p.x) continue;
+      if (!shown(d, me.auto)) {
+        if (p) await api("nascondi", { m: d.id }), delete m[d.id], ch++;
+        continue;
+      }
+      if (!ready(d)) continue;
+      const l = listOf(d),
+        c = coverOf(d),
+        g = Math.round(deckStamp(d.id)[0]);
+      if (p ? g <= p.g || (p.n === d.name && p.l === l && p.c === c) : d.src === l && d.vis !== 1) continue;
+      try {
+        const r = await api("pubblica", { m: d.id, n: d.name, l, c, g });
+        m[d.id] = { id: r.id, n: d.name, l, c, g, x: 0 };
+        ch++;
+        if (!p) fresh++;
+      } catch (e: any) {
+        if (e.why !== "link" && e.why !== "dati" && e.why !== "segnalato") throw e; // problema di questo mazzo: gli altri vanno avanti
+      }
+    }
+    // mazzi eliminati dall'account (la data resta, il mazzo no)
+    for (const did of Object.keys(m)) if (!m[did].x && deckStamp(did)[0] && !deckStamp(did)[1]) await api("nascondi", { m: did }), delete m[did], ch++;
+    sig = now;
+    pput({ m });
+    if (fresh) toast(fresh === 1 ? tx("Mazzo pubblicato.") : tx("{0} mazzi pubblicati.", fresh));
+  } catch (e) {
+    // si riprova al prossimo salvataggio o alla prossima apertura
+  }
+  busy = false;
+  if (ch) loadPubs(true);
+}
+// nome pubblico e scelta generale: avviso e pagina Account. Risponde "" oppure la frase da mostrare
+export async function saveProfile(x: { a?: string; auto?: boolean }): Promise<string> {
+  try {
+    patchUser(await api("profilo", x));
+  } catch (e) {
+    return why(e);
+  }
+  if (x.auto === false && S.decks.some((d) => d.vis === 1)) {
+    S.decks.forEach((d) => d.vis === 1 && delete d.vis); // dire di no vale per tutti; poi si può riaccendere un mazzo solo
+    saveDecks();
+  }
+  pput({ ask: false });
+  if (x.auto === false) loadPubs(true);
+  sig = "";
+  if (x.a) loadPubs(true);
+  planPublish(500);
+  return "";
+}
+export const closeAsk = () => pput({ ask: false });
+export const openAsk = () => pput({ ask: true });
+// un mazzo solo: visibile o no
+export function setVisible(d: Deck, on: boolean) {
+  d.vis = on ? 1 : 0;
+  saveDecks();
+  if (on) return;
+  toast(tx("Mazzo nascosto agli altri utenti."));
+  api("nascondi", { m: d.id }).then(() => loadPubs(true), () => {}); // subito; se manca la rete ci pensa reconcile
+}
+// riga di stato sotto l'interruttore di un mazzo: solo se serve
+export function visNote(d: Deck, m: Mine | null) {
+  return m && m[d.id] && m[d.id].x ? tx("Rimosso dopo le segnalazioni degli utenti.") : ready(d) ? "" : tx("Visibile quando il mazzo è completo.");
+}
+
+// ---- pagina di un mazzo pubblicato
 export function useMine(id: string) {
   const me = useMe(),
     uid = me ? me.uid : "",
@@ -110,7 +216,7 @@ export function useMine(id: string) {
     if (!uid || !id) return;
     let on = true;
     api("pubblicati").then(
-      (x) => on && setDid(Object.keys(x.m).find((k) => x.m[k] === id) || ""),
+      (x) => on && setDid(Object.keys(x.m).find((k) => x.m[k].id === id) || ""),
       () => {}
     );
     return () => void (on = false);
@@ -120,17 +226,15 @@ export function useMine(id: string) {
 export async function unpublish(did: string) {
   try {
     await api("nascondi", { m: did });
-    toast(tx("Mazzo tolto dai mazzi degli utenti."));
-    loadPubs(true);
-    return true;
   } catch (e) {
     toast(why(e));
     return false;
   }
-}
-// mazzo eliminato: si toglie anche da quelli pubblicati (in silenzio; se non riesce resta il pulsante nella sua pagina)
-export function dropPub(did: string) {
-  if (ONLINE) api("nascondi", { m: did }).then(() => loadPubs(true), () => {});
+  const d = S.decks.find((x) => x.id === did);
+  if (d) (d.vis = 0), saveDecks(); // altrimenti tornerebbe da solo
+  toast(tx("Mazzo nascosto agli altri utenti."));
+  loadPubs(true);
+  return true;
 }
 // segnalazione: risponde true se è stata mandata
 export async function reportDeck(id: string) {
@@ -142,44 +246,4 @@ export async function reportDeck(id: string) {
     toast(why(e));
     return false;
   }
-}
-// pubblicazione di un mazzo dal riquadro Condividi (app e sito)
-export function usePublish(d: Deck) {
-  const me = useMe(),
-    uid = me ? me.uid : "";
-  const [on, setOn] = useState<boolean | null>(null),
-    [a, setA] = useState(""),
-    [msg, setMsg] = useState(""),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!uid || !ONLINE) return;
-    let ok = true;
-    setOn(null);
-    api("pubblicati").then(
-      (x) => ok && (setOn(!!x.m[d.id]), setA((v) => v || x.a || (me && NAME.test(me.name) ? me.name : ""))),
-      (e) => ok && setMsg(why(e))
-    );
-    return () => void (ok = false);
-  }, [uid, d.id]);
-  const run = async (f: () => Promise<any>, done: boolean, txt: string) => {
-    if (busy) return;
-    setBusy(true);
-    setMsg("");
-    try {
-      await f();
-      setOn(done);
-      toast(txt);
-      loadPubs(true);
-    } catch (e) {
-      setMsg(why(e));
-    }
-    setBusy(false);
-  };
-  const send = () => {
-    if (deckStats(d).problems.length) return setMsg(tx("Completa il mazzo per pubblicarlo."));
-    if (!NAME.test(a.trim())) return setMsg(WHY.autore);
-    run(() => api("pubblica", { m: d.id, n: d.name, a: a.trim(), l: listOf(d), c: coverOf(d) }), true, on ? tx("Mazzo aggiornato.") : tx("Mazzo pubblicato."));
-  };
-  const remove = () => run(() => api("nascondi", { m: d.id }), false, tx("Mazzo tolto dai mazzi degli utenti."));
-  return { me, on, a, setA, msg, busy, send, remove };
 }

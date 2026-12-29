@@ -18,7 +18,8 @@ import { type Doc, type K, edit, join, none, pack, same, shift, toDoc, unpack } 
 import { S, STORE_HOOK, loadOk, putStore } from "./store";
 import { toast } from "./toast";
 
-export type User = { uid: string; name: string; pw: boolean; g: string };
+// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto)
+export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null };
 type Docs = Record<K, Doc>;
 type Got = { u: User; d: Docs; v: Record<K, number> };
 // ph: out = senza account, in = accesso in corso, on = dentro; ask = dati di un altro account nel telefono: decide l'utente
@@ -156,8 +157,15 @@ async function call(path: string, body?: any, t = tok): Promise<any> {
     clearTimeout(tm);
   }
 }
-// per i mazzi degli utenti (net.ts)
+// per i mazzi degli utenti (net.ts): richieste, data di un mazzo nell'account, "tutto salvato"
 export const api = (path: string, body?: any) => call(path, body);
+export const SYNCED = { done: () => {} };
+export const synced = () => (tok && A.ph === "on" && !A.err && !dirty() ? A.user : null);
+export const deckStamp = (id: string): [number, boolean] => [cur.decks.t[id] || 0, !!cur.decks.d[id]];
+export const patchUser = (x: Partial<User>) => {
+  if (A.user) put({ user: { ...A.user, ...x } });
+  store();
+};
 async function read(t = tok): Promise<Got> {
   const a = Date.now(), x = await call("dati", undefined, t), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off;
   const d: any = {}, v: any = {};
@@ -243,6 +251,7 @@ export function sync(fresh = false): Promise<void> {
       wait = 0;
       put({ err: "", dirty: dirty() });
       if (dirty()) plan(1500);
+      else SYNCED.done();
     } catch (e: any) {
       if (tok !== mine) return;
       if (e.kind === "out") {

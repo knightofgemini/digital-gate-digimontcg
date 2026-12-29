@@ -14,6 +14,7 @@ import { startArt } from "../homeArt";
 import { startDiciture } from "../diciture";
 import { NewsHost, showNews } from "../News";
 import { FavSheetHost } from "../FavSheet";
+import { CommunityHost } from "../Profile";
 import { loadThemePref, useTheme } from "../theme";
 import { FONTS } from "../Text";
 import { KbProbe, MoreSheet, TabBar, useTabPad } from "../chrome";
@@ -67,6 +68,7 @@ function PhoneRoot() {
       <ToastHost />
       <FavSheetHost />
       <NewsHost />
+      <CommunityHost />
       <Intro />
     </>
   );

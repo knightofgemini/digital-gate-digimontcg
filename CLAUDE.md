@@ -840,8 +840,11 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (`rn/src/share.ts`: foglio di condivisione del telefono, su computer link negli appunti). Link: `/card/CHIAVE`, `/shared/list?n=nome&l=lista&c=copertina` (tutto il mazzo
   nell'indirizzo, senza account né server) e `/shared/CODICE` per i mazzi pubblicati. Lista compatta «BT1-010x4.BT5-086_P1x2» in `deckLink.ts`, **stesso formato controllato dal
   server** (`LISTA`; prova `scripts/deck-link.test.mjs`). Pagina `app/condiviso/[id].tsx` (computer: `desk/utenti.tsx`): si guarda, si copia nei mazzi, si segnala.
-  **Mazzi degli utenti**: si pubblica solo a richiesta dal riquadro Condividi, con un account, solo mazzi validi; resta com'era finché non si preme Aggiorna. **Nome pubblico**
-  scelto dall'autore (tabella `autori`), mai quello di Google; non può essere il nome utente o pubblico di un altro. Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
+  **Mazzi degli utenti pubblici di base** (scelta dell'utente, 29 dicembre 2026: in questa fase servono tanti mazzi; prima era solo a richiesta): i mazzi completi e validi di chi ha un
+  account si pubblicano e si aggiornano da soli dopo ogni salvataggio (`reconcile` in `community.ts`). **Solo dopo l'avviso** «Mazzi pubblici» (`Profile.tsx`, `CommunityDesk`), con l'interruttore già
+  acceso: finché non si preme Continua il server rifiuta (`auto` vuoto → «consenso»). **Non togliere l'avviso**: il GDPR (art. 25) chiede un gesto della persona prima di rendere pubblici i suoi dati. Si dice di no per tutti (Account,
+  `auto`; il server toglie subito tutto) o per un mazzo (Condividi, `d.vis` 0/1). Copie di mazzi altrui (`d.src`) escluse finché uguali; `g` = data del mazzo, un dispositivo indietro non copre.
+  **Nome account** (nome utente o Google, lo vede solo l'utente) e **Nome pubblico** (tabella `autori`, inventato: `Agumon_4821`, modificabile, mai uguale a quello di un altro). Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
   utenti» nella Home (nascosta se non ce ne sono). Dati in `community.ts`; `net.ts` = come si parla col server (sul sito `sito/src/net.ts`). Server: `/api/mazzi`, `/api/mazzo`,
-  `/api/pubblicati`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (3 account diversi → nascosto, `via` = 1). Senza server (GitHub Pages) restano solo i link.
+  `/api/pubblicati`, `/api/profilo`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (3 account diversi → nascosto, `via` = 1). Senza server (GitHub Pages) restano solo i link.
   Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**

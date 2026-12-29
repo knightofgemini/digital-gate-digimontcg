@@ -14,7 +14,6 @@ import { toast } from "../toast";
 import { Colors, FDrop, cnt } from "./flt";
 import { DeckCard } from "./home";
 import { ONLINE } from "../net";
-import { dropPub } from "../community";
 import { PubGrid, ShareBox } from "./utenti";
 import { Btn, Field, HIST, Head, I, Img, Line, Qty, RARC, Seg, cx, go, it, useKept } from "./kit";
 
@@ -86,7 +85,7 @@ export function Mazzo() {
       {imp ? <Imp label={tx("Sostituisci il contenuto")} close={() => setImp(false)} done={(c: any) => { d.cards = c; d.upd = Date.now(); saveDecks(); setImp(false); }} /> : null}
       {shr ? <ShareBox d={d} close={() => setShr(false)} /> : null}
       {cv ? <div className="modal" onClick={() => setCv(false)}><div className="w" onClick={(e) => e.stopPropagation()}><h3>{tx("Copertina del mazzo")}</h3><div className="covs">{all.map((c) => <button key={c.k} onClick={() => { d.cover = c.k; saveDecks(); setCv(false); }}><Img c={c} w={120} /></button>)}</div></div></div> : null}
-      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>{tx("Svuotare o eliminare il mazzo?")}</h3><p className="mut">{tx("L'operazione è definitiva.")}</p><div className="rb"><Btn onClick={() => setCf("")}>{tx("Annulla")}</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>{tx("Svuota")}</Btn><Btn pri onClick={() => { deleteDeck(d.id); dropPub(d.id); router.navigate("/mazzi"); }}>{tx("Elimina")}</Btn></div></div></div> : null}
+      {cf ? <div className="modal" onClick={() => setCf("")}><div onClick={(e) => e.stopPropagation()}><h3>{tx("Svuotare o eliminare il mazzo?")}</h3><p className="mut">{tx("L'operazione è definitiva.")}</p><div className="rb"><Btn onClick={() => setCf("")}>{tx("Annulla")}</Btn><Btn onClick={() => { d.cards = {}; saveDecks(); setCf(""); }}>{tx("Svuota")}</Btn><Btn pri onClick={() => { deleteDeck(d.id); router.navigate("/mazzi"); }}>{tx("Elimina")}</Btn></div></div></div> : null}
     </div>
   );
 }

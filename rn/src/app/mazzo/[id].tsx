@@ -9,7 +9,6 @@ import { DISPLAY, Text, TextInput } from "../../Text";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { Chevron, FilterIcon, SearchIcon, SquareBtn } from "../../BottomBar";
 import { ShareDeck } from "../../ShareDeck";
-import { dropPub } from "../../community";
 import { Btn, ICO_PLUS, ICO_SHARE, Panel, Progress } from "../../visual";
 import { FitText } from "../../fit";
 import { PULL_S, usePull } from "../../pull";
@@ -434,7 +433,6 @@ export default function Mazzo() {
         onClose={() => setCfm("")}
         onOk={() => {
           deleteDeck(d.id);
-          dropPub(d.id);
           router.back();
         }}
       />

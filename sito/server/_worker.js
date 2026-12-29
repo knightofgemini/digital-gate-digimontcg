@@ -21,7 +21,7 @@ const bearer = (q) => { const m = /^Bearer ([\w-]{43})$/.exec(q.headers.get("Aut
 async function session(q, env) {
   const app = bearer(q), c = app || read(q, SESS);
   if (!/^[\w-]{43}$/.test(c)) return null;
-  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
+  const h = await sha(c), s = await env.DB.prepare("SELECT s.h AS sh, s.scade, u.*, g.sub AS gsub, g.mail AS gmail, a.nome AS pub, a.auto FROM sessioni s JOIN utenti u ON u.id = s.uid LEFT JOIN google g ON g.uid = u.id LEFT JOIN autori a ON a.uid = u.id WHERE s.h = ? AND s.scade > ?").bind(h, now()).first();
   return s ? { ...s, c, app: !!app } : null;
 }
 
@@ -196,11 +196,12 @@ async function takeOver(q, env, o) {
 
 // ---- dati
 async function load(env, s) {
+  if (!s.pub) s.pub = await alias(env, s);
   const { results } = await env.DB.prepare("SELECT k, j, v FROM dati WHERE uid = ?").bind(s.id).all(), d = {};
   results.forEach((x) => (d[x.k] = { j: x.j, v: x.v }));
   const h = {};
   if (s.scade < now() + LUNGA - 30 * DAY) { await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE h = ?").bind(now() + LUNGA, s.sh).run(); if (!s.app) h["Set-Cookie"] = cookie(SESS, s.c, LUNGA); }
-  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "" }, d, ora: Date.now() }, 200, h);
+  return json({ u: { uid: s.id, name: s.nome, pw: !!s.h, g: s.gsub ? s.gmail || "Google" : "", pub: s.pub, auto: s.auto == null ? null : !!s.auto }, d, ora: Date.now() }, 200, h);
 }
 // v = versione letta dalla pagina: se nel frattempo ha salvato un altro dispositivo non si scrive e il nome torna in "vecchi"
 async function save(env, s, o) {
@@ -220,9 +221,43 @@ async function save(env, s, o) {
   return json({ v, vecchi });
 }
 
-// ---- mazzi pubblicati (29 dicembre 2026): si leggono senza accesso, si pubblicano e si segnalano solo con un account.
+// ---- mazzi pubblicati (29 dicembre 2026): si leggono senza accesso, si pubblicano (da soli, se l'utente non dice di no) e si segnalano solo con un account.
 // Escono solo nome del mazzo, nome pubblico, lista e data: mai uid, nome utente o nome di Google
 const LISTA = /^[A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?x[1-9]\d?(\.[A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?x[1-9]\d?){0,59}$/, VERS = /^([A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?)?$/;
+// nome pubblico di partenza: un Digimon e quattro cifre
+const DIGI = "Agumon Gabumon Piyomon Tentomon Palmon Gomamon Patamon Tailmon Veemon Wormmon Hawkmon Armadimon Guilmon Terriermon Renamon Impmon Lopmon Calumon Dorumon Ryudamon Gaomon Lalamon Falcomon Kudamon Shoutmon Ballistamon Dorulumon Gumdramon Gammamon Angoramon Jellymon Betelgamon Koromon Tsunomon Tokomon Tanemon Motimon Pyocomon Greymon Garurumon Kabuterimon Togemon Ikkakumon Angemon Leomon Ogremon Devimon Andromon Monzaemon Numemon Etemon Whamon Wizardmon Growlmon Kyubimon Gargomon Stingmon Aquilamon Ankylomon Paildramon Silphymon Omnimon Alphamon Beelzemon".split(" ");
+async function alias(env, s) {
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = crypto.getRandomValues(new Uint32Array(2)), n = DIGI[a % DIGI.length] + "_" + (1000 + (b % 9000)), ch = n.toLowerCase();
+    if (await env.DB.prepare("SELECT 1 FROM utenti WHERE chiave = ?").bind(ch).first()) continue;
+    await env.DB.prepare("INSERT INTO autori (uid, nome, chiave) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT DO NOTHING").bind(s.id, n, ch, s.sh).run();
+    const x = await env.DB.prepare("SELECT nome FROM autori WHERE uid = ?").bind(s.id).first(); // anche se un altro dispositivo è arrivato prima
+    if (x) return x.nome;
+  }
+  return "";
+}
+// nome pubblico e scelta sulla pubblicazione automatica
+async function profile(q, env, s, o) {
+  const l = [];
+  if (o.a !== undefined) {
+    if (typeof o.a !== "string" || !NAME.test(o.a)) return json({ e: "autore" }, 400);
+    const ch = o.a.toLowerCase();
+    if (await env.DB.prepare("SELECT 1 FROM utenti WHERE chiave = ?1 AND id <> ?2 UNION ALL SELECT 1 FROM autori WHERE chiave = ?1 AND uid <> ?2").bind(ch, s.id).first()) return json({ e: "nome" }, 409);
+    if (!(await brake(env, [["a|" + s.id, 20, DAY]])).ok) return json({ e: "attesa" }, 403);
+    l.push(env.DB.prepare("UPDATE autori SET nome = ?, chiave = ? WHERE uid = ?").bind(o.a, ch, s.id));
+  }
+  if (o.auto !== undefined) {
+    if (typeof o.auto !== "boolean") return json({ e: "dati" }, 400); 
+    l.push(env.DB.prepare("UPDATE autori SET auto = ? WHERE uid = ?").bind(o.auto ? 1 : 0, s.id));
+    // dire di no toglie subito tutto, senza aspettare i dispositivi (i mazzi nascosti dalle segnalazioni restano segnati)
+    if (!o.auto) l.push(env.DB.prepare("DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ? AND via = 0)").bind(s.id), env.DB.prepare("DELETE FROM pubblici WHERE uid = ? AND via = 0").bind(s.id));
+  }
+  if (!l.length) return json({ e: "dati" }, 400);
+  if (!s.pub) await alias(env, s);
+  try { await env.DB.batch(l); } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return json({ e: "nome" }, 409); throw e; }
+  const x = await env.DB.prepare("SELECT nome, auto FROM autori WHERE uid = ?").bind(s.id).first();
+  return x ? json({ pub: x.nome, auto: x.auto == null ? null : !!x.auto }) : json({ e: "accesso" }, 401);
+}
 const QUANTI = 24, SEGNALI = 3, PUB = "SELECT p.id, p.nome AS n, a.nome AS a, p.l, p.cop AS c, p.t FROM pubblici p JOIN autori a ON a.uid = p.uid WHERE p.via = 0";
 const CORTA = { "Cache-Control": "public, max-age=30" };
 async function decks(env, u) {
@@ -234,47 +269,39 @@ async function deck(env, u) {
   const x = await env.DB.prepare(PUB + " AND p.id = ?").bind(u.searchParams.get("id") || "").first();
   return x ? json(x, 200, CORTA) : json({ e: "mazzo" }, 404);
 }
-// i mazzi pubblicati da chi chiede: { codice del mazzo nell'account: codice pubblico }
+// i mazzi pubblicati da chi chiede, per codice del mazzo nell'account; x = nascosto dalle segnalazioni
 async function mine(env, s) {
-  const [a, m] = await env.DB.batch([env.DB.prepare("SELECT nome FROM autori WHERE uid = ?").bind(s.id), env.DB.prepare("SELECT did, id FROM pubblici WHERE uid = ? AND via = 0").bind(s.id)]);
-  return json({ a: a.results[0] ? a.results[0].nome : "", m: Object.fromEntries(m.results.map((x) => [x.did, x.id])) });
+  const { results } = await env.DB.prepare("SELECT did, id, nome AS n, l, cop AS c, g, via AS x FROM pubblici WHERE uid = ?").bind(s.id).all();
+  return json({ m: Object.fromEntries(results.map(({ did, ...x }) => [did, x])) });
 }
-// pubblica o aggiorna (la data resta quella della prima volta: aggiornare non riporta in cima)
-async function publish(env, s, o) {
+// pubblica o aggiorna: la fa l'app o il sito da sé quando un mazzo completo cambia, ma solo dopo che l'utente ha visto l'avviso (auto non vuoto).
+// g = data del mazzo nell'account: una versione più vecchia, da un dispositivo rimasto indietro, non ne copre una più nuova
+async function publish(q, env, s, o) {
   const did = o.m, nome = typeof o.n === "string" ? o.n.replace(/[\p{C}\s]+/gu, " ").trim() : "", tot = LISTA.test(o.l) ? o.l.split(".").reduce((n, x) => n + +x.slice(x.lastIndexOf("x") + 1), 0) : 0;
-  if (typeof did !== "string" || !/^[\w-]{1,40}$/.test(did) || !nome || nome.length > 60 || tot < 50 || tot > 55 || typeof o.c !== "string" || !VERS.test(o.c)) return json({ e: "dati" }, 400);
+  if (typeof did !== "string" || !/^[\w-]{1,40}$/.test(did) || !nome || nome.length > 60 || tot < 50 || tot > 55 || typeof o.c !== "string" || !VERS.test(o.c) || !Number.isInteger(o.g) || o.g < 0) return json({ e: "dati" }, 400);
   if (/:\/\/|www\.|\.(com|net|org|it|gg|app)\b/i.test(nome)) return json({ e: "link" }, 400);
-  if (typeof o.a !== "string" || !NAME.test(o.a)) return json({ e: "autore" }, 400);
-  const ch = o.a.toLowerCase();
-  // il nome pubblico non può essere il nome utente né il nome pubblico di un altro
-  if (await env.DB.prepare("SELECT 1 FROM utenti WHERE chiave = ?1 AND id <> ?2 UNION ALL SELECT 1 FROM autori WHERE chiave = ?1 AND uid <> ?2").bind(ch, s.id).first()) return json({ e: "nome" }, 409);
-  const old = await env.DB.prepare("SELECT id, via FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
+  if (!s.pub || s.auto == null) return json({ e: "consenso" }, 403);
+  const t = Date.now(), old = await env.DB.prepare("SELECT id, via FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
   if (old && old.via) return json({ e: "segnalato" }, 403);
-  if (!(await brake(env, [["p|" + s.id, 30, DAY]])).ok) return json({ e: "attesa" }, 403);
-  const id = old ? old.id : rnd().slice(0, 12);
-  try {
-    // la sessione si ricontrolla nella scrittura: un account appena eliminato non lascia mazzi pubblicati
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO autori (uid, nome, chiave) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid) DO UPDATE SET nome = excluded.nome, chiave = excluded.chiave").bind(s.id, o.a, ch, s.sh),
-      env.DB.prepare("INSERT INTO pubblici (id, uid, did, nome, l, cop, t) SELECT ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid, did) DO UPDATE SET nome = excluded.nome, l = excluded.l, cop = excluded.cop").bind(id, s.id, did, nome, o.l, o.c, Date.now(), s.sh),
-    ]);
-  } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return json({ e: "nome" }, 409); throw e; }
+  if (!(await brake(env, [old ? ["w|" + s.id, 300, DAY] : ["p|" + s.id, 60, DAY]])).ok) return json({ e: "attesa" }, 403);
+  // la sessione si ricontrolla nella scrittura: un account appena eliminato non lascia mazzi pubblicati
+  await env.DB.prepare("INSERT INTO pubblici (id, uid, did, nome, l, cop, t, g) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid, did) DO UPDATE SET nome = excluded.nome, l = excluded.l, cop = excluded.cop, g = excluded.g WHERE excluded.g > pubblici.g AND pubblici.via = 0")
+    .bind(old ? old.id : rnd().slice(0, 12), s.id, did, nome, o.l, o.c, o.g ? Math.min(t, o.g) : t, o.g, s.sh).run();
   const x = await env.DB.prepare("SELECT id FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
   return x ? json({ id: x.id }) : json({ e: "accesso" }, 401);
 }
 // un mazzo nascosto dalle segnalazioni si svuota ma la riga resta, così non torna ripubblicandolo
-async function unpublish(env, s, o) {
+async function unpublish(q, env, s, o) {
   if (typeof o.m !== "string") return json({ e: "dati" }, 400);
   await env.DB.batch([
     env.DB.prepare("UPDATE pubblici SET nome = '', l = '', cop = '' WHERE uid = ? AND did = ? AND via = 1").bind(s.id, o.m),
     env.DB.prepare("DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ? AND did = ? AND via = 0)").bind(s.id, o.m),
     env.DB.prepare("DELETE FROM pubblici WHERE uid = ? AND did = ? AND via = 0").bind(s.id, o.m),
-    env.DB.prepare("DELETE FROM autori WHERE uid = ?1 AND NOT EXISTS (SELECT 1 FROM pubblici WHERE uid = ?1)").bind(s.id),
   ]);
   return json({});
 }
 // una segnalazione per account; alla terza il mazzo sparisce dagli elenchi
-async function report(env, s, o) {
+async function report(q, env, s, o) {
   if (typeof o.id !== "string") return json({ e: "dati" }, 400);
   if (!(await brake(env, [["s|" + s.id, 20, DAY]])).ok) return json({ e: "attesa" }, 403);
   await env.DB.batch([
@@ -283,7 +310,7 @@ async function report(env, s, o) {
   ]);
   return json({});
 }
-const PUBBLICI = { "/api/pubblica": publish, "/api/nascondi": unpublish, "/api/segnala": report };
+const PUBBLICI = { "/api/pubblica": publish, "/api/nascondi": unpublish, "/api/segnala": report, "/api/profilo": profile };
 async function api(q, env, u) {
   const p = u.pathname, m = q.method, free = { "/api/registra": register, "/api/entra": enter, "/api/recupera": recover, "/api/ritira": takeOver };
   if (m === "GET" && p === "/api/dati") { const s = await session(q, env); return s ? load(env, s) : json({ e: "accesso" }, 401); }
@@ -305,7 +332,7 @@ async function api(q, env, u) {
   const s = await session(q, env);
   if (!s) return json({ e: "accesso" }, 401);
   if (p === "/api/dati") return save(env, s, o);
-  if (PUBBLICI[p]) return PUBBLICI[p](env, s, o);
+  if (PUBBLICI[p]) return PUBBLICI[p](q, env, s, o);
   if (p === "/api/consegna") return handOver(env, s, o);
   if (p !== "/api/esci") return guarded(q, env, s, p, o);
   await env.DB.prepare("DELETE FROM sessioni WHERE h = ?").bind(s.sh).run();

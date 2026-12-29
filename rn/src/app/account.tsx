@@ -6,6 +6,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, View } from "react-nat
 import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
 import { Avatar } from "../Avatar";
+import { ProfileFields } from "../Profile";
 import { Screen, useBarState } from "../chrome";
 import { S, collStats, favCount, useStore } from "../store";
 import { answer, logout, openSite, startLogin, sync, syncText, useSync } from "../sync";
@@ -82,6 +83,7 @@ function User() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <Avatar name={u ? u.name : ""} size={60} />
         <View style={{ flex: 1 }}>
+          <Text style={{ color: t.ink2, fontSize: FS.sm }}>{tx("Nome account")}</Text>
           <Title>{u ? u.name : "Account"}</Title>
           {u && u.g ? <Text style={{ color: t.ink2, fontSize: FS.sm, marginTop: 2 }}>{"Google · " + u.g}</Text> : null}
         </View>
@@ -104,6 +106,7 @@ function User() {
           </Pressable>
         ))}
       </View>
+      <ProfileFields />
       <Btn label={tx("Gestisci account")} icon={IC.user} height={H} onPress={() => openSite("/account")} />
       <Privacy />
       <Btn label={tx("Esci")} icon={IC.out} height={H} style={{ marginTop: 10 }} onPress={() => logout()} />

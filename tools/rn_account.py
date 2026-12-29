@@ -193,23 +193,24 @@ def condivide(foto):  # si apre il foglio di condivisione di Android
 
 
 def mazzi():
+    on = lambda: [(x["n"], x["a"]) for x in json.loads(W.get("/api/mazzi")[0])["m"]]
     for chi, a, n, st, col in (("carla", "Kari_88", "SkullGreymon Control", "BT24", "Purple"), ("bruno", "Takuya", "Dual Revolution Rush", "BT25", "Red")):
-        log("   pubblicato:", Web(chi).get("/api/pubblica", {"m": "d1", "n": n, "a": a, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2]})[0])
+        w = Web(chi); w.dati(); w.get("/api/profilo", {"a": a, "auto": True})
+        log("   pubblicato:", w.get("/api/pubblica", {"m": "d1", "n": n, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2], "g": int(time.time() * 1000)})[0])
     link("mazzi?v=utenti", 10); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
     tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); time.sleep(4); shot("m2_mazzo")
-    for i in range(5): adb("shell", "input", "swipe", "540", "1900", "540", "300", "250"); time.sleep(1)
-    ok(find("^Segnala$", 3), "pulsante Segnala"); shot("m2_fondo")
-    for i in range(6): adb("shell", "input", "swipe", "540", "500", "540", "2000", "250"); time.sleep(1)
     tap("^Condividi$"); ok(condivide("m3_condividi_link"), "foglio di condivisione del mazzo")
-    tap("^Copia nei mazzi$"); ok(find("^Nome del mazzo$"), "copiato e aperto nell'editor"); time.sleep(4); shot("m4_editor"); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro")
-    b = find("^Nome pubblico$"); f = b[-1][2]; adb("shell", "input", "tap", str((f[0] + f[2]) // 2), str((f[1] + f[3]) // 2)); time.sleep(2); adb("shell", "input", "text", "Ada.P"); time.sleep(1); shot("m6_tastiera"); tap("^Pubblica$"); time.sleep(1)
-    if not find("^Aggiorna$", 3): tap("^Pubblica$")
-    ok(find("^Aggiorna$", 4), "pubblicato dall'app"); shot("m7_pubblicato"); l = json.loads(W.get("/api/mazzi")[0])["m"]; ok(len(l) == 3 and l[0]["a"] == "Ada.P", "online: %s" % [(x["n"], x["a"]) for x in l])
-    tap("^Togli$"); ok(find("^Pubblica$", 5), "tolto"); ok(len(json.loads(W.get("/api/mazzi")[0])["m"]) == 2, "non è più online")
-    for i in range(3):  # prima la tastiera, poi il riquadro
+    # un mazzo di Ada fatto sul sito: nell'app compare l'avviso, e solo dopo Continua diventa pubblico
+    x = W.dati(); D = json.load(open("src/data.json")); ids = {c[0]: c[16] + "|" + c[0] for c in D["cards"]}; cs = {ids[k.rsplit("x", 1)[0]]: int(k.rsplit("x", 1)[1]) for k in lista("BT26", "Green").split(".")}
+    log("   mazzo dal sito:", W.get("/api/dati", {"u": x["u"]["uid"], "d": {"decks": {"j": json.dumps({"d": {"d9": {"id": "d9", "name": "Foresta", "cards": cs, "upd": x["ora"]}}, "t": {"d9": x["ora"]}}), "v": x["d"].get("decks", {"v": 0})["v"]}}})[0], x["u"].get("pub"))
+    adb("shell", "input", "keyevent", "3"); time.sleep(63); link("mazzi", 14); ok(find("^Mazzi pubblici$", 10), "avviso"); time.sleep(1); shot("m4_avviso"); ok(len(on()) == 2, "prima di Continua niente è pubblico"); ok(find("^" + x["u"]["pub"] + "$", 2), "nome inventato: " + x["u"]["pub"])
+    tap("^Continua$"); time.sleep(6); l = on(); ok(("Foresta", x["u"]["pub"]) in l and len(l) == 3, "pubblicato da solo: %s" % l)
+    link("mazzo/d9", 8); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro"); tap("^Visibile agli altri utenti$"); time.sleep(5); ok(len(on()) == 2, "interruttore spento: nascosto"); shot("m6_nascosto")
+    for i in range(3):
         if not find("^Condividi il mazzo$", 1): break
         adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
-    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); log("   Condividi:", [n[2] for n in find("^Condividi$")]); tap("^Condividi$", -1);  # il primo può essere quello della pagina sotto la scheda
+    link("account", 5); ok(find("^Nome account$") and find("^Nome pubblico$"), "nomi nella pagina Account"); shot("m7_account")
+    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); tap("^Condividi$", -1)  # il primo può essere quello della pagina sotto la scheda
     ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
 
 

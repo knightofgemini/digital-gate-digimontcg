@@ -64,9 +64,9 @@ export default function Condiviso() {
                 </View>
               </View>
             ))}
-            {p && me ? <Btn label={did ? tx("Togli dai mazzi degli utenti") : tx("Segnala")} danger={!!did} style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk(did ? "via" : "seg")} /> : null}
+            {p && me ? <Btn label={did ? tx("Nascondi agli altri utenti") : tx("Segnala")} danger={!!did} style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk(did ? "via" : "seg")} /> : null}
             <ConfirmBox visible={ask === "seg"} title={[tx("Segnalare il mazzo "), d.name, "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportDeck(p.id)} />
-            <ConfirmBox visible={ask === "via"} title={[tx("Togliere il mazzo "), d.name, "?"]} text={tx("Non sarà più visibile agli altri utenti.")} ok={tx("Togli")} onClose={() => setAsk("")} onOk={() => unpublish(did).then((ok) => ok && back())} />
+            <ConfirmBox visible={ask === "via"} title={[tx("Nascondere il mazzo "), d.name, "?"]} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} onClose={() => setAsk("")} onOk={() => unpublish(did).then((ok) => ok && back())} />
           </>
         )}
       </ScrollView>

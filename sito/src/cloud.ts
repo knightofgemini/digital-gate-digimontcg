@@ -15,7 +15,8 @@ import { toast } from "./toast";
 
 type Data = { qty: Record<string, number>; fav: any; decks: any[] };
 // pw = ha nome utente e password; g = email dell'account Google collegato ("" = nessuno)
-export type User = { uid: string; name: string; pw: boolean; g: string };
+// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto)
+export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null };
 export type Cloud = { ph: "guest" | "load" | "on"; user: User | null; dirty: boolean; err: "" | "net" | "full" | "no"; at: number; ask: boolean; old: Data | null; rec: string };
 const C: any = CFG;
 export const CLOUD = !!C.attivo;
@@ -37,8 +38,8 @@ const put = (x: Partial<Cloud>) => { S = { ...S, ...x }; subs.forEach((f) => f()
 const get = () => S;
 export const useCloud = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get);
 export const askLogin = (ask: boolean) => put({ ask });
-export const forgetRec = () => put({ rec: "" });
-export const forgetOld = () => put({ old: null });
+export const forgetRec = () => { put({ rec: "" }); SYNCED.done(); };
+export const forgetOld = () => { put({ old: null }); SYNCED.done(); };
 const dirtyKeys = () => KS.filter((k) => !same(cur[k], base[k]));
 
 // ---- al posto di AsyncStorage (solo per store.ts)
@@ -65,8 +66,12 @@ async function call(path: string, body?: any): Promise<any> {
   const why = await r.json().then((x) => String(x.e || ""), () => "");
   throw new Fail(r.status === 401 ? "out" : r.status === 429 ? "full" : r.status >= 500 ? "net" : "no", why);
 }
-// per i mazzi degli utenti (net.ts)
+// per i mazzi degli utenti (net.ts): richieste, data di un mazzo nell'account, "tutto salvato"
 export const api = call;
+export const SYNCED = { done: () => {} };
+export const synced = () => (S.user && S.ph === "on" && !S.err && !S.dirty && !S.rec && !S.old ? S.user : null);
+export const deckStamp = (id: string): [number, boolean] => [cur.decks.t[id] || 0, !!cur.decks.d[id]];
+export const patchUser = (x: Partial<User>) => { if (S.user) put({ user: { ...S.user, ...x } }); };
 type Got = { u: User; d: Record<K, Doc>; v: Record<K, number> };
 async function read(): Promise<Got> {
   const a = Date.now(), x = await call("dati"), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off, d: any = {}, v: any = {};
@@ -120,7 +125,7 @@ export function sync(fresh = false, got?: any): Promise<void> {
       }
       wait = 0;
       if (S.user) put({ ph: "on", err: "", at: Date.now(), dirty: dirtyKeys().length > 0 });
-      if (S.dirty) later(1500);
+      if (S.dirty) later(1500); else SYNCED.done();
     } catch (e: any) {
       if (e.kind === "out") { expired(); return; }
       const err = e.kind === "full" || e.kind === "no" ? e.kind : "net";

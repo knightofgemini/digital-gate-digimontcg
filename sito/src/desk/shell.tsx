@@ -10,6 +10,7 @@ import { useHomePreset } from "../homePreset";
 import { NEWS_HOOK } from "../offline";
 import { CLOUD } from "../cloud";
 import { AccBtn } from "./account";
+import { CommunityDesk } from "./utenti";
 import { Bell, deskNews } from "./news";
 import { openCard, openSet } from "../nav";
 import { useStore } from "../store";
@@ -110,7 +111,7 @@ export function DeskRoot() {
       <Bar over={p === "/" && hp !== "gallery"} />
       <main className={cx(p === "/" && "home")}><Slot /></main>
       <footer className="foot"><div><span><b>Digital Gate</b>{tx(" · catalogo non ufficiale del Digimon Card Game")}</span><nav><button onClick={() => go("/regole")}>{tx("Regole")}</button><button onClick={() => go("/info")}>{tx("Informazioni")}</button><button onClick={() => go("/scarica")}>{tx("App per Android")}</button>{CLOUD ? <button onClick={() => go("/privacy")}>Privacy</button> : null}</nav><small>{tx("Immagini e marchi © Bandai, Akiyoshi Hongo, Toei Animation.")}</small></div></footer>
-      <ToastHost /><FavSheetHost />
+      <ToastHost /><FavSheetHost /><CommunityDesk />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 // Mazzi degli utenti e condivisione su computer (29 dicembre 2026): stessi dati e regole dell'app (community.ts, share.ts)
 import { tx } from "../i18n";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { Pub, copyDeck, loadPubs, morePubs, pubDate, pubDeck, reportDeck, unpublish, useMine, usePublish, usePubs, useShared } from "../community";
+import { Pub, closeAsk, copyDeck, loadPubs, morePubs, openAsk, pubDate, pubDeck, reportDeck, saveProfile, setVisible, shown, startCommunity, unpublish, useMine, usePublic, usePubs, useShared, visNote } from "../community";
 import { deckColors, deckCover, deckState, deckStats, dkGroups } from "../decks";
-import { ONLINE } from "../net";
+import { ONLINE, useMe } from "../net";
+import { toast } from "../toast";
 import { openCard, openDeck, openShared } from "../nav";
 import { shareDeck } from "../share";
 import { useStore } from "../store";
@@ -24,19 +25,32 @@ export function PubGrid() {
   if (!l.length) return <div className="emp"><p className="mut">{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</p>{ph === "err" ? <div><Btn onClick={() => loadPubs(true)}>{tx("Riprova")}</Btn></div> : null}</div>;
   return <><div className="dgrid">{l.map((p) => <PubCard key={p.id} p={p} big />)}</div>{more ? <div className="emp"><div><Btn onClick={morePubs}>{tx("Mostra altri")}</Btn></div></div> : null}</>;
 }
-function Publish({ d }: { d: any }) {
-  const p = usePublish(d), wait = p.busy || p.on == null;
-  return (
-    <section className="pubx"><h4>{tx("Mazzi degli utenti")}</h4>
-      {!p.me ? <Btn className="w" onClick={() => go("/account")}>{tx("Accedi per pubblicare")}</Btn> : <form onSubmit={(e) => { e.preventDefault(); if (!wait) p.send(); }}>
-        <label className="acf"><span>{tx("Nome pubblico")}</span><div className="fld"><input value={p.a} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => p.setA(e.target.value)} /></div></label>
-        {p.msg ? <p className="acm" role="alert">{p.msg}</p> : null}
-        <div className="rb">{p.on ? <button type="button" className="btn dng" disabled={wait} onClick={p.remove}>{tx("Togli")}</button> : null}<button type="submit" className="btn" disabled={wait}>{p.on ? tx("Aggiorna") : tx("Pubblica")}</button></div></form>}
-    </section>
-  );
+const Sw = ({ label, sub, on, set }: { label: string; sub?: string; on: boolean; set: (v: boolean) => void }) => <label className="sw"><span><b>{label}</b>{sub ? <small>{sub}</small> : null}</span><input type="checkbox" role="switch" checked={on} onChange={() => set(!on)} /><i /></label>;
+const NameF = ({ v, set, children }: any) => <label className="acf"><span>{tx("Nome pubblico")}</span><div className="pnm"><div className="fld"><input value={v} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => set(e.target.value)} /></div>{children}</div></label>;
+function Visible({ d, close }: { d: any; close: () => void }) {
+  const me = useMe(), { m } = usePublic(); useStore();
+  if (!me) return <Btn className="w" onClick={() => go("/account")}>{tx("Accedi per pubblicare")}</Btn>;
+  return <Sw label={tx("Visibile agli altri utenti")} sub={visNote(d, m) || (me.pub ? tx("Nome pubblico: {0}", me.pub) : "")} on={shown(d, me.auto)} set={(v) => { if (v && me.auto == null) { close(); openAsk(); } else setVisible(d, v); }} />;
+}
+// campi della pagina Account (computer e telefono)
+export function ProfileBox() {
+  const me = useMe(), [a, setA] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  useEffect(() => setA((me && me.pub) || ""), [me && me.pub]);
+  if (!me || !me.pub) return null;
+  const save = async (x: any) => { if (busy) return; setBusy(true); const m = await saveProfile(x); setBusy(false); setMsg(m); if (!m && x.a) toast(tx("Nome pubblico modificato.")); };
+  return <form className="pubx" onSubmit={(e) => { e.preventDefault(); if (a.trim() !== me.pub) save({ a: a.trim() }); }}><NameF v={a} set={setA}>{a.trim() !== me.pub ? <button type="submit" className="btn pri" disabled={busy}>{tx("Salva")}</button> : null}</NameF>{msg ? <p className="acm" role="alert">{msg}</p> : null}<Sw label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} /></form>;
+}
+// avviso: finché non si preme Continua non si pubblica niente
+export function CommunityDesk() {
+  const me = useMe(), { ask } = usePublic(), [a, setA] = useState(""), [on, setOn] = useState(true), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  useEffect(startCommunity, []);
+  useEffect(() => { if (ask) { setA((me && me.pub) || ""); setOn(true); setMsg(""); } }, [ask]);
+  if (!ONLINE || !ask || !me) return null;
+  const send = async (e: any) => { e.preventDefault(); if (busy) return; setBusy(true); setMsg(await saveProfile(a.trim() === me.pub ? { auto: on } : { a: a.trim(), auto: on })); setBusy(false); };
+  return <div className="modal" onClick={closeAsk}><div role="dialog" aria-modal="true" aria-label={tx("Mazzi pubblici")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={closeAsk}><I n="x" /></button><h3>{tx("Mazzi pubblici")}</h3><p className="mut">{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</p><form className="pubx" onSubmit={send}><NameF v={a} set={setA} /><Sw label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />{msg ? <p className="acm" role="alert">{msg}</p> : null}<button type="submit" className="btn pri w" disabled={busy}>{tx("Continua")}</button></form></div></div>;
 }
 export function ShareBox({ d, close }: { d: any; close: () => void }) {
-  return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE ? <Publish d={d} /> : null}</div></div>;
+  return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE ? <Visible d={d} close={close} /> : null}</div></div>;
 }
 export function Condiviso() {
   const q = useLocalSearchParams<any>(), { d, p, ph, retry } = useShared(q), { me, did } = useMine(p ? p.id : ""), [ask, setAsk] = useState(false);
@@ -50,8 +64,8 @@ export function Condiviso() {
       <p className="shi"><span className={"st " + k}>{l}</span><Dots colors={deckColors(d).map((x) => x[0])} /><small>{tx("Principale ")}{st.main}/50 · Digi-Egg {st.egg}/5{d.unknown ? tx(" · {0} non trovate", d.unknown) : ""}</small></p>
       {gs.map(([g, cs]) => <section className="dg1" key={g}><h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
         <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{c.code}</small></button>); })}</div></section>)}
-      {p && me ? <button className="lk rep" onClick={() => setAsk(true)}>{did ? tx("Togli dai mazzi degli utenti") : tx("Segnala")}</button> : null}
-      {ask && p ? <Ask title={did ? tx("Togliere il mazzo dai mazzi degli utenti?") : tx("Segnalare il mazzo?")} text={did ? tx("Non sarà più visibile agli altri utenti.") : tx("Segnala solo nomi offensivi o spam.")} ok={did ? tx("Togli") : tx("Segnala")} close={() => setAsk(false)} go={() => (did ? unpublish(did).then((ok) => ok && back()) : reportDeck(p.id))} /> : null}
+      {p && me ? <button className="lk rep" onClick={() => setAsk(true)}>{did ? tx("Nascondi agli altri utenti") : tx("Segnala")}</button> : null}
+      {ask && p ? <Ask title={did ? tx("Nascondere il mazzo agli altri utenti?") : tx("Segnalare il mazzo?")} text={did ? tx("Si può rendere di nuovo visibile da Condividi.") : tx("Segnala solo nomi offensivi o spam.")} ok={did ? tx("Nascondi") : tx("Segnala")} close={() => setAsk(false)} go={() => (did ? unpublish(did).then((ok) => ok && back()) : reportDeck(p.id))} /> : null}
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { startDiciture } from "../diciture";
 import { loadKey } from "../ghArt";
 import { NewsHost, showNews, whenNewsIdle } from "../News";
 import { FavSheetHost } from "../FavSheet";
+import { CommunityHost } from "../Profile";
 import { UpdateCheck } from "../Update";
 import { loadThemePref, useTheme } from "../theme";
 import { FONTS } from "../Text";
@@ -59,6 +60,7 @@ function Root() {
       <ToastHost />
       <FavSheetHost />
       <NewsHost />
+      <CommunityHost />
       <UpdateCheck />
       <Intro />
     </>
