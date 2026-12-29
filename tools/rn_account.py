@@ -60,6 +60,22 @@ def link(p, wait=6):
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'" + SCH + "://" + p + "'", PKG); time.sleep(wait)
 
 
+FILM = None
+
+
+def film(n):  # registra lo schermo (per i video da mostrare): foto/film_<n>.mp4
+    global FILM
+    adb("shell", "settings", "put", "system", "show_touches", "1")
+    FILM = (n, subprocess.Popen(["adb", "shell", "screenrecord", "--bit-rate", "10000000", "/sdcard/film.mp4"])); time.sleep(2)
+
+
+def taglia():
+    adb("shell", "pkill", "-2", "screenrecord"); time.sleep(3)
+    try: FILM[1].wait(20)
+    except Exception: FILM[1].kill()
+    adb("pull", "/sdcard/film.mp4", os.path.join(OUT, "film_" + FILM[0] + ".mp4"), t=120); adb("shell", "settings", "put", "system", "show_touches", "0")
+
+
 def bt27():  # pagina del prodotto, fino alla prima carta della griglia
     link("prodotto/bt27", 8)
     for i in range(6):
@@ -175,6 +191,12 @@ def google():
         shot("a2_google_finto"); js(p, "document.getElementById('ada').click()")
         auto = bool(find(r"^(Dati salvati nell'account\.|Ada Prova)$", 10)); log("   ritorno da solo nell'app:", auto)
         if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
+    if ok(find("^Scegli il nome pubblico$", 14), "entrati con Google: si sceglie il nome pubblico"):
+        time.sleep(1); shot("m4_nome"); film("nome"); b = find("^Nome pubblico$")[-1][2]; adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(2)
+        for x in ("Ada", ".", "P"): adb("shell", "input", "text", x); time.sleep(.4)
+        time.sleep(1); tap("^Salva$"); time.sleep(1)
+        if find("^Scegli il nome pubblico$", 1): tap("^Salva$")
+        time.sleep(3); taglia()
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
     h = {x: [n[2][3] - n[2][1] for n in nodes() if x in (n[0], n[1])] for x in ("Gestisci account", "Privacy", "Esci", "Elimina account")}; ok(all(h.values()), "quattro pulsanti %s" % h)
     W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
@@ -197,21 +219,22 @@ def mazzi():
     for chi, a, n, st, col in (("carla", "Kari_88", "SkullGreymon Control", "BT24", "Purple"), ("bruno", "Takuya", "Dual Revolution Rush", "BT25", "Red")):
         w = Web(chi); w.dati(); w.get("/api/profilo", {"a": a, "auto": True})
         log("   pubblicato:", w.get("/api/pubblica", {"m": "d1", "n": n, "l": lista(st, col), "c": lista(st, col).split(".")[-2][:-2], "g": int(time.time() * 1000)})[0])
-    link("mazzi?v=utenti", 10); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
+    link("mazzi", 10); film("utenti"); tap("^Utenti$"); ok(find("^Dual Revolution Rush, di Takuya"), "scheda Utenti di Mazzi"); time.sleep(5); shot("m1_utenti")
     tap("^Dual Revolution Rush, di Takuya"); ok(find("^Copia nei mazzi$"), "pagina del mazzo"); time.sleep(4); shot("m2_mazzo")
-    tap("^Condividi$"); ok(condivide("m3_condividi_link"), "foglio di condivisione del mazzo")
-    # un mazzo di Ada fatto sul sito: nell'app compare l'avviso, e solo dopo Continua diventa pubblico
+    for i in range(2): adb("shell", "input", "swipe", "540", "1700", "540", "900", "600"); time.sleep(1)
+    for i in range(3): adb("shell", "input", "swipe", "540", "700", "540", "1900", "400"); time.sleep(1)
+    tap("^Condividi$"); ok(condivide("m3_condividi_link"), "foglio di condivisione del mazzo"); taglia()
+    # un mazzo di Ada fatto sul sito: arriva nell'app e si pubblica da solo con il nome scelto
     x = W.dati(); D = json.load(open("src/data.json")); ids = {c[0]: c[16] + "|" + c[0] for c in D["cards"]}; cs = {ids[k.rsplit("x", 1)[0]]: int(k.rsplit("x", 1)[1]) for k in lista("BT26", "Green").split(".")}
     log("   mazzo dal sito:", W.get("/api/dati", {"u": x["u"]["uid"], "d": {"decks": {"j": json.dumps({"d": {"d9": {"id": "d9", "name": "Foresta", "cards": cs, "upd": x["ora"]}}, "t": {"d9": x["ora"]}}), "v": x["d"].get("decks", {"v": 0})["v"]}}})[0], x["u"].get("pub"))
-    adb("shell", "input", "keyevent", "3"); time.sleep(63); link("mazzi", 14); ok(find("^Mazzi pubblici$", 10), "avviso"); time.sleep(1); shot("m4_avviso"); ok(len(on()) == 2, "prima di Continua niente è pubblico"); ok(find("^" + x["u"]["pub"] + "$", 2), "nome inventato: " + x["u"]["pub"])
-    tap("^Continua$"); time.sleep(6); l = on(); ok(("Foresta", x["u"]["pub"]) in l and len(l) == 3, "pubblicato da solo: %s" % l)
-    link("mazzo/d9", 8); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro"); tap("^Visibile agli altri utenti$"); time.sleep(5); ok(len(on()) == 2, "interruttore spento: nascosto"); shot("m6_nascosto")
+    adb("shell", "input", "keyevent", "3"); time.sleep(63); link("mazzi", 24); l = on(); ok(x["u"]["pub"] == "Ada.P" and ("Foresta", "Ada.P") in l and len(l) == 3, "pubblicato da solo: %s" % l)
+    link("mazzo/d9", 8); film("condividi"); tap("^Condividi$"); ok(find("^Condividi il mazzo$"), "riquadro Condividi"); time.sleep(3); shot("m5_riquadro"); tap("^Visibile agli altri utenti$"); time.sleep(5); ok(len(on()) == 2, "interruttore spento: nascosto"); shot("m6_nascosto"); taglia()
     for i in range(3):
         if not find("^Condividi il mazzo$", 1): break
         adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
     link("account", 5); ok(find("^Nome account$") and find("^Nome pubblico$"), "nomi nella pagina Account"); shot("m7_account")
-    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); tap("^Condividi$", -1)  # il primo può essere quello della pagina sotto la scheda
-    ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta")
+    link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); film("carta"); tap("^Condividi$", -1)  # il primo può essere quello della pagina sotto la scheda
+    ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta"); taglia()
 
 
 # da un altro dispositivo, poi senza rete
@@ -253,7 +276,7 @@ def home():
     adb("shell", "am", "force-stop", "com.android.chrome"); pulita(); link("regole", 30); adb("shell", "input", "tap", "540", "1200"); time.sleep(4)  # profilo vuoto: è la Home più leggera
     casa("a1_home"); tap("^Accedi$"); ok(find("^Continua con Google$", 4), "omino in Home: pagina Account")
     casa(); tap("^Impostazioni$"); time.sleep(1); shot("a1_impostazioni"); ok(find("^Personalizzazione$", 3) and not find(r"\d versioni$", 1), "Impostazioni senza la barra delle carte"); adb("shell", "input", "keyevent", "4")
-    link("account"); tap("^Continua con Google$"); p = page("9099"); js(p, "document.getElementById('ada').click()"); ok(find("^Ada Prova$", 12), "di nuovo dentro")
+    link("account"); tap("^Continua con Google$"); p = page("9099"); js(p, "document.getElementById('ada').click()"); find("^Scegli il nome pubblico$", 12) and adb("shell", "input", "keyevent", "4"); ok(find("^Ada Prova$", 12), "di nuovo dentro")
     for i in range(14):
         if find("^Ultimi mazzi degli utenti$", 1): break
         adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400"); time.sleep(1)

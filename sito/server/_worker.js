@@ -224,17 +224,13 @@ async function save(env, s, o) {
 // ---- mazzi pubblicati (29 dicembre 2026): si leggono senza accesso, si pubblicano (da soli, se l'utente non dice di no) e si segnalano solo con un account.
 // Escono solo nome del mazzo, nome pubblico, lista e data: mai uid, nome utente o nome di Google
 const LISTA = /^[A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?x[1-9]\d?(\.[A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?x[1-9]\d?){0,59}$/, VERS = /^([A-Z]{1,3}\d{0,2}-\d{2,3}(_[A-Z0-9]{1,8})?)?$/;
-// nome pubblico di partenza: un Digimon e quattro cifre
-const DIGI = "Agumon Gabumon Piyomon Tentomon Palmon Gomamon Patamon Tailmon Veemon Wormmon Hawkmon Armadimon Guilmon Terriermon Renamon Impmon Lopmon Calumon Dorumon Ryudamon Gaomon Lalamon Falcomon Kudamon Shoutmon Ballistamon Dorulumon Gumdramon Gammamon Angoramon Jellymon Betelgamon Koromon Tsunomon Tokomon Tanemon Motimon Pyocomon Greymon Garurumon Kabuterimon Togemon Ikkakumon Angemon Leomon Ogremon Devimon Andromon Monzaemon Numemon Etemon Whamon Wizardmon Growlmon Kyubimon Gargomon Stingmon Aquilamon Ankylomon Paildramon Silphymon Omnimon Alphamon Beelzemon".split(" ");
+// nome pubblico (scelta dell'utente, 29 dicembre 2026): chi si è registrato con un nome utente ha quello; chi entra solo con Google lo sceglie
+// (pub vuoto = da chiedere), perché quello di Google è il nome vero e non deve uscire
 async function alias(env, s) {
-  for (let i = 0; i < 5; i++) {
-    const [a, b] = crypto.getRandomValues(new Uint32Array(2)), n = DIGI[a % DIGI.length] + "_" + (1000 + (b % 9000)), ch = n.toLowerCase();
-    if (await env.DB.prepare("SELECT 1 FROM utenti WHERE chiave = ?").bind(ch).first()) continue;
-    await env.DB.prepare("INSERT INTO autori (uid, nome, chiave) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT DO NOTHING").bind(s.id, n, ch, s.sh).run();
-    const x = await env.DB.prepare("SELECT nome FROM autori WHERE uid = ?").bind(s.id).first(); // anche se un altro dispositivo è arrivato prima
-    if (x) return x.nome;
-  }
-  return "";
+  if (!s.h) return "";
+  await env.DB.prepare("INSERT INTO autori (uid, nome, chiave) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT DO NOTHING").bind(s.id, s.nome, s.chiave, s.sh).run();
+  const x = await env.DB.prepare("SELECT nome FROM autori WHERE uid = ?").bind(s.id).first(); // anche se un altro dispositivo è arrivato prima
+  return x ? x.nome : "";
 }
 // nome pubblico e scelta sulla pubblicazione automatica
 async function profile(q, env, s, o) {
@@ -244,7 +240,7 @@ async function profile(q, env, s, o) {
     const ch = o.a.toLowerCase();
     if (await env.DB.prepare("SELECT 1 FROM utenti WHERE chiave = ?1 AND id <> ?2 UNION ALL SELECT 1 FROM autori WHERE chiave = ?1 AND uid <> ?2").bind(ch, s.id).first()) return json({ e: "nome" }, 409);
     if (!(await brake(env, [["a|" + s.id, 20, DAY]])).ok) return json({ e: "attesa" }, 403);
-    l.push(env.DB.prepare("UPDATE autori SET nome = ?, chiave = ? WHERE uid = ?").bind(o.a, ch, s.id));
+    l.push(env.DB.prepare("INSERT INTO autori (uid, nome, chiave) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid) DO UPDATE SET nome = excluded.nome, chiave = excluded.chiave").bind(s.id, o.a, ch, s.sh));
   }
   if (o.auto !== undefined) {
     if (typeof o.auto !== "boolean") return json({ e: "dati" }, 400); 
@@ -253,7 +249,8 @@ async function profile(q, env, s, o) {
     if (!o.auto) l.push(env.DB.prepare("DELETE FROM segnalazioni WHERE id IN (SELECT id FROM pubblici WHERE uid = ? AND via = 0)").bind(s.id), env.DB.prepare("DELETE FROM pubblici WHERE uid = ? AND via = 0").bind(s.id));
   }
   if (!l.length) return json({ e: "dati" }, 400);
-  if (!s.pub) await alias(env, s);
+  if (!s.pub) s.pub = await alias(env, s);
+  if (!s.pub && o.a === undefined) return json({ e: "autore" }, 400);
   try { await env.DB.batch(l); } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return json({ e: "nome" }, 409); throw e; }
   const x = await env.DB.prepare("SELECT nome, auto FROM autori WHERE uid = ?").bind(s.id).first();
   return x ? json({ pub: x.nome, auto: x.auto == null ? null : !!x.auto }) : json({ e: "accesso" }, 401);

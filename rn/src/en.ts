@@ -799,4 +799,5 @@ export const EN: Record<string, string> = {
   "Nascondi agli altri utenti": "Hide from other users",
   "Nascondere il mazzo ": "Hide the deck ",
   "Si può rendere di nuovo visibile da Condividi.": "It can be made visible again from Share.",
+  "Scegli il nome pubblico": "Choose your public name",
 };

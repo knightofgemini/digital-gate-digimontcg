@@ -30,15 +30,15 @@ const NameF = ({ v, set, children }: any) => <label className="acf"><span>{tx("N
 function Visible({ d, close }: { d: any; close: () => void }) {
   const me = useMe(), { m } = usePublic(); useStore();
   if (!me) return <Btn className="w" onClick={() => go("/account")}>{tx("Accedi per pubblicare")}</Btn>;
-  return <Sw label={tx("Visibile agli altri utenti")} sub={visNote(d, m) || (me.pub ? tx("Nome pubblico: {0}", me.pub) : "")} on={shown(d, me.auto)} set={(v) => { if (v && me.auto == null) { close(); openAsk(); } else setVisible(d, v); }} />;
+  return <Sw label={tx("Visibile agli altri utenti")} sub={visNote(d, m) || (me.pub ? tx("Nome pubblico: {0}", me.pub) : "")} on={shown(d, me.auto)} set={(v) => { if (v && (!me.pub || me.auto == null)) { close(); openAsk(); } else setVisible(d, v); }} />;
 }
 // campi della pagina Account (computer e telefono)
 export function ProfileBox() {
   const me = useMe(), [a, setA] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   useEffect(() => setA((me && me.pub) || ""), [me && me.pub]);
-  if (!me || !me.pub) return null;
+  if (!me || me.pub === undefined) return null;
   const save = async (x: any) => { if (busy) return; setBusy(true); const m = await saveProfile(x); setBusy(false); setMsg(m); if (!m && x.a) toast(tx("Nome pubblico modificato.")); };
-  return <form className="pubx" onSubmit={(e) => { e.preventDefault(); if (a.trim() !== me.pub) save({ a: a.trim() }); }}><NameF v={a} set={setA}>{a.trim() !== me.pub ? <button type="submit" className="btn pri" disabled={busy}>{tx("Salva")}</button> : null}</NameF>{msg ? <p className="acm" role="alert">{msg}</p> : null}<Sw label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} /></form>;
+  return <form className="pubx" onSubmit={(e) => { e.preventDefault(); if (a.trim() !== me.pub) save({ a: a.trim() }); }}><NameF v={a} set={setA}>{a.trim() !== me.pub ? <button type="submit" className="btn pri" disabled={busy}>{tx("Salva")}</button> : null}</NameF>{msg ? <p className="acm" role="alert">{msg}</p> : null}{me.pub ? <Sw label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} /> : null}</form>;
 }
 // avviso: finché non si preme Continua non si pubblica niente
 export function CommunityDesk() {
@@ -46,8 +46,9 @@ export function CommunityDesk() {
   useEffect(startCommunity, []);
   useEffect(() => { if (ask) { setA((me && me.pub) || ""); setOn(true); setMsg(""); } }, [ask]);
   if (!ONLINE || !ask || !me) return null;
+  const first = !me.pub, title = first ? tx("Scegli il nome pubblico") : tx("Mazzi pubblici");
   const send = async (e: any) => { e.preventDefault(); if (busy) return; setBusy(true); setMsg(await saveProfile(a.trim() === me.pub ? { auto: on } : { a: a.trim(), auto: on })); setBusy(false); };
-  return <div className="modal" onClick={closeAsk}><div role="dialog" aria-modal="true" aria-label={tx("Mazzi pubblici")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={closeAsk}><I n="x" /></button><h3>{tx("Mazzi pubblici")}</h3><p className="mut">{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</p><form className="pubx" onSubmit={send}><NameF v={a} set={setA} /><Sw label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />{msg ? <p className="acm" role="alert">{msg}</p> : null}<button type="submit" className="btn pri w" disabled={busy}>{tx("Continua")}</button></form></div></div>;
+  return <div className="modal" onClick={closeAsk}><div role="dialog" aria-modal="true" aria-label={title} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={closeAsk}><I n="x" /></button><h3>{title}</h3><p className="mut">{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</p><form className="pubx" onSubmit={send}><NameF v={a} set={setA} /><Sw label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />{msg ? <p className="acm" role="alert">{msg}</p> : null}<button type="submit" className="btn pri w" disabled={busy}>{first ? tx("Salva") : tx("Continua")}</button></form></div></div>;
 }
 export function ShareBox({ d, close }: { d: any; close: () => void }) {
   return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE ? <Visible d={d} close={close} /> : null}</div></div>;

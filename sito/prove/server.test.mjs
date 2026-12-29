@@ -141,9 +141,9 @@ test("app con Google: si torna nell'app con il codice", async () => {
 // ---- mazzi pubblicati (29 dicembre 2026)
 const LI = Array.from({ length: 12 }, (_, i) => "BT1-0" + (10 + i) + "x4").join(".") + ".BT5-086_P1x2.ST1-01x4", MZ = (x = {}) => ({ m: "d1", n: "Greymon", l: LI, c: "BT5-086_P1", g: 1000, ...x });
 const elenco = async () => (await go("/api/mazzi")).j.m, uno = (id) => go("/api/mazzo?id=" + id), chi = async (jar) => (await get(jar)).j.u, si = async (n) => { const a = await nuovo(n); assert.equal((await post("profilo", { auto: true }, a.jar)).s, 200); return a; };
-test("nome pubblico: inventato, modificabile, mai quello dell'account", async () => {
-  const a = await nuovo("nora"), b = await nuovo("nico"), u = await chi(a.jar); assert.match(u.pub, /^[A-Z][a-z]+mon_\d{4}$/); assert.equal(u.auto, null, "avviso non ancora visto"); assert.equal((await chi(a.jar)).pub, u.pub, "resta lo stesso"); assert.notEqual((await chi(b.jar)).pub, u.pub);
-  const g = await conG("pub" + giro), v = await chi(g.jar); assert.match(v.pub, /mon_\d{4}$/); assert.notEqual(v.pub, v.name);
+test("nome pubblico: il nome utente, oppure da scegliere con Google", async () => {
+  const a = await nuovo("nora"), b = await nuovo("nico"), u = await chi(a.jar); assert.equal(u.pub, a.n); assert.equal(u.auto, null, "avviso non ancora visto"); assert.equal((await chi(a.jar)).pub, u.pub, "resta lo stesso");
+  const g = await conG("pub" + giro), v = await chi(g.jar); assert.equal(v.pub, "", "il nome di Google non esce"); assert.equal((await post("pubblica", MZ(), g.jar)).j.e, "consenso"); assert.equal((await post("profilo", { auto: true }, g.jar)).j.e, "autore", "prima il nome"); assert.deepEqual((await post("profilo", { a: "gio." + giro, auto: true }, g.jar)).j, { pub: "gio." + giro, auto: true }); assert.equal((await chi(g.jar)).pub, "gio." + giro);
   const N = "Nora." + giro; assert.deepEqual((await post("profilo", { a: N }, a.jar)).j, { pub: N, auto: null }); assert.equal((await post("profilo", { a: N.toUpperCase() }, b.jar)).j.e, "nome", "nome pubblico di un altro"); assert.equal((await post("profilo", { a: a.n }, b.jar)).j.e, "nome", "nome utente di un altro");
   assert.equal((await post("registra", { n: N, p: K("x") }, new Map(), casa())).j.e, "nome", "nessuno si registra col nome pubblico di un altro"); for (const x of [{ a: "a b" }, { a: "<b>" }, { a: 3 }, { a: "" }, { auto: "si" }, {}]) assert.equal((await post("profilo", x, a.jar)).s, 400, JSON.stringify(x)); assert.equal((await post("profilo", { a: "x" }, new Map())).s, 401);
 });

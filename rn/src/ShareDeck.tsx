@@ -37,7 +37,7 @@ function Visible({ d, onClose }: { d: Deck; onClose: () => void }) {
         sub={note || (me.pub ? tx("Nome pubblico: {0}", me.pub) : "")}
         on={shown(d, me.auto)}
         set={(v) => {
-          if (v && me.auto == null) return onClose(), openAsk();
+          if (v && (!me.pub || me.auto == null)) return onClose(), openAsk();
           setVisible(d, v);
         }}
       />

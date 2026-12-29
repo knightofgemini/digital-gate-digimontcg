@@ -1,4 +1,5 @@
-// Nome pubblico e mazzi visibili agli altri utenti (29 dicembre 2026): avviso la prima volta che c'è un mazzo completo, e campi della pagina Account.
+// Nome pubblico e mazzi visibili agli altri utenti (29 dicembre 2026): appena entrati con Google si sceglie il nome pubblico; chi ha un nome utente vede
+// l'avviso al primo mazzo completo; campi della pagina Account.
 import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { Pressable, Switch, View } from "react-native";
@@ -46,7 +47,7 @@ export function ProfileFields() {
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => setA((me && me.pub) || ""), [me && me.pub]);
-  if (!me || !me.pub) return null;
+  if (!me || me.pub === undefined) return null;
   const save = async (x: { a?: string; auto?: boolean }) => {
     if (busy) return;
     setBusy(true);
@@ -60,7 +61,7 @@ export function ProfileFields() {
       <NameField v={a} set={setA} />
       {a.trim() !== me.pub ? <Btn label={tx("Salva")} pri height={48} onPress={() => save({ a: a.trim() })} /> : null}
       <Err msg={msg} />
-      <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} />
+      {me.pub ? <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true} set={(v) => save({ auto: v })} /> : null}
     </View>
   );
 }
@@ -80,6 +81,7 @@ export function CommunityHost() {
     if (ask) setA((me && me.pub) || ""), setOn(true), setMsg("");
   }, [ask]);
   if (!ONLINE) return null;
+  const first = !!me && !me.pub;
   const go = async () => {
     if (busy) return;
     setBusy(true);
@@ -89,12 +91,12 @@ export function CommunityHost() {
   return (
     <Sheet visible={ask && !!me && !news} onClose={closeAsk}>
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 20, gap: 14 }}>
-        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page }}>{tx("Mazzi pubblici")}</Text>
+        <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page }}>{first ? tx("Scegli il nome pubblico") : tx("Mazzi pubblici")}</Text>
         <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22 }}>{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</Text>
         <NameField v={a} set={setA} />
         <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />
         <Err msg={msg} />
-        <Btn label={tx("Continua")} pri height={48} style={{ opacity: busy ? 0.6 : 1 }} onPress={go} />
+        <Btn label={first ? tx("Salva") : tx("Continua")} pri height={48} style={{ opacity: busy ? 0.6 : 1 }} onPress={go} />
       </SafeAreaView>
     </Sheet>
   );

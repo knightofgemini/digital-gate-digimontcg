@@ -844,7 +844,8 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   account si pubblicano e si aggiornano da soli dopo ogni salvataggio (`reconcile` in `community.ts`). **Solo dopo l'avviso** «Mazzi pubblici» (`Profile.tsx`, `CommunityDesk`), con l'interruttore già
   acceso: finché non si preme Continua il server rifiuta (`auto` vuoto → «consenso»). **Non togliere l'avviso**: il GDPR (art. 25) chiede un gesto della persona prima di rendere pubblici i suoi dati. Si dice di no per tutti (Account,
   `auto`; il server toglie subito tutto) o per un mazzo (Condividi, `d.vis` 0/1). Copie di mazzi altrui (`d.src`) escluse finché uguali; `g` = data del mazzo, un dispositivo indietro non copre.
-  **Nome account** (nome utente o Google, lo vede solo l'utente) e **Nome pubblico** (tabella `autori`, inventato: `Agumon_4821`, modificabile, mai uguale a quello di un altro). Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
+  **Nome account** (nome utente o Google) e **Nome pubblico** (tabella `autori`, modificabile da Account, mai uguale a quello di un altro; scelte dell'utente, 29 dicembre 2026): di base il nome utente; chi entra solo con Google
+  lo sceglie in un riquadro appena entrato, e finché non lo fa non si pubblica niente. Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
   utenti» nella Home (nascosta se non ce ne sono). Dati in `community.ts`; `net.ts` = come si parla col server (sul sito `sito/src/net.ts`). Server: `/api/mazzi`, `/api/mazzo`,
   `/api/pubblicati`, `/api/profilo`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (3 account diversi → nascosto, `via` = 1). Senza server (GitHub Pages) restano solo i link.
   Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**

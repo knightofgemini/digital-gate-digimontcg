@@ -1,5 +1,5 @@
 // Mazzi degli utenti (29 dicembre 2026, richiesta dell'utente): ultimi mazzi pubblicati (Home e Mazzi), pagina di un mazzo condiviso, pubblicazione.
-// Di base tutti i mazzi completi di chi ha un account sono pubblici, con un nome inventato (vedi "pubblicazione automatica"). Server: sito/server/_worker.js.
+// Di base tutti i mazzi completi di chi ha un account sono pubblici, con un nome pubblico (vedi "pubblicazione automatica"). Server: sito/server/_worker.js.
 import { loc, tx } from "./i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
@@ -123,13 +123,21 @@ export function planPublish(ms = 8000) {
 }
 export function startCommunity() {
   if (!ONLINE) return;
-  SYNCED.done = () => planPublish();
+  SYNCED.done = () => planPublish(askName() ? 400 : 8000); // appena entrati con Google si chiede subito il nome
   planPublish(3000);
 }
+const askName = () => {
+  const me = synced();
+  return !!me && me.pub === "" && asked !== me.uid;
+};
 async function reconcile() {
   const me = synced();
   if (!me || me.auto === undefined) return;
   if (busy) return planPublish(3000);
+  if (me.pub === "") {
+    if (askName()) (asked = me.uid), pput({ ask: true });
+    return;
+  }
   if (me.auto === null) {
     if (asked !== me.uid && S.decks.some((d) => ready(d) && d.vis !== 0 && d.src !== listOf(d))) (asked = me.uid), pput({ ask: true });
     return;

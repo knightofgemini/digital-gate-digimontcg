@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS consegne (k TEXT PRIMARY KEY, uid TEXT NOT NULL, sfid
 -- cop = versione in copertina; via = 1 nascosto dalle segnalazioni; t = data mostrata, g = data della versione pubblicata (quella del mazzo nell'account)
 CREATE TABLE IF NOT EXISTS pubblici (id TEXT PRIMARY KEY, uid TEXT NOT NULL, did TEXT NOT NULL, nome TEXT NOT NULL, l TEXT NOT NULL, cop TEXT NOT NULL, t INTEGER NOT NULL, g INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0, UNIQUE (uid, did));
 CREATE INDEX IF NOT EXISTS pubblici_t ON pubblici (via, t DESC);
--- nome pubblico: di base inventato (Agumon_4821), modificabile, mai preso dal nome utente né da Google. auto = mazzi completi pubblicati da soli:
+-- nome pubblico: di base il nome utente; chi entra solo con Google lo sceglie (niente riga finché non lo fa). Modificabile, mai preso da Google. auto = mazzi completi pubblicati da soli:
 -- vuoto = avviso non ancora visto (non si pubblica niente), 1 sì, 0 no
 CREATE TABLE IF NOT EXISTS autori (uid TEXT PRIMARY KEY, nome TEXT NOT NULL, chiave TEXT NOT NULL UNIQUE, auto INTEGER) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS segnalazioni (id TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, uid)) WITHOUT ROWID;
