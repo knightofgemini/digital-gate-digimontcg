@@ -235,13 +235,10 @@ def mazzi():
     link("account", 5); ok(find("^Nome account$") and find("^Nome pubblico$"), "nomi nella pagina Account"); shot("m7_account")
     link("carta/bt25%7CBT25-020", 9); shot("m8_carta"); film("carta"); tap("^Condividi$", -1)  # il primo può essere quello della pagina sotto la scheda
     ok(condivide("m9_condividi_carta"), "foglio di condivisione della carta"); taglia()
-    # segnalazione di un utente (niente blocco)
+    # in fondo al mazzo di un altro: niente segnalazione né blocco
     link("mazzi", 8); tap("^Utenti$"); tap("^SkullGreymon Control, di Kari_88"); time.sleep(3)
-    for i in range(8):
-        if find("^Segnala l'utente$", 1): break
-        adb("shell", "input", "swipe", "540", "1800", "540", "700", "400"); time.sleep(1)
-    for i in range(2): adb("shell", "input", "swipe", "540", "1800", "540", "700", "400"); time.sleep(1.5)  # fino in fondo: prima il pulsante può stare dietro la barra in basso
-    ok(find("^Segnala l'utente$", 1) and not find("^(Segnala il mazzo|Blocca l'utente)$", 1), "si segnala solo l'utente"); shot("m11_segnala"); tap("^Segnala l'utente$"); time.sleep(1); tap("^Segnala$"); ok(find("^Segnalazione inviata", 3), "utente segnalato")
+    for i in range(6): adb("shell", "input", "swipe", "540", "1800", "540", "700", "400"); time.sleep(1)
+    ok(find("^Option$", 2) and not find("^(Segnala|Blocca)", 1), "niente segnalazione né blocco"); shot("m11_fondo")
 
 
 # da un altro dispositivo, poi senza rete

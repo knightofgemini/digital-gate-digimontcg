@@ -18,8 +18,8 @@ import { type Doc, type K, edit, join, none, pack, same, shift, toDoc, unpack } 
 import { S, STORE_HOOK, loadOk, putStore } from "./store";
 import { toast } from "./toast";
 
-// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto), cond = condizioni d'uso accettate, via = mazzi nascosti dalle segnalazioni
-export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null; cond?: boolean; via?: boolean };
+// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto), cond = condizioni d'uso accettate
+export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null; cond?: boolean };
 type Docs = Record<K, Doc>;
 type Got = { u: User; d: Docs; v: Record<K, number> };
 // ph: out = senza account, in = accesso in corso, on = dentro; ask = dati di un altro account nel telefono: decide l'utente

@@ -15,8 +15,8 @@ import { toast } from "./toast";
 
 type Data = { qty: Record<string, number>; fav: any; decks: any[] };
 // pw = ha nome utente e password; g = email dell'account Google collegato ("" = nessuno)
-// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto), cond = condizioni d'uso accettate, via = mazzi nascosti dalle segnalazioni
-export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null; cond?: boolean; via?: boolean };
+// pub = nome pubblico, auto = mazzi completi pubblicati da soli (null = avviso non ancora visto), cond = condizioni d'uso accettate
+export type User = { uid: string; name: string; pw: boolean; g: string; pub?: string; auto?: boolean | null; cond?: boolean };
 export type Cloud = { ph: "guest" | "load" | "on"; user: User | null; dirty: boolean; err: "" | "net" | "full" | "no"; at: number; ask: boolean; old: Data | null; rec: string };
 const C: any = CFG;
 export const CLOUD = !!C.attivo;

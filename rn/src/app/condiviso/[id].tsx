@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { copyDeck, pubDate, reportUser, unpublish, useMine, useShared } from "../../community";
+import { copyDeck, pubDate, unpublish, useMine, useShared } from "../../community";
 import { Screen, useBarState } from "../../chrome";
 import { Card, cardSrc, thumbUrl } from "../../data";
 import { deckColors, deckState, deckStats, dkGroups } from "../../decks";
@@ -22,8 +22,8 @@ export default function Condiviso() {
     bar = useBarState();
   useStore();
   const { d, p, ph, retry } = useShared(q),
-    { me, did } = useMine(p ? p.id : "");
-  const [ask, setAsk] = useState("");
+    { did } = useMine(p ? p.id : "");
+  const [ask, setAsk] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/mazzi"));
   const st = d ? deckStats(d) : null,
     gs = d ? dkGroups(d) : [],
@@ -64,11 +64,8 @@ export default function Condiviso() {
                 </View>
               </View>
             ))}
-            {p && did ? <Btn label={tx("Nascondi agli altri utenti")} danger style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk("via")} /> : null}
-            {/* senza account si passa dall'accesso */}
-            {p && !did ? <Btn label={tx("Segnala l'utente")} style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => (me ? setAsk("chi") : router.navigate("/account"))} /> : null}
-            <ConfirmBox visible={ask === "chi"} title={[tx("Segnalare l'utente "), p ? p.a : "", "?"]} text={tx("Segnala solo nomi offensivi o spam.")} ok={tx("Segnala")} onClose={() => setAsk("")} onOk={() => p && reportUser(p.id)} />
-            <ConfirmBox visible={ask === "via"} title={[tx("Nascondere il mazzo "), d.name, "?"]} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} onClose={() => setAsk("")} onOk={() => unpublish(did).then((ok) => ok && back())} />
+            {p && did ? <Btn label={tx("Nascondi agli altri utenti")} danger style={{ marginTop: 32, alignSelf: "flex-start" }} onPress={() => setAsk(true)} /> : null}
+            <ConfirmBox visible={ask} title={[tx("Nascondere il mazzo "), d.name, "?"]} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} onClose={() => setAsk(false)} onOk={() => unpublish(did).then((ok) => ok && back())} />
           </>
         )}
       </ScrollView>

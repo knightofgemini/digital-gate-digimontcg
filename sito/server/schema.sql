@@ -16,13 +16,14 @@ CREATE TABLE IF NOT EXISTS conferme (k TEXT PRIMARY KEY, fine INTEGER NOT NULL) 
 -- accesso dell'app: codici da usare una volta entro 2 minuti (k = impronta del codice, sfida = impronta del segreto che sta nel telefono)
 CREATE TABLE IF NOT EXISTS consegne (k TEXT PRIMARY KEY, uid TEXT NOT NULL, sfida TEXT NOT NULL, fine INTEGER NOT NULL) WITHOUT ROWID;
 -- mazzi pubblicati dagli utenti (29 dicembre 2026), uno per mazzo dell'account (did). l = lista compatta "BT1-010x4.BT5-086_P1x2" (rn/src/deckLink.ts),
--- cop = versione in copertina; via = 1 nascosto dalle segnalazioni; t = data mostrata, g = data della versione pubblicata (quella del mazzo nell'account)
+-- cop = versione in copertina; via non si usa più; t = data mostrata, g = data della versione pubblicata (quella del mazzo nell'account)
 CREATE TABLE IF NOT EXISTS pubblici (id TEXT PRIMARY KEY, uid TEXT NOT NULL, did TEXT NOT NULL, nome TEXT NOT NULL, l TEXT NOT NULL, cop TEXT NOT NULL, t INTEGER NOT NULL, g INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0, UNIQUE (uid, did));
-CREATE INDEX IF NOT EXISTS pubblici_t ON pubblici (via, t DESC);
+CREATE INDEX IF NOT EXISTS pubblici_d ON pubblici (t DESC);
 -- nome pubblico: di base il nome utente; chi entra solo con Google lo sceglie (niente riga finché non lo fa). Modificabile, mai preso da Google. auto = mazzi completi pubblicati da soli:
 -- vuoto = avviso non ancora visto (non si pubblica niente), 1 sì, 0 no
 CREATE TABLE IF NOT EXISTS autori (uid TEXT PRIMARY KEY, nome TEXT NOT NULL, chiave TEXT NOT NULL UNIQUE, auto INTEGER) WITHOUT ROWID;
+-- segnalazioni tolte il 30 dicembre 2026: la tabella resta vuota (il server di prima la usa ancora mentre si pubblica quello nuovo)
 CREATE TABLE IF NOT EXISTS segnalazioni (id TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, uid)) WITHOUT ROWID;
--- utenti segnalati (da 3 account diversi: i loro mazzi non si vedono più), condizioni d'uso accettate (v = versione)
-CREATE TABLE IF NOT EXISTS segnalati (di TEXT NOT NULL, uid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (di, uid)) WITHOUT ROWID;
+DELETE FROM segnalazioni;
+-- condizioni d'uso accettate (v = versione)
 CREATE TABLE IF NOT EXISTS accettate (uid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL) WITHOUT ROWID;

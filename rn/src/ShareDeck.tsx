@@ -3,7 +3,7 @@ import { tx } from "./i18n";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { openAsk, setVisible, shown, usePublic, visNote } from "./community";
+import { openAsk, setVisible, shown, visNote } from "./community";
 import { ONLINE, useMe } from "./net";
 import { Toggle } from "./Profile";
 import { Sheet } from "./Sheet";
@@ -14,8 +14,7 @@ import { FS, R, useTheme } from "./theme";
 import { Btn, ICO_SHARE } from "./visual";
 
 function Visible({ d, onClose }: { d: Deck; onClose: () => void }) {
-  const me = useMe(),
-    { m } = usePublic();
+  const me = useMe();
   useStore();
   if (!me)
     return (
@@ -29,7 +28,7 @@ function Visible({ d, onClose }: { d: Deck; onClose: () => void }) {
         }}
       />
     );
-  const note = visNote(d, m);
+  const note = visNote(d);
   return (
     <View style={{ marginTop: 18 }}>
       <Toggle

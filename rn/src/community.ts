@@ -101,7 +101,7 @@ const why = (e: any) => WHY[e.why] || (e.kind === "out" ? tx("Accesso scaduto. A
 // Un mazzo è pubblico se è completo e valido e non è stato escluso: d.vis 0 = mai, 1 = sempre, assente = scelta generale (auto dell'account).
 // Prima serve l'avviso (Ask): finché l'utente non preme Continua non si pubblica niente. Un mazzo copiato da un altro (d.src) resta fuori finché è uguale.
 // Si lavora solo con l'account tutto salvato; le date dei mazzi evitano che un dispositivo rimasto indietro copra una versione più nuova.
-type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number; x: number }>;
+type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number }>;
 export const shown = (d: Deck, auto: any) => (d.vis === 0 ? false : d.vis === 1 ? true : auto === true);
 const ready = (d: Deck) => !deckStats(d).problems.length;
 type Pub1 = { ask: boolean; m: Mine | null };
@@ -151,7 +151,6 @@ async function reconcile() {
     const m: Mine = (await api("pubblicati")).m;
     for (const d of S.decks.slice()) {
       const p = m[d.id];
-      if (p && p.x) continue;
       if (!shown(d, me.auto)) {
         if (p) await api("nascondi", { m: d.id }), delete m[d.id], ch++;
         continue;
@@ -163,15 +162,15 @@ async function reconcile() {
       if (p ? g <= p.g || (p.n === d.name && p.l === l && p.c === c) : d.src === l && d.vis !== 1) continue;
       try {
         const r = await api("pubblica", { m: d.id, n: d.name, l, c, g });
-        m[d.id] = { id: r.id, n: d.name, l, c, g, x: 0 };
+        m[d.id] = { id: r.id, n: d.name, l, c, g };
         ch++;
         if (!p) fresh++;
       } catch (e: any) {
-        if (e.why !== "link" && e.why !== "dati" && e.why !== "segnalato") throw e; // problema di questo mazzo: gli altri vanno avanti
+        if (e.why !== "link" && e.why !== "dati") throw e; // problema di questo mazzo: gli altri vanno avanti
       }
     }
     // mazzi eliminati dall'account (la data resta, il mazzo no)
-    for (const did of Object.keys(m)) if (!m[did].x && deckStamp(did)[0] && !deckStamp(did)[1]) await api("nascondi", { m: did }), delete m[did], ch++;
+    for (const did of Object.keys(m)) if (deckStamp(did)[0] && !deckStamp(did)[1]) await api("nascondi", { m: did }), delete m[did], ch++;
     sig = now;
     pput({ m });
     if (fresh) toast(fresh === 1 ? tx("Mazzo pubblicato.") : tx("{0} mazzi pubblicati.", fresh));
@@ -211,8 +210,8 @@ export function setVisible(d: Deck, on: boolean) {
   api("nascondi", { m: d.id }).then(() => loadPubs(true), () => {}); // subito; se manca la rete ci pensa reconcile
 }
 // riga di stato sotto l'interruttore di un mazzo: solo se serve
-export function visNote(d: Deck, m: Mine | null) {
-  return m && m[d.id] && m[d.id].x ? tx("Rimosso dopo le segnalazioni degli utenti.") : ready(d) ? "" : tx("Visibile quando il mazzo è completo.");
+export function visNote(d: Deck) {
+  return ready(d) ? "" : tx("Visibile quando il mazzo è completo.");
 }
 
 // ---- pagina di un mazzo pubblicato
@@ -244,15 +243,4 @@ export async function unpublish(did: string) {
   toast(tx("Mazzo nascosto agli altri utenti."));
   loadPubs(true);
   return true;
-}
-// segnalazione dell'autore di un mazzo (i singoli mazzi non si segnalano): risponde true se è stata mandata
-export async function reportUser(id: string) {
-  try {
-    await api("segnala", { id, chi: true });
-    toast(tx("Segnalazione inviata."));
-    return true;
-  } catch (e) {
-    toast(why(e));
-    return false;
-  }
 }

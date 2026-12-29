@@ -853,9 +853,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   **Nome account** (nome utente o Google) e **Nome pubblico** (tabella `autori`, modificabile da Account, mai uguale a quello di un altro; scelte dell'utente, 29 dicembre 2026): di base il nome utente; chi entra solo con Google
   lo sceglie in un riquadro appena entrato, e finché non lo fa non si pubblica niente. Scheda «Utenti» in Mazzi e sezione `users` «Ultimi mazzi degli
   utenti» nella Home (nascosta se non ce ne sono). Dati in `community.ts`; `net.ts` = come si parla col server (sul sito `sito/src/net.ts`). Server: `/api/mazzi`, `/api/mazzo`,
-  `/api/pubblicati`, `/api/profilo`, `/api/pubblica`, `/api/nascondi`, `/api/segnala` (solo l'utente; `via` = 1 resta per i mazzi nascosti prima). Senza server (GitHub Pages) restano solo i link.
-  **Condizioni d'uso e segnalazione (29 dicembre 2026, ramo `play-mazzi`; li chiede Google Play per i contenuti degli utenti, scelta dell'utente)**: pagina `/terms` (`TermsBody` in `desk/account.tsx`, italiano e
-  inglese); si accettano nel riquadro «Mazzi pubblici» (`accettate`, `cond`) e senza il server non pubblica. Se cambiano in modo importante alzare `COND` in `community.ts` **e** `_worker.js`. In fondo a un mazzo altrui:
-  Segnala l'utente (non il singolo mazzo: tolto su richiesta dell'utente il 29 dicembre 2026; 3 account diversi → spariscono tutti i suoi mazzi, `segnalati`). **Niente blocco degli utenti** (scelta dell'utente, 29 dicembre 2026: contenuti non offensivi; fatto e tolto prima di
-  pubblicarlo). Se Google lo chiede in revisione, il codice è nel commit `06a74a6`.
+  `/api/pubblicati`, `/api/profilo`, `/api/pubblica`, `/api/nascondi`. Senza server (GitHub Pages) restano solo i link.
+  **Condizioni d'uso (29 dicembre 2026, ramo `play-mazzi`; li chiede Google Play per i contenuti degli utenti, scelta dell'utente)**: pagina `/terms` (`TermsBody` in `desk/account.tsx`, italiano e
+  inglese); si accettano nel riquadro «Mazzi pubblici» (`accettate`, `cond`) e senza il server non pubblica. Se cambiano in modo importante alzare `COND` in `community.ts` **e** `_worker.js`. **Niente segnalazione né
+  blocco, di mazzi o di utenti** (scelta dell'utente, 29-30 dicembre 2026: non è un social, si pubblicano solo liste di carte; non riproporli). Se Google li chiede in revisione, il codice è nei commit
+  `703f45d` (tutto) e `80c804a` (solo la segnalazione dell'utente).
   Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**

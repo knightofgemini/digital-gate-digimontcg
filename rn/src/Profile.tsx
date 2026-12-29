@@ -73,7 +73,6 @@ export function ProfileFields() {
       {a.trim() !== me.pub ? <Btn label={tx("Salva")} pri height={48} onPress={() => save({ a: a.trim() })} /> : null}
       <Err msg={msg} />
       {me.pub ? <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={me.auto === true && !!me.cond} set={(v) => (v && !me.cond ? openAsk() : save({ auto: v }))} /> : null}
-      {me.via ? <Err msg={tx("Mazzi nascosti dopo le segnalazioni degli utenti.")} /> : null}
     </View>
   );
 }
