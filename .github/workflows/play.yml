@@ -1,6 +1,7 @@
 name: Versione Play Store
-# File .aab da caricare nella Play Console (27 dicembre 2026, richiesta dell'utente). Non pubblica niente: il file resta negli allegati
-# dell'esecuzione ("play", DigitalGate.aab). Cosa cambia rispetto all'APK: rn/scripts/play.js. L'APK di GitHub (apk.yml) resta com'è.
+# File .aab da caricare nella Play Console (27 dicembre 2026, richiesta dell'utente). Il file resta negli allegati dell'esecuzione
+# ("play", DigitalGate.aab) e, solo dal ramo play-store, va nel Test interno (lavoro "carica", 31 dicembre 2026). Test chiuso e Produzione: a mano.
+# Cosa cambia rispetto all'APK: rn/scripts/play.js. L'APK di GitHub (apk.yml) resta com'è.
 # Firmato con la chiave dei segreti (ANDROID_KEY), che per Google è la "chiave di caricamento": quella finale la crea e la tiene Google.
 # versionCode = numero di esecuzione di questo flusso: non cambiare nome al file dopo il primo caricamento, ripartirebbe da 1.
 on:
@@ -106,3 +107,21 @@ jobs:
         with: { name: play-da-controllare, path: DigitalGate.aab, retention-days: 3, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: play, path: DigitalGate.aab, retention-days: 30 }
+  # separato dalla costruzione: il segreto PLAY_ACCOUNT non è mai visibile a npm e Gradle. Senza segreto non fa niente
+  carica:
+    needs: aab
+    if: github.ref == 'refs/heads/play-store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/play_carica.mjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: play }
+      - name: Carica nel Test interno
+        env: { PLAY_ACCOUNT: "${{ secrets.PLAY_ACCOUNT }}" }
+        run: |
+          if [ -z "$PLAY_ACCOUNT" ]; then echo "::notice::Segreto PLAY_ACCOUNT assente: DigitalGate.aab va caricato a mano."; exit 0; fi
+          node tools/play_carica.mjs DigitalGate.aab

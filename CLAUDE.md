@@ -734,6 +734,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   (allegato "play", firmato con la chiave dei segreti = chiave di caricamento). **L'APK di GitHub resta `app.digimon.settracker`**: cambiandolo i telefoni
   vedrebbero un'altra app, senza i dati. Le due app possono convivere; i dati passano con l'account o il backup. Prova: `prova-emulatore.yml` con "account" +
   "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
+- **Caricamento automatico nella Play Console (31 dicembre 2026, ramo `play-automatico`, richiesta dell'utente)**: in `play.yml` il lavoro "carica"
+  (`tools/play_carica.mjs`, senza dipendenze) manda `DigitalGate.aab` al **Test interno**, solo dal ramo `play-store` e solo se c'è il segreto `PLAY_ACCOUNT`
+  (JSON dell'accesso di servizio Google). **Ogni esecuzione su `play-store` arriva quindi ai tester interni.** Test chiuso e Produzione li promuove l'utente a mano.
 - **Immagini offline con il trasferimento avviato dall'utente (28 dicembre 2026, ramo `scaricamento-android14`, richiesta dell'utente)**: da Android 14
   lo scaricamento fuori dall'app usa `BgDownloadJob` (JobScheduler, `setUserInitiated`), consigliato da Google, al posto del servizio in primo piano di tipo
   `dataSync`: **mai rimettere `FOREGROUND_SERVICE_DATA_SYNC`** né un `foregroundServiceType` nei nostri servizi (la Play Console chiede dichiarazione e video; `play.yml` lo
