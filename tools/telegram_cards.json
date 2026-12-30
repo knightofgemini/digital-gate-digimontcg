@@ -3178,6 +3178,52 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8745,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-061",
+   "cardNumber": "EX14-061",
+   "name": {
+    "english": "Enmamon"
+   },
+   "cardType": "Digimon",
+   "color": "Purple/Red/Blue",
+   "cardLv": "Lv.7",
+   "form": "Mega",
+   "attribute": "Virus",
+   "type": "Demon Lord/Tentei Hachibushu/Shambala/TB",
+   "dp": "15000",
+   "playCost": "15",
+   "digivolveCondition": [
+    {
+     "color": "Purple",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Red",
+     "cost": "5",
+     "level": "6"
+    },
+    {
+     "color": "Blue",
+     "cost": "5",
+     "level": "6"
+    }
+   ],
+   "effect": "{Trash} [All Turns] When effects play or digivolve any of your opponent's Digimon, if you don't have [Enmamon], 1 of your [TB] trait Digimon may digivolve into this card without paying the cost.\n＜Rush＞ \n＜Progress＞ \n＜Decode (Lv.6 or lower w/[TB] trait)＞ \n[On Play] [When Digivolving] [On Deletion] Return 1 of your opponent's Digimon to the bottom of the deck. If this effect didn't return, delete all of their lowest DP Digimon.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.6 w/[Shambala] trait: Cost 4",
+   "dnaDigivolve": "[DNA Digivolve] Purple/Yellow Lv.6 + Red/Blue Lv.6: Cost 0",
+   "assembly": "[Assembly -6] 5 [TB] trait cards w/different names",
+   "block": [
+    "06"
+   ],
+   "rarity": "SR",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8747,
+   "_src": "telegram"
   }
  ]
 }
