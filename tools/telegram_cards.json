@@ -3224,6 +3224,88 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8747,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-031",
+   "cardNumber": "EX14-031",
+   "name": {
+    "english": "Lillymon"
+   },
+   "cardType": "Digimon",
+   "color": "Green/Red",
+   "cardLv": "Lv.5",
+   "form": "Ultimate",
+   "attribute": "Data",
+   "type": "Fairy/CS",
+   "dp": "7000",
+   "playCost": "7",
+   "digivolveCondition": [
+    {
+     "color": "Green",
+     "cost": "4",
+     "level": "4"
+    },
+    {
+     "color": "Red",
+     "cost": "4",
+     "level": "4"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] Suspend 1 of your opponent's Digimon or Tamers. Then, 1 of their Digimon or Tamers can't unsuspend until their turn ends.\n[All Turns] (Once Per Turn) When effects place [CS] trait Digimon cards in this Digimon's digivolution cards, this Digimon may digivolve into a [CS] trait Digimon card in the hand without paying the cost.",
+   "digivolveEffect": "[Your Turn] This [CS] trait Digimon gains ＜Engage＞ ",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.4 w/[CS] trait: Cost 3",
+   "dnaDigivolve": "-",
+   "assembly": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8750,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-034",
+   "cardNumber": "EX14-034",
+   "name": {
+    "english": "Rosemon"
+   },
+   "cardType": "Digimon",
+   "color": "Green/Red",
+   "cardLv": "Lv.6",
+   "form": "Mega",
+   "attribute": "Data",
+   "type": "Fairy/CS",
+   "dp": "12000",
+   "playCost": "12",
+   "digivolveCondition": [
+    {
+     "color": "Green",
+     "cost": "4",
+     "level": "5"
+    },
+    {
+     "color": "Red",
+     "cost": "4",
+     "level": "5"
+    }
+   ],
+   "effect": "[On Play] [When Digivolving] [Counter] (Once Per Turn) You may suspend 1 of your opponent's Digimon or Tamers. Then, you may delete 1 of their lowest DP Digimon.\n[All Turns] When any of your opponent's Digimon or Tamers suspend, by placing this Digimon's top stacked card as its bottom digivolution card, you may return 1 of their suspended Digimon or Tamers to the bottom of the deck.",
+   "digivolveEffect": "-",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] Lv.5 w/[CS] trait: Cost 3",
+   "dnaDigivolve": "-",
+   "assembly": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "R",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8751,
+   "_src": "telegram"
   }
  ]
 }
