@@ -202,7 +202,7 @@ def main():
 
 def search(D):
     """Per i motori di ricerca: robots.txt e mappa del sito (pagine pubbliche e una riga per prodotto)."""
-    P = ["", "products", "cards", "rules", "download", "about"] + ["product/" + urllib.parse.quote(s["id"]) for s in D["sets"]]
+    P = ["", "products", "cards", "rules", "download", "about"] + ["product/" + urllib.parse.quote(s["id"]) for s in D["sets"]] + ["product/" + x[0] for x in D["aly"]]
     (www / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join("<url><loc>" + html.escape(URL + "/" + p) + "</loc></url>\n" for p in P) + "</urlset>\n", encoding="utf-8")
     (www / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + URL + "/sitemap.xml\n", encoding="utf-8")
@@ -241,6 +241,11 @@ def pages(dist):
         except Exception as x: print("::warning title=Testo per i motori di ricerca::" + s["code"] + ":", repr(x))   # la pagina esce lo stesso, senza testo
     for s in D["sets"]:
         page(R("prodotto") + "/" + s["id"], s["code"] + " " + s["name"] + " Card List" + G, s["name"] + " (" + s["code"] + ") card list for the Digimon Card Game: all cards, versions, prices and collection progress.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None, prod(s))
+    # prodotti digitali di Alysion
+    A = json.loads((root / "src" / "alysion.json").read_text(encoding="utf-8"))
+    D["aly"] = [["aly-" + x[0].lower(), x[0], x[1]] for x in A["packs"] + A["decks"]]
+    for i, c, n in D["aly"]:
+        page(R("prodotto") + "/" + i, "Digimon Alysion " + c + " " + n + " Card List" + G, n + " (" + c + ") card list for Digimon Alysion, the digital " + W + " app.")
     if URL != GH: search(D)
     # service worker: elenco dei file del sito (per aprirlo senza rete) e impronta che cambia a ogni pubblicazione
     files = sorted(str(p.relative_to(www)).replace(os.sep, "/") for d in ("_expo", "assets") if (www / d).exists() for p in (www / d).rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".ttf", ".png", ".webp") and str(p.relative_to(www)).replace(os.sep, "/") in {str(q.relative_to(dist)).replace(os.sep, "/") for q in dist.rglob("*")})

@@ -16,6 +16,9 @@ import Svg, { Path, Rect } from "react-native-svg";
 import { DISPLAY, Text } from "../../Text";
 import { CardSet, Upcoming, bannerUrl, SETS, TYPES, cardsOfSet, daysTo, fold, monthLabel, normQ, numOf, soonSet, spoilerSet, typeOf, upBadge, upSorted, upWhen, useData } from "../../data";
 import { SetArt } from "../../home";
+import { AlyGrid } from "../../alyProducts";
+import { FmtTabs } from "../../items";
+import { ALYT, Fmt } from "../../data";
 import { heroTint } from "../../heroPalette";
 import { COVER_GAP, coverSize } from "../../homeLogic";
 import { setStats, useStore } from "../../store";
@@ -149,6 +152,7 @@ export default function Prodotti() {
   const [q, setQ] = useState("");
   const [type, setType] = useState(params.tipo || "ALL");
   const [px, setPx] = useState(false);
+  const [fmt, setFmt] = useState<Fmt>("");
   // vecchia scheda "In arrivo" (/prodotti?seg=soon): le prossime uscite ora sono il primo gruppo della pagina
   useEffect(() => {
     if (params.seg === "soon") router.setParams({ seg: undefined } as any);
@@ -239,6 +243,8 @@ export default function Prodotti() {
   const nSoon = groups.reduce((m, g) => m + g[1].filter((s) => ups[s.id]).length, 0);
   const head = (
     <>
+      <View style={{ marginTop: 2 }}><FmtTabs f={fmt} set={(v) => (setFmt(v), setType("ALL"))} /></View>
+      {fmt ? <AlyGrid q={q} t={type} w={tileW} gap={COVER_GAP} /> : <>
       {/* testata: numero dei prodotti e ordine (prima c'era anche la scelta Rilasciati / In arrivo) */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2, marginBottom: 4 }}>
         <Text style={{ flex: 1, color: t.ink2, fontSize: FS.sm }}>{nSets.toLocaleString(loc()) + (nSets === 1 ? tx(" prodotto") : tx(" prodotti")) + (nSoon ? tx(" · {0} in arrivo", nSoon) : "")}</Text>
@@ -248,13 +254,14 @@ export default function Prodotti() {
         </View>
       </View>
       {!groups.length ? <Text style={{ color: t.ink2, textAlign: "center", marginTop: 30 }}>{tx("Nessun risultato.")}</Text> : null}
+      </>}
     </>
   );
 
   return (
     <Screen bs={bar} title={tx("Prodotti")}>
       <FlatList
-        data={rows}
+        data={fmt ? [] : rows}
         keyExtractor={(r) => r.k}
         ListHeaderComponent={head}
         renderItem={({ item: r }) =>
@@ -285,7 +292,7 @@ export default function Prodotti() {
         setQ={setQ}
         placeholder={tx("Cerca per set, codice o Digimon…")}
         x={{ open: px, onPress: () => setPx(!px) }}
-        below={px ? CHIPS.map(([k, label]) => <Chip key={k} label={label} on={type === k} onPress={() => setType(k)} shadow />) : undefined}
+        below={px ? (fmt ? ([["ALL", tx("Tutti")], ...Object.entries(ALYT)] as [string, string][]) : CHIPS).map(([k, label]) => <Chip key={k} label={label} on={type === k} onPress={() => setType(k)} shadow />) : undefined}
       />
     </Screen>
   );

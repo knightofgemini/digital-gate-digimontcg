@@ -1,7 +1,8 @@
 import { dec, noteL, tx } from "../i18n";
 import React, { useMemo } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, normQ, packUrl, logoUrl, relevance, setGroups, soonSet, typeOf, upBadge, upWhen } from "../data";
+import { PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, normQ, packUrl, logoUrl, relevance, setGroups, soonSet, typeOf, upBadge, upWhen, alyProd, useData } from "../data";
+import { AlyDesk } from "./alysion";
 import { CardSortT, sortCards } from "../cardSort";
 import { EMPTY, Filters, anyFlt, cardMatches } from "../filters";
 import { heroTint } from "../heroPalette";
@@ -37,7 +38,11 @@ function Info({ code, type, col }: { code: string; type: string; col: string }) 
     </aside>
   );
 }
-export default function Prodotto() {
+export default function Pagina() {
+  const { id } = useLocalSearchParams<any>(), dv = useData(), p = useMemo(() => alyProd(id), [id, dv]);
+  return p ? <AlyDesk key={p.id} p={p} /> : <Prodotto />;
+}
+function Prodotto() {
   const { id, q: q0, qm, miss: m0 } = useLocalSearchParams<any>();
   const sv = useStore();
   const up0 = String(id).startsWith("up-") ? UPCOMING.find((u) => u.code === id.slice(3)) : undefined;

@@ -58,7 +58,11 @@ def main(src):
         pool.append(g); img[g] = c["image_url"]
     pool.sort(key=nat); carte.sort(key=lambda c: nat(c[0]))
     assert len(pool) == len(set(pool)) and all(x in pool for x in LIMITATE)
-    out = {"restricted": LIMITATE, "packs": [[a, b, d] for a, b, d in BUSTE], "num": num, "pool": pool, "cards": carte}
+    mazzi = json.load(open(os.path.join(ROOT, "tools/alysion_decks.json"), encoding="utf-8"))["mazzi"]
+    for m in mazzi:
+        fuori = [x for x in m[4] if x.split("x")[0] not in pool]
+        if fuori: sys.exit(f"{m[0]}: carte non ammesse {fuori}")
+    out = {"restricted": LIMITATE, "packs": [[a, b, d] for a, b, d in BUSTE], "decks": mazzi, "num": num, "pool": pool, "cards": carte}
     json.dump(out, open(os.path.join(ROOT, "src/alysion.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(img, open(os.path.join(os.path.dirname(src), "immagini.json"), "w"), indent=0)
     print("ammesse", len(pool), "- solo nel gioco", len(carte), "- numeri del gioco", num)

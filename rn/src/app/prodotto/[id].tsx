@@ -13,7 +13,8 @@ import { DISPLAY, Text } from "../../Text";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen } from "../../data";
+import { BANNERS, Card, PRODUCTS, SETBY, TYPES, UPCOMING, cardsOfSet, daysTo, itDate, monthLabel, normQ, packUrl, relevance, setGroups, soonSet, typeOf, upWhen, alyProd, useData } from "../../data";
+import { AlyProdotto } from "../../alyProducts";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, cardMatches, qmHolder } from "../../filters";
 import { CountRow, GRID_GAP, GRID_ROW, GRID_SIDE, GridTile, OwnToggle, gridTileW } from "../../items";
@@ -42,7 +43,14 @@ function allCards(q: string, f: Filters) {
   router.navigate({ pathname: "/carte", params: { q, flt: JSON.stringify({ ...f, exp: "" }), fo: "1", t: String(Date.now()) } });
 }
 
-export default function Prodotto() {
+// i prodotti digitali di Alysion hanno una pagina più semplice (niente copie né prezzi)
+export default function Pagina() {
+  const { id, q } = useLocalSearchParams<{ id: string; q?: string }>();
+  const dv = useData();
+  const p = useMemo(() => alyProd(id), [id, dv]);
+  return p ? <AlyProdotto key={p.id} p={p} q0={q} /> : <Prodotto />;
+}
+function Prodotto() {
   const { id, from, q: q0, qm, miss: miss0 } = useLocalSearchParams<{ id: string; from?: string; q?: string; qm?: string; miss?: string }>();
   const t = useTheme();
   const bar = useBarState();
