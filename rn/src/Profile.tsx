@@ -2,12 +2,14 @@
 // l'avviso al primo mazzo completo; campi della pagina Account.
 import { tx } from "./i18n";
 import { useEffect, useState } from "react";
-import { Pressable, Switch, View } from "react-native";
+import { Pressable, ScrollView, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COND, closeAsk, openAsk, saveProfile, startCommunity, usePublic } from "./community";
 import { whenIntroDone } from "./Intro";
 import { useNewsBusy } from "./News";
-import { ONLINE, openTerms, useMe } from "./net";
+import { TERMS } from "./legal";
+import { LegalText } from "./LegalPage";
+import { ONLINE, useMe } from "./net";
 import { Sheet } from "./Sheet";
 import { DISPLAY, Text, TextInput } from "./Text";
 import { FS, R, useTheme } from "./theme";
@@ -40,12 +42,12 @@ const Err = ({ msg }: { msg: string }) => {
   return msg ? <Text accessibilityRole="alert" style={{ color: t.cards.Red, fontSize: FS.sm, lineHeight: 18 }}>{msg}</Text> : null;
 };
 
-export function Terms() {
+function Terms({ open }: { open: () => void }) {
   const t = useTheme();
   return (
     <Text style={{ color: t.ink2, fontSize: FS.sm, lineHeight: 20 }}>
       {tx("Continuando accetti le ")}
-      <Text onPress={openTerms} accessibilityRole="link" style={{ color: t.cyan, textDecorationLine: "underline" }}>{tx("condizioni d'uso")}</Text>.
+      <Text onPress={open} accessibilityRole="link" style={{ color: t.cyan, textDecorationLine: "underline" }}>{tx("condizioni d'uso")}</Text>.
     </Text>
   );
 }
@@ -85,12 +87,13 @@ export function CommunityHost() {
     news = useNewsBusy();
   const [a, setA] = useState(""),
     [on, setOn] = useState(true),
+    [read, setRead] = useState(false), // condizioni d'uso lette nello stesso riquadro
     [first, setFirst] = useState(false), // fissato all'apertura: salvando il nome il titolo non cambia mentre il riquadro si chiude
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => void whenIntroDone(startCommunity), []);
   useEffect(() => {
-    if (ask) setA((me && me.pub) || ""), setFirst(!!me && !me.pub), setOn(true), setMsg("");
+    if (ask) setA((me && me.pub) || ""), setFirst(!!me && !me.pub), setOn(true), setMsg(""), setRead(false);
   }, [ask]);
   if (!ONLINE) return null;
   const go = async () => {
@@ -100,16 +103,26 @@ export function CommunityHost() {
     setBusy(false);
   };
   return (
-    <Sheet visible={ask && !!me && !news} onClose={closeAsk}>
+    <Sheet visible={ask && !!me && !news} onClose={closeAsk} onBack={() => (read ? setRead(false) : closeAsk())}>
+      {read ? (
+        <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 20, gap: 14, flexShrink: 1 }}>
+          <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page }}>{tx("Condizioni d'uso")}</Text>
+          <ScrollView style={{ flexShrink: 1 }}>
+            <LegalText d={TERMS} />
+          </ScrollView>
+          <Btn label={tx("Indietro")} height={48} onPress={() => setRead(false)} />
+        </SafeAreaView>
+      ) : (
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 20, gap: 14 }}>
         <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page }}>{first ? tx("Scegli il nome pubblico") : tx("Mazzi pubblici")}</Text>
         <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22 }}>{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</Text>
         <NameField v={a} set={setA} />
         <Toggle label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />
         <Err msg={msg} />
-        <Terms />
+        <Terms open={() => setRead(true)} />
         <Btn label={first ? tx("Salva") : tx("Continua")} pri height={48} style={{ opacity: busy ? 0.6 : 1 }} onPress={go} />
       </SafeAreaView>
+      )}
     </Sheet>
   );
 }

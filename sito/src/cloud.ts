@@ -272,10 +272,6 @@ export async function removeAccount(pass: string): Promise<string> {
     toast(tx("Account e dati eliminati.")); return "";
   } catch (e) { if (S.user) sync(true); return wrong(e); }
 }
-export function saveCopy() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "digital-gate-backup.json"; a.click();
-}
 // ciò che non è salvato online aspetta nella scheda mentre la pagina si ricarica (Google fatto qui, cambio di lingua)
 const LANGF = "dg-lingua";
 function ripresa() {

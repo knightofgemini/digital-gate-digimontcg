@@ -12,6 +12,7 @@ import { S, collStats, favCount, useStore } from "../store";
 import { answer, logout, openSite, startLogin, sync, syncText, useSync } from "../sync";
 import { DISPLAY, Text } from "../Text";
 import { FS, R, useTheme } from "../theme";
+import { saveCopy } from "../saveCopy";
 import { toast } from "../toast";
 import { Btn } from "../visual";
 
@@ -27,13 +28,14 @@ const Para = ({ children }: { children: any }) => {
 // disegni dei pulsanti (24 × 24, solo contorno)
 const IC = {
   user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5",
+  dl: "M12 4v11M7 10.5l5 5 5-5M5 20h14",
   priv: "M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8zM8.8 12l2.3 2.3 4.2-4.5",
   doc: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   out: "M10 4H5.5v16H10M15 8l4 4-4 4M19 12H9.5",
   del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
 };
-const Privacy = () => <Btn label="Privacy" icon={IC.priv} height={H} style={{ marginTop: 10 }} onPress={() => openSite("/privacy")} />;
-const Cond = () => <Btn label={tx("Condizioni d'uso")} icon={IC.doc} height={H} style={{ marginTop: 10 }} onPress={() => openSite("/terms")} />;
+const Privacy = () => <Btn label="Privacy" icon={IC.priv} height={H} style={{ marginTop: 10 }} onPress={() => router.push("/privacy" as any)} />;
+const Cond = () => <Btn label={tx("Condizioni d'uso")} icon={IC.doc} height={H} style={{ marginTop: 10 }} onPress={() => router.push("/condizioni" as any)} />;
 const open = (f: () => Promise<any>) => f().catch(() => toast(tx("Accesso non riuscito. Riprova.")));
 
 function Guest() {
@@ -110,7 +112,9 @@ function User() {
         ))}
       </View>
       <ProfileFields />
-      <Btn label={tx("Gestisci account")} icon={IC.user} height={H} onPress={() => openSite("/account")} />
+      <Btn label={tx("Scarica i dati")} icon={IC.dl} height={H} onPress={saveCopy} />
+      {/* password, codice di recupero e Google: chi entra solo con Google non ha niente da gestire */}
+      {u && u.pw ? <Btn label={tx("Gestisci account")} icon={IC.user} height={H} style={{ marginTop: 10 }} onPress={() => openSite("/account?gestisci=1")} /> : null}
       <Cond />
       <Privacy />
       <Btn label={tx("Esci")} icon={IC.out} height={H} style={{ marginTop: 10 }} onPress={() => logout()} />

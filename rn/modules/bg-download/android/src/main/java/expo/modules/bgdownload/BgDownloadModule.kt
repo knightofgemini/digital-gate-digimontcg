@@ -1,5 +1,6 @@
 package expo.modules.bgdownload
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -8,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
@@ -88,6 +90,24 @@ class BgDownloadModule : Module() {
 
     AsyncFunction("sleep") { ms: Double, promise: Promise ->
       main.postDelayed({ promise.resolve(null) }, maxOf(0.0, ms).toLong())
+    }
+
+    // file di testo nella cartella Download: da Android 10 non serve nessun permesso (prima: false, ci pensa l'app)
+    AsyncFunction("saveDownload") { name: String, type: String, text: String ->
+      if (Build.VERSION.SDK_INT < 29) return@AsyncFunction false
+      val cr = ctx.contentResolver
+      val v = ContentValues()
+      v.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+      v.put(MediaStore.MediaColumns.MIME_TYPE, type)
+      val u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return@AsyncFunction false
+      try {
+        requireNotNull(cr.openOutputStream(u)).use { it.write(text.toByteArray()) }
+        true
+      } catch (e: Exception) {
+        Log.w("DGBG", "file non salvato: " + e)
+        cr.delete(u, null, null)
+        false
+      }
     }
 
     // memoria delle immagini dell'app attuale (WebView di Capacitor, fino a ~500 MB) che la nuova app non usa:

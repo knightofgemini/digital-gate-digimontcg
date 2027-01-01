@@ -47,6 +47,8 @@ function Root() {
         <Stack.Screen name="scansiona" options={{ animation: "fade", presentation: "fullScreenModal", contentStyle: { backgroundColor: "#000" } }} />
         <Stack.Screen name="offline" />
         <Stack.Screen name="account" />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="condizioni" />
         <Stack.Screen name="info" />
         <Stack.Screen name="personalizzazione" />
         <Stack.Screen name="lingua" />

@@ -192,13 +192,20 @@ def google():
         auto = bool(find(r"^(Dati salvati nell'account\.|Ada Prova)$", 10)); log("   ritorno da solo nell'app:", auto)
         if not auto: shot("a3_ritorno"); tap("^Torna nell'app$")
     if ok(find("^Scegli il nome pubblico$", 14), "entrati con Google: si sceglie il nome pubblico"):
-        time.sleep(1); shot("m4_nome"); film("nome"); b = find("^Nome pubblico$")[-1][2]; adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(2)
+        time.sleep(1); shot("m4_nome")
+        b = find("condizioni d'uso")[-1][2]; adb("shell", "input", "tap", str(b[2] - 60), str((b[1] + b[3]) // 2)); ok(find("^Il servizio$", 4), "condizioni lette nel riquadro"); shot("m4b_condizioni"); tap("^Indietro$"); time.sleep(1)
+        film("nome"); b = find("^Nome pubblico$")[-1][2]; adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(2)
         for x in ("Ada", ".", "P"): adb("shell", "input", "text", x); time.sleep(.4)
         time.sleep(1); tap("^Salva$"); time.sleep(1)
         if find("^Scegli il nome pubblico$", 1): tap("^Salva$")
         time.sleep(3); taglia()
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
-    h = {x: [n[2][3] - n[2][1] for n in nodes() if x in (n[0], n[1])] for x in ("Gestisci account", "Privacy", "Esci", "Elimina account")}; ok(all(h.values()), "quattro pulsanti %s" % h)
+    h = {x: [n[2][3] - n[2][1] for n in nodes() if x in (n[0], n[1])] for x in ("Scarica i dati", "Privacy", "Esci", "Elimina account")}; ok(all(h.values()), "pulsanti %s" % h)
+    ok(not find("^Gestisci account$", 1), "solo Google: niente Gestisci account")
+    tap("^Scarica i dati$"); ok(find("cartella Download", 3, .5), "avviso del file salvato"); shot("a4b_scaricati"); time.sleep(2)
+    f = adb("shell", "cat /sdcard/Download/digital-gate-backup*.json"); ok('"app":"digital-gate"' in f and '"qty":{"' in f, "file nella cartella Download: %s" % f[:120])
+    for p, n in (("Condizioni d'uso", "a4c_condizioni"), ("Privacy", "a4d_privacy")):
+        tap("^" + p + "$"); ok(find("^(Il servizio|Senza account)$"), p + " dentro l'app"); shot(n); adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
     W = Web("ada"); q = W.qty(); ok(len(q) == 1 and list(q.values()) == [2], "le 2 copie sono online: %s" % q); K = list(q)[0] if q else ""
     adb("shell", "input", "keyevent", "4"); link("info", 4); tap("^Impostazioni$"); time.sleep(1); shot("a5_menu"); ok(find("^Ada Prova", 3), "nome nelle Impostazioni"); adb("shell", "input", "keyevent", "4")
 

@@ -13,6 +13,7 @@ import { FS, R, useTheme } from "../theme";
 import { Screen, useBarState } from "../chrome";
 import { Btn } from "../visual";
 import { Backup } from "../Backup";
+import { saveCopy } from "../saveCopy";
 import { toast } from "../toast";
 
 function Sec({ title, text, open: o0 }: { title: string; text: string; open?: boolean }) {
@@ -48,15 +49,15 @@ export default function Info() {
           <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.xl }}>{tx("Backup dei dati")}</Text>
           <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 6, marginBottom: 4 }}>{tx("Collezione, preferite e mazzi.")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
+            <Btn label={tx("Scarica i dati")} pri onPress={saveCopy} />
             <Btn
-              label={tx("Copia backup")}
-              pri
+              label={tx("Copia")}
               onPress={async () => {
                 await Clipboard.setStringAsync(exportText());
                 toast(tx("Backup copiato negli appunti."));
               }}
             />
-            <Btn label={tx("Importa backup")} onPress={() => setImp(true)} />
+            <Btn label={tx("Importa")} onPress={() => setImp(true)} />
           </View>
         </View>
         {secs.map(([a, b, o]) => (

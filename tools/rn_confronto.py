@@ -247,7 +247,7 @@ try:
         ed = [n for n in nodes() if n["c"] == "android.widget.EditText"]
         if ed:
             break
-        tap("^Importa backup$", wait=3)
+        tap("^Importa$", wait=3)
     if not ed:
         raise Gone("foglio Backup non aperto: profilo non importato")
     # testo scritto a pezzi piccoli e lenti (a pezzi lunghi la casella ne perdeva una parte); poi Unisci: se l'app

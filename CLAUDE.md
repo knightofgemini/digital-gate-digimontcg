@@ -869,3 +869,7 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   ma **non** in `CARDS`, fuori dai conteggi della collezione); immagini in `src/alysion/`, copiate da `fetch_images.py`. `alyNum` = numero nel gioco (BD1-005; stampato
   BD01-05). Testi controllati sulle immagini, differenze in `CORREZIONI`. Limitate (2) da Game8, novembre 2026: nessuna lista ufficiale trovata. Mazzi con `fmt: "aly"`:
   si condividono con il link (`&f=aly`), non entrano nell'elenco degli utenti. **Niente collezione Alysion** (scelta dell'utente). Da fare: immagini più grandi di BD-05 (183×256).
+- **Account e testi legali uguali in app e sito (1 gennaio 2027, ramo `account-testi`, richiesta dell'utente)**: Privacy e Condizioni d'uso stanno in `rn/src/legal.ts` (traduzione in `en.ts`), usati dal
+  sito (`LegalBody` in `desk/account.tsx`) e dall'app (`LegalPage.tsx`, pagine `/privacy` e `/condizioni`; le condizioni si leggono anche dentro il riquadro «Mazzi pubblici»): **mai due copie del testo**. Forma
+  impersonale, frasi brevi. Il significato non è cambiato, quindi `COND` resta 1. **«Scarica i dati»** è il nome unico del backup in un file (`saveCopy.ts`; nell'app cartella Download con `saveDownload` di
+  `bg-download`, fino ad Android 9 copia il testo). «Gestisci account» dell'app apre `/account?gestisci=1`, solo password, codice e Google; non compare a chi entra solo con Google.

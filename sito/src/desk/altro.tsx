@@ -17,6 +17,7 @@ import { DgMark } from "../chrome";
 import { CLOUD } from "../cloud";
 import { AccountBody, PrivacyBody, TermsBody } from "./account";
 import { haveStats } from "../imgstore";
+import { saveCopy } from "../saveCopy";
 import { AVG, OFF, PAGE, RUN, choose, count, deleteAll, deleteKind, deleteSet, items, label, mb, missing, pause, setAuto, start, useOffline } from "../offline";
 import { APK, Ask, Btn, Field, Head, I, Line, cx, go, it, pl } from "./kit";
 
@@ -92,9 +93,8 @@ export function LinguaDesk() {
 export function Info() {
   const [imp, setImp] = useState(false), [txt, setTxt] = useState("");
   const L: [string, string][] = [[tx("Conservazione dei dati"), CLOUD ? tx("Online, nell'account. Senza accesso si perdono chiudendo il sito. Per portare qui i dati dell'app Android usa il backup.") : tx("Solo in questo browser. Per portarli su un altro dispositivo usa il backup.")], [tx("Fonti dei dati"), tx("Carte: TakaOtaku (Digimon Card App) e sito ufficiale Bandai. Date e immagini: sito ufficiale Digimon Card Game.")], [tx("Regole e lista ban"), tx("50 carte, 0–5 Digi-Egg, massimo 4 copie per numero. Lista ban in vigore dal {0}: {1} bandite, {2} limitate.", fmtDate(BAN.effective), BAN.banned.length, BAN.restricted.length)], [tx("Crediti e marchi"), tx("Sito non ufficiale, non affiliato a Bandai. Digimon e Digimon Card Game sono marchi di Bandai. ©Akiyoshi Hongo, Toei Animation.")]];
-  const dl = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "digital-gate-backup.json"; a.click(); };
   return (
-    <Set1 title={tx("Informazioni")}><section className="bk1"><div><h2>{tx("Backup dei dati")}</h2><p className="mut">{tx("Collezione, preferite e mazzi.")}</p></div><div className="rb"><Btn pri icon="dl" onClick={dl}>{tx("Scarica backup")}</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(exportText()); toast(tx("Backup copiato negli appunti.")); }}>{tx("Copia")}</Btn><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn></div></section>
+    <Set1 title={tx("Informazioni")}><section className="bk1"><div><h2>{tx("Backup dei dati")}</h2><p className="mut">{tx("Collezione, preferite e mazzi.")}</p></div><div className="rb"><Btn pri icon="dl" onClick={saveCopy}>{tx("Scarica i dati")}</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(exportText()); toast(tx("Backup copiato negli appunti.")); }}>{tx("Copia")}</Btn><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn></div></section>
       {L.map(([a, b], i) => <details key={a} className="det" open={!i}><summary>{a}<I n="down" s={18} /></summary><p>{b}</p></details>)}
       {imp ? <div className="modal" onClick={() => setImp(false)}><div onClick={(e) => e.stopPropagation()}><h3>{tx("Importa backup")}</h3><textarea value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={tx("Testo del backup.")} /><label className="lk flb">{tx("Seleziona un file di backup.")}<input type="file" accept=".json,.txt,application/json,text/plain" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; f && f.text().then(setTxt); }} /></label><div className="rb"><Btn onClick={() => setImp(false)}>{tx("Annulla")}</Btn><Btn onClick={() => { toast(importText(txt, false).msg); setImp(false); }}>{tx("Unisci")}</Btn><Btn pri onClick={() => { toast(importText(txt, true).msg); setImp(false); }}>{tx("Sostituisci tutto")}</Btn></div></div></div> : null}</Set1>
   );

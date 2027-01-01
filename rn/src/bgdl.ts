@@ -11,6 +11,7 @@ type Native = {
   askBattery(): void;
   sleep(ms: number): Promise<void>;
   clearOldImages(): boolean;
+  saveDownload(name: string, type: string, text: string): Promise<boolean>;
 };
 const M = Platform.OS === "android" ? requireOptionalNativeModule<Native>("BgDownload") : null;
 
@@ -54,6 +55,14 @@ export const BGD = M
           return M.sleep(ms);
         } catch (e) {
           return new Promise((r) => setTimeout(r, ms));
+        }
+      },
+      // file nella cartella Download (da Android 10, senza permessi); false se non si può
+      async saveDownload(name: string, type: string, text: string) {
+        try {
+          return !!(await M.saveDownload(name, type, text));
+        } catch (e) {
+          return false;
         }
       },
       clearOldImages() {
