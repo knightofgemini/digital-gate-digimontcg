@@ -863,3 +863,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   blocco, di mazzi o di utenti** (scelta dell'utente, 29-30 dicembre 2026: non è un social, si pubblicano solo liste di carte; non riproporli). Se Google li chiede in revisione, il codice è nei commit
   `703f45d` (tutto) e `80c804a` (solo la segnalazione dell'utente).
   Prove: `server.test.mjs`, `mazzi_e2e.py`, `prova-emulatore.yml` con "account" (passo `mazzi`). **Pubblicare prima il sito, poi l'app.**
+- **Formato Digimon Alysion (1 gennaio 2027, ramo `cloudflare`, richiesta dell'utente; solo sito per ora, app da fare)**: scelta "Cartaceo / Alysion" in Carte e Mazzi.
+  Dati in `src/alysion.json`: `tools/fetch_alysion.py CARTELLA` (API di digimoncard.io, permesso ottenuto dall'utente), poi
+  `tools/make_alysion.py CARTELLA/grezzo.json`. 790 carte ammesse: 734 sono del catalogo, 56 esistono solo nel gioco (prodotto `alysion`, in `BYKEY`/`BYCODE`
+  ma **non** in `CARDS`, fuori dai conteggi della collezione); immagini in `src/alysion/`, copiate da `fetch_images.py`. `alyNum` = numero nel gioco (BD1-005; stampato
+  BD01-05). Testi controllati sulle immagini, differenze in `CORREZIONI`. Limitate (2) da Game8, novembre 2026: nessuna lista ufficiale trovata. Mazzi con `fmt: "aly"`:
+  si condividono con il link (`&f=aly`), non entrano nell'elenco degli utenti. **Niente collezione Alysion** (scelta dell'utente). Da fare: immagini più grandi di BD-05 (183×256).
