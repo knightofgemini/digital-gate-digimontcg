@@ -50,7 +50,7 @@ export function ShareDeck({ d, visible, onClose }: { d: Deck; visible: boolean; 
       <SafeAreaView edges={["bottom"]} style={{ backgroundColor: t.bg, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 20 }}>
         <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, marginBottom: 14 }}>{tx("Condividi il mazzo")}</Text>
         <Btn label={tx("Condividi il link")} pri icon={ICO_SHARE} height={48} onPress={() => shareDeck(d)} />
-        {ONLINE && visible ? <Visible d={d} onClose={onClose} /> : null}
+        {ONLINE && visible && !d.fmt ? <Visible d={d} onClose={onClose} /> : null}
       </SafeAreaView>
     </Sheet>
   );

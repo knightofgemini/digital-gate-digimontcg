@@ -1,7 +1,7 @@
 import { tx } from "../i18n";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, carVers, deckable, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, useData, verName } from "../data";
+import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, carVers, deckable, hasErrata, hostSet, isAce, maxCopies, onlyAly, preUrl, splitExtra, useData, verName } from "../data";
 import { deckById, deckAdd, deckSet, inDeck } from "../decks";
 import { NAVLIST, openSet } from "../nav";
 import { cmCovered, cmDate, cmOf, cmUrl, cmVal, bestVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurT, usePrices } from "../prices";
@@ -49,7 +49,7 @@ export default function Carta() {
           <div className="lft">
             <div className="fan">{list[i - 1] ? <button className="pv" onClick={() => mv(-1)} aria-label={tx("Carta precedente")}><Img c={list[i - 1]} /></button> : null}{list[i + 1] ? <button className="nx" onClick={() => mv(1)} aria-label={tx("Carta successiva")}><Img c={list[i + 1]} /></button> : null}<div className="mn"><Img c={c} w={400} /></div>
               {i ? <button className="ar l" onClick={() => mv(-1)} aria-label={tx("Precedente")}><I n="left" /></button> : null}{i < list.length - 1 ? <button className="ar r" onClick={() => mv(1)} aria-label={tx("Successiva")}><I n="right" /></button> : null}</div>
-            <div className="mine"><div className="q1"><span><b>{tx("Copie possedute")}</b><small>{verName(c)}{vs.length > 1 ? tx(" · {0} in tutto", tot) : ""}</small></span><Qty big v={owned(c)} set={(n) => setQty(c, n)} /></div>
+            <div className="mine">{onlyAly(c) ? null : <div className="q1"><span><b>{tx("Copie possedute")}</b><small>{verName(c)}{vs.length > 1 ? tx(" · {0} in tutto", tot) : ""}</small></span><Qty big v={owned(c)} set={(n) => setQty(c, n)} /></div>}
               {deckable(c) && S.decks.length ? <div className="q1"><Drop className="q1d" label={tx("Nel mazzo")} opts={S.decks.map((x) => ({ v: x.id, l: x.name }))} sel={[dk]} on={false} pick={setDk} find={S.decks.length > 8 ? tx("Cerca un mazzo") : undefined} /><Qty big v={inDeck(d, c)} set={(n) => { if (!d) return; if (n < inDeck(d, c)) deckSet(d, c, n); else { const e = deckAdd(d, c, n - inDeck(d, c)); if (!e.a && e.er) toast(e.er); } }} /></div> : null}
               <div className="q2"><Fav c={c} /><span>{tx("Preferita")}</span><button className="btn" onClick={() => setFl(c)}><I n="list" s={18} />{tx("Liste e avviso")}</button></div></div>
           </div>

@@ -156,6 +156,9 @@ export function srcCards(f: Filters, base: Card[]) {
   return f.exp && SETBY[f.exp] ? cardsOfSet(f.exp) : MARKV[f.rar] != null ? allVers() : base;
 }
 
+// in Alysion contano le buste (non le espansioni) e non ci sono ★, ★★ e SP
+export const alyFlt = (f: Filters): Filters => ({ ...f, exp: "", rar: MARKV[f.rar] != null ? "" : f.rar });
+
 // testo cercabile delle carte (tratti, forma, effetti...), calcolato una volta sola
 const TB = new WeakMap<Card, string>();
 function textOf(c: Card) {

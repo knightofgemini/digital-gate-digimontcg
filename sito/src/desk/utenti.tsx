@@ -9,6 +9,7 @@ import { toast } from "../toast";
 import { openCard, openDeck, openShared } from "../nav";
 import { shareDeck } from "../share";
 import { useStore } from "../store";
+import { alyNum } from "../data";
 import { Ask, Btn, Dots, Head, I, Img, go, goBack } from "./kit";
 
 export function PubCard({ p, big }: { p: Pub; big?: boolean }) {
@@ -51,7 +52,7 @@ export function CommunityDesk() {
   return <div className="modal" onClick={closeAsk}><div role="dialog" aria-modal="true" aria-label={title} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={closeAsk}><I n="x" /></button><h3>{title}</h3><p className="mut">{tx("I mazzi completi saranno visibili a tutti con il nome pubblico.")}</p><form className="pubx" onSubmit={send}><NameF v={a} set={setA} /><Sw label={tx("Mazzi completi visibili agli altri utenti")} on={on} set={setOn} />{msg ? <p className="acm" role="alert">{msg}</p> : null}<p className="mut sm">{tx("Continuando accetti le ")}<button type="button" className="lk" onClick={openTerms}>{tx("condizioni d'uso")}</button>.</p><button type="submit" className="btn pri w" disabled={busy}>{first ? tx("Salva") : tx("Continua")}</button></form></div></div>;
 }
 export function ShareBox({ d, close }: { d: any; close: () => void }) {
-  return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE ? <Visible d={d} close={close} /> : null}</div></div>;
+  return <div className="modal" onClick={close}><div role="dialog" aria-modal="true" aria-label={tx("Condividi il mazzo")} className="acdl" onClick={(e) => e.stopPropagation()}><button className="ib acx" aria-label={tx("Chiudi")} onClick={close}><I n="x" /></button><h3>{tx("Condividi il mazzo")}</h3><Btn pri icon="share" className="w" onClick={() => shareDeck(d)}>{tx("Condividi il link")}</Btn>{ONLINE && !d.fmt ? <Visible d={d} close={close} /> : null}</div></div>;
 }
 export function Condiviso() {
   const q = useLocalSearchParams<any>(), { d, p, ph, retry } = useShared(q), { did } = useMine(p ? p.id : ""), [ask, setAsk] = useState(false);
@@ -64,7 +65,7 @@ export function Condiviso() {
       <Head back={back} title={d.name} sub={p ? tx("di {0}", p.a) + " · " + pubDate(p.t) : ""}><Btn icon="share" onClick={() => shareDeck(d, p ? p.id : undefined)}>{tx("Condividi")}</Btn><Btn pri icon="copy" onClick={() => openDeck(copyDeck(d).id)}>{tx("Copia nei mazzi")}</Btn></Head>
       <p className="shi"><span className={"st " + k}>{l}</span><Dots colors={deckColors(d).map((x) => x[0])} /><small>{tx("Principale ")}{st.main}/50 · Digi-Egg {st.egg}/5{d.unknown ? tx(" · {0} non trovate", d.unknown) : ""}</small></p>
       {gs.map(([g, cs]) => <section className="dg1" key={g}><h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
-        <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{c.code}</small></button>); })}</div></section>)}
+        <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{d.fmt ? alyNum(c) : c.code}</small></button>); })}</div></section>)}
       {p && did ? <div className="rep"><button className="lk" onClick={() => setAsk(true)}>{tx("Nascondi agli altri utenti")}</button></div> : null}
       {ask && p ? <Ask title={tx("Nascondere il mazzo agli altri utenti?")} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} close={() => setAsk(false)} go={() => unpublish(did).then((ok) => ok && back())} /> : null}
     </div>

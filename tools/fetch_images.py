@@ -115,6 +115,11 @@ def clean(code):
         b = im.copy(); b.thumbnail((120, 168)); b.save(t, "WEBP", quality=75, method=4)
         return "pulita"
     return "sample"
+# carte che esistono solo in Digimon Alysion: immagini salvate nel progetto (src/alysion/), niente scritta SAMPLE da cercare
+for p in sorted((root / "src" / "alysion").glob("*.webp")):
+    f, t = out / "f" / p.name, out / "t" / p.name
+    if not (f.exists() and t.exists() and f.stat().st_size == p.stat().st_size):
+        f.write_bytes(p.read_bytes()); b = Image.open(p).convert("RGB"); b.thumbnail((120, 168)); b.save(t, "WEBP", quality=75, method=4)
 res = {}
 with cf.ThreadPoolExecutor(12) as ex:
     for code, r in zip(codes, ex.map(one, codes)): res[code] = r

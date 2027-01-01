@@ -1,10 +1,10 @@
 import { tx } from "../i18n";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { BAN, BYCODE, BYKEY, CARDS, Card, deckable, maxCopies, normQ, relevance, verName } from "../data";
-import { banEffective, banNote, banSource, baseOf, codeTotal, deckAdd, deckById, deckColors, deckCurve, deckGroups, deckSet, deckState, deckStats, deckText, deleteDeck, dkGroups, inDeck, isEgg, newDeck, parseDeck } from "../decks";
+import { BAN, BYCODE, BYKEY, Card, Fmt, alyNum, deckable, maxCopies, normQ, relevance, verName } from "../data";
+import { banEffective, banNote, banSource, baseOf, codeTotal, deckAdd, deckById, deckColors, deckCurve, deckGroups, deckSet, deckState, deckStats, deckText, deleteDeck, fmtOf, poolOf, dkGroups, inDeck, isEgg, newDeck, parseDeck } from "../decks";
 import { buyExact, centsText, deckAvailability, euroCents, listText } from "../deckAvail";
-import { EMPTY, Filters, Kind, cardMatches, srcCards } from "../filters";
+import { EMPTY, Filters, Kind, alyFlt, cardMatches, srcCards } from "../filters";
 import { openCard, openDeck } from "../nav";
 import { bestVal, cmDate, cmUrl, cmVal, ctDate, ctUrl, ctVal, eur, usePrices } from "../prices";
 import { CmMark, CtMark } from "../shops";
@@ -26,31 +26,33 @@ export default function Mazzi() {
   useStore();
   const { v, t: at } = useLocalSearchParams<any>(), [users, setUsers] = useKept("ut", v === "utenti");
   useEffect(() => { if (v && !HIST.back) setUsers(v === "utenti"); }, [v, at]);
-  const [imp, setImp] = useState(false), l = S.decks.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0)), mk = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id);
+  const [fmt, setFmt] = useKept<Fmt>("fmt", "");
+  const [imp, setImp] = useState(false), l = S.decks.filter((d) => fmtOf(d) === fmt).sort((a, b) => (b.upd || 0) - (a.upd || 0)), mk = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1)), undefined, fmt).id);
   return (
     <div className="wrap">
-      <Head title="Deckbuilding" sub={users ? "" : l.length + (l.length === 1 ? tx(" mazzo") : tx(" mazzi"))}>{ONLINE ? <Seg big v={users} set={setUsers} opts={[[false, tx("Personali")], [true, tx("Utenti")]]} /> : null}<Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><Btn pri icon="plus" onClick={mk}>{tx("Nuovo mazzo")}</Btn></Head>
+      <Head title="Deckbuilding" sub={users ? "" : l.length + (l.length === 1 ? tx(" mazzo") : tx(" mazzi"))}>{ONLINE ? <Seg big v={users} set={setUsers} opts={[[false, tx("Personali")], [true, tx("Utenti")]]} /> : null}{users && ONLINE ? null : <Seg big v={fmt} set={setFmt} opts={[["", tx("Cartaceo")], ["aly", "Alysion"]]} />}<Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><Btn pri icon="plus" onClick={mk}>{tx("Nuovo mazzo")}</Btn></Head>
       {users && ONLINE ? <PubGrid /> : <><div className="dgrid">{l.map((d) => <DeckCard key={d.id} d={d} big />)}<button className="dkn big" onClick={mk}><I n="plus" s={30} c="var(--accent)" /><b>{tx("Nuovo mazzo")}</b></button></div>
-      <div className="ban3"><div><b>50</b><span>{tx("carte esatte nel mazzo principale")}</span></div><div><b>0–5</b><span>Digi-Egg</span></div><div><b>4</b><span>{tx("copie al massimo per numero di carta")}</span></div><div><b>{BAN.banned.length}</b><span>{tx("bandite · ")}{BAN.restricted.length}{tx(" limitate · ")}{BAN.pairs.length}{tx(" coppie vietate")}</span></div><p>{tx("Lista ban in vigore dal ")}{banEffective()}. <a href={banSource()} target="_blank" rel="noreferrer">{tx("Fonte ufficiale ↗")}</a></p></div></>}
-      {imp ? <Imp label={tx("Crea mazzo")} close={() => setImp(false)} done={(c: any) => { setImp(false); openDeck(newDeck(tx("Mazzo importato"), c).id); }} /> : null}
+      {fmt ? null : <div className="ban3"><div><b>50</b><span>{tx("carte esatte nel mazzo principale")}</span></div><div><b>0–5</b><span>Digi-Egg</span></div><div><b>4</b><span>{tx("copie al massimo per numero di carta")}</span></div><div><b>{BAN.banned.length}</b><span>{tx("bandite · ")}{BAN.restricted.length}{tx(" limitate · ")}{BAN.pairs.length}{tx(" coppie vietate")}</span></div><p>{tx("Lista ban in vigore dal ")}{banEffective()}. <a href={banSource()} target="_blank" rel="noreferrer">{tx("Fonte ufficiale ↗")}</a></p></div>}</>}
+      {imp ? <Imp label={tx("Crea mazzo")} close={() => setImp(false)} done={(c: any) => { setImp(false); openDeck(newDeck(tx("Mazzo importato"), c, fmt).id); }} /> : null}
     </div>
   );
 }
 // ricerca sempre aperta accanto al mazzo: si aggiunge con + oppure trascinando la carta
 function Add({ d }: { d: any }) {
+  const aly = !!fmtOf(d);
   const [q, setQ] = useKept("q", ""), [f, setF] = useKept<Filters>("f", () => ({ ...EMPTY, color: deckColors(d).slice(0, 2).map((x) => x[0]).join("|") })), [n, setN] = useKept("n", 30), [mine, setMine] = useKept("mine", false);
   // tornando dalla scheda di una carta anche l'elenco è al punto di prima
   const box = useRef<HTMLDivElement>(null), [top] = useState({ y: 0 }), [y0] = useKept("res", top);
   useLayoutEffect(() => { if (box.current) box.current.scrollTop = y0.y; }, []);
-  const l = useMemo(() => { const nq = normQ(q); let a = srcCards(f, CARDS).filter((c) => deckable(c) && cardMatches(c, nq, f) && (!mine || owned(c))); if (nq) a = a.map((c, j) => ({ c, j, r: relevance(c, nq) })).sort((x, y) => x.r - y.r || x.j - y.j).map((o) => o.c); return a; }, [q, f, mine]);
+  const l = useMemo(() => { const nq = normQ(q); let a = (aly ? poolOf(d) : srcCards(f, poolOf(d))).filter((c) => deckable(c) && cardMatches(c, nq, f) && (aly || !mine || owned(c))); if (nq) a = a.map((c, j) => ({ c, j, r: relevance(c, nq) })).sort((x, y) => x.r - y.r || x.j - y.j).map((o) => o.c); return a; }, [q, f, mine]);
   const [alt, setAlt] = useKept("alt", false), hid = ["attr", "rar", "exp"].filter((k) => (f as any)[k]).length;
   return (
     <aside className="dadd"><div className="fh"><h3>{tx("Aggiungi carte")}</h3><small>{it(l.length)}</small></div><Field q={q} setQ={setQ} ph={tx("Cerca per nome, codice, testo…")} />
       <Colors f={f} setF={setF} />
-      <div className="fds two2">{(["ct", "lv", "cost", "sp"].concat(alt ? ["attr", "rar", "exp"] : []) as Kind[]).map((k) => <FDrop key={k} k={k} f={f} setF={setF} />)}</div>
-      <div className="fw"><button className={cx("fc", mine && "on")} aria-pressed={mine} onClick={() => setMine(!mine)}>{tx("Solo possedute")}</button><button className="lk mr" onClick={() => setAlt(!alt)}>{alt ? tx("Meno filtri") : tx("Altri filtri{0}", (hid ? " (" + hid + ")" : ""))}</button>{cnt(f) || mine ? <button className="lk" onClick={() => { setF(EMPTY); setMine(false); }}>{tx("Azzera")}</button> : null}</div>
-      <div className="res" ref={box} onScroll={(e) => { const x = e.currentTarget; y0.y = x.scrollTop; if (x.scrollTop + x.clientHeight > x.scrollHeight - 300) setN((v) => Math.min(v + 30, l.length)); }}>{l.slice(0, n).map((c) => { const k = inDeck(d, c), mx = codeTotal(d, c.code) >= maxCopies(c); return (
-        <article key={c.k} className={cx(k && "in")} draggable onDragStart={(e) => e.dataTransfer.setData("k", c.k)}><div className="im" onClick={() => openCard(c, l, d.id)}><Img c={c} w={140} />{k ? <em>×{k}</em> : null}</div><b>{c.name}</b><small>{c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i>{owned(c) ? tx(" · ne hai {0}", owned(c)) : ""}</small><Qty v={k} max={mx} set={(v) => { if (v < k) deckSet(d, c, v); else { const r = deckAdd(d, c, v - k); if (!r.a && r.er) toast(r.er); } }} /></article>); })}</div>
+      <div className="fds two2">{(["ct", "lv", "cost", "sp"].concat(alt ? (aly ? ["attr", "rar"] : ["attr", "rar", "exp"]) : []) as Kind[]).map((k) => <FDrop key={k} k={k} f={f} setF={(x) => setF(aly ? alyFlt(x) : x)} aly={aly} />)}</div>
+      <div className="fw">{aly ? null : <button className={cx("fc", mine && "on")} aria-pressed={mine} onClick={() => setMine(!mine)}>{tx("Solo possedute")}</button>}<button className="lk mr" onClick={() => setAlt(!alt)}>{alt ? tx("Meno filtri") : tx("Altri filtri{0}", (hid ? " (" + hid + ")" : ""))}</button>{cnt(f) || mine ? <button className="lk" onClick={() => { setF(EMPTY); setMine(false); }}>{tx("Azzera")}</button> : null}</div>
+      <div className="res" ref={box} onScroll={(e) => { const x = e.currentTarget; y0.y = x.scrollTop; if (x.scrollTop + x.clientHeight > x.scrollHeight - 300) setN((v) => Math.min(v + 30, l.length)); }}>{l.slice(0, n).map((c) => { const k = inDeck(d, c), mx = codeTotal(d, c.code) >= maxCopies(c, fmtOf(d)); return (
+        <article key={c.k} className={cx(k && "in")} draggable onDragStart={(e) => e.dataTransfer.setData("k", c.k)}><div className="im" onClick={() => openCard(c, l, d.id)}><Img c={c} w={140} />{k ? <em>×{k}</em> : null}</div><b>{c.name}</b><small>{aly ? alyNum(c) : c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i>{owned(c) && !aly ? tx(" · ne hai {0}", owned(c)) : ""}</small><Qty v={k} max={mx} set={(v) => { if (v < k) deckSet(d, c, v); else { const r = deckAdd(d, c, v - k); if (!r.a && r.er) toast(r.er); } }} /></article>); })}</div>
     </aside>
   );
 }
@@ -71,7 +73,7 @@ export function Mazzo() {
         <header className="dh"><button className="ib" aria-label={tx("Indietro")} onClick={() => router.navigate("/mazzi")}><I n="left" /></button><input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={tx("Nome del mazzo")} />
           <div className="rt"><Btn icon="share" onClick={() => setShr(true)}>{tx("Condividi")}</Btn><Btn icon="copy" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(deckText(d)); toast(tx("Lista copiata negli appunti.")); }}>{tx("Esporta")}</Btn><Btn icon="up" onClick={() => setImp(true)}>{tx("Importa")}</Btn><button className="ib b" title="Modifica copertina" onClick={() => setCv(true)}><I n="img" /></button><button className="ib b" title={tx("Svuota o elimina")} onClick={() => setCf("del")}><I n="trash" c="var(--red)" /></button></div></header>
         {gs.map(([g, l]) => <section className="dg1" key={g} id={"g-" + g}><h3>{g}<small>{l.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{l.map((c) => { const n = d.cards[c.k], k = Math.min(n, 4), have = owned(c); return (
-          <div key={c.k} className={cx("pile", sel === c.k && "on")} style={{ width: 104 + (k - 1) * 15 }} onClick={() => setSel(sel === c.k ? "" : c.k)} title={c.name}><div className="pc">{Array.from({ length: k }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em>{sel === c.k ? <div className="pb"><Qty v={n} max={codeTotal(d, c.code) >= maxCopies(c)} set={(v) => { if (v < n) deckSet(d, c, v); else { const r = deckAdd(d, c, v - n); if (!r.a) toast(r.er); } }} /><button className="lk" onClick={(e) => { e.stopPropagation(); openCard(c, all, d.id); }}>{tx("Scheda")}</button></div> : null}</div><b>{c.name}</b><small className={have >= n ? "okc" : ""}>{have >= n ? tx("✓ posseduta") : tx("possedute {0} di {1}", have, n)}</small></div>); })}</div></section>)}
+          <div key={c.k} className={cx("pile", sel === c.k && "on")} style={{ width: 104 + (k - 1) * 15 }} onClick={() => setSel(sel === c.k ? "" : c.k)} title={c.name}><div className="pc">{Array.from({ length: k }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em>{sel === c.k ? <div className="pb"><Qty v={n} max={codeTotal(d, c.code) >= maxCopies(c, fmtOf(d))} set={(v) => { if (v < n) deckSet(d, c, v); else { const r = deckAdd(d, c, v - n); if (!r.a) toast(r.er); } }} /><button className="lk" onClick={(e) => { e.stopPropagation(); openCard(c, all, d.id); }}>{tx("Scheda")}</button></div> : null}</div><b>{c.name}</b><small className={have >= n && !d.fmt ? "okc" : ""}>{d.fmt ? alyNum(c) : have >= n ? tx("✓ posseduta") : tx("possedute {0} di {1}", have, n)}</small></div>); })}</div></section>)}
         {!gs.length ? <p className="mut c">{tx("Mazzo vuoto.")}</p> : null}
       </div>
       <aside className="dst">
@@ -80,7 +82,7 @@ export function Mazzo() {
         <section><h5>{tx("Curva")}</h5><div className="curve">{cu.map(([g, n]) => <button key={g} onClick={() => { const e = document.getElementById("g-" + g); e && scrollTo({ top: e.offsetTop - 90, behavior: "smooth" }); }}><small>{n}</small><i style={{ height: Math.max(2, (n / mxv) * 64), background: /^Lv/.test(g) ? "var(--accent)" : "var(--cyan)" }} /><small>{g === "Tamer" ? "Tam." : g === "Option" ? "Opt." : g}</small></button>)}</div></section>
         <section><h5>{tx("Composizione")}</h5><div className="four">{Object.keys(comp).map((k) => <div key={k}><b>{comp[k]}</b><small>{k}</small></div>)}</div></section>
         <section><h5>{tx("Colori")}</h5><div className="cbar">{cols.map(([x, n]) => <i key={x} style={{ flex: n / tc, background: t.cards[x] }} />)}</div><p className="cleg">{cols.map(([x, n]) => <span key={x}><i style={{ background: t.cards[x] }} />{x} {n}</span>)}</p></section>
-        <section><h5>{tx("Copie in collezione")}</h5><div className="copq"><p>{tx("Per giocare")}<b>{av.playable} / {av.required}</b></p><Line h={av.playable} n={av.required} c="var(--accent)" /><p>{tx("Versioni scelte")}<b>{av.exact} / {av.required}</b></p><Line h={av.exact} n={av.required} c="var(--cyan)" /></div><Btn className="w" onClick={() => go("/lista/" + d.id)}>{tx("Lista degli acquisti")}<I n="arrow" s={16} /></Btn></section>
+        {d.fmt ? null : <section><h5>{tx("Copie in collezione")}</h5><div className="copq"><p>{tx("Per giocare")}<b>{av.playable} / {av.required}</b></p><Line h={av.playable} n={av.required} c="var(--accent)" /><p>{tx("Versioni scelte")}<b>{av.exact} / {av.required}</b></p><Line h={av.exact} n={av.required} c="var(--cyan)" /></div><Btn className="w" onClick={() => go("/lista/" + d.id)}>{tx("Lista degli acquisti")}<I n="arrow" s={16} /></Btn></section>}
       </aside>
       {imp ? <Imp label={tx("Sostituisci il contenuto")} close={() => setImp(false)} done={(c: any) => { d.cards = c; d.upd = Date.now(); saveDecks(); setImp(false); }} /> : null}
       {shr ? <ShareBox d={d} close={() => setShr(false)} /> : null}

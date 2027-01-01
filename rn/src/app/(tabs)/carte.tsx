@@ -7,7 +7,7 @@ import { ALYCARDS, CARDS, Fmt, SETBY, normQ, relevance, useData } from "../../da
 import { CardSortT, sortCards } from "../../cardSort";
 import { owned, useStore } from "../../store";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
-import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
+import { EMPTY, Filters, alyFlt, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
 import { AlyChips, CardList, CountRow, FmtTabs, OwnToggle, inAlyGroup } from "../../items";
 import { Screen, TABNAV } from "../../chrome";
 import { BOTTOM_PAD, BottomBar } from "../../BottomBar";
@@ -80,7 +80,7 @@ export default function Carte() {
         padBottom={BOTTOM_PAD + (nf ? 42 : 0)}
         header={
           <View style={{ paddingTop: 4 }}>
-            <FmtTabs f={fmt} set={setFmt} />
+            <FmtTabs f={fmt} set={(v) => (setFmt(v), setF((x) => (v ? alyFlt(x) : x)))} />
             {fmt ? <AlyChips g={grp} set={setGrp} /> : null}
             {list.length ? <CountRow n={list.length} top={fmt ? 12 : 0} right={fmt ? undefined : <OwnToggle on={own} set={setOwn} />} /> : null}
           </View>
@@ -88,7 +88,7 @@ export default function Carte() {
         empty={q || anyFlt(f) || f.qm ? tx("Nessun risultato.") : ""}
       />
       <BottomBar q={q} setQ={setQ} placeholder={qmHolder(f.qm)} cam filter={{ n: nf, onPress: () => setOpen(true) }} chips={nf ? <ActiveChips f={f} setF={setF} /> : undefined} focus={kb} />
-      <FilterSheet visible={open} f={f} setF={setF} onClose={() => setOpen(false)} count={list.length} sort={sort} setSort={setSort} sortDef={SORT0} />
+      <FilterSheet noAlt={!!fmt} visible={open} f={f} setF={(x) => setF(fmt ? alyFlt(x) : x)} onClose={() => setOpen(false)} count={list.length} sort={sort} setSort={setSort} sortDef={SORT0} />
     </Screen>
   );
 }

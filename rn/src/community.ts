@@ -4,7 +4,7 @@ import { loc, tx } from "./i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
 import { decodeList, findPick } from "./deckLink";
-import { deckStats, newDeck } from "./decks";
+import { deckStats, fmtOf, newDeck } from "./decks";
 import { ONLINE, SYNCED, api, deckStamp, patchUser, synced, useMe } from "./net";
 import { coverOf, listOf } from "./share";
 import { Deck, S, saveDecks } from "./store";
@@ -53,13 +53,14 @@ export function usePubs() {
 
 export const pubDate = (t: number) => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
 // mazzo da mostrare, con le stesse funzioni dei mazzi salvati (non entra in S.decks)
-export function pubDeck(p: { id: string; n: string; l: string; c?: string; t?: number }): Deck & { unknown: number } {
+export function pubDeck(p: { id: string; n: string; l: string; c?: string; t?: number; fmt?: string }): Deck & { unknown: number } {
   const { cards, unknown } = decodeList(p.l, (x) => BYCODE[x]),
+    fmt = p.fmt === "aly" ? { fmt: "aly" } : {},
     cv = p.c ? findPick(p.c, (x) => BYCODE[x]) : null;
-  return { id: "p:" + p.id, name: p.n, cards, cover: cv ? cv.k : undefined, upd: p.t, unknown };
+  return { id: "p:" + p.id, name: p.n, cards, cover: cv ? cv.k : undefined, upd: p.t, unknown, ...fmt };
 }
 export function copyDeck(d: Deck): Deck {
-  const n = newDeck(d.name, { ...d.cards });
+  const n = newDeck(d.name, { ...d.cards }, fmtOf(d));
   if (d.cover) n.cover = d.cover;
   n.src = listOf(n); // finché resta uguale non si ripubblica come proprio
   saveDecks();
@@ -68,7 +69,7 @@ export function copyDeck(d: Deck): Deck {
 }
 
 // pagina di un mazzo condiviso: "list" = tutto nel link, altrimenti il codice di un mazzo pubblicato
-export function useShared(q: { id?: string; n?: string; l?: string; c?: string }) {
+export function useShared(q: { id?: string; n?: string; l?: string; c?: string; f?: string }) {
   const inl = q.id === "list",
     dv = useData();
   const [p, setP] = useState<Pub | null>(() => (inl ? null : L.l.find((x) => x.id === q.id) || null)),
@@ -85,7 +86,7 @@ export function useShared(q: { id?: string; n?: string; l?: string; c?: string }
     return () => void (on = false);
   }, [q.id, go]);
   void dv;
-  const d = inl ? pubDeck({ id: "list", n: String(q.n || tx("Mazzo")).slice(0, 60), l: String(q.l || ""), c: q.c }) : p ? pubDeck(p) : null;
+  const d = inl ? pubDeck({ id: "list", n: String(q.n || tx("Mazzo")).slice(0, 60), l: String(q.l || ""), c: q.c, fmt: q.f }) : p ? pubDeck(p) : null;
   return { d: d && Object.keys(d.cards).length ? d : null, p, ph, retry: () => (setPh("load"), setGo((x) => x + 1)) };
 }
 
@@ -102,7 +103,8 @@ const why = (e: any) => WHY[e.why] || (e.kind === "out" ? tx("Accesso scaduto. A
 // Prima serve l'avviso (Ask): finché l'utente non preme Continua non si pubblica niente. Un mazzo copiato da un altro (d.src) resta fuori finché è uguale.
 // Si lavora solo con l'account tutto salvato; le date dei mazzi evitano che un dispositivo rimasto indietro copra una versione più nuova.
 type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number }>;
-export const shown = (d: Deck, auto: any) => (d.vis === 0 ? false : d.vis === 1 ? true : auto === true);
+// i mazzi Alysion per ora non entrano nell'elenco pubblico, che è del cartaceo: si condividono con il link
+export const shown = (d: Deck, auto: any) => (d.fmt ? false : d.vis === 0 ? false : d.vis === 1 ? true : auto === true);
 const ready = (d: Deck) => !deckStats(d).problems.length;
 type Pub1 = { ask: boolean; m: Mine | null };
 let P: Pub1 = { ask: false, m: null },

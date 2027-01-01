@@ -14,6 +14,10 @@ LIMITATE = ["BT2-047", "BT3-103"]
 BUSTE = [("BD-01", "New Evolution", "2026-11-25"), ("BD-02", "Ultimate Power", "2026-11-25"), ("BD-03", "Union Impact", "2026-11-25"),
          ("BD-04", "Great Legend", "2026-11-25"), ("BD-05", "Battle of Omni", "2026-12-23")]
 
+# testi dell'API diversi da quelli sulle carte (controllati sulle immagini il 1 gennaio 2027)
+CORREZIONI = {"BD2-010": [("if you have a [Diaboromon]", "if you have any [Diaboromon]")],
+              "BD5-004": [("[blocker]", "＜Blocker＞")]}  # BD5-005 dice davvero "Mukuro Kusakabe"
+
 def nat(s): return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", s)]
 def s(v): return "" if v is None else str(v).strip()
 
@@ -48,6 +52,9 @@ def main(src):
         carte.append([g, s(c.get("alysion_display_name")) or s(c["name"]), f"Lv.{c['level']}" if d or u else "", "/".join(x for x in (c["color"], c.get("color2")) if x), c["type"],
                       s(c.get("form")), s(c.get("attribute")), s(c.get("full_digi_type")), s(c["dp"]) if d else "", "" if u else s(c["play_cost"]), evo,
                       "\n".join(l for l in testo(c.get("main_effect")).split("\n") if not l.startswith("[Rule]")), inh, sec, extra, s(c["rarity"]).upper(), "alysion"])
+        for a, b in CORREZIONI.get(g, []):
+            if not any(a in t for t in carte[-1][11:15]): sys.exit(f"{g}: correzione da rivedere ({a})")
+            carte[-1][11:15] = [t.replace(a, b) for t in carte[-1][11:15]]
         pool.append(g); img[g] = c["image_url"]
     pool.sort(key=nat); carte.sort(key=lambda c: nat(c[0]))
     assert len(pool) == len(set(pool)) and all(x in pool for x in LIMITATE)
