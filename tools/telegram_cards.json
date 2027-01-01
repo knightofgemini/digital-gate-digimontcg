@@ -3306,6 +3306,66 @@
    "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
    "_post": 8751,
    "_src": "telegram"
+  },
+  {
+   "id": "EX14-064",
+   "cardNumber": "EX14-064",
+   "name": {
+    "english": "Gemmon"
+   },
+   "cardType": "Digimon",
+   "color": "Blue",
+   "cardLv": "Lv.3",
+   "form": "Rookie",
+   "attribute": "Vaccine",
+   "type": "Mythical Beast/ALYSION",
+   "dp": "2000",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Your Turn] When this Digimon would digivolve into a Digimon card with [Gemmon] in its text, reduce the cost by 1.",
+   "digivolveEffect": "[On Deletion] You may play 1 [Gemmon] or [Futre] from your hand without paying the cost.",
+   "securityEffect": "-",
+   "specialDigivolve": "[Digivolve] [Tokomon]: Cost 0",
+   "dnaDigivolve": "-",
+   "assembly": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8755,
+   "_src": "telegram"
+  },
+  {
+   "id": "EX14-074",
+   "cardNumber": "EX14-074",
+   "name": {
+    "english": "Futre"
+   },
+   "cardType": "Tamer",
+   "color": "Blue",
+   "cardLv": "-",
+   "form": "-",
+   "attribute": "-",
+   "type": "ALYSION",
+   "dp": "-",
+   "playCost": "3",
+   "digivolveCondition": [],
+   "effect": "[Start of Your Main Phase] By returning this Tamer to the bottom of the deck, you may play 1 [Kanata Hondo] from your hand without paying the cost. After, if you don't have a Digimon, you may play 1 [Gemmon] from your trash without paying the cost.\n[On Play] Reveal the top 3 cards of your deck. Add 1 [ALYSION] trait card among them to the hand. Return the rest to the bottom of the deck.",
+   "digivolveEffect": "-",
+   "securityEffect": "[Security] Play this card without paying the cost.",
+   "specialDigivolve": "-",
+   "dnaDigivolve": "-",
+   "assembly": "-",
+   "block": [
+    "06"
+   ],
+   "rarity": "U",
+   "version": "Normal",
+   "notes": "▹EXTRA BOOSTER MALEVOLENT VII [EX-14]",
+   "_post": 8756,
+   "_src": "telegram"
   }
  ]
 }
