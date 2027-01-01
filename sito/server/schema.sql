@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS conferme (k TEXT PRIMARY KEY, fine INTEGER NOT NULL) 
 -- accesso dell'app: codici da usare una volta entro 2 minuti (k = impronta del codice, sfida = impronta del segreto che sta nel telefono)
 CREATE TABLE IF NOT EXISTS consegne (k TEXT PRIMARY KEY, uid TEXT NOT NULL, sfida TEXT NOT NULL, fine INTEGER NOT NULL) WITHOUT ROWID;
 -- mazzi pubblicati dagli utenti (29 dicembre 2026), uno per mazzo dell'account (did). l = lista compatta "BT1-010x4.BT5-086_P1x2" (rn/src/deckLink.ts),
--- cop = versione in copertina; via non si usa più; t = data mostrata, g = data della versione pubblicata (quella del mazzo nell'account)
+-- cop = versione in copertina; via = formato: 2 = digitale (Digimon Alysion, 1 gennaio 2027), altrimenti cartaceo (prima era un'altra cosa: può valere 1); t = data mostrata, g = data della versione pubblicata (quella del mazzo nell'account)
 CREATE TABLE IF NOT EXISTS pubblici (id TEXT PRIMARY KEY, uid TEXT NOT NULL, did TEXT NOT NULL, nome TEXT NOT NULL, l TEXT NOT NULL, cop TEXT NOT NULL, t INTEGER NOT NULL, g INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0, UNIQUE (uid, did));
 CREATE INDEX IF NOT EXISTS pubblici_d ON pubblici (t DESC);
 -- nome pubblico: di base il nome utente; chi entra solo con Google lo sceglie (niente riga finché non lo fa). Modificabile, mai preso da Google. auto = mazzi completi pubblicati da soli:
