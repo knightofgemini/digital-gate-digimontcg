@@ -8,6 +8,7 @@ import { FlatList, Linking, Pressable, View, useWindowDimensions } from "react-n
 import { DISPLAY, Text, TextInput } from "./Text";
 import Svg, { Path, Rect } from "react-native-svg";
 import { Image } from "expo-image";
+import { costText } from "./alyCost";
 import { ALYPACKS, Card, Fmt, alyExcl, alyNum, fullUrl, isAce, thumbUrl } from "./data";
 import { ScrollView } from "react-native";
 import { openCard } from "./nav";
@@ -233,6 +234,11 @@ export function ListLines({ c, lines = 1, aly }: { c: Card; lines?: number; aly?
         <Mark c={c} size={12.8} />
         {r}
       </Text>
+      {aly ? (
+        <Text style={{ color: t.cyan, fontSize: 12.8, lineHeight: 18, fontWeight: "600", fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+          {costText(c)}
+        </Text>
+      ) : null}
     </>
   );
 }

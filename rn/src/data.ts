@@ -142,6 +142,7 @@ ALY.pool.forEach((c) => (ALYPOOL[c] = 1));
 export const inAly = (c: Card) => !!ALYPOOL[c.code];
 export const onlyAly = (c: Card) => c.set === "alysion";
 // numero della carta nel gioco: BD1-005 invece di BD01-05
+export const ALY_RESTR = ALY.restricted;
 export const alyNum = (c: Card) => ALY.num[c.code] || c.code;
 export const alyExcl = (c: Card) => /^(BD|SD)/.test(alyNum(c));
 export const ALYCARDS: Card[] = [];

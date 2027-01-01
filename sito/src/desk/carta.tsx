@@ -1,6 +1,7 @@
 import { tx } from "../i18n";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { costRows } from "../alyCost";
 import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, carVers, deckable, hasErrata, hostSet, isAce, maxCopies, onlyAly, preUrl, splitExtra, useData, verName } from "../data";
 import { deckById, deckAdd, deckSet, inDeck } from "../decks";
 import { NAVLIST, openSet } from "../nav";
@@ -67,6 +68,7 @@ export default function Carta() {
           </div>
           <aside className="rgt">
             {vs.length > 1 ? <section><h5>{tx("Versioni")}</h5><div className="vs">{vs.map((a) => <button key={a.k} className={cx(a.k === c.k && "on")} onClick={() => setVer(a)}><Img c={a} w={36} /><span><b>{verName(a)}</b><small>{owned(a) ? tx("ne hai {0}", owned(a)) : tx("non posseduta")}</small></span><strong>{bestVal(a) == null ? tx("N/D") : eurT(bestVal(a)!)}</strong></button>)}</div></section> : null}
+            {!c.suf && costRows(c).length ? <section><h5>Digimon Alysion</h5><div className="cpr">{costRows(c).map(([l, v]) => <div key={l}><b>{v}</b><small>{l}</small></div>)}</div></section> : null}
             {cmCovered(c) || ctCovered(c) ? <section><h5>{tx("Prezzi")}</h5><div className="prs">{([["cm", "Cardmarket", CmMark, cv, cmUrl(c), cmCovered(c)], ["ct", "CardTrader", CtMark, tv, ctUrl(c), ctCovered(c)]] as any).filter((x: any) => x[5]).map(([s, n, M, v, u]: any) => <a key={s} href={u} target="_blank" rel="noreferrer" className={cx(low === s && "low")}><span><M size={16} />{n}</span><b>{v == null ? tx("N/D") : eur(v)}</b><small>{low === s ? tx("Il più basso ↗") : tx("Minimo ↗")}</small></a>)}</div>
               <button className="lk dd" onClick={() => setDet(!det)}>{tx("Dettagli dei prezzi")}<I n="down" s={15} /></button>
               {det && cmOf(c) ? <dl><dt>Trend</dt><dd>{eur(cmOf(c)![0])}</dd><dt>{tx("Media 7 giorni")}</dt><dd>{eur(cmOf(c)![3])}</dd><dt>{tx("Media 30 giorni")}</dt><dd>{eur(cmOf(c)![4])}</dd>{ctOf(c) ? <><dt>CardTrader</dt><dd>{tx("Inglese, Near Mint")}</dd></> : null}</dl> : null}

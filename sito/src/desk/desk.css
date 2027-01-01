@@ -215,3 +215,4 @@ input[placeholder^="Cerca un tipo"]{flex-shrink:0!important}
 @media(max-width:1560px){.dh .btn+.btn{font-size:0;gap:0;width:44px;padding:0}}
 .fw.alyg{flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .pg-aly{padding-top:26px}.dg .pg-aly .bk{position:static;color:var(--ink2)}.dg .pg-aly .bk:hover{color:var(--ink)!important}.alyh{display:flex;align-items:center;gap:28px;margin:14px 0 26px}.alyf{border-radius:12px;overflow:hidden;border-bottom:3px solid var(--c)}.dg .alyh h1{font:44px/1.1 var(--di);letter-spacing:-.015em;margin:6px 0 10px}.pg-aly .eb{color:var(--c);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12.5px}.pg-aly .tb{align-items:center}
+.dg .cpx{color:var(--cyan);font-weight:600}.cpr{display:flex;gap:32px}.cpr b,.cpt{display:block;font:700 20px/1.2 var(--d)}.cpr small{display:block;margin-top:3px}

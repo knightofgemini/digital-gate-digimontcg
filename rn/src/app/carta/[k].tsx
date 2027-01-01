@@ -16,6 +16,7 @@ import { favToast } from "../../toast";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { costRows } from "../../alyCost";
 import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, onlyAly, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
 import { resumeNews } from "../../News";
@@ -567,6 +568,21 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
 
           {/* domande e risposte ufficiali di Bandai */}
           <QASection key={c.k + "qa"} code={c.code} H3={H3(t)} />
+
+          {/* costo in Digimon Alysion, solo per la versione normale */}
+          {!c.suf && costRows(c).length ? (
+            <View style={{ marginBottom: 16 }}>
+              <Text style={H3(t)}>Digimon Alysion</Text>
+              <View style={{ flexDirection: "row", gap: 28 }}>
+                {costRows(c).map(([l, v]) => (
+                  <View key={l}>
+                    <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg }}>{v}</Text>
+                    <Text style={{ color: t.ink2, fontSize: FS.sm, marginTop: 2 }}>{l}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           {/* prezzi affiancati: il valore apre il negozio, il resto apre/chiude i dettagli */}
           {(cmCovered(c) || ctCovered(c)) && (

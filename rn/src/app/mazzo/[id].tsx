@@ -17,6 +17,7 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { deckCost, totalText } from "../../alyCost";
 import { ALYCARDS, BYCODE, BYKEY, Card, alyNum, SETS, deckable, normQ, relevance, thumbUrl, cardSrc, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
 import { banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, fmtOf, poolOf, dkGroups, isEgg } from "../../decks";
@@ -810,6 +811,11 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
+      {fmtOf(d) && totalText(deckCost(d.cards)) ? (
+        <Panel title={tx("Costo per crearlo")}>
+          <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6 }}>{totalText(deckCost(d.cards))}</Text>
+        </Panel>
+      ) : null}
       {fmtOf(d) ? null : <Panel title={tx("Copie in collezione")}>
         {av.required === 0 ? (
           <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>{tx("Mazzo vuoto.")}</Text>

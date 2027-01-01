@@ -2,6 +2,7 @@ import { tx } from "../i18n";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { BAN, BYCODE, BYKEY, Card, Fmt, alyNum, deckable, maxCopies, normQ, relevance, verName } from "../data";
+import { costText, deckCost, totalText } from "../alyCost";
 import { banEffective, banNote, banSource, baseOf, codeTotal, deckAdd, deckById, deckColors, deckCurve, deckGroups, deckSet, deckState, deckStats, deckText, deleteDeck, fmtOf, poolOf, dkGroups, inDeck, isEgg, newDeck, parseDeck } from "../decks";
 import { buyExact, centsText, deckAvailability, euroCents, listText } from "../deckAvail";
 import { EMPTY, Filters, Kind, alyFlt, cardMatches, srcCards } from "../filters";
@@ -52,7 +53,7 @@ function Add({ d }: { d: any }) {
       <div className="fds two2">{(["ct", "lv", "cost", "sp"].concat(alt ? (aly ? ["attr", "rar"] : ["attr", "rar", "exp"]) : []) as Kind[]).map((k) => <FDrop key={k} k={k} f={f} setF={(x) => setF(aly ? alyFlt(x) : x)} aly={aly} />)}</div>
       <div className="fw">{aly ? null : <button className={cx("fc", mine && "on")} aria-pressed={mine} onClick={() => setMine(!mine)}>{tx("Solo possedute")}</button>}<button className="lk mr" onClick={() => setAlt(!alt)}>{alt ? tx("Meno filtri") : tx("Altri filtri{0}", (hid ? " (" + hid + ")" : ""))}</button>{cnt(f) || mine ? <button className="lk" onClick={() => { setF(EMPTY); setMine(false); }}>{tx("Azzera")}</button> : null}</div>
       <div className="res" ref={box} onScroll={(e) => { const x = e.currentTarget; y0.y = x.scrollTop; if (x.scrollTop + x.clientHeight > x.scrollHeight - 300) setN((v) => Math.min(v + 30, l.length)); }}>{l.slice(0, n).map((c) => { const k = inDeck(d, c), mx = codeTotal(d, c.code) >= maxCopies(c, fmtOf(d)); return (
-        <article key={c.k} className={cx(k && "in")} draggable onDragStart={(e) => e.dataTransfer.setData("k", c.k)}><div className="im" onClick={() => openCard(c, l, d.id)}><Img c={c} w={140} />{k ? <em>×{k}</em> : null}</div><b>{c.name}</b><small>{aly ? alyNum(c) : c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i>{owned(c) && !aly ? tx(" · ne hai {0}", owned(c)) : ""}</small><Qty v={k} max={mx} set={(v) => { if (v < k) deckSet(d, c, v); else { const r = deckAdd(d, c, v - k); if (!r.a && r.er) toast(r.er); } }} /></article>); })}</div>
+        <article key={c.k} className={cx(k && "in")} draggable onDragStart={(e) => e.dataTransfer.setData("k", c.k)}><div className="im" onClick={() => openCard(c, l, d.id)}><Img c={c} w={140} />{k ? <em>×{k}</em> : null}</div><b>{c.name}</b><small>{aly ? alyNum(c) : c.code} · <i style={{ color: RARC[c.rar.trim()] }}>{c.rar}</i>{aly ? " · " + costText(c) : ""}{owned(c) && !aly ? tx(" · ne hai {0}", owned(c)) : ""}</small><Qty v={k} max={mx} set={(v) => { if (v < k) deckSet(d, c, v); else { const r = deckAdd(d, c, v - k); if (!r.a && r.er) toast(r.er); } }} /></article>); })}</div>
     </aside>
   );
 }
@@ -82,6 +83,7 @@ export function Mazzo() {
         <section><h5>{tx("Curva")}</h5><div className="curve">{cu.map(([g, n]) => <button key={g} onClick={() => { const e = document.getElementById("g-" + g); e && scrollTo({ top: e.offsetTop - 90, behavior: "smooth" }); }}><small>{n}</small><i style={{ height: Math.max(2, (n / mxv) * 64), background: /^Lv/.test(g) ? "var(--accent)" : "var(--cyan)" }} /><small>{g === "Tamer" ? "Tam." : g === "Option" ? "Opt." : g}</small></button>)}</div></section>
         <section><h5>{tx("Composizione")}</h5><div className="four">{Object.keys(comp).map((k) => <div key={k}><b>{comp[k]}</b><small>{k}</small></div>)}</div></section>
         <section><h5>{tx("Colori")}</h5><div className="cbar">{cols.map(([x, n]) => <i key={x} style={{ flex: n / tc, background: t.cards[x] }} />)}</div><p className="cleg">{cols.map(([x, n]) => <span key={x}><i style={{ background: t.cards[x] }} />{x} {n}</span>)}</p></section>
+        {d.fmt && totalText(deckCost(d.cards)) ? <section><h5>{tx("Costo per crearlo")}</h5><p className="cpt">{totalText(deckCost(d.cards))}</p></section> : null}
         {d.fmt ? null : <section><h5>{tx("Copie in collezione")}</h5><div className="copq"><p>{tx("Per giocare")}<b>{av.playable} / {av.required}</b></p><Line h={av.playable} n={av.required} c="var(--accent)" /><p>{tx("Versioni scelte")}<b>{av.exact} / {av.required}</b></p><Line h={av.exact} n={av.required} c="var(--cyan)" /></div><Btn className="w" onClick={() => go("/lista/" + d.id)}>{tx("Lista degli acquisti")}<I n="arrow" s={16} /></Btn></section>}
       </aside>
       {imp ? <Imp label={tx("Sostituisci il contenuto")} close={() => setImp(false)} done={(c: any) => { d.cards = c; d.upd = Date.now(); saveDecks(); setImp(false); }} /> : null}

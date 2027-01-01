@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { ALYPRODS, ALYT, AlyProd, Card, cardSrc, itDate, monthLabel, normQ, thumbUrl } from "./data";
 import { EMPTY, cardMatches } from "./filters";
 import { CardList, CountRow } from "./items";
+import { deckCost, totalText } from "./alyCost";
 import { BottomBar } from "./BottomBar";
 import { Screen } from "./chrome";
 import { DISPLAY, Text } from "./Text";
@@ -91,7 +92,7 @@ export function AlyGrid({ q, t: ty, w, gap }: { q: string; t: string; w: number;
 export const deckSize = (p: AlyProd) => Object.values(p.qty).reduce((a, b) => a + b, 0);
 export function alyMeta(p: AlyProd): string {
   const n = deckSize(p);
-  return [p.date ? itDate(p.date) : "", p.cards.length + (p.t === "B" ? tx(" carte") : " " + tx("carte diverse")), n ? n + " " + tx("carte nel mazzo") : ""].filter(Boolean).join(" · ");
+  return [p.date ? itDate(p.date) : "", p.cards.length + (p.t === "B" ? tx(" carte") : " " + tx("carte diverse")), n ? n + " " + tx("carte nel mazzo") : "", n ? totalText(deckCost(p.qty)) : ""].filter(Boolean).join(" · ");
 }
 export function AlyProdotto({ p, q0 }: { p: AlyProd; q0?: string }) {
   const t = useTheme(),

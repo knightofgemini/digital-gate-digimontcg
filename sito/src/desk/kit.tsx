@@ -3,6 +3,7 @@ import { loc, tx } from "../i18n";
 import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { router, usePathname } from "expo-router";
+import { costText } from "../alyCost";
 import { BYKEY, Card, alyNum, SITE, bannerUrl, cardSrc, fullUrl, isAce, logoUrl, packUrl, thumbUrl } from "../data";
 import { SetArt } from "../home";
 import { artFor, useHomeArt } from "../homeArt";
@@ -198,7 +199,7 @@ export const Tile = React.memo(function Tile({ c, list, own, extra, qty, aly }: 
       <div className="im"><Img c={c} />{own && n ? <em className="xn">×{n}</em> : null}{extra}</div>
       <Band c={c} />
       <h4 title={c.name}><span>{c.name}{isAce(c) ? <sup>ACE</sup> : null}</span></h4>
-      <div className="mt"><p>{[c.ct, c.lv].filter(Boolean).join(" · ")}<br />{aly ? alyNum(c) : c.code} · {mk ? <span>{mk} </span> : null}<b style={{ color: RARC[r] }}>{r}</b></p>{qty || aly ? null : <Fav c={c} />}</div>
+      <div className="mt"><p>{[c.ct, c.lv].filter(Boolean).join(" · ")}<br />{aly ? alyNum(c) : c.code} · {mk ? <span>{mk} </span> : null}<b style={{ color: RARC[r] }}>{r}</b>{aly ? <><br /><b className="cpx">{costText(c)}</b></> : null}</p>{qty || aly ? null : <Fav c={c} />}</div>
       <div className="ft">{qty ?? (aly ? null : <><Qty v={n} set={(v) => setQty(c, v)} /><Prices c={c} /></>)}</div>
     </article>
   );
