@@ -261,11 +261,14 @@ async function profile(q, env, s, o) {
   return x ? json({ pub: x.nome, auto: x.auto == null ? null : !!x.auto, cond: s.cond >= COND || o.cond === COND }) : json({ e: "accesso" }, 401);
 }
 // COND = versione delle condizioni d'uso (pagina /terms, desk/account.tsx): alzarla le fa accettare di nuovo
-const COND = 1, QUANTI = 24, PUB = "SELECT p.id, p.nome AS n, a.nome AS a, p.l, p.cop AS c, p.t FROM pubblici p JOIN autori a ON a.uid = p.uid WHERE p.l <> ''";
+// formato del mazzo: "aly" = digitale, "" = cartaceo
+const FMT = "CASE WHEN p.via = 2 THEN 'aly' ELSE '' END";
+const COND = 1, QUANTI = 24, PUB = "SELECT p.id, p.nome AS n, a.nome AS a, p.l, p.cop AS c, p.t, " + FMT + " AS f FROM pubblici p JOIN autori a ON a.uid = p.uid WHERE p.l <> ''";
 const CORTA = { "Cache-Control": "public, max-age=30" };
 async function decks(env, u) {
-  const p = +u.searchParams.get("prima") || 0;
-  const { results } = await env.DB.prepare(PUB + (p > 0 ? " AND p.t < ?1" : "") + " ORDER BY p.t DESC LIMIT " + QUANTI).bind(...(p > 0 ? [p] : [])).all();
+  // f = tutti, aly o cartaceo; senza f (app di prima, che non conosce i mazzi digitali) solo il cartaceo
+  const p = +u.searchParams.get("prima") || 0, f = u.searchParams.get("f"), w = f === "tutti" ? "" : f === "aly" ? " AND p.via = 2" : " AND p.via <> 2";
+  const { results } = await env.DB.prepare(PUB + w + (p > 0 ? " AND p.t < ?1" : "") + " ORDER BY p.t DESC LIMIT " + QUANTI).bind(...(p > 0 ? [p] : [])).all();
   return json({ m: results, altri: results.length === QUANTI }, 200, CORTA);
 }
 async function deck(env, u) {
@@ -274,21 +277,23 @@ async function deck(env, u) {
 }
 // i mazzi pubblicati da chi chiede, per codice del mazzo nell'account
 async function mine(env, s) {
-  const { results } = await env.DB.prepare("SELECT did, id, nome AS n, l, cop AS c, g FROM pubblici WHERE uid = ?").bind(s.id).all();
+  const { results } = await env.DB.prepare("SELECT p.did, p.id, p.nome AS n, p.l, p.cop AS c, p.g, " + FMT + " AS f FROM pubblici p WHERE p.uid = ?").bind(s.id).all();
   return json({ m: Object.fromEntries(results.map(({ did, ...x }) => [did, x])) });
 }
 // pubblica o aggiorna: la fa l'app o il sito da sé quando un mazzo completo cambia, ma solo dopo che l'utente ha visto l'avviso (auto non vuoto).
 // g = data del mazzo nell'account: una versione più vecchia, da un dispositivo rimasto indietro, non ne copre una più nuova
 async function publish(q, env, s, o) {
   const did = o.m, nome = typeof o.n === "string" ? o.n.replace(/[\p{C}\s]+/gu, " ").trim() : "", tot = LISTA.test(o.l) ? o.l.split(".").reduce((n, x) => n + +x.slice(x.lastIndexOf("x") + 1), 0) : 0;
-  if (typeof did !== "string" || !/^[\w-]{1,40}$/.test(did) || !nome || nome.length > 60 || tot < 50 || tot > 55 || typeof o.c !== "string" || !VERS.test(o.c) || !Number.isInteger(o.g) || o.g < 0) return json({ e: "dati" }, 400);
+  if (typeof did !== "string" || !/^[\w-]{1,40}$/.test(did) || !nome || nome.length > 60 || tot < 50 || tot > 55 || typeof o.c !== "string" || !VERS.test(o.c) || !Number.isInteger(o.g) || o.g < 0 || !(o.f === undefined || o.f === "" || o.f === "aly")) return json({ e: "dati" }, 400);
   if (/:\/\/|www\.|\.(com|net|org|it|gg|app)\b/i.test(nome)) return json({ e: "link" }, 400);
   if (!s.pub || s.auto == null || !(s.cond >= COND)) return json({ e: "consenso" }, 403);
-  const t = Date.now(), old = await env.DB.prepare("SELECT id FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
+  const t = Date.now(), old = await env.DB.prepare("SELECT id, via FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
+  // senza f (app di prima) un mazzo già pubblicato resta del suo formato
+  const via = o.f === undefined ? (old ? old.via : 0) : o.f ? 2 : 0;
   if (!(await brake(env, [old ? ["w|" + s.id, 300, DAY] : ["p|" + s.id, 60, DAY]])).ok) return json({ e: "attesa" }, 403);
   // la sessione si ricontrolla nella scrittura: un account appena eliminato non lascia mazzi pubblicati
-  await env.DB.prepare("INSERT INTO pubblici (id, uid, did, nome, l, cop, t, g) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid, did) DO UPDATE SET nome = excluded.nome, l = excluded.l, cop = excluded.cop, g = excluded.g WHERE excluded.g > pubblici.g")
-    .bind(old ? old.id : rnd().slice(0, 12), s.id, did, nome, o.l, o.c, o.g ? Math.min(t, o.g) : t, o.g, s.sh).run();
+  await env.DB.prepare("INSERT INTO pubblici (id, uid, did, nome, l, cop, t, g, via) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessioni WHERE h = ?) ON CONFLICT (uid, did) DO UPDATE SET nome = excluded.nome, l = excluded.l, cop = excluded.cop, g = excluded.g, via = excluded.via WHERE excluded.g > pubblici.g OR (excluded.g = pubblici.g AND excluded.via <> pubblici.via)")
+    .bind(old ? old.id : rnd().slice(0, 12), s.id, did, nome, o.l, o.c, o.g ? Math.min(t, o.g) : t, o.g, via, s.sh).run();
   const x = await env.DB.prepare("SELECT id FROM pubblici WHERE uid = ? AND did = ?").bind(s.id, did).first();
   return x ? json({ id: x.id }) : json({ e: "accesso" }, 401);
 }

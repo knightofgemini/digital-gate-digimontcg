@@ -29,7 +29,7 @@ export const PRIVACY: Legal = { lead: tx("Digital Gate è un progetto amatoriale
   [tx("Mazzi pubblici"), [
     tx("I mazzi completi e validi di chi ha un account possono essere visibili a tutti. La scelta viene chiesta la prima volta: senza conferma non viene pubblicato niente."),
     tx("La visibilità si disattiva per tutti i mazzi da Account, o per uno solo da Condividi. Il mazzo smette subito di essere visibile su Digital Gate."),
-    tx("Gli altri utenti vedono solo nome del mazzo, lista, data e nome pubblico. Il nome pubblico è il nome utente della registrazione o, con Google, quello scelto al primo accesso. Si modifica da Account."),
+    tx("Gli altri utenti vedono solo nome del mazzo, lista, formato, data e nome pubblico. Il nome pubblico è il nome utente della registrazione o, con Google, quello scelto al primo accesso. Si modifica da Account."),
     tx("Nome ed email di Google non vengono mai mostrati. Non scrivere dati personali nel nome dei mazzi."),
     tx("L'eliminazione dell'account rimuove anche i mazzi pubblicati."),
     tx("Viene annotato quando le condizioni d'uso sono accettate. I link condivisi contengono il mazzo nell'indirizzo, senza dati dell'account."),
