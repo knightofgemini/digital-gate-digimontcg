@@ -22,7 +22,7 @@ export function PubCard({ p, big }: { p: Pub; big?: boolean }) {
   );
 }
 export function PubGrid() {
-  const [f, setF] = useKept<PubF>("pubf", "tutti"), { l, more, ph } = usePubs(f);
+  const [f, setF] = useKept<PubF>("pubf", "carta"), { l, more, ph } = usePubs(f);
   const bar = <div className="fw alyg">{PUBF.map(([v, n]) => <button key={v} className={"fc" + (f === v ? " on" : "")} aria-pressed={f === v} onClick={() => setF(v)}>{n}</button>)}</div>;
   if (!l.length && !more) return <>{bar}<div className="emp"><p className="mut">{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</p>{ph === "err" ? <div><Btn onClick={() => loadPubs(true, f)}>{tx("Riprova")}</Btn></div> : null}</div></>;
   return <>{bar}<div className="dgrid">{l.map((p) => <PubCard key={p.id} p={p} big />)}</div>{more ? <div className="emp"><div><Btn onClick={() => morePubs(f)}>{tx("Mostra altri")}</Btn></div></div> : null}</>;

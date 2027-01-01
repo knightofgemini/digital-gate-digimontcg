@@ -13,9 +13,9 @@ import { toast } from "./toast";
 // f formato ("aly" = digitale), n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
 export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number; f?: string };
 type List = { l: Pub[]; more: boolean; ph: "" | "load" | "ok" | "err" };
-// formato (1 gennaio 2027, richiesta dell'utente): un elenco per ogni scelta del filtro, caricato dal server
+// formato (1 gennaio 2027, richiesta dell'utente): un elenco per ogni scelta del filtro, caricato dal server; "tutti" solo per la Home
 export type PubF = "tutti" | "carta" | "aly";
-export const PUBF: [PubF, string][] = [["tutti", tx("Tutti")], ["carta", tx("Cartaceo")], ["aly", tx("Digitale")]];
+export const PUBF: [PubF, string][] = [["carta", tx("Cartaceo")], ["aly", tx("Digitale - Alysion")]];
 export const pubFmt = (p: { f?: string }) => (p.f === "aly" ? tx("Digitale") : tx("Cartaceo"));
 const L: Record<PubF, List> = { tutti: { l: [], more: false, ph: "" }, carta: { l: [], more: false, ph: "" }, aly: { l: [], more: false, ph: "" } },
   at: Record<PubF, number> = { tutti: 0, carta: 0, aly: 0 };

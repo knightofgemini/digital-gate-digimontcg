@@ -800,6 +800,7 @@ export const EN: Record<string, string> = {
   "Continuando accetti le condizioni d'uso e l'informativa sulla privacy.": "By continuing you accept the terms of use and the privacy policy.",
   "Cartaceo": "Physical",
   "Digitale": "Digital",
+  "Digitale - Alysion": "Digital - Alysion",
   "Esclusive": "Exclusives",
   "Mazzo Alysion": "Alysion deck",
   "{0} ({1}) non è disponibile in Alysion.": "{0} ({1}) is not available in Alysion.",

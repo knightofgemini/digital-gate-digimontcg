@@ -71,7 +71,7 @@ export function UserDecks({ cw }: { cw: number }) {
 
 export function PubList() {
   const t = useTheme(),
-    [f, setF] = useState<PubF>("tutti"),
+    [f, setF] = useState<PubF>("carta"),
     { l, more, ph } = usePubs(f);
   const bar = (
     <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
