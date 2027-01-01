@@ -150,7 +150,7 @@ function Body() {
   const sec = c.user.pw ? <><Btn onClick={() => setAsk("pass")}>{tx("Cambia password")}</Btn><Btn onClick={() => setAsk("code")}>{tx("Nuovo codice di recupero")}</Btn>{c.user.g ? <Btn onClick={() => setAsk("unlink")}>{tx("Scollega Google")}</Btn> : GOOGLE ? <Btn onClick={() => setAsk("link")}>{tx("Collega Google")}</Btn> : null}</> : null;
   const head = <div className="acw"><span className="av big">{letter(c.user)}</span><div><small className="mut">{tx("Nome account")}</small><h2>{c.user.name}</h2>{c.user.g ? <p className="mut sm">Google · {c.user.g}</p> : null}</div></div>;
   // "Gestisci account" dell'app: solo ciò che nell'app non si può fare
-  if (c.user.pw && typeof location !== "undefined" && /[?&]gestisci=1/.test(location.search)) return <section className="acb">{head}<div className="rb l">{sec}</div>{ask ? <Confirm key={ask} kind={ask} close={() => setAsk("")} /> : null}</section>;
+  if (c.user.pw && typeof location !== "undefined" && /[?&]gestisci=1/.test(location.search)) return <section className="acb">{head}<div className="rb l" style={{ marginTop: 24 }}>{sec}</div>{ask ? <Confirm key={ask} kind={ask} close={() => setAsk("")} /> : null}</section>;
   return (
     <section className="acb">
       {APP ? <ToApp name={c.user.name} /> : null}

@@ -821,7 +821,7 @@ export const EN: Record<string, string> = {
   "La visibilità si disattiva per tutti i mazzi da Account, o per uno solo da Condividi. Il mazzo smette subito di essere visibile su Digital Gate.": "Visibility can be turned off for all decks from Account, or for a single one from Share. The deck immediately stops being visible on Digital Gate.",
   "Gli altri utenti vedono solo nome del mazzo, lista, data e nome pubblico. Il nome pubblico è il nome utente della registrazione o, con Google, quello scelto al primo accesso. Si modifica da Account.": "Other users only see the deck name, list, date and public name. The public name is the sign-up username or, with Google, the one chosen at the first sign-in. It can be changed from Account.",
   "Nome ed email di Google non vengono mai mostrati. Non scrivere dati personali nel nome dei mazzi.": "The Google name and email are never shown. Do not put personal data in deck names.",
-  "Con l'account vengono eliminati anche i mazzi pubblicati.": "Deleting the account also deletes the published decks.",
+  "L'eliminazione dell'account rimuove anche i mazzi pubblicati.": "Deleting the account also deletes the published decks.",
   "Viene annotato quando le condizioni d'uso sono accettate. I link condivisi contengono il mazzo nell'indirizzo, senza dati dell'account.": "The time when the terms of use are accepted is recorded. Shared links contain the deck in the address, with no account data.",
   "App Android": "Android app",
   "Senza account i dati restano sul telefono e non vengono inviati.": "Without an account, data stays on the phone and is not sent.",

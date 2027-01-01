@@ -16,7 +16,7 @@ export async function saveCopy() {
     a.click();
     return;
   }
-  if (BGD && (await BGD.saveDownload(NAME, TYPE, exportText()))) return toast(tx("Dati salvati nella cartella Download."));
+  if (BGD && (await BGD.saveDownload(NAME, TYPE, exportText()))) return toast(tx("Dati salvati nella cartella Download."), undefined, 4000);
   try {
     await Clipboard.setStringAsync(exportText());
     toast(tx("Backup copiato negli appunti."));

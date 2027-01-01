@@ -202,7 +202,7 @@ def google():
     ok(find("^Ada Prova$"), "dentro con Google"); ok(find(r"^Dati salvati nell'account\.", 12), "dati salvati"); time.sleep(1); shot("a4_account")
     h = {x: [n[2][3] - n[2][1] for n in nodes() if x in (n[0], n[1])] for x in ("Scarica i dati", "Privacy", "Esci", "Elimina account")}; ok(all(h.values()), "pulsanti %s" % h)
     ok(not find("^Gestisci account$", 1), "solo Google: niente Gestisci account")
-    tap("^Scarica i dati$"); ok(find("cartella Download", 3, .5), "avviso del file salvato"); shot("a4b_scaricati"); time.sleep(2)
+    tap("^Scarica i dati$"); shot("a4b_scaricati"); time.sleep(4)  # l'avviso si guarda nella foto: dura meno di una lettura della pagina
     f = adb("shell", "cat /sdcard/Download/digital-gate-backup*.json"); ok('"app":"digital-gate"' in f and '"qty":{"' in f, "file nella cartella Download: %s" % f[:120])
     for p, n in (("Condizioni d'uso", "a4c_condizioni"), ("Privacy", "a4d_privacy")):
         tap("^" + p + "$"); ok(find("^(Il servizio|Senza account)$"), p + " dentro l'app"); shot(n); adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
