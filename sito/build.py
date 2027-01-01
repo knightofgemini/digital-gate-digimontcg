@@ -152,7 +152,7 @@ def main():
     shutil.copytree(sito / "src", app / "src", dirs_exist_ok=True)
     shutil.copytree(sito / "public", app / "public", dirs_exist_ok=True)
     (work / "src").mkdir(exist_ok=True)
-    for f in ("data.json", "products.json", "prices.json", "qa.json"):
+    for f in ("data.json", "products.json", "prices.json", "qa.json", "alysion.json"):
         shutil.copy(root / "src" / f, work / "src" / f)
     try:  # prezzi del giorno, come nell'APK
         p = urllib.request.urlopen(RAW + "prezzi/prices.json", timeout=40).read(); json.loads(p)

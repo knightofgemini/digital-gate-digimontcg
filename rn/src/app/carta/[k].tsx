@@ -16,7 +16,7 @@ import { favToast } from "../../toast";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
+import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, onlyAly, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
 import { resumeNews } from "../../News";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
@@ -625,7 +625,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           <DeckQty key={c.k} d={dk} c={c} big />
         </View>
       )}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
+      {onlyAly(c) ? <View style={{ height: insB, backgroundColor: t.surface }} /> : <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
         <View style={{ flex: 1, paddingLeft: 2 }}>
           <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie possedute")}</Text>
           <VerName a={c} fs={12.8} style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} />
@@ -638,7 +638,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
         ) : (
           <QtyControl key={c.k} c={c} big />
         )}
-      </View>
+      </View>}
       </View>
       <FavSheet c={favFor} onClose={() => setFavFor(null)} />
     </SafeAreaView>

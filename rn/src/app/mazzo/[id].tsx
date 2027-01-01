@@ -17,9 +17,9 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, CARDS, Card, SETS, deckable, normQ, relevance, thumbUrl, cardSrc, useData, verLabel } from "../../data";
+import { ALYCARDS, BYCODE, BYKEY, Card, alyNum, SETS, deckable, normQ, relevance, thumbUrl, cardSrc, useData, verLabel } from "../../data";
 import { BanBadge, DeckQty } from "../../DeckQty";
-import { banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, dkGroups, isEgg } from "../../decks";
+import { banNote, banSource, deckColors, deckCover, deckCurve, deckGroups, deckById, deckStats, deckText, deleteDeck, fmtOf, poolOf, dkGroups, isEgg } from "../../decks";
 import { ActiveChips, FilterSheet, fltCount } from "../../FilterSheet";
 import { EMPTY, Filters, anyFlt, cardMatches, qmHolder, srcCards } from "../../filters";
 import { openCard } from "../../nav";
@@ -172,7 +172,7 @@ export default function Mazzo() {
   }
 
   return (
-    <Screen bs={bar} title={tx("Mazzo")} back={() => (router.canGoBack() ? router.back() : router.replace("/mazzi"))}>
+    <Screen bs={bar} title={fmtOf(d) ? tx("Mazzo Alysion") : tx("Mazzo")} back={() => (router.canGoBack() ? router.back() : router.replace("/mazzi"))}>
       <View pointerEvents="none" onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
       <ScrollView ref={scroll} onLayout={(e) => void (viewH.current = e.nativeEvent.layout.height)} onScroll={(e) => ((scrollY.current = e.nativeEvent.contentOffset.y), bar.onScroll(e))} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: add ? Math.max(winH * 0.64, areaH) : view === "deck" ? 100 : 28 }}>
         {/* intestazione (.mdkh): indietro, nome del mazzo, freccia che apre le azioni */}
@@ -339,7 +339,7 @@ export default function Mazzo() {
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <FitText text={selC.name} size={15} style={{ color: t.ink, fontWeight: "600" }} />
                         <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={1}>
-                          {selC.code + (selC.suf ? " · " + (verLabel(selC.ver) || "Alternative Art") : "")}
+                          {(fmtOf(d) ? alyNum(selC) : selC.code) + (selC.suf ? " · " + (verLabel(selC.ver) || "Alternative Art") : "")}
                         </Text>
                       </View>
                       <View style={{ alignItems: "flex-end", gap: 4 }}>
@@ -610,7 +610,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
   const dv = useData(); // carte nuove arrivate ad app aperta
   const list = useMemo(() => {
     if (!filt) return [];
-    const l = srcCards(f, CARDS).filter((c) => deckable(c) && cardMatches(c, nq, f));
+    const l = (fmtOf(d) ? ALYCARDS : srcCards(f, poolOf(d))).filter((c) => deckable(c) && cardMatches(c, nq, f));
     return nq && f.qm !== "text"
       ? l
           .map((c, j) => ({ c, j, r: relevance(c, nq) }))
@@ -728,7 +728,7 @@ function AddSheet({ d, f0, openF, focus, areaH, barH, onCover, onFocusQ, onF, on
               style={{ flexDirection: "row", gap: GRID_GAP, marginBottom: GRID_ROW }}
             >
               {r.map((c) => (
-                <GridTile key={c.k} names={names} c={c} list={list} width={tw} deck={d.id} qty={qty(c)} />
+                <GridTile key={c.k} names={names} c={c} list={list} width={tw} deck={d.id} qty={qty(c)} aly={!!fmtOf(d)} />
               ))}
             </View>
           ))
@@ -810,7 +810,7 @@ function Stats({ d }: { d: any }) {
           </View>
         </Panel>
       )}
-      <Panel title={tx("Copie in collezione")}>
+      {fmtOf(d) ? null : <Panel title={tx("Copie in collezione")}>
         {av.required === 0 ? (
           <Text style={{ color: t.ink2, fontSize: 13.4, lineHeight: 19 }}>{tx("Mazzo vuoto.")}</Text>
         ) : (
@@ -829,8 +829,8 @@ function Stats({ d }: { d: any }) {
             ) : null}
           </View>
         )}
-      </Panel>
-      <BanNote top={8} />
+      </Panel>}
+      {fmtOf(d) ? null : <BanNote top={8} />}
     </View>
   );
 }

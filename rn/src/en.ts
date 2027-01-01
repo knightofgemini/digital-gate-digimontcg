@@ -798,4 +798,9 @@ export const EN: Record<string, string> = {
   "condizioni d'uso": "terms of use",
   "Condizioni d'uso": "Terms of use",
   "Continuando accetti le condizioni d'uso e l'informativa sulla privacy.": "By continuing you accept the terms of use and the privacy policy.",
+  "Cartaceo": "Paper",
+  "Esclusive": "Exclusives",
+  "Mazzo Alysion": "Alysion deck",
+  "{0} ({1}) non è disponibile in Alysion.": "{0} ({1}) is not available in Alysion.",
+  "{0} ({1}) è disponibile solo in Alysion.": "{0} ({1}) is only available in Alysion.",
 };

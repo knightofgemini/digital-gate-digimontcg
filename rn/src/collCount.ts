@@ -37,6 +37,7 @@ export function collectionCounts(qty: Record<string, number>, byKey: Record<stri
   const allCodes: Record<string, 1> = {};
   let versionsTotal = 0;
   Object.keys(byKey).forEach((k) => {
+    if (k.indexOf("alysion|") === 0) return; // carte solo digitali: fuori dalla collezione
     versionsTotal++;
     allCodes[byKey[k].code] = 1;
   });

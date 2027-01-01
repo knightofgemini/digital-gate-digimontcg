@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Text } from "./Text";
 import Svg, { Path, Rect } from "react-native-svg";
 import { Card, PAIRS, maxCopies } from "./data";
-import { addError, codeTotal, deckAdd, deckSet, inDeck } from "./decks";
+import { addError, fmtOf, codeTotal, deckAdd, deckSet, inDeck } from "./decks";
 import { QtyControl } from "./items";
 import { Deck, useStore } from "./store";
 import { useTheme } from "./theme";
@@ -24,7 +24,7 @@ export function Lock({ color, size = 15 }: { color: string; size?: number }) {
 export function DeckQty({ d, c, big, fill, onChange }: { d: Deck; c: Card; big?: boolean; fill?: boolean; onChange?: (before: number, after: number) => void }) {
   useStore();
   const n = inDeck(d, c);
-  const mx = maxCopies(c);
+  const mx = maxCopies(c, fmtOf(d));
   const err = addError(d, c);
   const mode = !mx ? "lock" : mx === 1 && codeTotal(d, c.code) >= 1 ? "max" : err ? "dim" : undefined;
   return (
@@ -51,12 +51,12 @@ export function DeckQty({ d, c, big, fill, onChange }: { d: Deck; c: Card; big?:
 
 // etichetta della lista ban accanto alle copie (Bandita, Limitata, Coppia vietata, Fino a 50)
 export function BanBadge({ c, d }: { c: Card; d?: Deck | null }) {
-  const mx = maxCopies(c);
+  const mx = maxCopies(c, fmtOf(d));
   let label = "",
     bg = "";
   if (!mx) [label, bg] = [tx("Bandita"), "#c0261e"];
   else if (mx === 1) [label, bg] = [tx("Limitata"), "#c77a0a"];
-  else if (PAIRS[c.code] && (!d || (PAIRS[c.code].some((o) => codeTotal(d, o)) && codeTotal(d, c.code)))) [label, bg] = [tx("Coppia vietata"), "#7a3fb0"];
+  else if (!fmtOf(d) && PAIRS[c.code] && (!d || (PAIRS[c.code].some((o) => codeTotal(d, o)) && codeTotal(d, c.code)))) [label, bg] = [tx("Coppia vietata"), "#7a3fb0"];
   else if (mx === 50) [label, bg] = [tx("Fino a 50"), "#2e7d5b"];
   if (!label) return null;
   return (

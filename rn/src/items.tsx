@@ -8,7 +8,8 @@ import { FlatList, Linking, Pressable, View, useWindowDimensions } from "react-n
 import { DISPLAY, Text, TextInput } from "./Text";
 import Svg, { Path, Rect } from "react-native-svg";
 import { Image } from "expo-image";
-import { Card, fullUrl, isAce, thumbUrl } from "./data";
+import { ALYPACKS, Card, Fmt, alyExcl, alyNum, fullUrl, isAce, thumbUrl } from "./data";
+import { ScrollView } from "react-native";
 import { openCard } from "./nav";
 import { cmCovered, cmOf, cmUrl, ctCovered, ctOf, ctUrl, eurN, usePrices } from "./prices";
 import { favSet, isFav, owned, setQty, useStore } from "./store";
@@ -217,7 +218,7 @@ export function Mark({ c, size }: { c: Card; size: number }) {
 }
 // righe brevi: 1) tipo · livello  2) numero · rarità
 // lines: righe per ciascuna delle due (griglia: 2, così a larghezza stretta i dati vanno a capo invece di tagliarsi)
-export function ListLines({ c, lines = 1 }: { c: Card; lines?: number }) {
+export function ListLines({ c, lines = 1, aly }: { c: Card; lines?: number; aly?: boolean }) {
   const t = useTheme();
   const r = (c.rar || "").trim();
   return (
@@ -227,7 +228,7 @@ export function ListLines({ c, lines = 1 }: { c: Card; lines?: number }) {
         {[c.ct, c.lv].filter(Boolean).join("\u00a0· ")}
       </Text>
       <Text style={{ color: t.ink2, fontSize: 12.8, lineHeight: 18 }} numberOfLines={lines}>
-        {c.code}
+        {aly ? alyNum(c) : c.code}
         {r || (c.suf && c.mark) ? "\u00a0· " : ""}
         <Mark c={c} size={12.8} />
         {r}
@@ -304,7 +305,7 @@ export function PriceLines({ c, peer }: { c: Card; peer?: Card }) {
 // (le due celle di una riga hanno la stessa altezza) e il blocco dei prezzi è alto quanto quello della carta accanto
 // (peer): nomi su due righe, dati che vanno a capo o prezzi mancanti non spostano più i contatori tra carte vicine.
 // own (16 dicembre 2026, Fase 3, "Tutte / Possedute"): le carte senza copie diventano grigie e sbiadite
-export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names, peer, own }: { names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void; peer?: Card; own?: boolean }) {
+export const GridTile = memo(function GridTile({ c, list, width, extra, qty, deck, onOpen, names, peer, own, aly }: { aly?: boolean; names?: GridNames; c: Card; list: Card[]; width: number; extra?: ReactNode; qty?: ReactNode; deck?: string; onOpen?: () => void; peer?: Card; own?: boolean }) {
   const t = useTheme();
   return (
     <Pressable onPress={() => (onOpen && onOpen(), openCard(c, list, deck))} style={{ width, gap: 5 }}>
@@ -317,13 +318,13 @@ export const GridTile = memo(function GridTile({ c, list, width, extra, qty, dec
       <GridName names={names} id={c.k} text={c.name} width={width} ace={isAce(c)} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <ListLines c={c} lines={qty ? 1 : 2} />
+          <ListLines c={c} lines={qty ? 1 : 2} aly={aly} />
         </View>
-        {qty ? null : <FavButton c={c} size={22} tile />}
+        {qty || aly ? null : <FavButton c={c} size={22} tile />}
       </View>
       <View style={{ marginTop: "auto", paddingTop: 2, gap: 5 }}>
-        <View style={{ alignItems: "stretch" }}>{qty ?? <QtyControl c={c} fill />}</View>
-        {qty ? null : <PriceLines c={c} peer={peer} />}
+        <View style={{ alignItems: "stretch" }}>{qty ?? (aly ? null : <QtyControl c={c} fill />)}</View>
+        {qty || aly ? null : <PriceLines c={c} peer={peer} />}
         {extra}
       </View>
     </Pressable>
@@ -361,6 +362,41 @@ export function OwnToggle({ on, set }: { on: boolean; set: (v: boolean) => void 
   );
 }
 
+// formato delle carte o dei mazzi (gennaio 2027): cartaceo o Digimon Alysion
+export function FmtTabs({ f, set }: { f: Fmt; set: (f: Fmt) => void }) {
+  const t = useTheme();
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", padding: 3, borderRadius: R.btn + 2, backgroundColor: t.surface2, marginBottom: 14 }}>
+      {([["", tx("Cartaceo")], ["aly", "Alysion"]] as [Fmt, string][]).map(([v, l]) => (
+        <Pressable key={l} onPress={() => set(v)} accessibilityRole="tab" accessibilityState={{ selected: f === v }} style={{ flex: 1, minHeight: 42, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: f === v ? t.surface : "transparent", boxShadow: f === v ? "0 1px 3px rgba(15,26,46,.15)" : undefined }}>
+          <Text style={{ color: f === v ? t.ink : t.ink2, fontWeight: f === v ? "700" : "500", fontSize: 14.4, lineHeight: 20 }}>{l}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+// buste e altri gruppi di Alysion: BD-01 = carte di BT1 più le sue esclusive
+export const ALYGROUPS: [string, string][] = [["", tx("Tutte")], ["x", tx("Esclusive")], ...ALYPACKS.map((p) => [p[0], p[0]] as [string, string]), ["ST", "Starter"], ["SD", "Story"], ["P", "Promo"]];
+export function inAlyGroup(c: Card, g: string) {
+  const n = alyNum(c);
+  if (!g) return true;
+  if (g === "x") return alyExcl(c);
+  const m = g.match(/^BD-0*(\d+)$/);
+  return m ? n.indexOf("BT" + m[1] + "-") === 0 || n.indexOf("BD" + m[1] + "-") === 0 : n.replace(/\d*-.*$/, "") === g;
+}
+export function AlyChips({ g, set }: { g: string; set: (g: string) => void }) {
+  const t = useTheme();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GRID_SIDE }} contentContainerStyle={{ paddingHorizontal: GRID_SIDE, gap: 8 }}>
+      {ALYGROUPS.map(([v, l]) => (
+        <Pressable key={v} onPress={() => set(v)} accessibilityRole="button" accessibilityState={{ selected: g === v }} style={{ paddingVertical: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: g === v ? t.ink : t.line, backgroundColor: g === v ? t.ink : t.surface }}>
+          <Text style={{ color: g === v ? t.bg : t.ink, fontWeight: "500", fontSize: 13.6, lineHeight: 18 }}>{l}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
 // numero di carte sopra la griglia (13 dicembre 2026, Fase 1.2: resta solo la griglia, niente interruttore della vista)
 export function CountRow({ n, l = [tx("carta"), tx("carte")], top = 14, right }: { n: number; l?: [string, string]; top?: number; right?: ReactNode }) {
   const t = useTheme();
@@ -379,7 +415,7 @@ export const GRID_ROW = 20;
 export const gridTileW = (width: number) => Math.floor((width - GRID_SIDE * 2 - GRID_GAP) / 2);
 const SepG = () => <View style={{ height: GRID_ROW }} />;
 // elenco di carte già filtrato, sempre in griglia a due colonne
-export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD, own }: { list: Card[]; header?: React.ReactElement; empty?: string; extra?: (c: Card) => ReactNode; padBottom?: number; own?: boolean }) {
+export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD, own, aly }: { aly?: boolean; list: Card[]; header?: React.ReactElement; empty?: string; extra?: (c: Card) => ReactNode; padBottom?: number; own?: boolean }) {
   const t = useTheme();
   // contatori, cuori e prezzi delle carte si aggiornano da soli (ogni tocco su + non ridisegna tutte le carte)
   const { width } = useWindowDimensions();
@@ -387,7 +423,7 @@ export function CardList({ list, header, empty, extra, padBottom = BOTTOM_PAD, o
   const { names, events } = useGridNames(true, bar.onScroll);
   const tw = gridTileW(width);
   // carta accanto nella stessa riga (colonne a coppie: 0-1, 2-3…) per allineare contatori e prezzi
-  const renderItem = useCallback(({ item, index }: { item: Card; index: number }) => <GridTile names={names} c={item} peer={list[index ^ 1]} list={list} width={tw} extra={extra && extra(item)} own={own} />, [list, tw, extra, names, own]);
+  const renderItem = useCallback(({ item, index }: { item: Card; index: number }) => <GridTile names={names} c={item} peer={list[index ^ 1]} list={list} width={tw} extra={extra && extra(item)} own={own} aly={aly} />, [list, tw, extra, names, own, aly]);
   return (
     <FlatList
       data={list}
