@@ -2,7 +2,8 @@
 // ramo play-store. Nessuna dipendenza: la chiave dell'accesso di servizio non passa da librerie esterne.
 // Uso: PLAY_ACCOUNT='<json della chiave>' node tools/play_carica.mjs DigitalGate.aab
 // Con --controlla al posto del file: prova chiave e autorizzazioni e annulla tutto, non pubblica niente (play-prova.yml).
-// Scrive SOLO nel Test interno: Test chiuso e Produzione restano a mano nella Play Console.
+// Con --promuovi CANALI [versionCode]: porta la versione del Test interno in altri canali (alpha = Test chiuso, production = Produzione),
+// senza ricostruirla; un canale rifiutato da Google dà solo un avviso. Con --prova in fondo Google controlla e non cambia niente.
 import { createSign } from "node:crypto";
 import { readFileSync, appendFileSync } from "node:fs";
 
@@ -36,7 +37,8 @@ async function main() {
   } catch (e) {}
   if (!k || !k.client_email || !k.private_key) throw new Error("Il segreto PLAY_ACCOUNT non è il file JSON intero della chiave.");
   const check = file === "--controlla";
-  const aab = check ? null : readFileSync(file);
+  const promote = file === "--promuovi";
+  const aab = check || promote ? null : readFileSync(file);
   const auth = { Authorization: "Bearer " + (await token(k)) };
   const call = async (method, url, json, raw) => {
     const r = await fetch(url, {
@@ -69,6 +71,48 @@ async function main() {
   };
 
   const denied = (e) => (e.status === 401 || e.status === 403 ? new Error(`${e.message}\nControlla che l'API sia attiva nel progetto Google Cloud e che l'account di servizio sia tra gli utenti della Play Console con il permesso per i canali di test.`) : e);
+
+  if (promote) {
+    const dry = process.argv.includes("--prova");
+    const NAME = { alpha: "Test chiuso", beta: "Test aperto", production: "Produzione" };
+    const list = String(process.argv[3] || "").split(",").filter((x) => x);
+    if (!list.length || list.some((x) => !NAME[x])) throw new Error("Canali ammessi: alpha, beta, production.");
+    for (const track of list) {
+      const go = async (status, query = "") => {
+        const { id } = await call("POST", API, {});
+        let done = false;
+        try {
+          const { tracks = [] } = await call("GET", `${API}/${id}/tracks`);
+          const codes = (t) => (((tracks.find((x) => x.track === t) || {}).releases || []).flatMap((x) => x.versionCodes || []).map(Number));
+          const asked = /^\d+$/.test(process.argv[4] || "") ? Number(process.argv[4]) : 0;
+          const code = asked || Math.max(0, ...codes(TRACK));
+          if (!code) throw new Error("Nessuna versione nel Test interno.");
+          if (codes(track).some((c) => c >= code)) return `${NAME[track]}: la versione 2.1.${code} (o una più recente) c'è già.`;
+          await call("PUT", `${API}/${id}/tracks/${track}`, { track, releases: [{ name: `2.1.${code}`, versionCodes: [String(code)], status }] });
+          if (dry) {
+            await call("POST", `${API}/${id}:validate`);
+            return `${NAME[track]}: Google accetterebbe la versione 2.1.${code}${status === "draft" ? " solo come bozza" : ""}. Niente è stato pubblicato.`;
+          }
+          await call("POST", `${API}/${id}:commit${query}`);
+          done = true;
+          return `${NAME[track]}: versione 2.1.${code} ${status === "draft" ? "caricata come bozza, da confermare nella Play Console" : query ? "caricata, da inviare alla revisione nella Play Console" : "inviata a Google"}.`;
+        } finally {
+          if (!done) await call("DELETE", `${API}/${id}`).catch(() => {});
+        }
+      };
+      try {
+        out(await go("completed").catch((e) => {
+          if (/draft app/i.test(e.message)) return go("draft");
+          if (/changesNotSentForReview/.test(e.message)) return go("completed", "?changesNotSentForReview=true");
+          throw e;
+        }));
+      } catch (e) {
+        console.log(`::warning::${NAME[track]} non aggiornato: ${String(e.message).replace(/\n/g, " ")}`);
+        if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${NAME[track]} non aggiornato: ${e.message}\n\n`);
+      }
+    }
+    return;
+  }
 
   if (check) {
     console.log("Chiave accettata da Google.");

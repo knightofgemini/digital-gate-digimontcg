@@ -736,7 +736,9 @@ motore della scansione). La pagina per scaricare l'APK è `/scarica`.
   "play". Gli aggiornamenti di Google si possono provare solo con l'app caricata nella Play Console. Simulatore, Ko-fi e PayPal fuori dalla versione Play.
 - **Caricamento automatico nella Play Console (31 dicembre 2026, ramo `play-automatico`, richiesta dell'utente)**: in `play.yml` il lavoro "carica"
   (`tools/play_carica.mjs`, senza dipendenze) manda `DigitalGate.aab` al **Test interno**, solo dal ramo `play-store` e solo se c'è il segreto `PLAY_ACCOUNT`
-  (JSON dell'accesso di servizio Google). **Ogni esecuzione su `play-store` arriva quindi ai tester interni.** Test chiuso e Produzione li promuove l'utente a mano.
+  (JSON dell'accesso di servizio Google). Dal 2 gennaio 2027 (richiesta dell'utente: "tutto in automatico") la stessa versione passa
+  subito anche a **Test chiuso** (`alpha`) e **Produzione** (`production`): `CANALI` in `play.yml`. Un canale chiuso o senza permesso dà solo un avviso. **Ogni esecuzione su `play-store` può quindi
+  arrivare a tutti: unire solo dopo l'ok dell'utente.** `play-canali.yml` (a mano; `prova` = solo controllo) promuove senza ricostruire. Per cambiare `play.yml` senza creare una versione: `[skip ci]` nel commit.
 - **Immagini offline con il trasferimento avviato dall'utente (28 dicembre 2026, ramo `scaricamento-android14`, richiesta dell'utente)**: da Android 14
   lo scaricamento fuori dall'app usa `BgDownloadJob` (JobScheduler, `setUserInitiated`), consigliato da Google, al posto del servizio in primo piano di tipo
   `dataSync`: **mai rimettere `FOREGROUND_SERVICE_DATA_SYNC`** né un `foregroundServiceType` nei nostri servizi (la Play Console chiede dichiarazione e video; `play.yml` lo

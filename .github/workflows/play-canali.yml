@@ -1,0 +1,27 @@
+name: Canali Play Store
+# Porta una versione già nel Test interno al Test chiuso o in Produzione, senza ricostruirla (2 gennaio 2027, richiesta dell'utente).
+# Di solito lo fa da solo play.yml. Con "prova" Google controlla soltanto: niente viene pubblicato.
+on:
+  workflow_dispatch:
+    inputs:
+      canali: { description: "alpha (Test chiuso), production (Produzione)", type: string, default: "alpha,production" }
+      versione: { description: "Numero della versione, es. 12 (vuoto = l'ultima del Test interno)", type: string, default: "" }
+      prova: { description: "Solo controllo, senza pubblicare", type: boolean, default: true }
+permissions:
+  contents: read
+concurrency: { group: play-canali, cancel-in-progress: false }
+jobs:
+  canali:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: play-store, sparse-checkout: tools/play_carica.mjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          PLAY_ACCOUNT: "${{ secrets.PLAY_ACCOUNT }}"
+          CANALI: "${{ inputs.canali }}"
+          VERSIONE: "${{ inputs.versione }}"
+          PROVA: "${{ inputs.prova && '--prova' || '' }}"
+        run: node tools/play_carica.mjs --promuovi "$CANALI" "$VERSIONE" $PROVA

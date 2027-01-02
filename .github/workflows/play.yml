@@ -1,6 +1,7 @@
 name: Versione Play Store
 # File .aab da caricare nella Play Console (27 dicembre 2026, richiesta dell'utente). Il file resta negli allegati dell'esecuzione
-# ("play", DigitalGate.aab) e, solo dal ramo play-store, va nel Test interno (lavoro "carica", 31 dicembre 2026). Test chiuso e Produzione: a mano.
+# ("play", DigitalGate.aab) e, solo dal ramo play-store, va nel Test interno (lavoro "carica", 31 dicembre 2026) e poi, da sola,
+# nel Test chiuso e in Produzione (variabile CANALI qui sotto, 2 gennaio 2027, richiesta dell'utente).
 # Cosa cambia rispetto all'APK: rn/scripts/play.js. L'APK di GitHub (apk.yml) resta com'è.
 # Firmato con la chiave dei segreti (ANDROID_KEY), che per Google è la "chiave di caricamento": quella finale la crea e la tiene Google.
 # versionCode = numero di esecuzione di questo flusso: non cambiare nome al file dopo il primo caricamento, ripartirebbe da 1.
@@ -125,3 +126,9 @@ jobs:
         run: |
           if [ -z "$PLAY_ACCOUNT" ]; then echo "::notice::Segreto PLAY_ACCOUNT assente: DigitalGate.aab va caricato a mano."; exit 0; fi
           node tools/play_carica.mjs DigitalGate.aab
+      # un canale non ancora aperto da Google, o senza permesso, dà solo un avviso
+      - name: Test chiuso e Produzione
+        env: { PLAY_ACCOUNT: "${{ secrets.PLAY_ACCOUNT }}", CANALI: "alpha,production" }
+        run: |
+          if [ -z "$PLAY_ACCOUNT" ]; then exit 0; fi
+          node tools/play_carica.mjs --promuovi "$CANALI" "${{ github.run_number }}"
