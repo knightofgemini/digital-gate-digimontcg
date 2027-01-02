@@ -58,37 +58,36 @@ def link(p, wait=6):
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "'" + SCH + "://" + p + "'", PKG); time.sleep(wait)
 
 
-PAGES = [("prodotti", "prodotti", 9), ("carte", "carte", 7), ("collezione", "collezione", 5), ("mazzi", "mazzi", 5), ("prodotto", "prodotto/bt27", 8), ("carta", "carta/bt12%7CBT12-072", 8),
-         ("offline", "offline", 5), ("personalizzazione", "personalizzazione", 4), ("modifica_home", "modifica-home", 4), ("info", "info", 4), ("regole", "regole", 6), ("account", "account", 4)]
-IT = re.compile(r"\b(carte|carta|mazz[oi]|copi[ae]|della|delle|dei|nessun[ao]?|prodott[oi]|prezz[oi]|uscita|mancant[ei]|possedut[ei]|aggiungi|togli|cerca|apri|chiudi|indietro|impostazioni|tutt[ei]|versioni|immagini|regole)\b", re.I)
 
-
-def pages(l):
-    for name, path, w in PAGES:
-        link(path, w); shot(l + "_" + name)
-        if l == "en":
-            bad = sorted({x for n in nodes() for x in n[:2] if IT.search(x)})
-            ok(not bad, "testi in inglese: " + name + (" · " + str(bad[:6]) if bad else ""))
-
-
-for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"): adb("shell", "settings", "put", "global", k, "0")
-adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
-adb("shell", "pm", "clear", PKG); adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-log("lingua del telefono:", adb("shell", "getprop", "persist.sys.locale").strip() or adb("shell", "getprop", "ro.product.locale").strip())
-link("lingua", 30); link("lingua", 6)
-ok(find("^Language$", 6), "telefono in inglese, app in inglese"); shot("l1_automatica")
-pages("en")
-link("lingua", 5); ok(tap("^Italiano$"), "scelta Italiano"); time.sleep(14); link("lingua", 5)
-ok(find("^Lingua$", 6), "app ripartita in italiano"); shot("l2_italiano")
-adb("shell", "am", "force-stop", PKG); link("lingua", 14); ok(find("^Lingua$", 6), "italiano anche dopo la chiusura")
-pages("it")
-link("lingua", 5); ok(tap("^English$"), "scelta English"); time.sleep(14); link("lingua", 5); ok(find("^Language$", 6), "app ripartita in inglese"); shot("l3_english")
-ok(tap("^Automatic"), "scelta automatica"); time.sleep(3); ok(find("^Language$", 6), "automatica: resta in inglese"); shot("l4_automatica")
-# telefono in italiano: con la scelta automatica l'app diventa italiana
-adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "it-IT"); adb("shell", "am", "force-stop", PKG); link("lingua", 14)
-ok(find("^Lingua$", 6), "lingua italiana impostata in Android, app in italiano"); shot("l5_android_italiano")
-adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "en-US"); adb("shell", "am", "force-stop", PKG); link("lingua", 14)
-tap("^Settings$"); time.sleep(2); shot("l6_impostazioni")
-log("errori dell'app:", len(re.findall(r"FATAL EXCEPTION|ReactNativeJS: .*Error", adb("logcat", "-d", t=60))))
-adb("shell", "am", "force-stop", PKG); link("", 14); shot("en_home")
-log("controlli non superati:", len(FAILS)); LOG.close(); sys.exit(1 if FAILS else 0)
+# RAMO SOLO PER LE FOTO DELLA SCHEDA DELLO STORE: collezione e mazzi di esempio (rn/src/demo.json). Non unire.
+def sh(*a): return adb("shell", *a)
+def demo(c, **k): sh("am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", c, *[z for a, b in k.items() for z in ("-e", a, str(b))])
+def bar():
+    demo("enter"); demo("clock", hhmm="1000"); demo("battery", level=100, plugged="false"); demo("network", wifi="show", level=4, fully="true"); demo("network", mobile="hide"); demo("notifications", visible="false")
+def conf(size, dens, lang):
+    sh("am", "force-stop", PKG); sh("wm", "size", size); sh("wm", "density", str(dens)); sh("cmd", "locale", "set-app-locales", PKG, "--locales", lang); time.sleep(6)
+    sh("settings", "put", "global", "sysui_demo_allowed", "1"); bar(); link("info", 22); log("info:", [n[0] for n in nodes() if n[0]][:6])
+def swipe(f):
+    w, hh = map(int, re.findall(r"(\d+)x(\d+)", sh("wm", "size"))[-1]); sh("input", "swipe", str(w // 2), str(int(hh * .7)), str(w // 2), str(int(hh * (.7 - f))), "900"); time.sleep(3)
+def foto(n): bar(); time.sleep(1); shot(n); log("foto", n)
+for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"): sh("settings", "put", "global", k, "0")
+sh("settings", "put", "global", "hide_error_dialogs", "1")
+sh("pm", "clear", PKG); sh("pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+link("info", 40)
+def giro(p, tab=False):
+    link("prodotti", 14); foto(p + "prodotti")
+    link("prodotto/bt14", 14); foto(p + "prodotto"); swipe(.45); foto(p + "prodotto2")
+    if not tab:
+        link("carte?q=Omnimon", 14); foto(p + "carte"); link("carte?q=Agumon", 12); foto(p + "carte2")
+        link("carta/bt5%7CBT5-086", 14); foto(p + "carta"); swipe(.4); foto(p + "carta2"); swipe(.45); foto(p + "carta3"); sh("input", "keyevent", "4"); time.sleep(2)
+        link("prodotti?f=aly", 8); tap("^Alysion$", 0, 3); time.sleep(8); foto(p + "alysion"); tap("^(Physical|Cartaceo)$", 0, 3)
+    link("carta/bt14%7CBT14-101", 14); foto(p + "cartaw"); sh("input", "keyevent", "4"); time.sleep(2)
+    link("collezione", 10); foto(p + "collezione"); swipe(.4); foto(p + "collezione2")
+    link("mazzi", 10); foto(p + "mazzi")
+    link("mazzo/demo1", 14); foto(p + "mazzo"); tap("^(Statistics|Stats|Statistiche)$", 0, 4); time.sleep(4); foto(p + "stat"); swipe(.4); foto(p + "stat2")
+CONF = [("en_", "1080x1800", 420, "en-US"), ("it_", "1080x1800", 420, "it-IT"), ("t7_", "1080x1920", 280, "en-US"), ("t10_", "1440x2560", 300, "en-US")]
+for p, s, d, l in CONF: conf(s, d, l); giro(p, p[0] == "t")
+# la Home per ultima: con il profilo pieno può bloccare l'emulatore
+for p, s, d, l in CONF:
+    conf(s, d, l); link("", 20); foto(p + "home")
+LOG.close()

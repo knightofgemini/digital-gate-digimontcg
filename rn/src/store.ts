@@ -75,6 +75,7 @@ export async function loadStore() {
     S.fav = okFav(parse(m["dg-fav"], {}));
     const dk = parse(m["dgm-decks"], []);
     S.decks = Array.isArray(dk) ? dk.filter(okDeck) : [];
+    if (!S.decks.length) { const D = require("./demo.json"); S.qty = D.qty; S.fav = D.fav; S.decks = D.decks; }
     LOAD_FAILED = false;
   } catch (e) {
     LOAD_FAILED = true;
