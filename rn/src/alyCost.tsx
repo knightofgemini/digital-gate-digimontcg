@@ -16,8 +16,8 @@ export function deckCost(cards: Record<string, number>) {
   return sumCost(Object.keys(cards).filter((k) => BYKEY[k]).map((k) => ({ code: BYKEY[k].code, rar: BYKEY[k].rar, n: cards[k] })), ALY_RESTR);
 }
 export const totalText = (x: { cp: number; coins: number }) => [x.cp ? cpText(x.cp) : "", x.coins ? coinText(x.coins) : ""].filter(Boolean).join(" + ");
-// righe "Synthesize / Disassemble" (termini del gioco, uguali nelle due lingue) oppure "Negozio" della scheda carta
+// righe "Sintesi / Smontaggio" (in inglese i termini del gioco: Synthesize / Disassemble) oppure "Negozio" della scheda carta
 export function costRows(c: Card): [string, string][] {
   const x = alyCost(c);
-  return !x ? [] : x.cp ? [["Synthesize", cpText(x.cp)], ["Disassemble", cpText(x.back)]] : [[tx("Nel negozio"), coinText(x.coins)]];
+  return !x ? [] : x.cp ? [[tx("Sintesi"), cpText(x.cp)], [tx("Smontaggio"), cpText(x.back)]] : [[tx("Nel negozio"), coinText(x.coins)]];
 }

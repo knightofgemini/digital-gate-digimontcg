@@ -812,7 +812,7 @@ function Stats({ d }: { d: any }) {
         </Panel>
       )}
       {fmtOf(d) && totalText(deckCost(d.cards)) ? (
-        <Panel title={tx("Costo di Synthesis")}>
+        <Panel title={tx("Costo di sintesi")}>
           <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: 21.6 }}>{totalText(deckCost(d.cards))}</Text>
         </Panel>
       ) : null}
