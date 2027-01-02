@@ -1,0 +1,64 @@
+info: ['Data backup', 'Collection, favorites and decks.', 'Copy backup', 'Import backup', 'Data storage', 'Data sources']
+foto en_prodotti
+foto en_prodotto
+foto en_prodotto2
+foto en_carte
+foto en_carte2
+foto en_carta
+foto en_carta2
+foto en_carta3
+foto en_alysion
+foto en_cartaw
+foto en_collezione
+foto en_collezione2
+foto en_mazzi
+foto en_mazzo
+foto en_stat
+foto en_stat2
+info: ['Backup dei dati', 'Collezione, preferite e mazzi.', 'Copia backup', 'Importa backup', 'Conservazione dei dati', 'Fonti dei dati']
+foto it_prodotti
+foto it_prodotto
+foto it_prodotto2
+foto it_carte
+foto it_carte2
+foto it_carta
+foto it_carta2
+foto it_carta3
+foto it_alysion
+foto it_cartaw
+foto it_collezione
+foto it_collezione2
+foto it_mazzi
+foto it_mazzo
+foto it_stat
+foto it_stat2
+info: ['Data backup', 'Collection, favorites and decks.', 'Copy backup', 'Import backup', 'Data storage', 'Data sources']
+foto t7_prodotti
+foto t7_prodotto
+foto t7_prodotto2
+foto t7_cartaw
+foto t7_collezione
+foto t7_collezione2
+foto t7_mazzi
+foto t7_mazzo
+foto t7_stat
+foto t7_stat2
+info: ['Data backup', 'Collection, favorites and decks.', 'Copy backup', 'Import backup', 'Data storage', 'Data sources']
+foto t10_prodotti
+foto t10_prodotto
+foto t10_prodotto2
+foto t10_cartaw
+foto t10_collezione
+foto t10_collezione2
+foto t10_mazzi
+foto t10_mazzo
+foto t10_stat
+foto t10_stat2
+info: ['Data backup', 'Collection, favorites and decks.', 'Copy backup', 'Import backup', 'Data storage', 'Data sources']
+foto en_home
+info: ['Backup dei dati', 'Collezione, preferite e mazzi.', 'Copia backup', 'Importa backup', 'Conservazione dei dati', 'Fonti dei dati']
+foto it_home
+info: ['Data backup', 'Collection, favorites and decks.', 'Copy backup', 'Import backup', 'Data storage', 'Data sources']
+foto t7_home
+info: []
+foto t10_home
