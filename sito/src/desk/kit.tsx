@@ -3,7 +3,8 @@ import { loc, tx } from "../i18n";
 import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { router, usePathname } from "expo-router";
-import { BYKEY, Card, SITE, bannerUrl, cardSrc, fullUrl, isAce, logoUrl, packUrl, thumbUrl } from "../data";
+import { costText } from "../alyCost";
+import { BYKEY, Card, alyNum, SITE, bannerUrl, cardSrc, fullUrl, isAce, logoUrl, packUrl, thumbUrl } from "../data";
 import { SetArt } from "../home";
 import { artFor, useHomeArt } from "../homeArt";
 import { cutLayout, fitRect } from "../homeLogic";
@@ -189,7 +190,7 @@ function slide(e: any) {
   const h = e.currentTarget.querySelector("h4"), d = h ? h.firstChild.offsetWidth - h.clientWidth : 0;
   if (h) { h.classList.toggle("ov", d > 1); h.style.setProperty("--ov", -d + "px"); h.style.setProperty("--tm", 0.6 + d / 40 + "s"); }
 }
-export const Tile = React.memo(function Tile({ c, list, own, extra, qty }: { c: Card; list: Card[]; own?: boolean; extra?: ReactNode; qty?: ReactNode }) {
+export const Tile = React.memo(function Tile({ c, list, own, extra, qty, aly }: { aly?: boolean; c: Card; list: Card[]; own?: boolean; extra?: ReactNode; qty?: ReactNode }) {
   useStore();
   const n = owned(c);
   const r = (c.rar || "").trim(), mk = mkOf(c);
@@ -198,13 +199,13 @@ export const Tile = React.memo(function Tile({ c, list, own, extra, qty }: { c: 
       <div className="im"><Img c={c} />{own && n ? <em className="xn">×{n}</em> : null}{extra}</div>
       <Band c={c} />
       <h4 title={c.name}><span>{c.name}{isAce(c) ? <sup>ACE</sup> : null}</span></h4>
-      <div className="mt"><p>{[c.ct, c.lv].filter(Boolean).join(" · ")}<br />{c.code} · {mk ? <span>{mk} </span> : null}<b style={{ color: RARC[r] }}>{r}</b></p>{qty ? null : <Fav c={c} />}</div>
-      <div className="ft">{qty ?? <><Qty v={n} set={(v) => setQty(c, v)} /><Prices c={c} /></>}</div>
+      <div className="mt"><p>{[c.ct, c.lv].filter(Boolean).join(" · ")}<br />{aly ? alyNum(c) : c.code} · {mk ? <span>{mk} </span> : null}<b style={{ color: RARC[r] }}>{r}</b>{aly ? <><br /><b className="cpx">{costText(c)}</b></> : null}</p>{qty || aly ? null : <Fav c={c} />}</div>
+      <div className="ft">{qty ?? (aly ? null : <><Qty v={n} set={(v) => setQty(c, v)} /><Prices c={c} /></>)}</div>
     </article>
   );
 });
 // elenco di carte: si allunga scorrendo
-export function Grid({ list, own, extra, step = 60, className, kn = "n" }: { kn?: string; list: Card[]; own?: boolean; extra?: (c: Card) => ReactNode; step?: number; className?: string }) {
+export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: { aly?: boolean; kn?: string; list: Card[]; own?: boolean; extra?: (c: Card) => ReactNode; step?: number; className?: string }) {
   const [n, setN] = useKept(kn, step);
   const r = useRef<HTMLDivElement>(null), first = useRef(true);
   useEffect(() => { if (first.current) first.current = false; else setN(step); }, [list]);
@@ -214,7 +215,7 @@ export function Grid({ list, own, extra, step = 60, className, kn = "n" }: { kn?
     o.observe(r.current);
     return () => o.disconnect();
   }, [n, list]);
-  return <><div className={cx("cards", className)}>{list.slice(0, n).map((c) => <Tile key={c.k + (c.from || "")} c={c} list={list} own={own} extra={extra && extra(c)} />)}</div><div ref={r} /></>;
+  return <><div className={cx("cards", className)}>{list.slice(0, n).map((c) => <Tile key={c.k + (c.from || "")} c={c} list={list} own={own} aly={aly} extra={extra && extra(c)} />)}</div><div ref={r} /></>;
 }
 
 // ---- cornici

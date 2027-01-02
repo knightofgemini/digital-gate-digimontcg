@@ -4,62 +4,71 @@ import { loc, tx } from "./i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BYCODE, useData } from "./data";
 import { decodeList, findPick } from "./deckLink";
-import { deckStats, newDeck } from "./decks";
+import { deckStats, fmtOf, newDeck } from "./decks";
 import { ONLINE, SYNCED, api, deckStamp, patchUser, synced, useMe } from "./net";
 import { coverOf, listOf } from "./share";
 import { Deck, S, saveDecks } from "./store";
 import { toast } from "./toast";
 
-// n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
-export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number };
+// f formato ("aly" = digitale), n nome, a nome pubblico dell'autore, l lista compatta, c copertina, t data
+export type Pub = { id: string; n: string; a: string; l: string; c: string; t: number; f?: string };
 type List = { l: Pub[]; more: boolean; ph: "" | "load" | "ok" | "err" };
-let L: List = { l: [], more: false, ph: "" },
-  at = 0;
+// formato (1 gennaio 2027, richiesta dell'utente): un elenco per ogni scelta del filtro, caricato dal server; "tutti" solo per la Home
+export type PubF = "tutti" | "carta" | "aly";
+export const PUBF: [PubF, string][] = [["carta", tx("Cartaceo")], ["aly", tx("Digitale - Alysion")]];
+export const pubFmt = (p: { f?: string }) => (p.f === "aly" ? tx("Digitale") : tx("Cartaceo"));
+const L: Record<PubF, List> = { tutti: { l: [], more: false, ph: "" }, carta: { l: [], more: false, ph: "" }, aly: { l: [], more: false, ph: "" } },
+  at: Record<PubF, number> = { tutti: 0, carta: 0, aly: 0 };
 const subs = new Set<() => void>();
-const put = (x: Partial<List>) => {
-  L = { ...L, ...x };
-  subs.forEach((f) => f());
+const put = (f: PubF, x: Partial<List>) => {
+  L[f] = { ...L[f], ...x };
+  subs.forEach((g) => g());
 };
-const get = () => L;
 const okPub = (x: any): x is Pub => !!x && typeof x.id === "string" && typeof x.n === "string" && typeof x.a === "string" && typeof x.l === "string" && x.t > 0;
-export async function loadPubs(force = false) {
-  if (!ONLINE || L.ph === "load" || (!force && L.ph === "ok" && Date.now() - at < (L.l.length ? 15e3 : 3e3))) return;
-  put({ ph: "load" });
+// force senza formato: è cambiato qualcosa, si rifanno tutti gli elenchi già aperti
+export async function loadPubs(force = false, f?: PubF) {
+  if (!f) return void (Object.keys(L) as PubF[]).forEach((k) => (k === "tutti" || L[k].ph) && loadPubs(force, k));
+  const c = L[f];
+  if (!ONLINE || c.ph === "load" || (!force && c.ph === "ok" && Date.now() - at[f] < (c.l.length ? 15e3 : 3e3))) return;
+  put(f, { ph: "load" });
   try {
-    const r = await api("mazzi");
-    at = Date.now();
-    put({ l: r.m.filter(okPub), more: !!r.altri, ph: "ok" });
+    const r = await api("mazzi?f=" + f);
+    at[f] = Date.now();
+    put(f, { l: r.m.filter(okPub), more: !!r.altri, ph: "ok" });
   } catch (e) {
-    put({ ph: "err" });
+    put(f, { ph: "err" });
   }
 }
-export async function morePubs() {
-  const last = L.l[L.l.length - 1];
-  if (!last || !L.more || L.ph === "load") return;
-  put({ ph: "load" });
+export async function morePubs(f: PubF = "tutti") {
+  const c = L[f],
+    last = c.l[c.l.length - 1];
+  if (!last || !c.more || c.ph === "load") return;
+  put(f, { ph: "load" });
   try {
-    const r = await api("mazzi?prima=" + last.t);
-    put({ l: L.l.concat(r.m.filter((x: any) => okPub(x) && !L.l.some((y) => y.id === x.id))), more: !!r.altri, ph: "ok" });
+    const r = await api("mazzi?f=" + f + "&prima=" + last.t);
+    put(f, { l: c.l.concat(r.m.filter((x: any) => okPub(x) && !c.l.some((y) => y.id === x.id))), more: !!r.altri, ph: "ok" });
   } catch (e) {
-    put({ ph: "ok" });
+    put(f, { ph: "ok" });
     toast(tx("Connessione non riuscita. Riprova."));
   }
 }
-export function usePubs() {
+export function usePubs(f: PubF = "tutti") {
   useData();
-  useEffect(() => void loadPubs(), []);
-  return useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), get, get);
+  useEffect(() => void loadPubs(false, f), [f]);
+  const get = () => L[f];
+  return useSyncExternalStore((g) => (subs.add(g), () => void subs.delete(g)), get, get);
 }
 
 export const pubDate = (t: number) => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
 // mazzo da mostrare, con le stesse funzioni dei mazzi salvati (non entra in S.decks)
-export function pubDeck(p: { id: string; n: string; l: string; c?: string; t?: number }): Deck & { unknown: number } {
+export function pubDeck(p: { id: string; n: string; l: string; c?: string; t?: number; f?: string }): Deck & { unknown: number } {
   const { cards, unknown } = decodeList(p.l, (x) => BYCODE[x]),
+    fmt = p.f === "aly" ? { fmt: "aly" } : {},
     cv = p.c ? findPick(p.c, (x) => BYCODE[x]) : null;
-  return { id: "p:" + p.id, name: p.n, cards, cover: cv ? cv.k : undefined, upd: p.t, unknown };
+  return { id: "p:" + p.id, name: p.n, cards, cover: cv ? cv.k : undefined, upd: p.t, unknown, ...fmt };
 }
 export function copyDeck(d: Deck): Deck {
-  const n = newDeck(d.name, { ...d.cards });
+  const n = newDeck(d.name, { ...d.cards }, fmtOf(d));
   if (d.cover) n.cover = d.cover;
   n.src = listOf(n); // finché resta uguale non si ripubblica come proprio
   saveDecks();
@@ -68,10 +77,10 @@ export function copyDeck(d: Deck): Deck {
 }
 
 // pagina di un mazzo condiviso: "list" = tutto nel link, altrimenti il codice di un mazzo pubblicato
-export function useShared(q: { id?: string; n?: string; l?: string; c?: string }) {
+export function useShared(q: { id?: string; n?: string; l?: string; c?: string; f?: string }) {
   const inl = q.id === "list",
     dv = useData();
-  const [p, setP] = useState<Pub | null>(() => (inl ? null : L.l.find((x) => x.id === q.id) || null)),
+  const [p, setP] = useState<Pub | null>(() => (inl ? null : (Object.keys(L) as PubF[]).map((k) => L[k].l.find((x) => x.id === q.id)).find(Boolean) || null)),
     [ph, setPh] = useState<"load" | "ok" | "none" | "err">(inl || p ? "ok" : "load"),
     [go, setGo] = useState(0);
   useEffect(() => {
@@ -85,7 +94,7 @@ export function useShared(q: { id?: string; n?: string; l?: string; c?: string }
     return () => void (on = false);
   }, [q.id, go]);
   void dv;
-  const d = inl ? pubDeck({ id: "list", n: String(q.n || tx("Mazzo")).slice(0, 60), l: String(q.l || ""), c: q.c }) : p ? pubDeck(p) : null;
+  const d = inl ? pubDeck({ id: "list", n: String(q.n || tx("Mazzo")).slice(0, 60), l: String(q.l || ""), c: q.c, f: q.f }) : p ? pubDeck(p) : null;
   return { d: d && Object.keys(d.cards).length ? d : null, p, ph, retry: () => (setPh("load"), setGo((x) => x + 1)) };
 }
 
@@ -101,7 +110,7 @@ const why = (e: any) => WHY[e.why] || (e.kind === "out" ? tx("Accesso scaduto. A
 // Un mazzo è pubblico se è completo e valido e non è stato escluso: d.vis 0 = mai, 1 = sempre, assente = scelta generale (auto dell'account).
 // Prima serve l'avviso (Ask): finché l'utente non preme Continua non si pubblica niente. Un mazzo copiato da un altro (d.src) resta fuori finché è uguale.
 // Si lavora solo con l'account tutto salvato; le date dei mazzi evitano che un dispositivo rimasto indietro copra una versione più nuova.
-type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number }>;
+type Mine = Record<string, { id: string; n: string; l: string; c: string; g: number; f?: string }>;
 export const shown = (d: Deck, auto: any) => (d.vis === 0 ? false : d.vis === 1 ? true : auto === true);
 const ready = (d: Deck) => !deckStats(d).problems.length;
 type Pub1 = { ask: boolean; m: Mine | null };
@@ -158,11 +167,12 @@ async function reconcile() {
       if (!ready(d)) continue;
       const l = listOf(d),
         c = coverOf(d),
-        g = Math.round(deckStamp(d.id)[0]);
-      if (p ? g <= p.g || (p.n === d.name && p.l === l && p.c === c) : d.src === l && d.vis !== 1) continue;
+        g = Math.round(deckStamp(d.id)[0]),
+        f = fmtOf(d);
+      if (p ? ((p.f || "") === f || g < p.g) && (g <= p.g || (p.n === d.name && p.l === l && p.c === c)) : d.src === l && d.vis !== 1) continue;
       try {
-        const r = await api("pubblica", { m: d.id, n: d.name, l, c, g });
-        m[d.id] = { id: r.id, n: d.name, l, c, g };
+        const r = await api("pubblica", { m: d.id, n: d.name, l, c, g, f });
+        m[d.id] = { id: r.id, n: d.name, l, c, g, f };
         ch++;
         if (!p) fresh++;
       } catch (e: any) {

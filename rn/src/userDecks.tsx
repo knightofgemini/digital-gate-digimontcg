@@ -1,9 +1,11 @@
 // Ultimi mazzi degli utenti (29 dicembre 2026, richiesta dell'utente): fila nella Home ed elenco nella scheda "Utenti" di Mazzi.
 import { tx } from "./i18n";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { Chip } from "./BottomBar";
 import { Image } from "expo-image";
 import { cardSrc, thumbUrl } from "./data";
-import { Pub, loadPubs, morePubs, pubDate, pubDeck, usePubs } from "./community";
+import { PUBF, Pub, PubF, loadPubs, pubFmt, morePubs, pubDate, pubDeck, usePubs } from "./community";
 import { deckColors } from "./decks";
 import { Carousel, FILL, Sec, fanCards } from "./home";
 import { openShared, openUserDecks } from "./nav";
@@ -43,7 +45,7 @@ export function PubCard({ p, w }: { p: Pub; w?: number }) {
                 <View key={x} style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: t.cards[x] }} />
               ))}
           </View>
-          <Text style={{ color: t.ink2, fontSize: 12 }}>{pubDate(p.t)}</Text>
+          <Text style={{ color: t.ink2, fontSize: 12 }}>{pubFmt(p) + " · " + pubDate(p.t)}</Text>
         </View>
       </View>
     </Pressable>
@@ -69,20 +71,34 @@ export function UserDecks({ cw }: { cw: number }) {
 
 export function PubList() {
   const t = useTheme(),
-    { l, more, ph } = usePubs();
+    [f, setF] = useState<PubF>("carta"),
+    { l, more, ph } = usePubs(f);
+  const bar = (
+    <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+      {PUBF.map(([v, n]) => (
+        <Chip key={v} label={n} on={f === v} onPress={() => setF(v)} />
+      ))}
+    </View>
+  );
   if (!l.length && !more)
     return (
+      <>
+      {bar}
       <View style={{ paddingVertical: 36, alignItems: "center", gap: 16 }}>
         <Text style={{ color: t.ink2, textAlign: "center" }}>{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</Text>
-        {ph === "err" ? <Btn label={tx("Riprova")} onPress={() => loadPubs(true)} /> : null}
+        {ph === "err" ? <Btn label={tx("Riprova")} onPress={() => loadPubs(true, f)} /> : null}
       </View>
+      </>
     );
   return (
+    <>
+    {bar}
     <View style={{ gap: 14 }}>
       {l.map((p) => (
         <PubCard key={p.id} p={p} />
       ))}
-      {more ? <Btn label={tx("Mostra altri")} onPress={morePubs} /> : null}
+      {more ? <Btn label={tx("Mostra altri")} onPress={() => morePubs(f)} /> : null}
     </View>
+    </>
   );
 }

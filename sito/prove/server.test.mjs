@@ -150,13 +150,23 @@ test("nome pubblico: il nome utente, oppure da scegliere con Google", async () =
 test("mazzi: niente prima dell'avviso, poi pubblicare, aggiornare, nascondere", async () => {
   const a = await nuovo("pub"), b = await si("pab"); await get(a.jar); assert.equal((await post("pubblica", MZ(), new Map())).s, 401); assert.equal((await go("/api/pubblicati")).s, 401); assert.equal((await post("pubblica", MZ(), a.jar)).j.e, "consenso"); await post("profilo", { auto: true }, a.jar); assert.equal((await chi(a.jar)).cond, false); assert.equal((await post("pubblica", MZ(), a.jar)).j.e, "consenso", "senza condizioni d'uso niente"); assert.equal((await post("profilo", { cond: 2 }, a.jar)).s, 400); assert.equal((await post("profilo", { cond: 1 }, a.jar)).j.cond, true); assert.equal((await chi(a.jar)).cond, true);
   const r = await post("pubblica", MZ({ n: "  Grey\u202emon \n X " }), a.jar); assert.equal(r.s, 200, r.t); const t0 = Date.now();
-  const x = (await uno(r.j.id)).j; assert.deepEqual(Object.keys(x).sort(), ["a", "c", "id", "l", "n", "t"], "niente dati dell'account"); assert.equal(x.n, "Grey mon X"); assert.equal(x.a, (await chi(a.jar)).pub); assert.equal(x.t, 1000, "data del mazzo");
+  const x = (await uno(r.j.id)).j; assert.deepEqual(Object.keys(x).sort(), ["a", "c", "f", "id", "l", "n", "t"], "niente dati dell'account"); assert.equal(x.n, "Grey mon X"); assert.equal(x.a, (await chi(a.jar)).pub); assert.equal(x.t, 1000, "data del mazzo");
   assert.equal((await go("/api/pubblicati", { jar: a.jar })).j.m.d1.id, r.j.id);
   const k = await post("pubblica", MZ({ n: "Nuovo", g: 2000 }), a.jar); assert.equal(k.j.id, r.j.id); assert.equal((await uno(r.j.id)).j.n, "Nuovo"); assert.equal((await uno(r.j.id)).j.t, 1000, "aggiornare non riporta in cima");
   await post("pubblica", MZ({ n: "Vecchio", g: 1500 }), a.jar); assert.equal((await uno(r.j.id)).j.n, "Nuovo", "un dispositivo rimasto indietro non copre");
   const f = await post("pubblica", MZ({ m: "d2", g: Date.now() + 9e9 }), a.jar); assert.ok((await uno(f.j.id)).j.t <= Date.now() + 5, "niente date nel futuro"); assert.equal((await elenco())[0].id, f.j.id);
   const pb = (await post("pubblica", MZ(), b.jar)).j.id; await post("profilo", { auto: false }, b.jar); assert.equal((await uno(pb)).s, 404, "dire di no toglie subito tutto"); assert.equal((await uno(r.j.id)).s, 200, "ma solo i suoi");
   await post("nascondi", { m: "d1" }, b.jar); assert.equal((await uno(r.j.id)).s, 200, "ognuno nasconde solo i suoi"); await post("nascondi", { m: "d1" }, a.jar); assert.equal((await uno(r.j.id)).s, 404); await post("nascondi", { m: "d2" }, a.jar);
+});
+test("mazzi: cartaceo e digitale", async () => {
+  const a = await si("fmt"), L = async (f) => (await go("/api/mazzi" + (f ? "?f=" + f : ""))).j.m.map((x) => x.id), P = (x) => post("pubblica", MZ({ g: Date.now(), ...x }), a.jar);
+  const c = (await P({ m: "c", f: "" })).j.id, d = (await P({ m: "d", f: "aly", l: LI.replace("BT1-010", "BD1-006") })).j.id;
+  assert.equal((await uno(d)).j.f, "aly"); assert.equal((await uno(c)).j.f, "");
+  const T = await L("tutti"), K = await L("carta"), A = await L("aly"), V = await L(); assert.ok(T.includes(c) && T.includes(d)); assert.ok(K.includes(c) && !K.includes(d)); assert.ok(A.includes(d) && !A.includes(c)); assert.ok(V.includes(c) && !V.includes(d), "l'app di prima vede solo il cartaceo");
+  const t = (await uno(d)).j.t; assert.ok(!(await go("/api/mazzi?f=aly&prima=" + t)).j.m.some((x) => x.id === d), "pagina dopo");
+  await P({ m: "d", n: "Da app vecchia", g: Date.now() + 5 }); assert.equal((await uno(d)).j.f, "aly", "senza formato resta quello di prima"); assert.equal((await uno(d)).j.n, "Da app vecchia");
+  const g = Date.now() + 10; await P({ m: "c", g }); await P({ m: "c", g, f: "aly" }); assert.equal((await uno(c)).j.f, "aly", "stessa data, formato corretto"); assert.equal((await P({ m: "c", f: "x" })).s, 400);
+  assert.equal((await go("/api/pubblicati", { jar: a.jar })).j.m.d.f, "aly"); for (const m of ["c", "d"]) await post("nascondi", { m }, a.jar);
 });
 test("mazzi: dati sbagliati", async () => {
   const a = await si("sba"), bad = async (x) => (await post("pubblica", MZ(x), a.jar));

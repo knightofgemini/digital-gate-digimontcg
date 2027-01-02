@@ -13,6 +13,7 @@ cloudflare.yml). In quel caso gli indirizzi si riscrivono nella copia di lavoro 
 prendono dallo stesso sito, qualunque nome abbia (anche le anteprime), e si aggiungono `_headers` e `_redirects`. I sorgenti non cambiano.
 SITO_PROVA=1: chiede ai motori di ricerca di non mostrare il sito."""
 import hashlib, html, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
+from testo import Testo, put
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sito, www = root / "sito", root / "www"
@@ -129,14 +130,16 @@ HEADERS = """/img/t/*
   X-Robots-Tag: noindex
 /account
   X-Robots-Tag: noindex
+/open
+  X-Robots-Tag: noindex
 https://:progetto.pages.dev/*
   X-Robots-Tag: noindex
 https://:anteprima.:progetto.pages.dev/*
   X-Robots-Tag: noindex
 """
 
-# carte, mazzi e liste non hanno un file loro: si apre la pagina del sito (con GitHub Pages passano da 404.html)
-REDIRECTS = "".join("/%s /%s 301\n" % x if x[0] not in ("prodotto", "carta", "mazzo", "lista", "condiviso") else "/%s/* /%s/:splat 301\n" % x for x in ROUTES.items()) + "/card/* / 200\n/deck/* / 200\n/shopping-list/* / 200\n/shared/* / 200\n"
+# carte, mazzi e liste non hanno un file loro: si apre open.html, la pagina del sito senza il testo e l'indirizzo della Home (con GitHub Pages passano da 404.html)
+REDIRECTS = "".join("/%s /%s 301\n" % x if x[0] not in ("prodotto", "carta", "mazzo", "lista", "condiviso") else "/%s/* /%s/:splat 301\n" % x for x in ROUTES.items()) + "/card/* /open 200\n/deck/* /open 200\n/shopping-list/* /open 200\n/shared/* /open 200\n"
 
 def main():
     app = work / "rn"
@@ -149,7 +152,7 @@ def main():
     shutil.copytree(sito / "src", app / "src", dirs_exist_ok=True)
     shutil.copytree(sito / "public", app / "public", dirs_exist_ok=True)
     (work / "src").mkdir(exist_ok=True)
-    for f in ("data.json", "products.json", "prices.json", "qa.json"):
+    for f in ("data.json", "products.json", "prices.json", "qa.json", "alysion.json"):
         shutil.copy(root / "src" / f, work / "src" / f)
     try:  # prezzi del giorno, come nell'APK
         p = urllib.request.urlopen(RAW + "prezzi/prices.json", timeout=40).read(); json.loads(p)
@@ -199,7 +202,7 @@ def main():
 
 def search(D):
     """Per i motori di ricerca: robots.txt e mappa del sito (pagine pubbliche e una riga per prodotto)."""
-    P = ["", "products", "cards", "rules", "download", "about"] + ["product/" + urllib.parse.quote(s["id"]) for s in D["sets"]]
+    P = ["", "products", "cards", "rules", "download", "about"] + ["product/" + urllib.parse.quote(s["id"]) for s in D["sets"]] + ["product/" + x[0] for x in D["aly"]]
     (www / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join("<url><loc>" + html.escape(URL + "/" + p) + "</loc></url>\n" for p in P) + "</urlset>\n", encoding="utf-8")
     (www / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + URL + "/sitemap.xml\n", encoding="utf-8")
@@ -211,13 +214,17 @@ def pages(dist):
     for x in dist.iterdir():
         if x.name in ("index.html", "metadata.json", "favicon.ico", "sw.js"): continue
         shutil.copytree(x, www / x.name, dirs_exist_ok=True) if x.is_dir() else shutil.copy(x, www / x.name)
-    def page(path, title=None, desc=None, img=None):
+    def page(path, title=None, desc=None, img=None, body=None):
         s = idx
         if title: s = re.sub(r"<title>.*?</title>", lambda m: "<title>" + html.escape(title) + "</title>", s); s = re.sub(r'(property="og:title" content=")[^"]*', lambda m: m[1] + html.escape(title, True), s)
         if desc: s = re.sub(r'((?:name="description"|property="og:description") content=")[^"]*', lambda m: m[1] + html.escape(desc, True), s)
         if img: s = re.sub(r'(property="og:image" content=")[^"]*', lambda m: m[1] + img, s)
+        if body and URL != GH: s = put(s, body, URL + "/" + ("" if path == "index" else urllib.parse.quote(path)), path == "index")
         f = www / (path + ".html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding="utf-8")
-    page("index"); page("404")
+    D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
+    T = Testo(D, json.loads((root / "src" / "products.json").read_text(encoding="utf-8")))
+    page("index", body=T.index("Digital Gate", html.unescape(re.search(r'name="description" content="([^"]*)', idx)[1]))); page("404")
+    if URL != GH: page("open")
     G, R = " · Digital Gate", (lambda p: ROUTES.get(p, p)) if URL != GH else (lambda p: p)
     W = "Digimon Card Game"
     for p, t, d in (("prodotti", "Digimon TCG Sets and Products", "Every " + W + " booster, starter deck and special product: release dates, prices, card lists and upcoming sets."),
@@ -227,11 +234,18 @@ def pages(dist):
         ("info", "About", "Data sources, ban list, credits and backup of Digital Gate, an unofficial " + W + " catalog."),
         ("collezione", "Collection", None), ("mazzi", "Deckbuilding", None), ("scansiona", "Card Scanner", None), ("personalizzazione", "Customization", None), ("modifica-home", "Edit Home", None),
         ("offline", "Offline Images", None), ("lingua", "Language", None)) + ((("account", "Account", None), ("privacy", "Privacy", None), ("condizioni", "Terms of Use", None)) if ACCOUNT.get("attivo") else ()):
-        page(R(p), t + G, d)
+        page(R(p), t + G, d, body=(T.index if p in ("prodotti", "carte") else T.simple)(t, d) if d else None)
     # una pagina per prodotto: titolo e immagine giusti quando si condivide il collegamento
-    D = json.loads((root / "src" / "data.json").read_text(encoding="utf-8"))
+    def prod(s):
+        try: return T.product(s)
+        except Exception as x: print("::warning title=Testo per i motori di ricerca::" + s["code"] + ":", repr(x))   # la pagina esce lo stesso, senza testo
     for s in D["sets"]:
-        page(R("prodotto") + "/" + s["id"], s["code"] + " " + s["name"] + " Card List" + G, s["name"] + " (" + s["code"] + ") card list for the Digimon Card Game: all cards, versions, prices and collection progress.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None)
+        page(R("prodotto") + "/" + s["id"], s["code"] + " " + s["name"] + " Card List" + G, s["name"] + " (" + s["code"] + ") card list for the Digimon Card Game: all cards, versions, prices and collection progress.", URL + "/banners/" + s["code"] + ".webp" if s["code"] in D["banners"] else None, prod(s))
+    # prodotti digitali di Alysion
+    A = json.loads((root / "src" / "alysion.json").read_text(encoding="utf-8"))
+    D["aly"] = [["aly-" + x[0].lower(), x[0], x[1]] for x in A["packs"] + A["decks"]]
+    for i, c, n in D["aly"]:
+        page(R("prodotto") + "/" + i, "Digimon Alysion " + c + " " + n + " Card List" + G, n + " (" + c + ") card list for Digimon Alysion, the digital " + W + " app.")
     if URL != GH: search(D)
     # service worker: elenco dei file del sito (per aprirlo senza rete) e impronta che cambia a ogni pubblicazione
     files = sorted(str(p.relative_to(www)).replace(os.sep, "/") for d in ("_expo", "assets") if (www / d).exists() for p in (www / d).rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".ttf", ".png", ".webp") and str(p.relative_to(www)).replace(os.sep, "/") in {str(q.relative_to(dist)).replace(os.sep, "/") for q in dist.rglob("*")})

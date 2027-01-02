@@ -7,6 +7,8 @@ import { artFor, useHomeArt } from "../homeArt";
 import { COVERS } from "../covers";
 import { SetArt } from "../home";
 import { openSet, openUpcoming } from "../nav";
+import { ALYPRODS, ALYT, Fmt } from "../data";
+import { AlySections } from "./alysion";
 import { setStats, useStore } from "../store";
 import { Field, Fit, Head, I, Line, Seg, cx, it, useKept } from "./kit";
 
@@ -32,6 +34,7 @@ export default function Prodotti() {
   const [ord, setOrd] = useState<"date" | "type">((typeof localStorage !== "undefined" && (localStorage.getItem("dg-pord") as any)) || "type");
   const [ty, setTy] = useKept("ty", "ALL");
   const [q, setQ] = useKept("q", "");
+  const [fmt, setFmt] = useKept<Fmt>("fmt", "");
   const { groups, n, ns } = useMemo(() => {
     const nq = normQ(q), ups: any = {}, hits: any = {};
     const soon = upSorted().map((u) => { const s: any = spoilerSet(u.code) || { id: "up-" + u.code, code: u.code, name: u.name, type: typeOf(u.code), date: u.from || "", v: [] }; ups[s.id] = u; return s; });
@@ -52,10 +55,10 @@ export default function Prodotti() {
   const pick = (v: any) => { setOrd(v); try { localStorage.setItem("dg-pord", v); } catch {} };
   return (
     <div className="wrap pg-prod">
-      <Head title={tx("Prodotti")} sub={tx("{0} prodotti{1}", it(n), (ns ? tx(" · {0} in arrivo", ns) : ""))}><Field q={q} setQ={setQ} ph={tx("Cerca per set, codice o Digimon…")} /><Seg v={ord} set={pick} opts={[["date", <><I n="cal" s={17} />{tx("Per anno")}</>], ["type", <><I n="grid" s={17} />{tx("Per tipo")}</>]]} /></Head>
-      <div className="chips">{CH.map(([k, l]) => <button key={k} className={cx("chip", ty === k && "on")} onClick={() => setTy(k)}>{l}</button>)}</div>
-      {groups.map(([l, a]) => <section className="yr" key={l}><h2>{l}<small>{a.length}</small></h2><div className="pgrid">{a.map((x) => <PTile key={x.s.id} {...x} />)}</div></section>)}
-      {!groups.length ? <p className="mut c">{tx("Nessun risultato.")}</p> : null}
+      <Head title={tx("Prodotti")} sub={fmt ? tx("{0} prodotti{1}", it(ALYPRODS.length), "") : tx("{0} prodotti{1}", it(n), (ns ? tx(" · {0} in arrivo", ns) : ""))}><Seg big v={fmt} set={(v: Fmt) => { setFmt(v); setTy("ALL"); }} opts={[["", tx("Cartaceo")], ["aly", "Alysion"]]} /><Field q={q} setQ={setQ} ph={tx("Cerca per set, codice o Digimon…")} />{fmt ? null : <Seg v={ord} set={pick} opts={[["date", <><I n="cal" s={17} />{tx("Per anno")}</>], ["type", <><I n="grid" s={17} />{tx("Per tipo")}</>]]} />}</Head>
+      <div className="chips">{(fmt ? ([["ALL", tx("Tutti")], ...Object.entries(ALYT)] as [string, string][]) : CH).map(([k, l]) => <button key={k} className={cx("chip", ty === k && "on")} onClick={() => setTy(k)}>{l}</button>)}</div>
+      {fmt ? <AlySections q={q} t={ty} /> : groups.map(([l, a]) => <section className="yr" key={l}><h2>{l}<small>{a.length}</small></h2><div className="pgrid">{a.map((x) => <PTile key={x.s.id} {...x} />)}</div></section>)}
+      {!fmt && !groups.length ? <p className="mut c">{tx("Nessun risultato.")}</p> : null}
     </div>
   );
 }

@@ -16,7 +16,8 @@ import { favToast } from "../../toast";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
+import { costRows } from "../../alyCost";
+import { BYCODE, BYKEY, Card, PAIRS, RARITY, SETBY, verName, carVers, deckable, fullUrl, hasErrata, hostSet, isAce, maxCopies, onlyAly, preUrl, splitExtra, thumbUrl, cardSrc, useData } from "../../data";
 import { NAVLIST, openCard } from "../../nav";
 import { resumeNews } from "../../News";
 import { bestVal, cmCovered, cmDate, cmOf, cmUrl, cmVal, ctCovered, ctDate, ctOf, ctUrl, ctVal, eur, eurN, eurT, usePrices } from "../../prices";
@@ -568,6 +569,21 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           {/* domande e risposte ufficiali di Bandai */}
           <QASection key={c.k + "qa"} code={c.code} H3={H3(t)} />
 
+          {/* costo in Digimon Alysion, solo per la versione normale */}
+          {!c.suf && costRows(c).length ? (
+            <View style={{ marginBottom: 16 }}>
+              <Text style={H3(t)}>Digimon Alysion</Text>
+              <View style={{ flexDirection: "row", gap: 28 }}>
+                {costRows(c).map(([l, v]) => (
+                  <View key={l}>
+                    <Text style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.lg }}>{v}</Text>
+                    <Text style={{ color: t.ink2, fontSize: FS.sm, marginTop: 2 }}>{l}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
           {/* prezzi affiancati: il valore apre il negozio, il resto apre/chiude i dettagli */}
           {(cmCovered(c) || ctCovered(c)) && (
             <View style={{ marginBottom: 16 }}>
@@ -625,7 +641,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
           <DeckQty key={c.k} d={dk} c={c} big />
         </View>
       )}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
+      {onlyAly(c) ? <View style={{ height: insB, backgroundColor: t.surface }} /> : <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: dk ? 8 : 10, paddingBottom: 10 + insB, borderTopWidth: dk ? 0 : 1, borderColor: t.line, backgroundColor: t.surface }}>
         <View style={{ flex: 1, paddingLeft: 2 }}>
           <Text style={{ color: t.ink, fontWeight: "600", lineHeight: 19 }}>{tx("Copie possedute")}</Text>
           <VerName a={c} fs={12.8} style={{ color: t.ink2, fontSize: 12.8, lineHeight: 16 }} />
@@ -638,7 +654,7 @@ function CardPage({ c, setC, width, deck, strip, fade, sv, fan }: { c: Card; set
         ) : (
           <QtyControl key={c.k} c={c} big />
         )}
-      </View>
+      </View>}
       </View>
       <FavSheet c={favFor} onClose={() => setFavFor(null)} />
     </SafeAreaView>

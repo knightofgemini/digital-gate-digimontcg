@@ -1,7 +1,7 @@
 // Deckbuilding: regole ufficiali (50 carte nel mazzo principale, 0-5 Digi-Egg, max 4 copie per numero contando tutte le versioni)
 // e lista ban/restrizioni, con gli stessi messaggi dell'app attuale. Mazzi salvati in "dgm-decks" (stesso formato).
 import { tx } from "./i18n";
-import { BAN, BYCODE, BYKEY, Card, MONTHS, PAIRS, deckable, maxCopies } from "./data";
+import { ALYCARDS, BAN, BYCODE, BYKEY, CARDS, Card, Fmt, MONTHS, PAIRS, alyNum, deckable, inAly, maxCopies, onlyAly } from "./data";
 import { Deck, S, saveDecks } from "./store";
 
 export const isEgg = (c: Card) => c.ct === "Digi-Egg";
@@ -23,10 +23,17 @@ export function codeTotal(d: Deck, code: string) {
   return n;
 }
 
+// formato del mazzo: cartaceo (nessun valore) o Digimon Alysion
+export const fmtOf = (d?: Deck | null): Fmt => (d && d.fmt === "aly" ? "aly" : "");
+export const poolOf = (d: Deck) => (fmtOf(d) ? ALYCARDS : CARDS);
+const fits = (f: Fmt, c: Card) => (f ? inAly(c) : !onlyAly(c));
+const noFmt = (f: Fmt, c: Card) => (f ? tx("{0} ({1}) non è disponibile in Alysion.", c.name, c.code) : tx("{0} ({1}) è disponibile solo in Alysion.", c.name, c.code));
+
 export type DeckStats = { main: number; egg: number; problems: string[] };
 export function deckStats(d: Deck): DeckStats {
   const r: DeckStats = { main: 0, egg: 0, problems: [] },
-    per: Record<string, number> = {};
+    per: Record<string, number> = {},
+    fm = fmtOf(d);
   Object.keys(d.cards).forEach((k) => {
     const e = BYKEY[k];
     if (e) per[e.code] = (per[e.code] || 0) + d.cards[k];
@@ -37,10 +44,11 @@ export function deckStats(d: Deck): DeckStats {
     if (!c) return;
     if (isEgg(c)) r.egg += n;
     else r.main += n;
-    const mx = maxCopies(c);
+    const mx = maxCopies(c, fm);
+    if (!fits(fm, c)) return void r.problems.push(noFmt(fm, c));
     if (!mx) r.problems.push(tx("{0} ({1}) è bandita.", c.name, code));
     else if (n > mx) r.problems.push(tx("{0} ({1}): massimo {2}{3}, presenti {4}.", c.name, code, mx, (mx === 1 ? tx(" copia") : tx(" copie")), n));
-    (PAIRS[code] || []).forEach((o) => {
+    (fm ? [] : PAIRS[code] || []).forEach((o) => {
       if (code < o && per[o]) r.problems.push(tx("{0} ({1}) e {2} ({3}) non sono ammesse nello stesso mazzo.", c.name, code, (baseOf(o)?.name || o), o));
     });
   });
@@ -62,14 +70,16 @@ export function deckState(s: DeckStats): ["ok" | "inc" | "bad", string] {
 
 export function addError(d: Deck, c: Card) {
   if (!deckable(c)) return tx("Carta non ammessa nei mazzi.");
-  const mx = maxCopies(c),
+  const fm = fmtOf(d);
+  if (!fits(fm, c)) return noFmt(fm, c);
+  const mx = maxCopies(c, fm),
     n = codeTotal(d, c.code);
   if (!mx) return tx("{0} è bandita.", c.name);
   if (n >= mx) return mx === 1 ? tx("{0} è limitata a 1 copia.", c.name) : tx("Massimo {0} copie per {1}.", mx, c.name);
   const s = deckStats(d);
   if (isEgg(c) && s.egg >= 5) return tx("Mazzo Digi-Egg completo: 5 carte.");
   if (!isEgg(c) && s.main >= 50) return tx("Mazzo principale completo: 50 carte.");
-  const bad = (PAIRS[c.code] || []).filter((o) => codeTotal(d, o));
+  const bad = (fm ? [] : PAIRS[c.code] || []).filter((o) => codeTotal(d, o));
   if (bad.length) return tx("{0} non è ammessa nello stesso mazzo di {1} ({2}).", c.name, (baseOf(bad[0])?.name || bad[0]), bad[0]);
   return "";
 }
@@ -95,8 +105,8 @@ export function deckSet(d: Deck, c: Card, v: number) {
   d.upd = Date.now();
   saveDecks();
 }
-export function newDeck(name: string, cards?: Record<string, number>) {
-  const d: Deck = { id: "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name, cards: cards || {}, upd: Date.now() };
+export function newDeck(name: string, cards?: Record<string, number>, fmt?: Fmt) {
+  const d: Deck = { id: "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name, cards: cards || {}, upd: Date.now(), ...(fmt ? { fmt } : {}) };
   S.decks.unshift(d);
   saveDecks();
   return d;
@@ -145,7 +155,7 @@ export function deckText(d: Deck) {
     cs.forEach((c) => {
       if (seen[c.code]) return;
       seen[c.code] = 1;
-      lines.push(codeTotal(d, c.code) + " " + c.name + " " + c.code);
+      lines.push(codeTotal(d, c.code) + " " + c.name + " " + (fmtOf(d) ? alyNum(c) : c.code));
     });
   });
   return lines.join("\n");
@@ -157,12 +167,14 @@ export function parseDeck(txt: string) {
     .split(/\n/)
     .forEach((line) => {
       if (/^\s*\/\//.test(line)) return;
-      const codes = line.toUpperCase().match(/\b(?:BT|EX|ST|RB|LM|AD|P)\d*-\d{2,3}\b/g);
+      const codes = line.toUpperCase().match(/\b(?:BT|EX|ST|RB|LM|AD|BD|SD|P)\d*-\d{2,3}\b/g);
       if (!codes) return;
       const cnt = line.match(/^\s*(\d+)\s*x?\s/i);
       codes.forEach((code) => {
         code = code.replace(/^(BT|EX|ST|RB|AD)0+(\d)/, "$1$2");
-        const b = baseOf(code);
+        // numero del gioco (BD1-005) o stampato (BD01-05)
+        const m = code.match(/^(BD|SD)0*(\d+)-0*(\d+)$/);
+        const b = m ? ALYCARDS.find((c) => alyNum(c).replace(/0*(\d+)-0*(\d+)$/, "$1-$2") === m[1] + m[2] + "-" + m[3]) || null : baseOf(code);
         if (!b || !deckable(b)) {
           unknown.push(code);
           return;

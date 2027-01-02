@@ -106,7 +106,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 
 // lockExp: pagina di un prodotto (l'espansione è il prodotto). Con onExp la tendina Espansione mostra il prodotto (expCur):
 // sceglierne un altro apre quel prodotto, "Tutte le espansioni" porta a Ricerca carte con gli stessi filtri
-export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockExp, expCur, onExp, sort, setSort, sortDef }: { visible: boolean; f: Filters; setF: (f: Filters) => void; onClose: () => void; count: number; lockExp?: boolean; expCur?: string; onExp?: (v: string) => void; sort?: CardSortT; setSort?: (s: CardSortT) => void; sortDef?: CardSortT }) {
+export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockExp, expCur, onExp, sort, setSort, sortDef, noAlt }: { noAlt?: boolean; visible: boolean; f: Filters; setF: (f: Filters) => void; onClose: () => void; count: number; lockExp?: boolean; expCur?: string; onExp?: (v: string) => void; sort?: CardSortT; setSort?: (s: CardSortT) => void; sortDef?: CardSortT }) {
   const f = onExp ? { ...f0, exp: expCur || "" } : f0;
   const setF = (n: Filters) => setF0(onExp ? { ...n, exp: f0.exp } : n);
   const t = useTheme();
@@ -116,7 +116,7 @@ export function FilterSheet({ visible, f: f0, setF: setF0, onClose, count, lockE
   // altezza vera della finestra del foglio (su alcuni telefoni diversa da quella dello schermo)
   const [mh, setMh] = useState(0);
   const refs = useRef<Record<string, any>>({});
-  const kinds = ddKinds(f).filter((k) => !(lockExp && k === "exp" && !onExp));
+  const kinds = ddKinds(f).filter((k) => !(noAlt && k === "exp") && !(lockExp && k === "exp" && !onExp));
 
   function setK(kind: Kind, v: string) {
     let n: Filters = { ...f, [kind]: v };

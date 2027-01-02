@@ -40,5 +40,5 @@ export function shareDeck(d: Deck, pub?: string) {
   const l = listOf(d);
   if (!l) return toast(tx("Mazzo vuoto."));
   const cv = coverOf(d);
-  send(d.name, deckUrl(pub || "list?n=" + encodeURIComponent(d.name) + "&l=" + l + (cv ? "&c=" + cv : "")));
+  send(d.name, deckUrl(pub || "list?n=" + encodeURIComponent(d.name) + "&l=" + l + (cv ? "&c=" + cv : "") + (d.fmt ? "&f=" + d.fmt : "")));
 }

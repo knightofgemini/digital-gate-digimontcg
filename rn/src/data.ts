@@ -9,6 +9,7 @@ import { useSyncExternalStore } from "react";
 import { PixelRatio } from "react-native";
 import bundledData from "../data/data.json";
 import bundledProducts from "../data/products.json";
+import alysion from "../data/alysion.json";
 import { shown } from "./imgstore";
 import { pickData, setApply } from "./dataupd";
 import { applyLabel, capOf, isPlainLabel, onDic } from "./diciture";
@@ -130,6 +131,62 @@ function mkEntry(c: Card, suf: string, vv: number, mark: any, cls?: string): Car
   const d = isPlainLabel(ver0) ? { ver: ver0, user: false } : applyLabel(k, ver0);
   return { ...c, suf, img: c.code + suf, k, ver: d.ver, ver0, verU: d.user, cap: capOf(k, ver0), mark: mark || 0, cls: cls || "" };
 }
+
+// ---- formato Digimon Alysion (gennaio 2027, src/alysion.json da tools/make_alysion.py): le carte solo del gioco stanno in
+// BYKEY e BYCODE (mazzi, scheda carta) ma non in CARDS, così ricerca, prodotti e collezione restano quelli del cartaceo
+export type Fmt = "" | "aly";
+const ALY = alysion as unknown as { restricted: string[]; packs: [string, string, string][]; decks: [string, string, string, string, string[]][]; num: Record<string, string>; pool: string[]; cards: RawCard[] };
+export const ALYPACKS = ALY.packs;
+const ALYPOOL: Record<string, 1> = {};
+ALY.pool.forEach((c) => (ALYPOOL[c] = 1));
+export const inAly = (c: Card) => !!ALYPOOL[c.code];
+export const onlyAly = (c: Card) => c.set === "alysion";
+// numero della carta nel gioco: BD1-005 invece di BD01-05
+export const ALY_RESTR = ALY.restricted;
+export const alyNum = (c: Card) => ALY.num[c.code] || c.code;
+export const alyExcl = (c: Card) => /^(BD|SD)/.test(alyNum(c));
+export const ALYCARDS: Card[] = [];
+// prodotti digitali (gennaio 2027): buste (carte di BTn più le esclusive) e mazzi pronti, con le copie di ogni carta. Stanno in SETBY
+// (titoli e collegamenti) ma non in SETS, che è del cartaceo; niente avanzamento: la collezione è solo fisica
+export type AlyProd = { id: string; code: string; name: string; t: "B" | "S" | "E" | "T"; date: string; cards: Card[]; qty: Record<string, number>; fan: Card[] };
+export const ALYT: Record<AlyProd["t"], string> = { B: "Booster", S: "Starter Deck", E: "Entry Deck", T: "Story Deck" };
+export const ALYPRODS: AlyProd[] = [];
+export const alyProd = (id: string) => ALYPRODS.find((p) => p.id === id) || null;
+const ALYFAN: Record<string, string[]> = { "BD-01": ["BD1-006", "BT1-084", "BT1-115"], "BD-02": ["BT2-112", "BT2-020", "BD2-005"], "BD-03": ["BD3-007", "BT3-112", "BT3-031"], "BD-04": ["BT4-113", "BD4-006", "BT4-011"], "BD-05": ["BT5-111", "BT5-086", "BT5-112"] };
+const RARN: Record<string, number> = { SEC: 5, SR: 4, R: 3, P: 3, U: 2, C: 1 };
+function buildAlyProds() {
+  const one = (code: string) => (BYCODE[code] || [])[0];
+  // in copertina: le carte dell'avviso ufficiale per le buste; per i mazzi prima la Digimon che dà il nome, poi rarità e livello
+  const fan = (code: string, name: string, l: Card[]) => {
+    if (ALYFAN[code]) return ALYFAN[code].map(one).filter(Boolean);
+    const w = (c: Card) => (name.split(" & ").some((x) => c.name.indexOf(x) === 0) ? 100 : 0) + (/^Digimon/.test(c.ct) ? 20 : 0) + (RARN[c.rar.trim()] || 0) * 2 + numOf(c.lv);
+    const seen: Record<string, 1> = {};
+    return l.slice().sort((a, b) => w(b) - w(a)).filter((c) => !seen[c.name] && (seen[c.name] = 1)).slice(0, 3);
+  };
+  const add = (code: string, name: string, t: AlyProd["t"], date: string, cards: Card[], qty: Record<string, number> = {}) => {
+    const p = { id: "aly-" + code.toLowerCase(), code, name, t, date, cards, qty, fan: fan(code, name, cards) };
+    ALYPRODS.push(p);
+    SETBY[p.id] = { id: p.id, code, name, type: "AL", n: cards.length, date, v: [], virt: 1 };
+  };
+  ALYPRODS.length = 0;
+  ALYPACKS.forEach(([code, name, date]) => {
+    const n = numOf(code.replace("BD-", ""));
+    add(code, name, "B", date, ALYCARDS.filter((c) => new RegExp("^B[DT]" + n + "-").test(alyNum(c))));
+  });
+  ALY.decks.forEach(([code, name, t, date, l]) => {
+    const qty: Record<string, number> = {};
+    const cards = l
+      .map((x) => {
+        const [k, n] = x.split("x"), c = one(k);
+        if (c && n) qty[c.k] = +n;
+        return c;
+      })
+      .filter(Boolean);
+    add(code, name, t as AlyProd["t"], date, cards.sort((a, b) => ctRank(a) - ctRank(b) || numOf(a.lv) - numOf(b.lv) || (a.code < b.code ? -1 : 1)), qty);
+  });
+}
+// prodotto di una carta che esiste solo nel gioco: BD1-006 → BD-01, SD1-05 → SD-01
+const alyHome = (c: Card) => "aly-" + c.code.replace(/^([A-Z]+)(\d+)-.*$/, "$1-0$2").toLowerCase();
 
 const SETCARDS: Record<string, Card[]> = {};
 export function cardsOfSet(id: string): Card[] {
@@ -300,7 +357,7 @@ export function searchCards(src: Card[], q: string) {
 }
 
 // ---- scheda carta
-export const hostSet = (c: Card) => (c.suf ? c.from || c.set : c.set);
+export const hostSet = (c: Card) => (c.suf ? c.from || c.set : onlyAly(c) ? alyHome(c) : c.set);
 export const isAce = (c: Card) => /(^|\n)Effetto ACE:/.test(c.extra || "");
 export const hasErrata = (c: Card) => !!ERRATA[imgKey(c)];
 export const errataKeys = () => Object.keys(ERRATA);
@@ -370,7 +427,8 @@ const BANNED: Record<string, 1> = {},
   RESTR: Record<string, 1> = {};
 export const PAIRS: Record<string, string[]> = {};
 export const deckable = (c: Card) => /^(Digi-Egg|Digimon|Tamer|Option|Digimon\/Option)$/.test(c.ct);
-export function maxCopies(c: Card) {
+export function maxCopies(c: Card, fmt?: Fmt) {
+  if (fmt === "aly") return ALY.restricted.indexOf(c.code) >= 0 ? 1 : 4;
   return BANNED[c.code] ? 0 : RESTR[c.code] ? 1 : /up to 50 copies/.test(c.extra || "") ? 50 : 4;
 }
 
@@ -478,6 +536,20 @@ function build(raw: any, products: any) {
       }
     })
   );
+  // carte solo di Alysion e carte ammesse nel gioco, nell'ordine delle buste (esclusive per prime)
+  const only = ALY.cards.map((a, i) => ({ ...mkCard(a, CARDS.length + i), k: "alysion|" + a[0] }));
+  only.forEach((c) => {
+    BYKEY[c.k] = c;
+    (BYCODE[c.code] = BYCODE[c.code] || []).push(c);
+  });
+  SETBY.alysion = { id: "alysion", code: "Alysion", name: "Digimon Alysion", type: "AL", n: only.length, date: ALYPACKS[0][2], v: [], virt: 1 };
+  ALYCARDS.length = 0;
+  ALY.pool.forEach((code) => {
+    const c = (BYCODE[code] || [])[0];
+    if (c) ALYCARDS.push(c);
+  });
+  ALYCARDS.sort((a, b) => +alyExcl(b) - +alyExcl(a));
+  buildAlyProds();
   clear(SETRANK);
   SETS.forEach((x, i) => (SETRANK[x.id] = i));
 

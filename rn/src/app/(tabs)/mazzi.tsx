@@ -8,8 +8,9 @@ import { Pressable, ScrollView, View } from "react-native";
 import { DISPLAY, Text } from "../../Text";
 import { Image } from "expo-image";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
-import { fullUrl } from "../../data";
-import { deckColors, deckCover, deckState, deckStats, newDeck } from "../../decks";
+import { Fmt, fullUrl } from "../../data";
+import { FmtTabs } from "../../items";
+import { deckColors, deckCover, deckState, deckStats, fmtOf, newDeck } from "../../decks";
 import { openDeck } from "../../nav";
 import { S, useStore } from "../../store";
 import { FS, R, useTheme } from "../../theme";
@@ -24,14 +25,15 @@ export default function Mazzi() {
   const bar = useBarState();
   useStore();
   const [imp, setImp] = useState(false);
+  const [fmt, setFmt] = useState<Fmt>("");
   // Personali / Utenti (29 dicembre 2026): dalla Home si arriva già su Utenti
   const { v, t: at } = useLocalSearchParams<{ v?: string; t?: string }>();
   const [users, setUsers] = useState(v === "utenti");
   useEffect(() => {
     if (v) setUsers(v === "utenti");
   }, [v, at]);
-  const decks = S.decks.slice().sort((a, b) => (b.upd || 0) - (a.upd || 0));
-  const create = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1))).id);
+  const decks = S.decks.filter((d) => fmtOf(d) === fmt).sort((a, b) => (b.upd || 0) - (a.upd || 0));
+  const create = () => openDeck(newDeck(tx("Nuovo mazzo {0}", (S.decks.length + 1)), undefined, fmt).id);
   return (
     <Screen bs={bar} title="Deckbuilding">
       <ScrollView onScroll={bar.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4 + bar.pad, paddingBottom: 28 }}>
@@ -48,6 +50,7 @@ export default function Mazzi() {
           </View>
         ) : null}
         {users && ONLINE ? <PubList /> : <>
+        <FmtTabs f={fmt} set={setFmt} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
           <Btn label={tx("Nuovo mazzo")} pri icon={ICO_PLUS} onPress={create} />
           <Btn label={tx("Importa")} onPress={() => setImp(true)} />
@@ -58,7 +61,7 @@ export default function Mazzi() {
             onClose={() => setImp(false)}
             onDone={(cards) => {
               setImp(false);
-              openDeck(newDeck(tx("Mazzo importato"), cards).id);
+              openDeck(newDeck(tx("Mazzo importato"), cards, fmt).id);
             }}
           />
         ) : null}
@@ -108,7 +111,7 @@ export default function Mazzi() {
             <Text style={{ color: t.ink2, fontFamily: DISPLAY, fontWeight: "700", fontSize: 16.3 }}>{decks.length ? tx("Nuovo mazzo") : tx("Nuovo mazzo")}</Text>
           </Pressable>
         </View>
-        <BanNote />
+        {fmt ? null : <BanNote />}
         </>}
       </ScrollView>
     </Screen>

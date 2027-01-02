@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { copyDeck, pubDate, unpublish, useMine, useShared } from "../../community";
+import { copyDeck, pubDate, pubFmt, unpublish, useMine, useShared } from "../../community";
 import { Screen, useBarState } from "../../chrome";
 import { Card, cardSrc, thumbUrl } from "../../data";
 import { deckColors, deckState, deckStats, dkGroups } from "../../decks";
@@ -39,7 +39,7 @@ export default function Condiviso() {
         ) : (
           <>
             <Text accessibilityRole="header" style={{ color: t.ink, fontFamily: DISPLAY, fontWeight: "700", fontSize: FS.page, lineHeight: 30 }}>{d.name}</Text>
-            {p ? <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 2 }}>{tx("di {0}", p.a) + " · " + pubDate(p.t)}</Text> : null}
+            {p ? <Text style={{ color: t.ink2, fontSize: FS.md, lineHeight: 22, marginTop: 2 }}>{tx("di {0}", p.a) + " · " + pubFmt(p) + " · " + pubDate(p.t)}</Text> : null}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 }}>
               <DBadge k={deckState(st)[0]} label={deckState(st)[1]} />
               <View style={{ flexDirection: "row", gap: 4 }}>

@@ -2,28 +2,30 @@
 import { tx } from "../i18n";
 import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { COND, Pub, closeAsk, copyDeck, loadPubs, morePubs, openAsk, pubDate, pubDeck, saveProfile, setVisible, shown, startCommunity, unpublish, useMine, usePublic, usePubs, useShared, visNote } from "../community";
+import { COND, PUBF, Pub, PubF, pubFmt, closeAsk, copyDeck, loadPubs, morePubs, openAsk, pubDate, pubDeck, saveProfile, setVisible, shown, startCommunity, unpublish, useMine, usePublic, usePubs, useShared, visNote } from "../community";
 import { deckColors, deckCover, deckState, deckStats, dkGroups } from "../decks";
 import { ONLINE, openTerms, useMe } from "../net";
 import { toast } from "../toast";
 import { openCard, openDeck, openShared } from "../nav";
 import { shareDeck } from "../share";
 import { useStore } from "../store";
-import { Ask, Btn, Dots, Head, I, Img, go, goBack } from "./kit";
+import { alyNum } from "../data";
+import { Ask, Btn, Dots, Head, I, Img, go, goBack, useKept } from "./kit";
 
 export function PubCard({ p, big }: { p: Pub; big?: boolean }) {
   const d = pubDeck(p), c = deckCover(d);
   return (
     <button className={"dkc" + (big ? " big" : "")} onClick={() => openShared(p.id)}>
       <div className="im">{c ? <Img c={c} /> : null}</div>
-      <div className="bd"><p><b>{p.n}</b><Dots colors={deckColors(d).slice(0, 4).map((x) => x[0])} /></p><p><small className="by">{tx("di {0}", p.a)}</small><small>{pubDate(p.t)}</small></p></div>
+      <div className="bd"><p><b>{p.n}</b><Dots colors={deckColors(d).slice(0, 4).map((x) => x[0])} /></p><p><small className="by">{tx("di {0}", p.a)}</small><small>{pubFmt(p)} · {pubDate(p.t)}</small></p></div>
     </button>
   );
 }
 export function PubGrid() {
-  const { l, more, ph } = usePubs();
-  if (!l.length && !more) return <div className="emp"><p className="mut">{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</p>{ph === "err" ? <div><Btn onClick={() => loadPubs(true)}>{tx("Riprova")}</Btn></div> : null}</div>;
-  return <><div className="dgrid">{l.map((p) => <PubCard key={p.id} p={p} big />)}</div>{more ? <div className="emp"><div><Btn onClick={morePubs}>{tx("Mostra altri")}</Btn></div></div> : null}</>;
+  const [f, setF] = useKept<PubF>("pubf", "carta"), { l, more, ph } = usePubs(f);
+  const bar = <div className="fw alyg">{PUBF.map(([v, n]) => <button key={v} className={"fc" + (f === v ? " on" : "")} aria-pressed={f === v} onClick={() => setF(v)}>{n}</button>)}</div>;
+  if (!l.length && !more) return <>{bar}<div className="emp"><p className="mut">{ph === "err" ? tx("Connessione non riuscita.") : ph === "ok" ? tx("Nessun mazzo pubblicato.") : tx("Caricamento…")}</p>{ph === "err" ? <div><Btn onClick={() => loadPubs(true, f)}>{tx("Riprova")}</Btn></div> : null}</div></>;
+  return <>{bar}<div className="dgrid">{l.map((p) => <PubCard key={p.id} p={p} big />)}</div>{more ? <div className="emp"><div><Btn onClick={() => morePubs(f)}>{tx("Mostra altri")}</Btn></div></div> : null}</>;
 }
 const Sw = ({ label, sub, on, set }: { label: string; sub?: string; on: boolean; set: (v: boolean) => void }) => <label className="sw"><span><b>{label}</b>{sub ? <small>{sub}</small> : null}</span><input type="checkbox" role="switch" checked={on} onChange={() => set(!on)} /><i /></label>;
 const NameF = ({ v, set, children }: any) => <label className="acf"><span>{tx("Nome pubblico")}</span><div className="pnm"><div className="fld"><input value={v} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => set(e.target.value)} /></div>{children}</div></label>;
@@ -61,10 +63,10 @@ export function Condiviso() {
   const st = deckStats(d), [k, l] = deckState(st), gs = dkGroups(d), all = gs.flatMap((g) => g[1]);
   return (
     <div className="wrap pg-shr">
-      <Head back={back} title={d.name} sub={p ? tx("di {0}", p.a) + " · " + pubDate(p.t) : ""}><Btn icon="share" onClick={() => shareDeck(d, p ? p.id : undefined)}>{tx("Condividi")}</Btn><Btn pri icon="copy" onClick={() => openDeck(copyDeck(d).id)}>{tx("Copia nei mazzi")}</Btn></Head>
+      <Head back={back} title={d.name} sub={p ? tx("di {0}", p.a) + " · " + pubFmt(p) + " · " + pubDate(p.t) : ""}><Btn icon="share" onClick={() => shareDeck(d, p ? p.id : undefined)}>{tx("Condividi")}</Btn><Btn pri icon="copy" onClick={() => openDeck(copyDeck(d).id)}>{tx("Copia nei mazzi")}</Btn></Head>
       <p className="shi"><span className={"st " + k}>{l}</span><Dots colors={deckColors(d).map((x) => x[0])} /><small>{tx("Principale ")}{st.main}/50 · Digi-Egg {st.egg}/5{d.unknown ? tx(" · {0} non trovate", d.unknown) : ""}</small></p>
       {gs.map(([g, cs]) => <section className="dg1" key={g}><h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
-        <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{c.code}</small></button>); })}</div></section>)}
+        <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{d.fmt ? alyNum(c) : c.code}</small></button>); })}</div></section>)}
       {p && did ? <div className="rep"><button className="lk" onClick={() => setAsk(true)}>{tx("Nascondi agli altri utenti")}</button></div> : null}
       {ask && p ? <Ask title={tx("Nascondere il mazzo agli altri utenti?")} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} close={() => setAsk(false)} go={() => unpublish(did).then((ok) => ok && back())} /> : null}
     </div>
