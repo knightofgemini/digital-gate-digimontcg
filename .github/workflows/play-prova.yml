@@ -1,0 +1,22 @@
+name: Prova chiave Play Console
+# Controlla il segreto PLAY_ACCOUNT e le autorizzazioni (2 gennaio 2027, richiesta dell'utente). Non costruisce e non pubblica niente.
+on:
+  push:
+    branches: [play-automatico]
+    paths: [".github/workflows/play-prova.yml", "tools/play_carica.mjs"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/play_carica.mjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { PLAY_ACCOUNT: "${{ secrets.PLAY_ACCOUNT }}" }
+        run: |
+          if [ -z "$PLAY_ACCOUNT" ]; then echo "::error::Segreto PLAY_ACCOUNT assente."; exit 1; fi
+          node tools/play_carica.mjs --controlla

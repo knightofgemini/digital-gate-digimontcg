@@ -1,6 +1,7 @@
 // Carica DigitalGate.aab nel Test interno della Play Console (31 dicembre 2026, richiesta dell'utente). Lo avvia play.yml, solo dal
 // ramo play-store. Nessuna dipendenza: la chiave dell'accesso di servizio non passa da librerie esterne.
 // Uso: PLAY_ACCOUNT='<json della chiave>' node tools/play_carica.mjs DigitalGate.aab
+// Con --controlla al posto del file: prova chiave e autorizzazioni e annulla tutto, non pubblica niente (play-prova.yml).
 // Scrive SOLO nel Test interno: Test chiuso e Produzione restano a mano nella Play Console.
 import { createSign } from "node:crypto";
 import { readFileSync, appendFileSync } from "node:fs";
@@ -34,7 +35,8 @@ async function main() {
     k = JSON.parse(process.env.PLAY_ACCOUNT);
   } catch (e) {}
   if (!k || !k.client_email || !k.private_key) throw new Error("Il segreto PLAY_ACCOUNT non è il file JSON intero della chiave.");
-  const aab = readFileSync(file);
+  const check = file === "--controlla";
+  const aab = check ? null : readFileSync(file);
   const auth = { Authorization: "Bearer " + (await token(k)) };
   const call = async (method, url, json, raw) => {
     const r = await fetch(url, {
@@ -66,6 +68,28 @@ async function main() {
     }
   };
 
+  const denied = (e) => (e.status === 401 || e.status === 403 ? new Error(`${e.message}\nControlla che l'API sia attiva nel progetto Google Cloud e che l'account di servizio sia tra gli utenti della Play Console con il permesso per i canali di test.`) : e);
+
+  if (check) {
+    console.log("Chiave accettata da Google.");
+    let id;
+    try {
+      id = (await call("POST", API, {})).id;
+      console.log("Accesso all'app riuscito.");
+      const { tracks = [] } = await call("GET", `${API}/${id}/tracks`);
+      for (const t of tracks) console.log(`canale ${t.track}: ${(t.releases || []).map((x) => `${x.name || "?"} [${(x.versionCodes || []).join(",")}] ${x.status}`).join("; ") || "vuoto"}`);
+      // stesse release di adesso, mai confermate: serve solo a sapere se il permesso di scrivere c'è
+      const now = tracks.find((t) => t.track === TRACK);
+      await call("PUT", `${API}/${id}/tracks/${TRACK}`, { track: TRACK, releases: (now && now.releases) || [] });
+      out("Chiave e autorizzazioni a posto per il Test interno. Niente è stato pubblicato.");
+    } catch (e) {
+      throw denied(e);
+    } finally {
+      if (id) await call("DELETE", `${API}/${id}`).catch(() => {});
+    }
+    return;
+  }
+
   try {
     out(`Versione ${await send("completed")} pubblicata nel Test interno.`);
   } catch (e) {
@@ -73,8 +97,7 @@ async function main() {
     if (/draft app/i.test(e.message)) out(`Versione ${await send("draft")} caricata nel Test interno come bozza: confermala nella Play Console.`);
     else if (/changesNotSentForReview/.test(e.message)) out(`Versione ${await send("completed", "?changesNotSentForReview=true")} caricata: invia le modifiche alla revisione nella Play Console.`);
     else if (/already been used/i.test(e.message)) throw new Error("Questa versione è già nella Play Console: avvia una nuova esecuzione del flusso, non ripetere la stessa.");
-    else if (e.status === 401 || e.status === 403) throw new Error(`${e.message}\nControlla che l'API sia attiva nel progetto Google Cloud e che ${k.client_email} sia tra gli utenti della Play Console con il permesso per i canali di test.`);
-    else throw e;
+    else throw denied(e);
   }
 }
 
