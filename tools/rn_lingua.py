@@ -73,21 +73,24 @@ def foto(n): bar(); time.sleep(1); shot(n); log("foto", n)
 for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"): sh("settings", "put", "global", k, "0")
 sh("settings", "put", "global", "hide_error_dialogs", "1")
 sh("pm", "clear", PKG); sh("pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-link("info", 40)
+sh("cmd", "uimode", "night", "yes"); link("info", 40)
+
+def cerca(p, q): link('carte?q=' + q + '&flt=%7B%7D&t=' + str(int(time.time())), 14); foto(p + "carte_" + q)
 def giro(p, tab=False):
-    link("prodotti", 14); foto(p + "prodotti")
+    link("prodotti", 14); foto(p + "prodotti"); swipe(.5); foto(p + "prodotti2")
     link("prodotto/bt14", 14); foto(p + "prodotto"); swipe(.45); foto(p + "prodotto2")
+    for q in (("WarGreymon",) if tab else ("Omnimon", "WarGreymon", "Angewomon", "BT5")): cerca(p, q)
     if not tab:
-        link("carte?q=Omnimon", 14); foto(p + "carte"); link("carte?q=Agumon", 12); foto(p + "carte2")
-        link("carta/bt5%7CBT5-086", 14); foto(p + "carta"); swipe(.4); foto(p + "carta2"); swipe(.45); foto(p + "carta3"); sh("input", "keyevent", "4"); time.sleep(2)
-        link("prodotti?f=aly", 8); tap("^Alysion$", 0, 3); time.sleep(8); foto(p + "alysion"); tap("^(Physical|Cartaceo)$", 0, 3)
-    link("carta/bt14%7CBT14-101", 14); foto(p + "cartaw"); sh("input", "keyevent", "4"); time.sleep(2)
-    link("collezione", 10); foto(p + "collezione"); swipe(.4); foto(p + "collezione2")
+        link("carta/bt5%7CBT5-086", 14); foto(p + "carta"); swipe(.4); foto(p + "carta2"); sh("input", "keyevent", "4"); time.sleep(2)
+        link("prodotti", 8); tap("^Alysion$", 0, 3); time.sleep(8); foto(p + "alysion"); tap("^(Physical|Cartaceo)$", 0, 3)
+    link("carta/bt14%7CBT14-101", 14); foto(p + "cartaw"); swipe(.3); foto(p + "cartaw2"); sh("input", "keyevent", "4"); time.sleep(2)
+    link("collezione", 10); foto(p + "collezione"); swipe(.3); foto(p + "collezione2"); swipe(.3); foto(p + "collezione3")
     link("mazzi", 10); foto(p + "mazzi")
-    link("mazzo/demo1", 14); foto(p + "mazzo"); tap("^(Statistics|Stats|Statistiche)$", 0, 4); time.sleep(4); foto(p + "stat"); swipe(.4); foto(p + "stat2")
-CONF = [("en_", "1080x1800", 420, "en-US"), ("it_", "1080x1800", 420, "it-IT"), ("t7_", "1080x1920", 280, "en-US"), ("t10_", "1440x2560", 300, "en-US")]
+    link("mazzo/demo1", 14); foto(p + "mazzo"); swipe(.35); foto(p + "mazzo2"); swipe(.3); foto(p + "mazzo3"); swipe(-.5); swipe(-.5)
+    tap("^(Statistics|Stats|Statistiche)$", 0, 4); time.sleep(4); foto(p + "stat"); swipe(.35); foto(p + "stat2")
+CONF = [("en_", "1080x1920", 370, "en-US"), ("it_", "1080x1920", 370, "it-IT"), ("t7_", "1080x1920", 280, "en-US"), ("t10_", "1440x2560", 320, "en-US")]
 for p, s, d, l in CONF: conf(s, d, l); giro(p, p[0] == "t")
-# la Home per ultima: con il profilo pieno può bloccare l'emulatore
-for p, s, d, l in CONF:
+for p, s, d, l in CONF[:2]:
     conf(s, d, l); link("", 20); foto(p + "home")
+    for i in (2, 3, 4): sh("input", "swipe", "900", "500", "150", "500", "350"); time.sleep(5); foto(p + "home%d" % i)
 LOG.close()
