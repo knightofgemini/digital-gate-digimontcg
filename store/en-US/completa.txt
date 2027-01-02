@@ -1,0 +1,36 @@
+Digital Gate is an unofficial companion app for Digimon Card Game players and collectors. Look up a card, keep track of what you own and build your next deck, all in one place.
+
+CARDS
+• Over 4,600 cards with their alternative arts and reprints.
+• Search by name, code or text, and filter by color, level, type, rarity and more.
+• Full effects, keyword explanations and official rulings on each card page.
+• Cardmarket and CardTrader prices.
+• Card scanning with the camera.
+
+PRODUCTS
+• Boosters, starter decks and special products, with release dates and card lists.
+• Upcoming products and newly revealed cards, with an optional notification.
+
+COLLECTION
+• Copies owned for every version of a card.
+• Progress for each product and the list of missing cards.
+• Favorites, custom lists and price alerts.
+
+DECKS
+• Deck builder with checks on deck size, copies and the ban list.
+• Statistics on levels, colors and costs.
+• Comparison between a deck and the collection, with a shopping list for missing cards.
+• Sharing by link and decks published by other users.
+
+DIGIMON ALYSION
+• Separate section for the digital format, with its cards, products, decks and crafting costs.
+
+ALWAYS AT HAND
+• Card images can be downloaded for offline use.
+• Light and dark theme, in English and Italian.
+• No ads.
+• An account is optional. It keeps collection and decks in sync across devices and on digitalgate.app.
+
+Digital Gate is a fan-made app. It is not affiliated with, endorsed by or sponsored by Bandai or Toei Animation. Digimon and Digimon Card Game are trademarks of their respective owners. Card names, texts and images belong to their respective owners and are shown for reference only.
+
+Questions or reports: info@digitalgate.app

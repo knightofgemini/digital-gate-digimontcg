@@ -1,0 +1,20 @@
+name: Scheda dello store
+# Testi e immagini della scheda nella Play Console (store/, tools/play_scheda.mjs; 2 gennaio 2027, richiesta dell'utente).
+# Parte solo cambiando store/modo.txt sul ramo scheda-store: --leggi, --prova (Google controlla e basta) o --salva. Non tocca le versioni dell'app.
+on:
+  push:
+    branches: [scheda-store]
+    paths: ["store/modo.txt"]
+permissions:
+  contents: read
+concurrency: { group: scheda, cancel-in-progress: false }
+jobs:
+  scheda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { PLAY_ACCOUNT: "${{ secrets.PLAY_ACCOUNT }}" }
+        run: node tools/play_scheda.mjs "$(head -1 store/modo.txt | cut -d' ' -f1)"
