@@ -1,6 +1,8 @@
 // Testi che ci sono solo sul sito, in inglese (27 dicembre 2026, richiesta dell'utente): si aggiungono a quelli dell'app (rn/src/en.ts).
 // Chiave = testo italiano dentro tx("…"). Un testo senza voce fa fallire sito/prove/lingue.test.mjs.
 export const EN_SITO: Record<string, string> = {
+  "Dimensione delle carte": "Card size",
+  "{0} carte per riga": "{0} cards per row",
   "Sessione scaduta. Accedi di nuovo.": "Session expired. Sign in again.",
   "Nome utente o password non corretti.": "Incorrect username or password.",
   "Nome utente non disponibile. Scegline un altro.": "Username not available. Choose another one.",

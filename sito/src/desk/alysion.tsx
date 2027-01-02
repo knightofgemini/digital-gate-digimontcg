@@ -6,7 +6,7 @@ import { ALYT, AlyProd, monthLabel, normQ } from "../data";
 import { EMPTY, cardMatches } from "../filters";
 import { openSet } from "../nav";
 import { useTheme } from "../theme";
-import { Field, Fit, Grid, I, goBack, it, useKept } from "./kit";
+import { Field, Fit, Grid, I, Size, goBack, it, useKept } from "./kit";
 
 function ATile({ p, hit }: { p: AlyProd; hit: number }) {
   const t = useTheme();
@@ -28,7 +28,7 @@ export function AlyDesk({ p }: { p: AlyProd }) {
     <div className="wrap pg-aly" style={{ "--c": col } as any}>
       <button className="bk" onClick={() => goBack("/prodotti")}><I n="left" s={18} />{tx("Prodotti")}</button>
       <header className="alyh"><div className="alyf"><AlyFan fan={p.fan} w={360} h={230} /></div><div><p className="eb" style={{ color: alyInk(p, t) }}>Alysion · {ALYT[p.t]} · {p.code}</p><h1>{p.name}</h1><p className="mut">{alyMeta(p)}</p></div></header>
-      <div className="tb"><Field q={q} setQ={setQ} ph={tx("Cerca in {0}, es. Agumon", p.code)} /><small className="mut">{it(l.length)}{l.length === 1 ? tx(" carta") : tx(" carte")}</small></div>
+      <div className="tb"><Field q={q} setQ={setQ} ph={tx("Cerca in {0}, es. Agumon", p.code)} /><small className="mut">{it(l.length)}{l.length === 1 ? tx(" carta") : tx(" carte")}</small><Size /></div>
       {l.length ? <Grid list={l} aly extra={(c) => (p.qty[c.k] ? <em className="xn">×{p.qty[c.k]}</em> : null)} /> : <p className="mut c">{tx("Nessun risultato.")}</p>}
     </div>
   );

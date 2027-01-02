@@ -1,6 +1,6 @@
 // Pezzi comuni della versione computer del sito (stessi dati, colori e regole dell'app: qui cambia solo la disposizione)
 import { loc, tx } from "../i18n";
-import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import { router, usePathname } from "expo-router";
 import { costText } from "../alyCost";
@@ -14,6 +14,7 @@ import { CmMark, CtMark } from "../shops";
 import { favSet, isFav, owned, setQty, useStore } from "../store";
 import { useTheme } from "../theme";
 import ART from "./art.json";
+import { CARD_W, colsOf, colsRange, fitW, widthFor } from "./cardSize";
 
 export const DESK_MIN = 1000;
 export function useDesk() {
@@ -204,10 +205,41 @@ export const Tile = React.memo(function Tile({ c, list, own, extra, qty, aly }: 
     </article>
   );
 });
+// grandezza delle carte negli elenchi: una per tutto il sito, ricordata nel browser. Ogni scatto = una colonna in più o in meno
+const dpr = () => (typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
+const SZ = { w: CARD_W, g: 0, f: new Set<() => void>() };
+const szSet = (w: number, g: number) => {
+  if (w === SZ.w && g === SZ.g) return;
+  SZ.w = w; SZ.g = g;
+  document.documentElement.style.setProperty("--cw", fitW(w, g, dpr()) + "px");
+  SZ.f.forEach((f) => f());
+};
+if (typeof document !== "undefined") try { const w = +(localStorage.getItem("dg-cardw") || 0); if (w > 0) szSet(w, 0); } catch {}
+export function Size() {
+  useSyncExternalStore((f) => { SZ.f.add(f); return () => { SZ.f.delete(f); }; }, () => SZ.w + "|" + SZ.g, () => "");
+  const { w, g } = SZ, [lo, hi] = colsRange(g, dpr());
+  if (!g || lo >= hi) return null;
+  const n = Math.min(hi, Math.max(lo, colsOf(g, w)));
+  const pick = (v: number) => { const x = widthFor(g, lo + hi - v); szSet(x, g); try { localStorage.setItem("dg-cardw", String(x)); } catch {} };
+  return (
+    <label className="csz" title={tx("Dimensione delle carte")}>
+      <i /><input type="range" min={lo} max={hi} step={1} value={lo + hi - n} aria-label={tx("Dimensione delle carte")} aria-valuetext={tx("{0} carte per riga", n)} style={{ "--p": ((hi - n) / (hi - lo)) * 100 + "%" } as any} onChange={(e) => pick(+e.target.value)} /><i className="b" />
+    </label>
+  );
+}
 // elenco di carte: si allunga scorrendo
 export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: { aly?: boolean; kn?: string; list: Card[]; own?: boolean; extra?: (c: Card) => ReactNode; step?: number; className?: string }) {
   const [n, setN] = useKept(kn, step);
-  const r = useRef<HTMLDivElement>(null), first = useRef(true);
+  const r = useRef<HTMLDivElement>(null), first = useRef(true), box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const e = box.current;
+    if (!e) return;
+    const f = () => { if (e.clientWidth) szSet(SZ.w, e.clientWidth); };
+    f();
+    const o = new ResizeObserver(f);
+    o.observe(e);
+    return () => o.disconnect();
+  }, []);
   useEffect(() => { if (first.current) first.current = false; else setN(step); }, [list]);
   useEffect(() => {
     if (!r.current || n >= list.length) return;
@@ -215,7 +247,7 @@ export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: 
     o.observe(r.current);
     return () => o.disconnect();
   }, [n, list]);
-  return <><div className={cx("cards", className)}>{list.slice(0, n).map((c) => <Tile key={c.k + (c.from || "")} c={c} list={list} own={own} aly={aly} extra={extra && extra(c)} />)}</div><div ref={r} /></>;
+  return <><div ref={box} className={cx("cards", className)}>{list.slice(0, n).map((c) => <Tile key={c.k + (c.from || "")} c={c} list={list} own={own} aly={aly} extra={extra && extra(c)} />)}</div><div ref={r} /></>;
 }
 
 // ---- cornici

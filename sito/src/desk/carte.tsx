@@ -7,7 +7,7 @@ import { EMPTY, Filters, alyFlt, cardMatches, qmHolder, srcCards } from "../filt
 import { owned, useStore } from "../store";
 import { ALYGROUPS, inAlyGroup } from "../items";
 import { Active, Filt, Sort } from "./flt";
-import { Btn, Field, Grid, HIST, Head, Seg, go, it, useKept } from "./kit";
+import { Btn, Field, Grid, HIST, Head, Seg, Size, go, it, useKept } from "./kit";
 
 const S0: CardSortT = { k: "recent", d: 1 };
 export const dateOf = (id: string) => (SETBY[id] ? SETBY[id].date : "");
@@ -34,7 +34,7 @@ export default function Carte() {
       <Filt f={f} setF={setF} lockExp={!!fmt} aly={!!fmt} />
       <div>
         <Head title={tx("Ricerca carte")} sub={it(list.length) + (list.length === 1 ? tx(" carta") : tx(" carte"))}><Seg big v={fmt} set={(v: Fmt) => { setFmt(v); if (v) setF(alyFlt(f)); }} opts={[["", tx("Cartaceo")], ["aly", "Alysion"]]} /><Btn icon="cam" onClick={() => go("/scansiona")}>{tx("Scansiona")}</Btn></Head>
-        <div className="tb"><Field q={q} setQ={setQ} ph={qmHolder(f.qm)} /><Sort s={sort} set={setSort} />{fmt ? null : <Seg v={own} set={setOwn} opts={[[false, tx("Tutte")], [true, tx("Possedute")]]} />}</div>
+        <div className="tb"><Field q={q} setQ={setQ} ph={qmHolder(f.qm)} /><Sort s={sort} set={setSort} />{fmt ? null : <Seg v={own} set={setOwn} opts={[[false, tx("Tutte")], [true, tx("Possedute")]]} />}<Size /></div>
         {fmt ? <div className="fw alyg">{ALYGROUPS.map(([v, l]) => <button key={v} className={"fc" + (grp === v ? " on" : "")} aria-pressed={grp === v} onClick={() => setGrp(v)}>{l}</button>)}</div> : null}
         <Active f={f} setF={setF} />
         {list.length ? <Grid list={list} own={own && !fmt} aly={!!fmt} /> : <p className="mut c">{tx("Nessun risultato.")}</p>}

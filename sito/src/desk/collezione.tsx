@@ -10,7 +10,7 @@ import { CmMark, CtMark } from "../shops";
 import { S, collStats, favCards, favCount, listById, listDelete, listNew, owned, setStats, useStore } from "../store";
 import { Drop } from "./drop";
 import { Active, Filt, cnt } from "./flt";
-import { Btn, Field, Grid, Head, I, Line, Seg, cx, it, useKept, go } from "./kit";
+import { Btn, Field, Grid, Head, I, Line, Seg, Size, cx, it, useKept, go } from "./kit";
 
 const FS: [string, string][] = [["recent", tx("Aggiunte di recente")], ["price", tx("Prezzo più alto")], ["cheap", tx("Prezzo più basso")], ["name", tx("Nome")], ["num", tx("Numero")]];
 function Stats() {
@@ -73,7 +73,7 @@ export default function Collezione() {
       <div className="side l">
         {view === "all" ? <PerSet exp={f.exp} set={(e) => setF({ ...f, exp: e })} /> : view === "fav" ? <Lists v={fl} set={setFl} /> : <Wish list={scope} />}
         <div>
-          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : tx("Carte possedute")) : view === "wish" ? tx("Carte mancanti") : L ? L.n : tx("Preferite")}<small>{it(list.length)}{view === "all" ? (list.length === 1 ? tx(" versione") : tx(" versioni")) : ""}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? tx("Cerca nella collezione…") : view === "fav" ? tx("Cerca nelle preferite…") : tx("Cerca nella wishlist…")} />{view !== "all" ? <Drop line label={tx("Ordina per")} opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>{tx("Filtri")}{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn></div>
+          <div className="tb"><h2>{view === "all" ? (f.exp ? SETBY[f.exp].name : tx("Carte possedute")) : view === "wish" ? tx("Carte mancanti") : L ? L.n : tx("Preferite")}<small>{it(list.length)}{view === "all" ? (list.length === 1 ? tx(" versione") : tx(" versioni")) : ""}</small></h2><Field q={q} setQ={setQ} ph={view === "all" ? tx("Cerca nella collezione…") : view === "fav" ? tx("Cerca nelle preferite…") : tx("Cerca nella wishlist…")} />{view !== "all" ? <Drop line label={tx("Ordina per")} opts={FS.map(([v, l]) => ({ v, l }))} sel={[sort]} pick={setSo} /> : null}<Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>{tx("Filtri")}{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn><Size /></div>
           {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
           <Active f={f} setF={setF} lockExp extra={f.exp ? <button onClick={() => setF({ ...f, exp: "" })}>{SETBY[f.exp].code}<b>✕</b></button> : null} />
           {list.length ? <Grid list={list} extra={view === "all" ? undefined : al} /> : anyFlt(f) || q || view !== "all" ? <p className="mut c">{anyFlt(f) || q ? tx("Nessun risultato.") : !favCount() ? tx("Nessuna carta preferita. Premi il cuore su una carta per aggiungerla.") : view === "wish" ? tx("Nessuna preferita mancante.") : tx("Lista vuota.")}</p> : <div className="emp"><h3>{tx("Nessuna carta in collezione")}</h3><p className="mut">{tx("Premi + sotto una carta per aggiungerla.")}</p><div><Btn pri icon="search" onClick={() => go("/carte")}>{tx("Cerca carte")}</Btn><Btn icon="up" onClick={() => go("/info")}>{tx("Importa il backup")}</Btn></div></div>}

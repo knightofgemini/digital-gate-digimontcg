@@ -9,7 +9,7 @@ import { heroTint } from "../heroPalette";
 import { owned, setStats, useStore } from "../store";
 import { dateOf, qtyOf } from "./carte";
 import { Active, Filt, Sort, cnt } from "./flt";
-import { goBack, Btn, Cut, Field, Grid, I, Line, Seg, cx, hasCut, it, useKept, wideArt, wideSrc } from "./kit";
+import { goBack, Btn, Cut, Field, Grid, I, Line, Seg, Size, cx, hasCut, it, useKept, wideArt, wideSrc } from "./kit";
 
 const REG: Record<string, string> = { Europe: tx("Europa"), "North America": tx("Nord America"), "Latin America": tx("America Latina"), Oceania: "Oceania", "United States": tx("Stati Uniti"), "Other regions": tx("Altre regioni") };
 const back = () => goBack("/prodotti");
@@ -73,7 +73,7 @@ function Prodotto() {
         <Info code={code} type={type} col={col} />
         <div>
           {s ? <>
-            <div className="tb"><Field q={q} setQ={setQ} ph={tx("Cerca in {0}, es. Agumon", code)} /><Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>{tx("Filtri")}{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, tx("Tutte")], [true, tx("Possedute")]]} /></div>
+            <div className="tb"><Field q={q} setQ={setQ} ph={tx("Cerca in {0}, es. Agumon", code)} /><Btn icon="filter" className={cx(fo && "on")} onClick={() => setFo(!fo)}>{tx("Filtri")}{cnt(f, true) ? <i className="nb">{cnt(f, true)}</i> : null}</Btn><Sort s={sort} set={setSort} /><Seg v={own} set={setOwn} opts={[[false, tx("Tutte")], [true, tx("Possedute")]]} /><Size /></div>
             {fo ? <div className="finl"><Filt f={f} setF={setF} lockExp /></div> : null}
             <Active f={f} setF={setF} lockExp extra={miss ? <button onClick={() => setMiss(false)}>{tx("Mancanti")}<b>✕</b></button> : null} />
             {gs.map(([t, l]) => <section key={t} className="grp"><h3>{t}<small>{it(l.length)}</small></h3><Grid list={l} own={own} step={48} kn={"n" + t} /></section>)}
