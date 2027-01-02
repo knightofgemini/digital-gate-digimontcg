@@ -106,7 +106,7 @@ function Decks() {
 function Users() {
   const { l } = usePubs();
   if (!l.length) return null;
-  return <Sec title={tx("Ultimi mazzi degli utenti")} link={tx("Tutti →")} onLink={openUserDecks}><Row w={300} gap={20}>{l.slice(0, 12).map((p) => <PubCard key={p.id} p={p} />)}</Row></Sec>;
+  return <Sec title={tx("Ultimi mazzi degli utenti")} link={tx("Tutti →")} onLink={openUserDecks}><Row w={330} gap={18} className="ud">{l.slice(0, 12).map((p) => <PubCard key={p.id} p={p} />)}</Row></Sec>;
 }
 function Spoil() {
   const sp = spoilers().slice(0, 18), cs = sp.map((x) => x.c);
