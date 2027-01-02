@@ -3,6 +3,7 @@
 export const EN_SITO: Record<string, string> = {
   "Dimensione delle carte": "Card size",
   "{0} carte per riga": "{0} cards per row",
+  "{0} pile per riga": "{0} stacks per row",
   "Sessione scaduta. Accedi di nuovo.": "Session expired. Sign in again.",
   "Nome utente o password non corretti.": "Incorrect username or password.",
   "Nome utente non disponibile. Scegline un altro.": "Username not available. Choose another one.",

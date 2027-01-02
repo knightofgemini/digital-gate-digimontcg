@@ -47,7 +47,7 @@ test("salvataggio, versioni e due dispositivi", async () => {
   const r = await Promise.all([1, 2, 3, 4].map((i) => put(i % 2 ? a : b, u, q({ x: i }, 2)))); assert.equal(r.filter((x) => x.j.v.qty).length, 1, "una sola scrittura contemporanea passa");
 });
 test("dimensione delle carte nell'account", async () => {
-  const { jar: a, n, u } = await nuovo("mia"), b = (await entra(n)).jar, j = '{"d":{"carte":300},"t":{"carte":5}}';
+  const { jar: a, n, u } = await nuovo("mia"), b = (await entra(n)).jar, j = '{"d":{"lista":2},"t":{"lista":5}}';
   assert.deepEqual((await put(a, u, { pref: { j, v: 0 } })).j, { v: { pref: 1 }, vecchi: [] }); assert.equal((await get(b)).j.d.pref.j, j);
   assert.equal((await put(a, u, { altro: { j, v: 0 } })).s, 400);
 });

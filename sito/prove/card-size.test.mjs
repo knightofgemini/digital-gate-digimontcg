@@ -1,25 +1,28 @@
 // node --experimental-strip-types --test sito/prove/card-size.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CARD_GAP, colsOf, colsRange, fitW, pileRange, widthFor } from "../src/desk/cardSize.ts";
+import { BELOW, CARD_GAP, PILE_GAP, colsAt, colsRange, pileFor, pileRange, widthFor } from "../src/desk/cardSize.ts";
 
-test("ogni scatto dà proprio quel numero di colonne e carte mai sgranate", () => {
-  for (const dpr of [1, 1.25, 1.5, 2, 3]) for (let g = 600; g <= 1700; g += 7) {
-    const [lo, hi] = colsRange(g, dpr);
-    assert.ok(g < 640 || dpr > 2 ? lo <= hi : lo < hi, g + "@" + dpr);
+const DPR = [1, 1.25, 1.5, 2, 3];
+test("elenchi: ogni tacca dà proprio quel numero di colonne e carte mai sgranate", () => {
+  for (const d of DPR) for (let g = 300; g <= 1700; g++) {
+    const [lo, hi] = colsRange(g, d);
+    assert.ok(g < 640 || d > 2 ? lo <= hi : lo < hi, g + "@" + d);
     for (let n = lo; n <= hi; n++) {
-      assert.equal(colsOf(g, widthFor(g, n)), n);
-      assert.ok(((g + CARD_GAP) / n - CARD_GAP) * dpr <= Math.max(528, 240 * dpr) + 0.01);
+      assert.equal(Math.floor((g + CARD_GAP) / (widthFor(g, n) + CARD_GAP)), n);
+      assert.ok(((g + CARD_GAP) / n - CARD_GAP) * d <= Math.max(528, 240 * d) + 0.01);
     }
   }
 });
-test("la misura più grande scelta in una pagina larga non sgrana in una più stretta", () => {
-  for (const dpr of [1, 1.5, 2]) for (let g = 600; g <= 1700; g += 7) assert.ok(colsOf(g, fitW(480, g, dpr)) >= colsRange(g, dpr)[0]);
-});
-test("pile dei mazzi: nitide e mai più larghe della pagina", () => {
-  for (const dpr of [1, 1.5, 2, 3]) for (let g = 300; g <= 1700; g += 7) {
-    const [lo, hi] = pileRange(g, dpr);
-    assert.ok(lo <= 104 && hi >= 104 && (hi - lo) % 8 === 0);
-    assert.ok(hi === 104 || (hi * dpr <= 528 && hi * (1 + 45 / 104) <= g));
+test("pile: n pile da 4 stanno in una riga, nitide", () => {
+  for (const d of DPR) for (let g = 300; g <= 2800; g++) {
+    const [lo, hi] = pileRange(g, d);
+    for (let n = lo; n <= hi; n++) {
+      const w = pileFor(g, n);
+      assert.ok(n * w * 1.433 + (n - 1) * PILE_GAP <= g + 0.01 && w * d <= Math.max(528, 240 * d) && (w >= 88 || n === 1), [g, d, n, w].join());
+    }
   }
+});
+test("di partenza una tacca sotto il massimo; oltre l'ultima si ferma alla più piccola", () => {
+  assert.equal(BELOW, 1); assert.equal(colsAt([3, 8], BELOW), 4); assert.equal(colsAt([3, 8], 0), 3); assert.equal(colsAt([3, 5], 9), 5); assert.equal(colsAt([2, 2], 1), 2);
 });

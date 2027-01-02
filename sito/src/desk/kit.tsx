@@ -15,7 +15,7 @@ import { favSet, isFav, owned, setQty, useStore } from "../store";
 import { getPref, onPref, setPref, usePref } from "../pref";
 import { useTheme } from "../theme";
 import ART from "./art.json";
-import { CARD_W, PILE_SHIFT, PILE_STEP, PILE_W, colsOf, colsRange, fitW, pileRange, widthFor } from "./cardSize";
+import { BELOW, PILE_SHIFT, colsAt, colsRange, pileFor, pileRange, widthFor } from "./cardSize";
 
 export const DESK_MIN = 1000;
 export function useDesk() {
@@ -206,40 +206,42 @@ export const Tile = React.memo(function Tile({ c, list, own, extra, qty, aly }: 
     </article>
   );
 });
-// dimensione delle carte: una per gli elenchi e una per le pile dei mazzi, salvate nell'account (pref.ts)
+// dimensione delle carte: una per gli elenchi ("lista") e una per le pile dei mazzi ("pile"), salvate nell'account (pref.ts)
 const dpr = () => (typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
-function Slide({ lo, hi, v, step = 1, text, set }: { lo: number; hi: number; v: number; step?: number; text?: string; set: (v: number) => void }) {
+// ogni tacca = una colonna in più o in meno; si ricorda quante tacche sotto il massimo, così vale per ogni schermo
+function Slide({ r: [lo, hi], k, text }: { r: [number, number]; k: string; text: string }) {
+  const n = colsAt([lo, hi], usePref(k, BELOW)), v = lo + hi - n;
   if (lo >= hi) return null;
   return (
     <label className="csz" title={tx("Dimensione delle carte")}>
-      <i /><input type="range" min={lo} max={hi} step={step} value={v} aria-label={tx("Dimensione delle carte")} aria-valuetext={text} style={{ "--p": ((v - lo) / (hi - lo)) * 100 + "%" } as any} onChange={(e) => set(+e.target.value)} /><i className="b" />
+      <i /><input type="range" min={lo} max={hi} step={1} value={v} aria-label={tx("Dimensione delle carte")} aria-valuetext={tx(text, n)} style={{ "--p": ((v - lo) / (hi - lo)) * 100 + "%" } as any} onChange={(e) => setPref(k, hi - +e.target.value)} /><i className="b" />
     </label>
   );
 }
-// elenchi: ogni scatto = una colonna in più o in meno
-const GW = { g: 0, f: new Set<() => void>() };
-const wide = () => getPref("carte", CARD_W);
-const paint = () => document.documentElement.style.setProperty("--cw", fitW(wide(), GW.g, dpr()) + "px");
-const measure = (g: number) => { if (g && g !== GW.g) { GW.g = g; paint(); GW.f.forEach((f) => f()); } };
+// larghezza di un elenco e densità dello schermo: cambiano anche spostando la finestra su un altro schermo o con lo zoom
+function watch(e: HTMLElement, f: (g: number, d: number) => void) {
+  const go = () => { if (e.clientWidth) f(e.clientWidth, dpr()); };
+  go();
+  const o = new ResizeObserver(go);
+  o.observe(e);
+  window.addEventListener("resize", go);
+  return () => { o.disconnect(); window.removeEventListener("resize", go); };
+}
+// elenchi: una misura sola per tutta la pagina (--cw)
+const GW = { r: null as [number, number] | null, g: 0, d: 0, f: new Set<() => void>() };
+const paint = () => { if (GW.r) document.documentElement.style.setProperty("--cw", widthFor(GW.g, colsAt(GW.r, getPref("lista", BELOW))) + "px"); };
+const measure = (g: number, d: number) => { if (g === GW.g && d === GW.d) return; GW.g = g; GW.d = d; GW.r = colsRange(g, d); paint(); GW.f.forEach((f) => f()); };
 if (typeof document !== "undefined") onPref(paint);
 export function Size() {
-  const w = usePref("carte", CARD_W), g = useSyncExternalStore((f) => { GW.f.add(f); return () => { GW.f.delete(f); }; }, () => GW.g, () => 0);
-  if (!g) return null;
-  const [lo, hi] = colsRange(g, dpr()), n = Math.min(hi, Math.max(lo, colsOf(g, w)));
-  return <Slide lo={lo} hi={hi} v={lo + hi - n} text={tx("{0} carte per riga", n)} set={(v) => setPref("carte", widthFor(g, lo + hi - v))} />;
+  const r = useSyncExternalStore((f) => { GW.f.add(f); return () => { GW.f.delete(f); }; }, () => GW.r, () => null);
+  return r ? <Slide r={r} k="lista" text="{0} carte per riga" /> : null;
 }
 // pile di un mazzo: il cursore sta nella riga del primo titolo (children riceve il titolo e se è il primo)
 export function Piles({ children }: { children: (head: (i: number, h: ReactNode) => ReactNode) => ReactNode }) {
-  const r = useRef<HTMLDivElement>(null), [g, setG] = useState(0), w = usePref("mazzi", PILE_W);
-  useLayoutEffect(() => {
-    const e = r.current!, f = () => setG(e.clientWidth);
-    f();
-    const o = new ResizeObserver(f);
-    o.observe(e);
-    return () => o.disconnect();
-  }, []);
-  const [lo, hi] = pileRange(g, dpr()), v = Math.min(hi, Math.max(lo, w));
-  return <div ref={r} style={{ "--pw": v + "px" } as any}>{children((i, h) => (i ? h : <div className="dgh">{h}<Slide lo={lo} hi={hi} step={PILE_STEP} v={v} set={(x) => setPref("mazzi", x)} /></div>))}</div>;
+  const e = useRef<HTMLDivElement>(null), [[g, d], setG] = useState([0, 1]), w = usePref("pile", BELOW);
+  useLayoutEffect(() => watch(e.current!, (a, b) => setG((o) => (o[0] === a && o[1] === b ? o : [a, b]))), []);
+  const r = pileRange(g, d);
+  return <div ref={e} style={g ? ({ "--pw": pileFor(g, colsAt(r, w)) + "px" } as any) : undefined}>{children((i, h) => (i ? h : <div className="dgh">{h}<Slide r={r} k="pile" text="{0} pile per riga" /></div>))}</div>;
 }
 // larghezza di una pila di k copie sfalsate
 export const pileW = (k: number) => "calc(var(--pw) * " + (1 + (k - 1) * PILE_SHIFT).toFixed(3) + ")";
@@ -248,13 +250,7 @@ export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: 
   const [n, setN] = useKept(kn, step);
   const r = useRef<HTMLDivElement>(null), first = useRef(true), box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const e = box.current;
-    if (!e) return;
-    const f = () => { measure(e.clientWidth); };
-    f();
-    const o = new ResizeObserver(f);
-    o.observe(e);
-    return () => o.disconnect();
+    if (box.current) return watch(box.current, measure);
   }, []);
   useEffect(() => { if (first.current) first.current = false; else setN(step); }, [list]);
   useEffect(() => {
