@@ -10,7 +10,7 @@ import { openCard, openDeck, openShared } from "../nav";
 import { shareDeck } from "../share";
 import { useStore } from "../store";
 import { alyNum } from "../data";
-import { Ask, Btn, Dots, Head, I, Img, go, goBack, useKept } from "./kit";
+import { Ask, Btn, Dots, Head, I, Img, Piles, go, goBack, pileW, useKept } from "./kit";
 
 export function PubCard({ p, big }: { p: Pub; big?: boolean }) {
   const d = pubDeck(p), c = deckCover(d);
@@ -65,8 +65,8 @@ export function Condiviso() {
     <div className="wrap pg-shr">
       <Head back={back} title={d.name} sub={p ? tx("di {0}", p.a) + " · " + pubFmt(p) + " · " + pubDate(p.t) : ""}><Btn icon="share" onClick={() => shareDeck(d, p ? p.id : undefined)}>{tx("Condividi")}</Btn><Btn pri icon="copy" onClick={() => openDeck(copyDeck(d).id)}>{tx("Copia nei mazzi")}</Btn></Head>
       <p className="shi"><span className={"st " + k}>{l}</span><Dots colors={deckColors(d).map((x) => x[0])} /><small>{tx("Principale ")}{st.main}/50 · Digi-Egg {st.egg}/5{d.unknown ? tx(" · {0} non trovate", d.unknown) : ""}</small></p>
-      {gs.map(([g, cs]) => <section className="dg1" key={g}><h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3><div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
-        <button key={c.k} className="pile" style={{ width: 104 + (x - 1) * 15 }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{d.fmt ? alyNum(c) : c.code}</small></button>); })}</div></section>)}
+      <Piles>{(head) => gs.map(([g, cs], j) => <section className="dg1" key={g}>{head(j, <h3>{g}<small>{cs.reduce((m, c) => m + d.cards[c.k], 0)}</small></h3>)}<div className="piles">{cs.map((c) => { const n = d.cards[c.k], x = Math.min(n, 4); return (
+        <button key={c.k} className="pile" style={{ width: pileW(x) }} title={c.name} onClick={() => openCard(c, all)}><div className="pc">{Array.from({ length: x }).map((_, i) => <Img key={i} c={c} w={120} />)}<em>×{n}</em></div><b>{c.name}</b><small>{d.fmt ? alyNum(c) : c.code}</small></button>); })}</div></section>)}</Piles>
       {p && did ? <div className="rep"><button className="lk" onClick={() => setAsk(true)}>{tx("Nascondi agli altri utenti")}</button></div> : null}
       {ask && p ? <Ask title={tx("Nascondere il mazzo agli altri utenti?")} text={tx("Si può rendere di nuovo visibile da Condividi.")} ok={tx("Nascondi")} close={() => setAsk(false)} go={() => unpublish(did).then((ok) => ok && back())} /> : null}
     </div>

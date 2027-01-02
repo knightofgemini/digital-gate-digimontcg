@@ -2,7 +2,7 @@
 // store.ts resta quello dell'app: nella copia di lavoro sito/build.py gli dà questo modulo al posto di AsyncStorage
 // (stesse multiGet e setItem), solo se in sito/account.json gli account sono attivi. Altrimenti il sito resta com'era.
 // Senza accesso le modifiche restano nella pagina finché è aperta e si propone di accedere.
-// Tre righe per utente (qty, fav, decks), ognuna con la sua versione. Si scrive solo se la versione è ancora quella letta;
+// Quattro righe per utente (qty, fav, decks, e pref = dimensione delle carte, pref.ts), ognuna con la sua versione. Si scrive solo se la versione è ancora quella letta;
 // se no si rilegge, si unisce (cloudMerge.ts: ogni voce ha la sua data, vince la modifica più recente) e si riprova. Il server è sito/server/_worker.js.
 import { tx } from "./i18n";
 import { beforeReload } from "./lang.web";
@@ -10,6 +10,7 @@ import { useSyncExternalStore } from "react";
 import CFG from "./account.json";
 import { type Doc, type K, addGuest, edit, join, none, pack, same, shift, toDoc, unpack } from "./cloudMerge";
 import { passKey } from "./cloudKey";
+import { PREF, loadPref } from "./pref";
 import { exportText, importText, loadStore } from "./store";
 import { toast } from "./toast";
 
@@ -22,16 +23,18 @@ const C: any = CFG;
 export const CLOUD = !!C.attivo;
 export const GOOGLE = CLOUD && !!C.google;
 export const CONTACT: string = C.contatto || "";
-const KS: K[] = ["qty", "fav", "decks"], KEY: Record<K, string> = { qty: "dgm-qty", fav: "dg-fav", decks: "dgm-decks" }, FLAG = "dg-account";
+// KA = anche le preferenze di aspetto, che si uniscono come le copie (una voce = un numero). Da sole non fanno chiedere l'accesso
+type KK = K | "pref";
+const KS: K[] = ["qty", "fav", "decks"], KA: KK[] = [...KS, "pref"], kindOf = (k: KK): K => (k === "pref" ? "qty" : k), KEY: Record<K, string> = { qty: "dgm-qty", fav: "dg-fav", decks: "dgm-decks" }, FLAG = "dg-account";
 const empty = (): Data => ({ qty: {}, fav: { f: {}, l: [], a: {} }, decks: [] });
 const parse = (s: any, d: any) => { try { const v = JSON.parse(s || "null"); return v && typeof v === "object" ? v : d; } catch { return d; } };
 const fix = (k: K, v: any) => (k === "decks" ? (Array.isArray(v) ? v.filter((d) => d && d.id && d.cards) : []) : k === "fav" ? { f: v.f || {}, l: Array.isArray(v.l) ? v.l : [], a: v.a || {} } : v);
 
 // cur = quello che c'è qui, base = l'ultima versione uguale a quella del server
-const clean = (): Record<K, Doc> => ({ qty: none(), fav: none(), decks: none() });
+const clean = (): Record<KK, Doc> => ({ qty: none(), fav: none(), decks: none(), pref: none() });
 let cur = clean(), base = clean(), off = 0, guest = true; // off = ora del server meno ora di qui; guest = niente ancora letto da un account
 const now = () => Date.now() + off;
-const ver: Record<K, number> = { qty: 0, fav: 0, decks: 0 };
+const ver: Record<KK, number> = { qty: 0, fav: 0, decks: 0, pref: 0 };
 let S: Cloud = { ph: "guest", user: null, dirty: false, err: "", at: 0, ask: false, old: null, rec: "" }, asked = false;
 const subs = new Set<() => void>();
 const put = (x: Partial<Cloud>) => { S = { ...S, ...x }; subs.forEach((f) => f()); };
@@ -40,7 +43,14 @@ export const useCloud = () => useSyncExternalStore((f) => (subs.add(f), () => vo
 export const askLogin = (ask: boolean) => put({ ask });
 export const forgetRec = () => { put({ rec: "" }); SYNCED.done(); };
 export const forgetOld = () => { put({ old: null }); SYNCED.done(); };
-const dirtyKeys = () => KS.filter((k) => !same(cur[k], base[k]));
+const dirtyKeys = () => (S.user ? KA : KS).filter((k) => !same(cur[k], base[k]));
+if (CLOUD) PREF.save = (p) => {
+  cur.pref = edit("qty", cur.pref, p, now());
+  if (!S.user) return;
+  const d = dirtyKeys().length > 0;
+  if (d !== S.dirty) put({ dirty: d });
+  if (d && S.ph === "on") later(1200);
+};
 
 // ---- al posto di AsyncStorage (solo per store.ts)
 export default {
@@ -72,15 +82,15 @@ export const SYNCED = { done: () => {} };
 export const synced = () => (S.user && S.ph === "on" && !S.err && !S.dirty && !S.rec && !S.old ? S.user : null);
 export const deckStamp = (id: string): [number, boolean] => [cur.decks.t[id] || 0, !!cur.decks.d[id]];
 export const patchUser = (x: Partial<User>) => { if (S.user) put({ user: { ...S.user, ...x } }); };
-type Got = { u: User; d: Record<K, Doc>; v: Record<K, number> };
+type Got = { u: User; d: Record<KK, Doc>; v: Record<KK, number> };
 async function read(): Promise<Got> {
   const a = Date.now(), x = await call("dati"), o = x.ora ? Math.round(x.ora - (a + Date.now()) / 2) : off, d: any = {}, v: any = {};
-  KS.forEach((k) => { const y = x.d[k]; v[k] = y ? y.v : 0; d[k] = toDoc(k, parse(y && y.j, null)); });
+  KA.forEach((k) => { const y = x.d[k]; v[k] = y ? y.v : 0; d[k] = toDoc(kindOf(k), parse(y && y.j, null)); });
   // sotto i 2 secondi è il tempo della rete, non un orologio sbagliato
-  if (Math.abs(o - off) > 2000) { KS.forEach((k) => (cur[k] = shift(cur[k], base[k], o - off))); off = o; }
+  if (Math.abs(o - off) > 2000) { KA.forEach((k) => (cur[k] = shift(cur[k], base[k], o - off))); off = o; }
   return { u: x.u, d, v };
 }
-async function write(ks: K[]) {
+async function write(ks: KK[]) {
   const d: any = {}, uid = S.user!.uid;
   ks.forEach((k) => (d[k] = { j: JSON.stringify(cur[k]), v: ver[k] }));
   const r = await call("dati", { u: uid, d });
@@ -97,15 +107,16 @@ async function pull(x?: Got) {
   let ch = false;
   if (guest) cur.qty = addGuest(cur.qty, r.d.qty, now());
   ch = guest; guest = false;
-  KS.forEach((k) => { const m = join(cur[k], r.d[k]); ch = ch || !same(m.d, cur[k].d); cur[k] = m; base[k] = r.d[k]; ver[k] = r.v[k]; });
+  KA.forEach((k) => { const m = join(cur[k], r.d[k]); if (k !== "pref") ch = ch || !same(m.d, cur[k].d); cur[k] = m; base[k] = r.d[k]; ver[k] = r.v[k]; });
+  loadPref(cur.pref.d);
   if (ch) await loadStore();
 }
 let tm: any = 0, run: Promise<void> | null = null, wait = 0, seen = 0;
 // sessione scaduta o chiusa: ciò che non è salvato resta nella pagina e si invita ad accedere di nuovo
 async function expired() {
   if (!S.user) return;
-  if (!dirtyKeys().length) { onUser(null); await enter(); if (!S.user) toast(tx("Sessione scaduta. Accedi di nuovo."), undefined, 5000); return; }
-  clearTimeout(tm); flag(false); KS.forEach((k) => (ver[k] = 0)); lost = S.user.uid;
+  if (!dirtyKeys().some((k) => k !== "pref")) { onUser(null); await enter(); if (!S.user) toast(tx("Sessione scaduta. Accedi di nuovo."), undefined, 5000); return; }
+  clearTimeout(tm); flag(false); KA.forEach((k) => (ver[k] = 0)); lost = S.user.uid;
   put({ user: null, ph: "guest", err: "", old: null, ask: true });
 }
 let lost = "";
@@ -145,18 +156,18 @@ const oldData = (): Data | null => {
 };
 function onUser(u: User | null, got?: any) {
   if ((u && u.uid) === (S.user && S.user.uid)) return;
-  KS.forEach((k) => (ver[k] = 0));
+  KA.forEach((k) => (ver[k] = 0));
   if (u) {
     // le copie segnate prima di accedere si aggiungono a quelle dell'account
     // (dopo un accesso scaduto valgono le date come fra due dispositivi; se entra un altro account si riparte da zero)
-    if (lost !== u.uid) { base = clean(); guest = true; if (lost) { cur = clean(); loadStore(); } }
+    if (lost !== u.uid) { base = clean(); guest = true; if (lost) { cur = clean(); loadPref({}); loadStore(); } }
     lost = ""; flag(true);
     put({ user: u, ph: "load", ask: false, err: "", old: oldData() });
     sync(true, got);
   } else {
     cur = clean(); base = clean(); guest = true; lost = ""; clearTimeout(tm); flag(false);
     put({ user: null, ph: "guest", dirty: false, err: "", old: null, rec: "" });
-    loadStore();
+    loadPref({}); loadStore();
   }
 }
 const WHY: Record<string, string> = { credenziali: tx("Nome utente o password non corretti."), nome: tx("Nome utente non disponibile. Scegline un altro."), attesa: tx("Troppi tentativi. Riprova tra 15 minuti."), limite: tx("Limite giornaliero raggiunto. Riprova domani.") };
@@ -281,7 +292,7 @@ const LANGF = "dg-lingua";
 function ripresa() {
   try {
     const h = parse(sessionStorage.getItem(HOLD), null); sessionStorage.removeItem(HOLD); sessionStorage.removeItem(LANGF);
-    if (h && h.cur) { KS.forEach((k) => (cur[k] = toDoc(k, h.cur[k]))); lost = h.uid || ""; if (lost) { base = clean(); guest = false; } put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
+    if (h && h.cur) { KA.forEach((k) => (cur[k] = toDoc(kindOf(k), h.cur[k]))); loadPref(cur.pref.d); lost = h.uid || ""; if (lost) { base = clean(); guest = false; } put({ dirty: dirtyKeys().length > 0 }); loadStore(); }
   } catch {}
 }
 let started = false;

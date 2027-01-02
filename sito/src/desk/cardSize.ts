@@ -15,3 +15,12 @@ export function colsRange(g: number, dpr: number): [number, number] {
 }
 // la misura ricordata, adattata a un elenco largo g: in una pagina più stretta una colonna in meno darebbe carte sgranate
 export const fitW = (w: number, g: number, dpr: number) => (g ? Math.min(w, widthFor(g, colsRange(g, dpr)[0])) : w);
+
+// ---- pile dei mazzi: larghezza di una carta; le copie dietro sporgono di PILE_SHIFT
+export const PILE_W = 104, PILE_STEP = 8, PILE_SHIFT = 15 / 104;
+const PILE_MIN = 88, PILE_MAX = 304;
+// la pila più larga (4 copie) sta sempre nella pagina; stessi limiti di nitidezza degli elenchi
+export function pileRange(g: number, dpr: number): [number, number] {
+  const m = Math.min(PILE_MAX, SHARP / Math.max(1, dpr), g ? g / (1 + 3 * PILE_SHIFT) : PILE_MAX);
+  return [PILE_MIN, Math.max(PILE_W, PILE_MIN + Math.floor((m - PILE_MIN) / PILE_STEP) * PILE_STEP)];
+}

@@ -46,6 +46,11 @@ test("salvataggio, versioni e due dispositivi", async () => {
   assert.deepEqual((await put(b, u, q({ x: 2 }, 1))).j.v, { qty: 2 }); assert.equal((await get(a)).j.d.qty.j, '{"x":2}');
   const r = await Promise.all([1, 2, 3, 4].map((i) => put(i % 2 ? a : b, u, q({ x: i }, 2)))); assert.equal(r.filter((x) => x.j.v.qty).length, 1, "una sola scrittura contemporanea passa");
 });
+test("dimensione delle carte nell'account", async () => {
+  const { jar: a, n, u } = await nuovo("mia"), b = (await entra(n)).jar, j = '{"d":{"carte":300},"t":{"carte":5}}';
+  assert.deepEqual((await put(a, u, { pref: { j, v: 0 } })).j, { v: { pref: 1 }, vecchi: [] }); assert.equal((await get(b)).j.d.pref.j, j);
+  assert.equal((await put(a, u, { altro: { j, v: 0 } })).s, 400);
+});
 test("ognuno vede e scrive solo i suoi dati", async () => {
   const a = await nuovo("uno"), b = await nuovo("bob"); assert.notEqual(a.u, b.u);
   await put(a.jar, a.u, q({ x: 1 }, 0)); assert.deepEqual((await get(b.jar)).j.d, {}); assert.equal((await put(b.jar, a.u, q({ x: 9 }, 1))).s, 401); assert.equal((await get(a.jar)).j.d.qty.j, '{"x":1}');

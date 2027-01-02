@@ -1,11 +1,11 @@
-// Account del sito su Cloudflare Pages: nome utente e password oppure Google, e salvataggio di collezione, preferite e mazzi nel database D1.
+// Account del sito su Cloudflare Pages: nome utente e password oppure Google, e salvataggio di collezione, preferite, mazzi e aspetto del sito nel database D1.
 // Passano di qui solo gli indirizzi /api/* (_routes.json); il resto del sito sono file e non consuma richieste.
 // Impostazioni (cloudflare.yml): DB = database D1, GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET = segreti (senza, l'accesso con Google risponde
 // "errore"). GOOGLE_PROVA solo nelle prove. Chi dimentica la password usa il codice di recupero.
 // Password: il browser manda "p" = PBKDF2 con 600.000 giri (sito/src/cloudKey.ts), perché il piano gratuito dà 10 ms di calcolo a
 // richiesta; qui se ne salva solo l'impronta con un sale diverso per ognuno. La password vera non arriva mai al server.
 // Regole: l'utente si ricava SEMPRE dalla sessione, mai da quello che manda la pagina; ogni query filtra per uid.
-const SESS = "__Host-dg-s", GIRO = "__Host-dg-g", DAY = 86400, LUNGA = 180 * DAY, KS = ["qty", "fav", "decks"], MAX = 900000;
+const SESS = "__Host-dg-s", GIRO = "__Host-dg-g", DAY = 86400, LUNGA = 180 * DAY, KS = ["qty", "fav", "decks", "pref"], MAX = 900000;
 const enc = new TextEncoder(), now = () => Math.floor(Date.now() / 1000);
 const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const rnd = () => b64(crypto.getRandomValues(new Uint8Array(32)));

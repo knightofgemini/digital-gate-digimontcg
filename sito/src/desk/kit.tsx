@@ -12,9 +12,10 @@ import { openCard } from "../nav";
 import { bestVal, cmCovered, cmOf, cmUrl, cmVal, ctCovered, ctUrl, ctVal, eur, usePrices } from "../prices";
 import { CmMark, CtMark } from "../shops";
 import { favSet, isFav, owned, setQty, useStore } from "../store";
+import { getPref, onPref, setPref, usePref } from "../pref";
 import { useTheme } from "../theme";
 import ART from "./art.json";
-import { CARD_W, colsOf, colsRange, fitW, widthFor } from "./cardSize";
+import { CARD_W, PILE_SHIFT, PILE_STEP, PILE_W, colsOf, colsRange, fitW, pileRange, widthFor } from "./cardSize";
 
 export const DESK_MIN = 1000;
 export function useDesk() {
@@ -205,28 +206,43 @@ export const Tile = React.memo(function Tile({ c, list, own, extra, qty, aly }: 
     </article>
   );
 });
-// grandezza delle carte negli elenchi: una per tutto il sito, ricordata nel browser. Ogni scatto = una colonna in più o in meno
+// dimensione delle carte: una per gli elenchi e una per le pile dei mazzi, salvate nell'account (pref.ts)
 const dpr = () => (typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
-const SZ = { w: CARD_W, g: 0, f: new Set<() => void>() };
-const szSet = (w: number, g: number) => {
-  if (w === SZ.w && g === SZ.g) return;
-  SZ.w = w; SZ.g = g;
-  document.documentElement.style.setProperty("--cw", fitW(w, g, dpr()) + "px");
-  SZ.f.forEach((f) => f());
-};
-if (typeof document !== "undefined") try { const w = +(localStorage.getItem("dg-cardw") || 0); if (w > 0) szSet(w, 0); } catch {}
-export function Size() {
-  useSyncExternalStore((f) => { SZ.f.add(f); return () => { SZ.f.delete(f); }; }, () => SZ.w + "|" + SZ.g, () => "");
-  const { w, g } = SZ, [lo, hi] = colsRange(g, dpr());
-  if (!g || lo >= hi) return null;
-  const n = Math.min(hi, Math.max(lo, colsOf(g, w)));
-  const pick = (v: number) => { const x = widthFor(g, lo + hi - v); szSet(x, g); try { localStorage.setItem("dg-cardw", String(x)); } catch {} };
+function Slide({ lo, hi, v, step = 1, text, set }: { lo: number; hi: number; v: number; step?: number; text?: string; set: (v: number) => void }) {
+  if (lo >= hi) return null;
   return (
     <label className="csz" title={tx("Dimensione delle carte")}>
-      <i /><input type="range" min={lo} max={hi} step={1} value={lo + hi - n} aria-label={tx("Dimensione delle carte")} aria-valuetext={tx("{0} carte per riga", n)} style={{ "--p": ((hi - n) / (hi - lo)) * 100 + "%" } as any} onChange={(e) => pick(+e.target.value)} /><i className="b" />
+      <i /><input type="range" min={lo} max={hi} step={step} value={v} aria-label={tx("Dimensione delle carte")} aria-valuetext={text} style={{ "--p": ((v - lo) / (hi - lo)) * 100 + "%" } as any} onChange={(e) => set(+e.target.value)} /><i className="b" />
     </label>
   );
 }
+// elenchi: ogni scatto = una colonna in più o in meno
+const GW = { g: 0, f: new Set<() => void>() };
+const wide = () => getPref("carte", CARD_W);
+const paint = () => document.documentElement.style.setProperty("--cw", fitW(wide(), GW.g, dpr()) + "px");
+const measure = (g: number) => { if (g && g !== GW.g) { GW.g = g; paint(); GW.f.forEach((f) => f()); } };
+if (typeof document !== "undefined") onPref(paint);
+export function Size() {
+  const w = usePref("carte", CARD_W), g = useSyncExternalStore((f) => { GW.f.add(f); return () => { GW.f.delete(f); }; }, () => GW.g, () => 0);
+  if (!g) return null;
+  const [lo, hi] = colsRange(g, dpr()), n = Math.min(hi, Math.max(lo, colsOf(g, w)));
+  return <Slide lo={lo} hi={hi} v={lo + hi - n} text={tx("{0} carte per riga", n)} set={(v) => setPref("carte", widthFor(g, lo + hi - v))} />;
+}
+// pile di un mazzo: il cursore sta nella riga del primo titolo (children riceve il titolo e se è il primo)
+export function Piles({ children }: { children: (head: (i: number, h: ReactNode) => ReactNode) => ReactNode }) {
+  const r = useRef<HTMLDivElement>(null), [g, setG] = useState(0), w = usePref("mazzi", PILE_W);
+  useLayoutEffect(() => {
+    const e = r.current!, f = () => setG(e.clientWidth);
+    f();
+    const o = new ResizeObserver(f);
+    o.observe(e);
+    return () => o.disconnect();
+  }, []);
+  const [lo, hi] = pileRange(g, dpr()), v = Math.min(hi, Math.max(lo, w));
+  return <div ref={r} style={{ "--pw": v + "px" } as any}>{children((i, h) => (i ? h : <div className="dgh">{h}<Slide lo={lo} hi={hi} step={PILE_STEP} v={v} set={(x) => setPref("mazzi", x)} /></div>))}</div>;
+}
+// larghezza di una pila di k copie sfalsate
+export const pileW = (k: number) => "calc(var(--pw) * " + (1 + (k - 1) * PILE_SHIFT).toFixed(3) + ")";
 // elenco di carte: si allunga scorrendo
 export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: { aly?: boolean; kn?: string; list: Card[]; own?: boolean; extra?: (c: Card) => ReactNode; step?: number; className?: string }) {
   const [n, setN] = useKept(kn, step);
@@ -234,7 +250,7 @@ export function Grid({ aly, list, own, extra, step = 60, className, kn = "n" }: 
   useLayoutEffect(() => {
     const e = box.current;
     if (!e) return;
-    const f = () => { if (e.clientWidth) szSet(SZ.w, e.clientWidth); };
+    const f = () => { measure(e.clientWidth); };
     f();
     const o = new ResizeObserver(f);
     o.observe(e);
